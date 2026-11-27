@@ -12,7 +12,7 @@ node tools/package.mjs --skip-tests --out dist/staging
 
 - Unity: đặt biến `UNITY_EXE`, nếu không có thì dùng đường dẫn Hub mặc định theo `ProjectVersion.txt`. Bước Unity **lỗi nếu Editor đang mở project**.
 - Kết quả trong `dist/server/`: binary Release, `wwwroot/` (WebGL), `Configs/`, `version.json` (commit + thời điểm build). Không chứa DB dev.
-- Chạy: `cd dist/server && dotnet GameProto.Server.dll --urls http://0.0.0.0:8080` (cần .NET 10 runtime). DB tạo ở `data/game.db` cạnh binary, đổi bằng `Game__DbPath=/var/lib/game/game.db`.
+- Chạy: `cd dist/server && dotnet GameProto.Server.dll --urls http://0.0.0.0:8080` (cần .NET 10 runtime). DB tạo ở `data/game.db` cạnh binary, đổi bằng `Game__DbPath=/var/lib/game/game.db`. Muốn dùng PostgreSQL xem mục 6.
 
 ## 2. HTTPS / wss
 
@@ -69,4 +69,25 @@ Mật khẩu nên truyền qua biến môi trường `Kestrel__Endpoints__Https_
 
 ## 5. Sao lưu
 
-SQLite chạy chế độ WAL: sao lưu bằng `sqlite3 data/game.db ".backup backup.db"` khi server đang chạy (đừng copy file thô khi đang chạy). PostgreSQL chưa được hỗ trợ (xem MILESTONES M8).
+SQLite chạy chế độ WAL: sao lưu bằng `sqlite3 data/game.db ".backup backup.db"` khi server đang chạy (đừng copy file thô khi đang chạy).
+
+PostgreSQL: `pg_dump -Fc -d gameproto -f gameproto_$(date +%F).dump` khi server đang chạy (nhất quán theo snapshot); khôi phục bằng `pg_restore -d gameproto --clean gameproto_YYYY-MM-DD.dump`.
+
+## 6. PostgreSQL (chạy nhiều instance server)
+
+SQLite là mặc định và đủ cho 1 instance. Khi cần nhiều instance sau load balancer, dùng PostgreSQL (≥ 13) chung:
+
+```bash
+# Tạo DB + user một lần
+psql -U postgres -c "CREATE USER gameproto WITH PASSWORD '...';" -c "CREATE DATABASE gameproto OWNER gameproto;"
+
+# Chạy server
+Game__Db__Provider=postgres Game__Db__ConnectionString="Host=10.0.0.5;Port=5432;Database=gameproto;Username=gameproto;Password=...;Maximum Pool Size=50" dotnet GameProto.Server.dll --urls http://0.0.0.0:8080
+```
+
+- Bảng được tạo/nâng cấp tự động khi khởi động (khoá `pg_advisory_lock`, nhiều instance khởi động cùng lúc vẫn an toàn). Phiên bản lược đồ ở bảng `schema_info`.
+- Mỗi request khoá dòng người chơi (`SELECT … FOR UPDATE`), nên 2 instance nhận request của cùng người chơi vẫn xử lý lần lượt (CONTRACT §5). Session WebSocket vẫn gắn với 1 kết nối, không cần sticky session; client đăng nhập lại bằng token khi kết nối lại.
+- Đặt schema riêng bằng `Search Path=game` trong chuỗi kết nối nếu dùng chung DB với hệ khác.
+- `/health` trả 503 khi không kết nối được PostgreSQL.
+- Không có công cụ chuyển dữ liệu SQLite → PostgreSQL; chọn provider từ đầu đợt vận hành.
+- Test: `GAMEPROTO_TEST_POSTGRES="Host=localhost;Database=gameproto_test;Username=...;Password=..." dotnet test Server/tests/GameProto.Server.Tests` chạy toàn bộ integration test trên PostgreSQL (mỗi test server một schema tạm). CI chạy job này với service `postgres:17`.

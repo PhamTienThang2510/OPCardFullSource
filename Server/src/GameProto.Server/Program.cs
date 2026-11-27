@@ -13,11 +13,10 @@ var configDir = builder.Configuration["Game:ConfigDir"]
                 ?? throw new InvalidOperationException("Configs/ not found; set Game:ConfigDir");
 builder.Services.AddSingleton(_ => ConfigLoader.LoadFromDirectory(configDir));
 
-// ---- SQLite ----
-var dbPath = builder.Configuration["Game:DbPath"] ?? Path.Combine(builder.Environment.ContentRootPath, "data", "game.db");
+// ---- Database: Game:Db:Provider = sqlite (default, Game:DbPath) | postgres (Game:Db:ConnectionString) ----
 builder.Services.AddSingleton(_ =>
 {
-    var db = new Database(dbPath);
+    var db = Database.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath);
     db.Migrate();
     return db;
 });
@@ -51,9 +50,9 @@ if (app.Configuration.GetValue("Game:HttpsRedirect", false)) app.UseHttpsRedirec
 
 // Fail fast on bad config / DB at startup rather than on the first request.
 var cfg = app.Services.GetRequiredService<GameProto.Core.Config.GameConfig>();
-app.Services.GetRequiredService<Database>();
+var database = app.Services.GetRequiredService<Database>();
 app.Logger.LogInformation("Loaded config from {Dir}: {Heroes} heroes, {Stages} stages. DB: {Db}",
-    configDir, cfg.HeroList.Count, cfg.StageList.Count, dbPath);
+    configDir, cfg.HeroList.Count, cfg.StageList.Count, database.Describe);
 
 // ---- WebSocket endpoint /ws ----
 var wsOptions = new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(30) };

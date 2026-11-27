@@ -40,25 +40,28 @@ public sealed class GameService(GameConfig cfg, Database db, IGameRandom random,
 
         return msgId switch
         {
-            MsgIds.HeroList => Run(repo => HeroList(pid, repo)),
-            MsgIds.HeroLevelUp => Run(repo => HeroLevelUp(pid, repo, Parse<HeroLevelUpReq>(payload))),
-            MsgIds.HeroStarUp => Run(repo => HeroStarUp(pid, repo, Parse<HeroStarUpReq>(payload))),
-            MsgIds.HeroBreak => Run(repo => HeroBreak(pid, repo, Parse<HeroBreakReq>(payload))),
-            MsgIds.EquipList => Run(repo => new EquipListResp { Equips = repo.GetEquips(pid).Select(e => e.ToInfo()).ToList() }),
-            MsgIds.EquipPutOn => Run(repo => EquipPutOn(pid, repo, Parse<EquipPutOnReq>(payload))),
-            MsgIds.EquipTakeOff => Run(repo => EquipTakeOff(pid, repo, Parse<EquipTakeOffReq>(payload))),
-            MsgIds.FormationSet => Run(repo => FormationSet(pid, repo, Parse<FormationSetReq>(payload))),
-            MsgIds.GachaPull => Run(repo => GachaPull(pid, repo, Parse<GachaPullReq>(payload))),
-            MsgIds.BattleStart => Run(repo => BattleStart(pid, repo, Parse<BattleStartReq>(payload))),
+            MsgIds.HeroList => Run(repo => HeroList(pid, repo), pid),
+            MsgIds.HeroLevelUp => Run(repo => HeroLevelUp(pid, repo, Parse<HeroLevelUpReq>(payload)), pid),
+            MsgIds.HeroStarUp => Run(repo => HeroStarUp(pid, repo, Parse<HeroStarUpReq>(payload)), pid),
+            MsgIds.HeroBreak => Run(repo => HeroBreak(pid, repo, Parse<HeroBreakReq>(payload)), pid),
+            MsgIds.EquipList => Run(repo => new EquipListResp { Equips = repo.GetEquips(pid).Select(e => e.ToInfo()).ToList() }, pid),
+            MsgIds.EquipPutOn => Run(repo => EquipPutOn(pid, repo, Parse<EquipPutOnReq>(payload)), pid),
+            MsgIds.EquipTakeOff => Run(repo => EquipTakeOff(pid, repo, Parse<EquipTakeOffReq>(payload)), pid),
+            MsgIds.FormationSet => Run(repo => FormationSet(pid, repo, Parse<FormationSetReq>(payload)), pid),
+            MsgIds.GachaPull => Run(repo => GachaPull(pid, repo, Parse<GachaPullReq>(payload)), pid),
+            MsgIds.BattleStart => Run(repo => BattleStart(pid, repo, Parse<BattleStartReq>(payload)), pid),
             _ => throw new GameException(ErrorCodes.InvalidParams, $"Unknown msgId {msgId}"),
         };
     }
 
-    private object Run(Func<PlayerRepository, object> work)
+    /// <summary>One transaction per request; with <paramref name="lockPlayer"/> the player's row is locked first (CONTRACT §5).</summary>
+    private object Run(Func<PlayerRepository, object> work, long? lockPlayer = null)
     {
         using var conn = db.Open();
-        using var tx = conn.BeginTransaction(deferred: false); // BEGIN IMMEDIATE: one writer at a time
-        var result = work(new PlayerRepository(conn, tx));
+        using var tx = db.BeginWrite(conn);
+        var repo = new PlayerRepository(db, conn, tx);
+        if (lockPlayer is long id) repo.LockPlayer(id);
+        var result = work(repo);
         tx.Commit();
         return result;
     }
@@ -86,12 +89,15 @@ public sealed class GameService(GameConfig cfg, Database db, IGameRandom random,
         {
             player = repo.FindPlayerByToken(req.Token)
                      ?? throw new GameException(ErrorCodes.InvalidSession, "Unknown or expired token");
+            repo.LockPlayer(player.Id);
         }
         else
         {
             var deviceId = req.DeviceId?.Trim() ?? "";
             if (deviceId.Length is < 1 or > 64) throw new GameException(ErrorCodes.InvalidParams, "deviceId must be 1-64 characters");
+            repo.LockDevice(deviceId);
             player = repo.FindPlayerByDevice(deviceId) ?? CreateAccount(repo, deviceId, req.Name);
+            repo.LockPlayer(player.Id);
         }
 
         player = LoadPlayer(repo, player.Id); // applies stamina regen

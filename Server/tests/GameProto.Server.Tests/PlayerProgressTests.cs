@@ -106,7 +106,7 @@ public class MigrationTests
                 cmd.ExecuteNonQuery();
             }
 
-            var db = new Database(path);
+            var db = new SqliteDatabase(path);
             db.Migrate();
             db.Migrate(); // idempotent
 

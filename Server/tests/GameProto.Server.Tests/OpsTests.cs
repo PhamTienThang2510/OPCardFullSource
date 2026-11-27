@@ -56,6 +56,7 @@ public class OpsTests
     {
         using var f = Factory();
         Assert.Equal(HttpStatusCode.OK, (await f.CreateClient().GetAsync("/health")).StatusCode);
+        if (f.IsPostgres) return; // breaks the DB by replacing the SQLite file; PostgreSQL is covered by PostgresTests
 
         SqliteConnection.ClearAllPools();
         foreach (var suffix in new[] { "", "-wal", "-shm" })

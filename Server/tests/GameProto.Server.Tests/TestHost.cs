@@ -28,18 +28,59 @@ public sealed class FakeTime : TimeProvider
     public override DateTimeOffset GetUtcNow() => Now;
 }
 
-/// <summary>The real server (Program.cs) on an in-memory TestServer, with its own SQLite file.</summary>
+/// <summary>
+/// The real server (Program.cs) on an in-memory TestServer, with its own database: a temp SQLite file by default,
+/// or — when GAMEPROTO_TEST_POSTGRES holds a connection string — a fresh PostgreSQL schema dropped on dispose.
+/// </summary>
 public sealed class GameServerFactory : WebApplicationFactory<Program>
 {
+    /// <summary>Connection string of the PostgreSQL database tests run against, or null for SQLite.</summary>
+    public static string? PostgresConnectionString => Environment.GetEnvironmentVariable("GAMEPROTO_TEST_POSTGRES") is { Length: > 0 } cs ? cs : null;
+
     public string DbPath { get; }
+
+    /// <summary>PostgreSQL schema owned by this factory (null on SQLite).</summary>
+    public string? PgSchema { get; }
+
+    public bool IsPostgres => PgSchema != null;
     public FakeRandom Random { get; } = new();
     public FakeTime Time { get; } = new();
 
     public GameServerFactory() : this(null) { }
 
-    internal GameServerFactory(string? dbPath)
+    private readonly bool _ownsSchema;
+
+    /// <param name="dbPath">Explicit SQLite file (stays SQLite even in a PostgreSQL run unless <paramref name="sharedPgSchema"/> is given).</param>
+    /// <param name="sharedPgSchema">On PostgreSQL: reuse this schema (created if missing, not dropped) — for restart tests.</param>
+    internal GameServerFactory(string? dbPath, string? sharedPgSchema = null)
     {
         DbPath = dbPath ?? Path.Combine(Path.GetTempPath(), $"gameproto_test_{Guid.NewGuid():N}.db");
+        if (PostgresConnectionString is not { } cs) return;
+        if (sharedPgSchema != null)
+        {
+            PgSchema = sharedPgSchema;
+            PgAdmin(cs, $"CREATE SCHEMA IF NOT EXISTS {PgSchema}");
+        }
+        else if (dbPath == null)
+        {
+            PgSchema = $"t_{Guid.NewGuid():N}";
+            _ownsSchema = true;
+            PgAdmin(cs, $"CREATE SCHEMA {PgSchema}");
+        }
+    }
+
+    public static void DropPgSchema(string schema)
+    {
+        if (PostgresConnectionString is { } cs) PgAdmin(cs, $"DROP SCHEMA IF EXISTS {schema} CASCADE");
+    }
+
+    private static void PgAdmin(string cs, string sql)
+    {
+        using var conn = new Npgsql.NpgsqlConnection(cs);
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = sql;
+        cmd.ExecuteNonQuery();
     }
 
     /// <summary>Extra settings applied on top of the defaults (e.g. Game:Limits for limit tests).</summary>
@@ -53,6 +94,12 @@ public sealed class GameServerFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("Game:DbPath", DbPath);
+        if (PgSchema != null)
+        {
+            builder.UseSetting("Game:Db:Provider", "postgres");
+            builder.UseSetting("Game:Db:ConnectionString",
+                new Npgsql.NpgsqlConnectionStringBuilder(PostgresConnectionString) { SearchPath = PgSchema }.ConnectionString);
+        }
         foreach (var (k, v) in Settings) builder.UseSetting(k, v);
         builder.ConfigureServices(services =>
         {
@@ -81,12 +128,17 @@ public sealed class GameServerFactory : WebApplicationFactory<Program>
     /// <summary>Direct SQL against the server's DB, to set up states the API cannot reach quickly.</summary>
     public void Sql(string sql, params (string, object)[] args)
     {
-        Services.GetRequiredService<Database>(); // ensure migrated
-        using var conn = new SqliteConnection($"Data Source={DbPath}");
-        conn.Open();
+        var db = Services.GetRequiredService<Database>(); // migrated on resolve
+        using var conn = db.Open();
         using var cmd = conn.CreateCommand();
         cmd.CommandText = sql;
-        foreach (var (k, v) in args) cmd.Parameters.AddWithValue(k, v);
+        foreach (var (k, v) in args)
+        {
+            var p = cmd.CreateParameter();
+            p.ParameterName = k;
+            p.Value = v;
+            cmd.Parameters.Add(p);
+        }
         cmd.ExecuteNonQuery();
     }
 
@@ -94,6 +146,8 @@ public sealed class GameServerFactory : WebApplicationFactory<Program>
     {
         base.Dispose(disposing);
         SqliteConnection.ClearAllPools();
+        if (PgSchema != null) Npgsql.NpgsqlConnection.ClearAllPools();
+        if (_ownsSchema) DropPgSchema(PgSchema!);
     }
 }
 

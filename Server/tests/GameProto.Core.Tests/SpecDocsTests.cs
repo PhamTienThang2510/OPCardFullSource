@@ -178,6 +178,6 @@ public class SpecDocsTests
         JsonObject o => new JsonObject(o.Select(p => KeyValuePair.Create(p.Key, Normalize(p.Value)))),
         JsonArray a => new JsonArray(a.Select(Normalize).ToArray()),
         JsonValue v when v.TryGetValue<double>(out var d) => JsonValue.Create(d),
-        JsonValue v => JsonNode.Parse(v.ToJsonString()),
+        _ => JsonNode.Parse(n.ToJsonString()),
     };
 }

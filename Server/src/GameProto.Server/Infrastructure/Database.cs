@@ -1,15 +1,85 @@
+using System.Data;
+using System.Data.Common;
 using Microsoft.Data.Sqlite;
+using Npgsql;
 
 namespace GameProto.Server.Infrastructure;
 
-/// <summary>SQLite connection factory + schema (ARCHITECTURE.md §3, CONTRACT.md §5).</summary>
-public sealed class Database
+/// <summary>
+/// Connection factory + schema (ARCHITECTURE.md §3, CONTRACT.md §5). Two providers share table/column names and
+/// the portable SQL in <see cref="Game.PlayerRepository"/>; only transactions, locking and DDL differ.
+/// </summary>
+public abstract class Database
+{
+    /// <summary>Current schema version (SQLite: PRAGMA user_version, PostgreSQL: schema_info.version).</summary>
+    public const int SchemaVersion = 2;
+
+    public const string SqliteProvider = "sqlite";
+    public const string PostgresProvider = "postgres";
+
+    public abstract string Provider { get; }
+
+    /// <summary>Human-readable location for logs (file path, or host/database without credentials).</summary>
+    public abstract string Describe { get; }
+
+    public bool IsPostgres => Provider == PostgresProvider;
+
+    public abstract DbConnection Open();
+
+    /// <summary>Starts the per-request write transaction.</summary>
+    public abstract DbTransaction BeginWrite(DbConnection conn);
+
+    public abstract void Migrate();
+
+    /// <summary>Round-trips a trivial query; throws if the database is unreachable or broken.</summary>
+    public void Ping()
+    {
+        using var conn = Open();
+        if (Convert.ToInt32(Scalar(conn, "SELECT 1")) != 1) throw new InvalidOperationException("SELECT 1 returned an unexpected value");
+    }
+
+    /// <summary>Game:Db:Provider = sqlite (Game:DbPath) | postgres (Game:Db:ConnectionString).</summary>
+    public static Database FromConfiguration(IConfiguration config, string contentRoot)
+    {
+        var provider = (config["Game:Db:Provider"] ?? SqliteProvider).Trim().ToLowerInvariant();
+        switch (provider)
+        {
+            case SqliteProvider:
+                return new SqliteDatabase(config["Game:DbPath"] ?? Path.Combine(contentRoot, "data", "game.db"));
+            case PostgresProvider:
+            case "postgresql":
+                var cs = config["Game:Db:ConnectionString"] ?? config.GetConnectionString("Game");
+                if (string.IsNullOrWhiteSpace(cs)) throw new InvalidOperationException("Game:Db:Provider=postgres needs Game:Db:ConnectionString");
+                return new PostgresDatabase(cs);
+            default:
+                throw new InvalidOperationException($"Unknown Game:Db:Provider '{provider}' (use sqlite or postgres)");
+        }
+    }
+
+    protected static object? Scalar(DbConnection conn, string sql, DbTransaction? tx = null)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = sql;
+        return cmd.ExecuteScalar();
+    }
+
+    protected static void Exec(DbConnection conn, string sql, DbTransaction? tx = null)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = sql;
+        cmd.ExecuteNonQuery();
+    }
+}
+
+public sealed class SqliteDatabase : Database
 {
     private readonly string _connectionString;
 
     public string Path { get; }
 
-    public Database(string path)
+    public SqliteDatabase(string path)
     {
         Path = path;
         var dir = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path));
@@ -22,48 +92,28 @@ public sealed class Database
         }.ToString();
     }
 
-    public SqliteConnection Open()
+    public override string Provider => SqliteProvider;
+    public override string Describe => "sqlite:" + Path;
+
+    public override DbConnection Open()
     {
         var conn = new SqliteConnection(_connectionString);
         conn.Open();
-        using var cmd = conn.CreateCommand();
-        cmd.CommandText = "PRAGMA foreign_keys = ON;";
-        cmd.ExecuteNonQuery();
+        Exec(conn, "PRAGMA foreign_keys = ON;");
         return conn;
     }
 
-    /// <summary>Round-trips a trivial query; throws if the database is unreachable or broken.</summary>
-    public void Ping()
-    {
-        using var conn = Open();
-        if (Scalar(conn, "SELECT 1;") != 1) throw new InvalidOperationException("SELECT 1 returned an unexpected value");
-    }
+    // BEGIN IMMEDIATE: one writer at a time, so read-modify-write in a request never interleaves.
+    public override DbTransaction BeginWrite(DbConnection conn) => ((SqliteConnection)conn).BeginTransaction(deferred: false);
 
-    /// <summary>Current schema version, stored in PRAGMA user_version.</summary>
-    public const int SchemaVersion = 2;
-
-    public void Migrate()
+    public override void Migrate()
     {
-        using var conn = Open();
-        int version = Scalar(conn, "PRAGMA user_version;");
+        using var conn = (SqliteConnection)Open();
+        int version = Convert.ToInt32(Scalar(conn, "PRAGMA user_version;"));
         if (version < 1) Exec(conn, V1);
         if (version < 2 && !HasColumn(conn, "players", "stamina_updated_at"))
             Exec(conn, "ALTER TABLE players ADD COLUMN stamina_updated_at INTEGER NOT NULL DEFAULT 0;");
         Exec(conn, $"PRAGMA user_version = {SchemaVersion};");
-    }
-
-    private static int Scalar(SqliteConnection conn, string sql)
-    {
-        using var cmd = conn.CreateCommand();
-        cmd.CommandText = sql;
-        return Convert.ToInt32(cmd.ExecuteScalar());
-    }
-
-    private static void Exec(SqliteConnection conn, string sql)
-    {
-        using var cmd = conn.CreateCommand();
-        cmd.CommandText = sql;
-        cmd.ExecuteNonQuery();
     }
 
     private static bool HasColumn(SqliteConnection conn, string table, string column)
@@ -136,6 +186,117 @@ public sealed class Database
 
             CREATE TABLE IF NOT EXISTS gacha_pity (
                 player_id  INTEGER NOT NULL REFERENCES players(id),
+                banner_id  INTEGER NOT NULL,
+                pull_count INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (player_id, banner_id)
+            );
+            """;
+}
+
+public sealed class PostgresDatabase : Database
+{
+    private readonly NpgsqlDataSource _dataSource;
+    private readonly string _describe;
+
+    // Arbitrary constant key for the session-level advisory lock held while migrating.
+    private const long MigrationLockKey = 0x47505F4D49475254; // "GP_MIGRT"
+
+    public PostgresDatabase(string connectionString)
+    {
+        var b = new NpgsqlConnectionStringBuilder(connectionString);
+        _describe = $"postgres:{b.Host}:{b.Port}/{b.Database}" + (string.IsNullOrEmpty(b.SearchPath) ? "" : $" (schema {b.SearchPath})");
+        _dataSource = NpgsqlDataSource.Create(b);
+    }
+
+    public override string Provider => PostgresProvider;
+    public override string Describe => _describe;
+
+    public override DbConnection Open() => _dataSource.OpenConnection();
+
+    // READ COMMITTED + row lock on the player (PlayerRepository.LockPlayer) — safe across several server instances.
+    public override DbTransaction BeginWrite(DbConnection conn) => conn.BeginTransaction(IsolationLevel.ReadCommitted);
+
+    public override void Migrate()
+    {
+        using var conn = Open();
+        Exec(conn, $"SELECT pg_advisory_lock({MigrationLockKey})");
+        try
+        {
+            using var tx = conn.BeginTransaction();
+            Exec(conn, "CREATE TABLE IF NOT EXISTS schema_info (version INTEGER NOT NULL)", tx);
+            int version = Convert.ToInt32(Scalar(conn, "SELECT COALESCE(MAX(version), 0) FROM schema_info", tx));
+            // V1 already has every column up to SchemaVersion 2, so a fresh database jumps straight to the current version.
+            if (version < 1) Exec(conn, V1, tx);
+            Exec(conn, "DELETE FROM schema_info", tx);
+            Exec(conn, $"INSERT INTO schema_info (version) VALUES ({SchemaVersion})", tx);
+            tx.Commit();
+        }
+        finally
+        {
+            Exec(conn, $"SELECT pg_advisory_unlock({MigrationLockKey})");
+        }
+    }
+
+    private const string V1 = """
+            CREATE TABLE IF NOT EXISTS players (
+                id                 BIGINT  GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+                device_id          TEXT    NOT NULL UNIQUE,
+                session_token      TEXT    UNIQUE,
+                name               TEXT    NOT NULL,
+                level              INTEGER NOT NULL DEFAULT 1,
+                exp                BIGINT  NOT NULL DEFAULT 0,
+                gold               BIGINT  NOT NULL DEFAULT 0,
+                gem                BIGINT  NOT NULL DEFAULT 0,
+                stamina            BIGINT  NOT NULL DEFAULT 0,
+                updated_at         TEXT    NOT NULL,
+                stamina_updated_at BIGINT  NOT NULL DEFAULT 0
+            );
+
+            CREATE TABLE IF NOT EXISTS player_heroes (
+                uid       BIGINT  GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+                player_id BIGINT  NOT NULL REFERENCES players(id),
+                hero_id   INTEGER NOT NULL,
+                level     INTEGER NOT NULL DEFAULT 1,
+                star      INTEGER NOT NULL DEFAULT 1,
+                break_lv  INTEGER NOT NULL DEFAULT 0,
+                exp       BIGINT  NOT NULL DEFAULT 0,
+                power     BIGINT  NOT NULL DEFAULT 0
+            );
+            CREATE INDEX IF NOT EXISTS ix_player_heroes_player ON player_heroes(player_id);
+
+            CREATE TABLE IF NOT EXISTS player_items (
+                player_id BIGINT  NOT NULL REFERENCES players(id),
+                item_id   INTEGER NOT NULL,
+                count     BIGINT  NOT NULL DEFAULT 0,
+                PRIMARY KEY (player_id, item_id)
+            );
+
+            CREATE TABLE IF NOT EXISTS player_equips (
+                uid               BIGINT  GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+                player_id         BIGINT  NOT NULL REFERENCES players(id),
+                equip_id          INTEGER NOT NULL,
+                level             INTEGER NOT NULL DEFAULT 1,
+                equipped_hero_uid BIGINT
+            );
+            CREATE INDEX IF NOT EXISTS ix_player_equips_player ON player_equips(player_id);
+
+            CREATE TABLE IF NOT EXISTS player_formations (
+                player_id  BIGINT  NOT NULL REFERENCES players(id),
+                slot_index INTEGER NOT NULL,
+                hero_uid   BIGINT  NOT NULL REFERENCES player_heroes(uid),
+                PRIMARY KEY (player_id, slot_index)
+            );
+
+            CREATE TABLE IF NOT EXISTS player_stages (
+                player_id  BIGINT  NOT NULL REFERENCES players(id),
+                stage_id   INTEGER NOT NULL,
+                stars      INTEGER NOT NULL DEFAULT 0,
+                cleared_at TEXT,
+                PRIMARY KEY (player_id, stage_id)
+            );
+
+            CREATE TABLE IF NOT EXISTS gacha_pity (
+                player_id  BIGINT  NOT NULL REFERENCES players(id),
                 banner_id  INTEGER NOT NULL,
                 pull_count INTEGER NOT NULL DEFAULT 0,
                 PRIMARY KEY (player_id, banner_id)

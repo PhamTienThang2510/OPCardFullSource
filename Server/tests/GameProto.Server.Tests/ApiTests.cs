@@ -199,21 +199,29 @@ public class PersistenceTests
     public async Task State_SurvivesServerRestart()
     {
         var db = Path.Combine(Path.GetTempPath(), $"gameproto_restart_{Guid.NewGuid():N}.db");
-        long uid;
-        using (var f1 = new GameServerFactory(db))
+        var schema = $"t_restart_{Guid.NewGuid():N}"; // used only in a PostgreSQL run
+        try
         {
-            var (c, r) = await f1.LoginAsync("restart-device");
-            using var _c = c;
-            uid = r.A("heroes")[0].L("uid");
-            await c.CallOkAsync(MsgIds.HeroLevelUp, new { heroUid = uid, times = 4 });
-        }
+            long uid;
+            using (var f1 = new GameServerFactory(db, schema))
+            {
+                var (c, r) = await f1.LoginAsync("restart-device");
+                using var _c = c;
+                uid = r.A("heroes")[0].L("uid");
+                await c.CallOkAsync(MsgIds.HeroLevelUp, new { heroUid = uid, times = 4 });
+            }
 
-        using var f2 = new GameServerFactory(db);
-        var (c2, r2) = await f2.LoginAsync("restart-device");
-        using var _c2 = c2;
-        var hero = r2.A("heroes").Single(h => h.L("uid") == uid);
-        Assert.Equal(5, hero.I("level"));
-        Assert.Equal(10000 - (100 + 200 + 300 + 400), r2.GetProperty("player").L("gold"));
+            using var f2 = new GameServerFactory(db, schema);
+            var (c2, r2) = await f2.LoginAsync("restart-device");
+            using var _c2 = c2;
+            var hero = r2.A("heroes").Single(h => h.L("uid") == uid);
+            Assert.Equal(5, hero.I("level"));
+            Assert.Equal(10000 - (100 + 200 + 300 + 400), r2.GetProperty("player").L("gold"));
+        }
+        finally
+        {
+            GameServerFactory.DropPgSchema(schema);
+        }
     }
 }
 
@@ -272,7 +280,7 @@ public class HeroTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         var after = (await c.CallOkAsync(MsgIds.HeroList)).A("heroes").Single(h => h.L("uid") == uid);
         Assert.Equal(1, after.I("level"));
 
-        f.Sql("UPDATE player_heroes SET level = 100 WHERE uid = $u", ("$u", uid));
+        f.Sql("UPDATE player_heroes SET level = 100 WHERE uid = @u", ("@u", uid));
         Assert.Equal(ErrorCodes.MaxLevelReached, await c.CallErrAsync(MsgIds.HeroLevelUp, new { heroUid = uid, times = 1 }));
     }
 
@@ -293,7 +301,7 @@ public class HeroTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         var (c, login) = await f.LoginAsync();
         using var _c = c;
         long uid = login.A("heroes")[0].L("uid");
-        f.Sql("UPDATE player_heroes SET level = 99, break_lv = 3 WHERE uid = $u", ("$u", uid)); // last break: cap = maxLevel
+        f.Sql("UPDATE player_heroes SET level = 99, break_lv = 3 WHERE uid = @u", ("@u", uid)); // last break: cap = maxLevel
         var r = await c.CallOkAsync(MsgIds.HeroLevelUp, new { heroUid = uid, times = 5 });
         Assert.Equal(100, r.GetProperty("hero").I("level"));
         Assert.Equal(10000 - 9900, r.L("gold"));
@@ -310,7 +318,7 @@ public class HeroTests(GameServerFactory f) : IClassFixture<GameServerFactory>
 
         Assert.Equal(ErrorCodes.InsufficientCurrency, await c.CallErrAsync(MsgIds.HeroStarUp, new { heroUid = uid }));
 
-        f.Sql("INSERT INTO player_items (player_id, item_id, count) VALUES ($p, 2001, 15)", ("$p", pid));
+        f.Sql("INSERT INTO player_items (player_id, item_id, count) VALUES (@p, 2001, 15)", ("@p", pid));
         var r = await c.CallOkAsync(MsgIds.HeroStarUp, new { heroUid = uid });
         Assert.Equal(2, r.GetProperty("hero").I("star"));
         Assert.Equal(3520, r.GetProperty("hero").GetProperty("stats").L("hp")); // 3200 * 1.1
@@ -319,7 +327,7 @@ public class HeroTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         Assert.Equal(5, item.L("count"));
 
         Assert.Equal(ErrorCodes.HeroNotFound, await c.CallErrAsync(MsgIds.HeroStarUp, new { heroUid = 99_999_999 }));
-        f.Sql("UPDATE player_heroes SET star = 6 WHERE uid = $u", ("$u", uid));
+        f.Sql("UPDATE player_heroes SET star = 6 WHERE uid = @u", ("@u", uid));
         Assert.Equal(ErrorCodes.MaxLevelReached, await c.CallErrAsync(MsgIds.HeroStarUp, new { heroUid = uid }));
     }
 }
@@ -424,7 +432,7 @@ public class GachaTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         f.Random.IntFn = n => n == 10000 ? 9999 : 1; // 4★ roll, 2nd hero of each pool → 1003 (owned) / 1005
         var (c, login) = await f.LoginAsync();
         using var _c = c;
-        f.Sql("INSERT INTO gacha_pity (player_id, banner_id, pull_count) VALUES ($p, 1, 48)", ("$p", Pid(login)));
+        f.Sql("INSERT INTO gacha_pity (player_id, banner_id, pull_count) VALUES (@p, 1, 48)", ("@p", Pid(login)));
 
         var r49 = await c.CallOkAsync(MsgIds.GachaPull, new { bannerId = 1, count = 1 });
         Assert.Equal(4, r49.A("rewards")[0].I("rarity"));
@@ -443,8 +451,8 @@ public class GachaTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         var (c, login) = await f.LoginAsync();
         using var _c = c;
         long pid = Pid(login);
-        f.Sql("DELETE FROM player_formations WHERE player_id = $p", ("$p", pid));
-        f.Sql("DELETE FROM player_heroes WHERE player_id = $p AND hero_id = 1002", ("$p", pid));
+        f.Sql("DELETE FROM player_formations WHERE player_id = @p", ("@p", pid));
+        f.Sql("DELETE FROM player_heroes WHERE player_id = @p AND hero_id = 1002", ("@p", pid));
 
         var r = await c.CallOkAsync(MsgIds.GachaPull, new { bannerId = 1, count = 10 });
         var rewards = r.A("rewards");
@@ -512,7 +520,7 @@ public class BattleTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         f.Random.Seed = 424242;
         var (c, login) = await f.LoginAsync();
         using var _c = c;
-        f.Sql("UPDATE player_heroes SET level = 20 WHERE player_id = $p", ("$p", Pid(login)));
+        f.Sql("UPDATE player_heroes SET level = 20 WHERE player_id = @p", ("@p", Pid(login)));
 
         Assert.Equal(ErrorCodes.StageLocked, await c.CallErrAsync(MsgIds.BattleStart, new { stageId = 102 }));
 
@@ -544,8 +552,8 @@ public class BattleTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         var (c, login) = await f.LoginAsync();
         using var _c = c;
         long pid = Pid(login);
-        f.Sql("UPDATE player_heroes SET level = 60 WHERE player_id = $p", ("$p", pid));
-        f.Sql("INSERT INTO player_stages (player_id, stage_id, stars) VALUES ($p, 101, 3)", ("$p", pid));
+        f.Sql("UPDATE player_heroes SET level = 60 WHERE player_id = @p", ("@p", pid));
+        f.Sql("INSERT INTO player_stages (player_id, stage_id, stars) VALUES (@p, 101, 3)", ("@p", pid));
 
         var r = await c.CallOkAsync(MsgIds.BattleStart, new { stageId = 102 });
         Assert.True(r.GetProperty("report").GetProperty("win").GetBoolean());
@@ -562,11 +570,11 @@ public class BattleTests(GameServerFactory f) : IClassFixture<GameServerFactory>
 
         Assert.Equal(ErrorCodes.InvalidParams, await c.CallErrAsync(MsgIds.BattleStart, new { stageId = 999 }));
 
-        f.Sql("UPDATE players SET stamina = 5 WHERE id = $p", ("$p", pid));
+        f.Sql("UPDATE players SET stamina = 5 WHERE id = @p", ("@p", pid));
         Assert.Equal(ErrorCodes.InsufficientCurrency, await c.CallErrAsync(MsgIds.BattleStart, new { stageId = 101 }));
 
-        f.Sql("UPDATE players SET stamina = 60 WHERE id = $p", ("$p", pid));
-        f.Sql("DELETE FROM player_formations WHERE player_id = $p", ("$p", pid));
+        f.Sql("UPDATE players SET stamina = 60 WHERE id = @p", ("@p", pid));
+        f.Sql("DELETE FROM player_formations WHERE player_id = @p", ("@p", pid));
         Assert.Equal(ErrorCodes.InvalidParams, await c.CallErrAsync(MsgIds.BattleStart, new { stageId = 101 }));
     }
 
