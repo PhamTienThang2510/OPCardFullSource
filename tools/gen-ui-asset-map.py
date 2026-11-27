@@ -1,0 +1,167 @@
+"""Generate UnityProject/Assets/_Game/Resources/UI/UIAssetMap.asset.
+
+Maps the UI keys the client code loads (UIAssets.LoadSprite/LoadTexture, e.g. "Bg/home_bg")
+to sprites inside UnityProject/Assets/AssetResources. Paths ending in .png/.jpg use the
+texture's single sprite (fileID 21300000, type 3); .asset paths are standalone Sprite assets
+(atlas cut-outs, type 2).
+
+Usage: python tools/gen-ui-asset-map.py
+"""
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ASSETS = os.path.join(ROOT, "UnityProject", "Assets")
+AR = os.path.join(ASSETS, "AssetResources")
+OUT = os.path.join(ASSETS, "_Game", "Resources", "UI", "UIAssetMap.asset")
+SCRIPT_GUID = "7d3c2b6a9e4f4c1b8a5d0e2f3b4c5d6e"  # _Game/Scripts/UI/UIAssetMap.cs
+ASSET_GUID = "4b1e6f0c2d8a4e7f9c3b5a6d7e8f9a0b"
+
+HEROES = [1001, 1002, 1003, 1004, 1011, 1020]
+
+MAP = {
+    # Backgrounds
+    "Bg/adventure_bg": "UI/images/uiadventuremap/adventuremap_bg.png",
+    "Bg/arena_bg": "UI/images/uiarena/arena_bg_1.png",
+    "Bg/cabin_bg": "UI/images/uicabin/UICabin_bg_2.png",
+    "Bg/campaign_bg": "UI/common_bg/common_bg_102.png",
+    "Bg/formation_bg": "UI/images/uiline/begin_bg_5.png",
+    "Bg/guild_bg": "UI/common_bg/common_bg_104.png",
+    "Bg/hero_bg": "UI/common_bg/common_bg_100.png",
+    "Bg/home_bg": "UI/images/uirole/ui_role_0.png",
+    "Bg/inventory_bg": "UI/common_bg/common_bg_103.png",
+    "Bg/loading_bg": "UI/images/uiloading/loding_bg_5.png",
+    "Bg/loading_hancock": "Texture/loding_bg_2_en.png",
+    "Bg/loading_nika": "Texture/loding_bg_4_en.png",
+    "Bg/loading_whitebeard": "Texture/loding_bg_5_en.png",
+    "Bg/login_beach": "UI/images/uiactivitysupportbuy/activitysupportbuy_bg.png",
+    "Bg/login_bg": "UI/images/login_bg.png",
+    "Bg/profile_bg": "UI/images/uirole/ui_role_0.png",
+    "Bg/shop_bg": "UI/images/uishopcentre/shopcentre_bg.png",
+    "Bg/summon_bg": "UI/images/uiobtain/obtain_bg_1.png",
+    "Bg/victory_bg": "UI/images/uifightend/fightend_bg_1.png",
+    # Home menu buttons
+    "Home/adventure": "Texture/ui_city_4_en.png",
+    "Home/arena": "Texture/ui_city_5_en.png",
+    "Home/cabin": "Texture/ui_city_40_en.png",
+    "Home/formation": "Texture/ui_city_38_en.png",
+    "Home/guild": "Texture/ui_city_36_en.png",
+    "Home/hero": "Texture/ui_city_32_en.png",
+    "Home/inventory": "Texture/ui_city_34_en.png",
+    "Home/quest_go": "Texture/ui_city_91_en.png",
+    "Home/set_sail": "Texture/ui_city_3_en.png",
+    "Home/summon": "Texture/ui_city_30_en.png",
+    # Server picker
+    "ServerPicker/panel": "UI/common_bg/common_bg_173.png",
+    "ServerPicker/recommended": "Texture/ui_loginserver_6_en.png",
+    "ServerPicker/tab": "UI/common_bg/common_bg_176.png",
+    "ServerPicker/avatar": "UI/headcircle/headcircle_10360.asset",
+    "ServerPicker/avatar_frame": "UI/headframe/headframe_1.asset",
+    "ServerPicker/full": "UI/uiloginserver/ui_loginserver_1.asset",
+    "ServerPicker/hot": "UI/uiloginserver/ui_loginserver_2.asset",
+    "ServerPicker/online": "UI/uiloginserver/ui_loginserver_3.asset",
+    "ServerPicker/maintenance": "UI/uiloginserver/ui_loginserver_4.asset",
+    "ServerPicker/server_card": "UI/uiloginserver/ui_loginserver_5.asset",
+    # Shared sprites
+    "Sprites/bag_left_panel": "UI/uibag/ui_bag_leftfloor.png",
+    "Sprites/bag_num_bg": "UI/uibag/ui_bag_numfloor.png",
+    "Sprites/login_tap_to_play": "Texture/ui_loginmain_5_en.png",
+    "Sprites/tap_flare": "UI/hym_hyh_star_004.png",
+    "Sprites/tap_spark": "UI/Tex_effect_star053.png",
+    "Sprites/loading_track": "UI/common/common_601.asset",
+    "Sprites/loading_ship": "UI/uiactivityislemap/UIActivityIsleMap_icon_15.asset",
+    "Sprites/server_bar": "UI/uiloginmain/ui_loginmain_17.asset",
+    "Sprites/dot_green": "UI/uiloginmain/ui_loginmain_3.asset",
+    "Sprites/btn_broom": "UI/uiloginmain/ui_loginmain_10.asset",
+    "Sprites/btn_megaphone": "UI/uiloginmain/ui_loginmain_9.asset",
+    "Sprites/game_logo": "UI/uiloginmain/ui_loginmain_13.asset",
+    "Sprites/btn_blue": "UI/common/common_2.asset",
+    "Sprites/btn_gold": "UI/common/common_1.asset",
+    "Sprites/badge_sr": "UI/common/quality_letter_4.asset",
+    "Sprites/badge_ssr": "UI/common/quality_letter_5.asset",
+    "Sprites/badge_ssr_plus": "UI/common/quality_letter_6.asset",
+    "Sprites/card_blue": "UI/heroquality/quality_2.asset",
+    "Sprites/card_purple": "UI/heroquality/quality_3.asset",
+    "Sprites/card_gold": "UI/heroquality/quality_4.asset",
+    "Sprites/card_wanted_red": "UI/heroquality/quality_item_5.asset",
+    "Sprites/elem_flame": "UI/race/race_2.asset",
+    "Sprites/elem_water": "UI/race/race_3.asset",
+    "Sprites/elem_iron": "UI/race/race_6.asset",
+    "Sprites/island_skypiea": "UI/uiadventuremap/ui_adventuremap_1.asset",
+    "Sprites/island_impel": "UI/uiadventuremap/ui_adventuremap_3.asset",
+    "Sprites/island_wano": "UI/uiadventuremap/ui_adventuremap_5.asset",
+    "Sprites/island_water7": "UI/uiadventuremap/ui_adventuremap_11.asset",
+    "Sprites/island_egghead": "UI/uiadventuremap/ui_adventuremap_7.asset",
+    "Sprites/icon_arena": "UI/uiadventuremap/ui_adventuremap_10.asset",
+    "Sprites/island_plate": "UI/uiadventuremap/ui_adventuremap_floor.asset",
+}
+for h in HEROES:
+    MAP[f"Heroes/portrait_{h}"] = f"UI/heroportrait/HeroPortrait_{h}0.png"
+    MAP[f"Heroes/splash_{h}"] = f"UI/images/herobigmove/herobigmove_{h}0.png"
+
+
+def meta_guid(path):
+    with open(path + ".meta", encoding="utf-8") as fh:
+        for line in fh:
+            if line.startswith("guid:"):
+                return line.split()[1]
+    raise ValueError("no guid in " + path + ".meta")
+
+
+NONE = "{fileID: 0}"
+
+
+def refs(rel):
+    """Returns (texture_ref, sprite_ref) YAML for one AssetResources path."""
+    path = os.path.join(AR, rel)
+    if not os.path.exists(path):
+        raise FileNotFoundError(rel)
+    guid = meta_guid(path)
+    if rel.endswith(".asset"):
+        with open(path, encoding="utf-8", errors="ignore") as fh:
+            head = fh.read(300)
+        if "--- !u!213 &21300000" not in head:
+            raise ValueError(rel + " is not a Sprite asset")
+        return NONE, f"{{fileID: 21300000, guid: {guid}, type: 2}}"
+    with open(path + ".meta", encoding="utf-8") as fh:
+        meta = fh.read()
+    is_sprite = "\n  textureType: 8" in meta and "\n  spriteMode: 0" not in meta
+    tex = f"{{fileID: 2800000, guid: {guid}, type: 3}}"
+    return tex, (f"{{fileID: 21300000, guid: {guid}, type: 3}}" if is_sprite else NONE)
+
+
+def main():
+    lines = [
+        "%YAML 1.1",
+        "%TAG !u! tag:unity3d.com,2011:",
+        "--- !u!114 &11400000",
+        "MonoBehaviour:",
+        "  m_ObjectHideFlags: 0",
+        "  m_CorrespondingSourceObject: {fileID: 0}",
+        "  m_PrefabInstance: {fileID: 0}",
+        "  m_PrefabAsset: {fileID: 0}",
+        "  m_GameObject: {fileID: 0}",
+        "  m_Enabled: 1",
+        "  m_EditorHideFlags: 0",
+        f"  m_Script: {{fileID: 11500000, guid: {SCRIPT_GUID}, type: 3}}",
+        "  m_Name: UIAssetMap",
+        "  m_EditorClassIdentifier: ",
+        "  entries:",
+    ]
+    for key in sorted(MAP):
+        tex, sprite = refs(MAP[key])
+        lines.append(f"  - key: {key}")
+        lines.append(f"    texture: {tex}")
+        lines.append(f"    sprite: {sprite}")
+    with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(lines) + "\n")
+    if not os.path.exists(OUT + ".meta"):
+        with open(OUT + ".meta", "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(f"fileFormatVersion: 2\nguid: {ASSET_GUID}\nNativeFormatImporter:\n"
+                     "  externalObjects: {}\n  mainObjectFileID: 11400000\n  userData: \n"
+                     "  assetBundleName: \n  assetBundleVariant: \n")
+    print(f"wrote {len(MAP)} entries -> {os.path.relpath(OUT, ROOT)}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

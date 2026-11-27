@@ -1,0 +1,261 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d3c2b6a9e4f4c1b8a5d0e2f3b4c5d6e, type: 3}
+  m_Name: UIAssetMap
+  m_EditorClassIdentifier: 
+  entries:
+  - key: Bg/adventure_bg
+    texture: {fileID: 2800000, guid: b9587de2ef1919e48ba6d5751f1fbae3, type: 3}
+    sprite: {fileID: 21300000, guid: b9587de2ef1919e48ba6d5751f1fbae3, type: 3}
+  - key: Bg/arena_bg
+    texture: {fileID: 2800000, guid: 0e2753c1c02af9f4ebade0d70a03541c, type: 3}
+    sprite: {fileID: 21300000, guid: 0e2753c1c02af9f4ebade0d70a03541c, type: 3}
+  - key: Bg/cabin_bg
+    texture: {fileID: 2800000, guid: 5898378c6f0040f4e907dd1bc25b18bd, type: 3}
+    sprite: {fileID: 21300000, guid: 5898378c6f0040f4e907dd1bc25b18bd, type: 3}
+  - key: Bg/campaign_bg
+    texture: {fileID: 2800000, guid: 8b4c02b736186874b97a2efc6d1e6d45, type: 3}
+    sprite: {fileID: 21300000, guid: 8b4c02b736186874b97a2efc6d1e6d45, type: 3}
+  - key: Bg/formation_bg
+    texture: {fileID: 2800000, guid: 1bea1afdb7452244b8110fe50c35246f, type: 3}
+    sprite: {fileID: 21300000, guid: 1bea1afdb7452244b8110fe50c35246f, type: 3}
+  - key: Bg/guild_bg
+    texture: {fileID: 2800000, guid: 21ad32273f8405e4fa651755092ac646, type: 3}
+    sprite: {fileID: 21300000, guid: 21ad32273f8405e4fa651755092ac646, type: 3}
+  - key: Bg/hero_bg
+    texture: {fileID: 2800000, guid: 03e0414efeb45d746991c967d1b8dddd, type: 3}
+    sprite: {fileID: 21300000, guid: 03e0414efeb45d746991c967d1b8dddd, type: 3}
+  - key: Bg/home_bg
+    texture: {fileID: 2800000, guid: 71351779371bdf04cbd19bb734631461, type: 3}
+    sprite: {fileID: 21300000, guid: 71351779371bdf04cbd19bb734631461, type: 3}
+  - key: Bg/inventory_bg
+    texture: {fileID: 2800000, guid: 0e53fbefe8544ee479cf7b6e5672cbb3, type: 3}
+    sprite: {fileID: 21300000, guid: 0e53fbefe8544ee479cf7b6e5672cbb3, type: 3}
+  - key: Bg/loading_bg
+    texture: {fileID: 2800000, guid: 52c0d5dc605055848a737f0f5e390cff, type: 3}
+    sprite: {fileID: 21300000, guid: 52c0d5dc605055848a737f0f5e390cff, type: 3}
+  - key: Bg/loading_hancock
+    texture: {fileID: 2800000, guid: 4a3e5c97658632d4da95efa7f2b2efd5, type: 3}
+    sprite: {fileID: 21300000, guid: 4a3e5c97658632d4da95efa7f2b2efd5, type: 3}
+  - key: Bg/loading_nika
+    texture: {fileID: 2800000, guid: afff79838a72222489f6d5b95ed95baf, type: 3}
+    sprite: {fileID: 21300000, guid: afff79838a72222489f6d5b95ed95baf, type: 3}
+  - key: Bg/loading_whitebeard
+    texture: {fileID: 2800000, guid: 6e276f91fcc3b8240accd8abf1e22b07, type: 3}
+    sprite: {fileID: 21300000, guid: 6e276f91fcc3b8240accd8abf1e22b07, type: 3}
+  - key: Bg/login_beach
+    texture: {fileID: 2800000, guid: 6a9cc46fe82669549a4cb99a144f007e, type: 3}
+    sprite: {fileID: 21300000, guid: 6a9cc46fe82669549a4cb99a144f007e, type: 3}
+  - key: Bg/login_bg
+    texture: {fileID: 2800000, guid: e8005274dcb43b946b6ea54a36b406f4, type: 3}
+    sprite: {fileID: 21300000, guid: e8005274dcb43b946b6ea54a36b406f4, type: 3}
+  - key: Bg/profile_bg
+    texture: {fileID: 2800000, guid: 71351779371bdf04cbd19bb734631461, type: 3}
+    sprite: {fileID: 21300000, guid: 71351779371bdf04cbd19bb734631461, type: 3}
+  - key: Bg/shop_bg
+    texture: {fileID: 2800000, guid: 0993a66e1f443d74c9acd221c1aef42b, type: 3}
+    sprite: {fileID: 21300000, guid: 0993a66e1f443d74c9acd221c1aef42b, type: 3}
+  - key: Bg/summon_bg
+    texture: {fileID: 2800000, guid: ee65bece2b3c9f041b989c13ba9c5720, type: 3}
+    sprite: {fileID: 21300000, guid: ee65bece2b3c9f041b989c13ba9c5720, type: 3}
+  - key: Bg/victory_bg
+    texture: {fileID: 2800000, guid: 3c4406cc9a8b7ac4abcfb88337799f65, type: 3}
+    sprite: {fileID: 21300000, guid: 3c4406cc9a8b7ac4abcfb88337799f65, type: 3}
+  - key: Heroes/portrait_1001
+    texture: {fileID: 2800000, guid: c6bec783578cd4f429457c62074d4e3b, type: 3}
+    sprite: {fileID: 21300000, guid: c6bec783578cd4f429457c62074d4e3b, type: 3}
+  - key: Heroes/portrait_1002
+    texture: {fileID: 2800000, guid: 7c42994528f1c2043a5b813f4d0a3b77, type: 3}
+    sprite: {fileID: 21300000, guid: 7c42994528f1c2043a5b813f4d0a3b77, type: 3}
+  - key: Heroes/portrait_1003
+    texture: {fileID: 2800000, guid: d19f45d6083ecea4490d1281fd2faaa5, type: 3}
+    sprite: {fileID: 21300000, guid: d19f45d6083ecea4490d1281fd2faaa5, type: 3}
+  - key: Heroes/portrait_1004
+    texture: {fileID: 2800000, guid: a5b87399deddb9f49adefdfed3773eb4, type: 3}
+    sprite: {fileID: 21300000, guid: a5b87399deddb9f49adefdfed3773eb4, type: 3}
+  - key: Heroes/portrait_1011
+    texture: {fileID: 2800000, guid: 445c9a372d3451f47a093a681d9a33c4, type: 3}
+    sprite: {fileID: 21300000, guid: 445c9a372d3451f47a093a681d9a33c4, type: 3}
+  - key: Heroes/portrait_1020
+    texture: {fileID: 2800000, guid: 94293dd334557624980c2a6649eaddb6, type: 3}
+    sprite: {fileID: 21300000, guid: 94293dd334557624980c2a6649eaddb6, type: 3}
+  - key: Heroes/splash_1001
+    texture: {fileID: 2800000, guid: 1ad8da731fff7e14fbb2168e11ab83d2, type: 3}
+    sprite: {fileID: 21300000, guid: 1ad8da731fff7e14fbb2168e11ab83d2, type: 3}
+  - key: Heroes/splash_1002
+    texture: {fileID: 2800000, guid: 383d08bdabf38164988155647f419b11, type: 3}
+    sprite: {fileID: 21300000, guid: 383d08bdabf38164988155647f419b11, type: 3}
+  - key: Heroes/splash_1003
+    texture: {fileID: 2800000, guid: 97acb3ef921710d46978a0537906090c, type: 3}
+    sprite: {fileID: 21300000, guid: 97acb3ef921710d46978a0537906090c, type: 3}
+  - key: Heroes/splash_1004
+    texture: {fileID: 2800000, guid: 2c9f281da0e842740bfb7eb02b43f2f3, type: 3}
+    sprite: {fileID: 21300000, guid: 2c9f281da0e842740bfb7eb02b43f2f3, type: 3}
+  - key: Heroes/splash_1011
+    texture: {fileID: 2800000, guid: d01a40db912d4a2408a52ef573585d54, type: 3}
+    sprite: {fileID: 21300000, guid: d01a40db912d4a2408a52ef573585d54, type: 3}
+  - key: Heroes/splash_1020
+    texture: {fileID: 2800000, guid: daab8176db2b3634dbc91dc0760f2fa9, type: 3}
+    sprite: {fileID: 21300000, guid: daab8176db2b3634dbc91dc0760f2fa9, type: 3}
+  - key: Home/adventure
+    texture: {fileID: 2800000, guid: 9c713af33ae5f3d4e80764e9768b4b62, type: 3}
+    sprite: {fileID: 21300000, guid: 9c713af33ae5f3d4e80764e9768b4b62, type: 3}
+  - key: Home/arena
+    texture: {fileID: 2800000, guid: 35a697c0cb0bad2489c47275a7ce0097, type: 3}
+    sprite: {fileID: 21300000, guid: 35a697c0cb0bad2489c47275a7ce0097, type: 3}
+  - key: Home/cabin
+    texture: {fileID: 2800000, guid: 5897322244458144c98413e74318a93c, type: 3}
+    sprite: {fileID: 21300000, guid: 5897322244458144c98413e74318a93c, type: 3}
+  - key: Home/formation
+    texture: {fileID: 2800000, guid: 2471c76855d653b49824ae67dcb11507, type: 3}
+    sprite: {fileID: 21300000, guid: 2471c76855d653b49824ae67dcb11507, type: 3}
+  - key: Home/guild
+    texture: {fileID: 2800000, guid: 6452cd28bfa0c1d4abaaeb310a966e90, type: 3}
+    sprite: {fileID: 21300000, guid: 6452cd28bfa0c1d4abaaeb310a966e90, type: 3}
+  - key: Home/hero
+    texture: {fileID: 2800000, guid: 9c203ee3431c056428a053bc1825ec2b, type: 3}
+    sprite: {fileID: 21300000, guid: 9c203ee3431c056428a053bc1825ec2b, type: 3}
+  - key: Home/inventory
+    texture: {fileID: 2800000, guid: be527ddb13d4fab41971a13ae462dbe4, type: 3}
+    sprite: {fileID: 21300000, guid: be527ddb13d4fab41971a13ae462dbe4, type: 3}
+  - key: Home/quest_go
+    texture: {fileID: 2800000, guid: 1220db4495a073d4cba569f4a40651e7, type: 3}
+    sprite: {fileID: 21300000, guid: 1220db4495a073d4cba569f4a40651e7, type: 3}
+  - key: Home/set_sail
+    texture: {fileID: 2800000, guid: 3f406f7d01df9a54bbeb3952ec05c434, type: 3}
+    sprite: {fileID: 21300000, guid: 3f406f7d01df9a54bbeb3952ec05c434, type: 3}
+  - key: Home/summon
+    texture: {fileID: 2800000, guid: 3f89b80731627ba47ac6ff074769544e, type: 3}
+    sprite: {fileID: 21300000, guid: 3f89b80731627ba47ac6ff074769544e, type: 3}
+  - key: ServerPicker/avatar
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 5ecd3173d89103b49946a583f6faeed0, type: 2}
+  - key: ServerPicker/avatar_frame
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 527a24220bda1e348b793811d7c2d808, type: 2}
+  - key: ServerPicker/full
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: aba23429381f9fb4a81f6053f57275a4, type: 2}
+  - key: ServerPicker/hot
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 4f7fc085f80d8ad4fbf8d388758882a1, type: 2}
+  - key: ServerPicker/maintenance
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 23e92128028477a45bd97956510f78c9, type: 2}
+  - key: ServerPicker/online
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 00a03269e7636404b8f01623fadf0328, type: 2}
+  - key: ServerPicker/panel
+    texture: {fileID: 2800000, guid: e3dddd47d7e10dd47a3d12db7a059e6a, type: 3}
+    sprite: {fileID: 21300000, guid: e3dddd47d7e10dd47a3d12db7a059e6a, type: 3}
+  - key: ServerPicker/recommended
+    texture: {fileID: 2800000, guid: eb0c811fc5399f54e9a445eb85299d9b, type: 3}
+    sprite: {fileID: 21300000, guid: eb0c811fc5399f54e9a445eb85299d9b, type: 3}
+  - key: ServerPicker/server_card
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 2a47639af096ff540a94800089d28b3b, type: 2}
+  - key: ServerPicker/tab
+    texture: {fileID: 2800000, guid: 4e9c046974001db4084e4ce530bcf93c, type: 3}
+    sprite: {fileID: 21300000, guid: 4e9c046974001db4084e4ce530bcf93c, type: 3}
+  - key: Sprites/badge_sr
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: e79a6584e27073540b38043ac6480a45, type: 2}
+  - key: Sprites/badge_ssr
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 00095c1081f1c3b4bb1882ddaf3854e7, type: 2}
+  - key: Sprites/badge_ssr_plus
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 03612f932889f754dbe906db0a4bd787, type: 2}
+  - key: Sprites/bag_left_panel
+    texture: {fileID: 2800000, guid: e787ac75e58ea6146b60d96be58b2405, type: 3}
+    sprite: {fileID: 21300000, guid: e787ac75e58ea6146b60d96be58b2405, type: 3}
+  - key: Sprites/bag_num_bg
+    texture: {fileID: 2800000, guid: c1e1599d4853ab1438315fb93209f305, type: 3}
+    sprite: {fileID: 21300000, guid: c1e1599d4853ab1438315fb93209f305, type: 3}
+  - key: Sprites/btn_blue
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 1c15668e2a5a56d4e82219f3ae935f2e, type: 2}
+  - key: Sprites/btn_broom
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 264db3085644c9844aeb3cc8bc1f5732, type: 2}
+  - key: Sprites/btn_gold
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: bf60f0f15f3ccfa4bbaa9be2af95518e, type: 2}
+  - key: Sprites/btn_megaphone
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 78746684c8b1c614aa1493858f87fbc9, type: 2}
+  - key: Sprites/card_blue
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 22a7ff6ce85d1d74e97787524ae94fe4, type: 2}
+  - key: Sprites/card_gold
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: a1aa5fed74f340148b5e1f40ea9bd0bc, type: 2}
+  - key: Sprites/card_purple
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 84513dfe60f040a429f4aadfb0ffe342, type: 2}
+  - key: Sprites/card_wanted_red
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 20ee8556dbf1426409506281d62e2525, type: 2}
+  - key: Sprites/dot_green
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 8330eac8e0fb88b4c98eacbe70c0d365, type: 2}
+  - key: Sprites/elem_flame
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 5b9193943bc05164988e097d4d91d2b7, type: 2}
+  - key: Sprites/elem_iron
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: b77f5c3e61dfe7f489ba093137eb037d, type: 2}
+  - key: Sprites/elem_water
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: d6c4a33985bc31b499fe5ac055b35113, type: 2}
+  - key: Sprites/game_logo
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 9610e06a5a6e7b246abc7de488392a7e, type: 2}
+  - key: Sprites/icon_arena
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: dbd80523f99c43a429b00d0036e5542c, type: 2}
+  - key: Sprites/island_egghead
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 15c15530053356544ae80a746a1d50be, type: 2}
+  - key: Sprites/island_impel
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 07f26a087dd8a7a4f8553db46b8fb531, type: 2}
+  - key: Sprites/island_plate
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: c5dcc0f41ca9a8043a7bf8a33cc14a83, type: 2}
+  - key: Sprites/island_skypiea
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 285216318c60cf04f8305b77a970e61a, type: 2}
+  - key: Sprites/island_wano
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: fae4dff08d2299542af92e3e6bbd6ea8, type: 2}
+  - key: Sprites/island_water7
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: ec9141aa8bf681e488e5f621bd011c36, type: 2}
+  - key: Sprites/loading_ship
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 146a59c1e583c9545a6b36f191064b16, type: 2}
+  - key: Sprites/loading_track
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 8e1311ce4eef7f14b8bef3a8ac641abc, type: 2}
+  - key: Sprites/login_tap_to_play
+    texture: {fileID: 2800000, guid: 1df47a7d129276b4b96733697073266b, type: 3}
+    sprite: {fileID: 21300000, guid: 1df47a7d129276b4b96733697073266b, type: 3}
+  - key: Sprites/server_bar
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 5780764bd3af82649a2bff9e033827af, type: 2}
+  - key: Sprites/tap_flare
+    texture: {fileID: 2800000, guid: b5fa8b0a4cc6b554897782c045989397, type: 3}
+    sprite: {fileID: 0}
+  - key: Sprites/tap_spark
+    texture: {fileID: 2800000, guid: f9e6a2d79c1d0f744b183794cb138787, type: 3}
+    sprite: {fileID: 0}

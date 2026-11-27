@@ -130,7 +130,7 @@ namespace Game.Client.UI
                 else App.Toast($"{name}: {sub}");
             }, new Color(0, 0, 0, 0), 14).At(0f, 0.20f, 1f, 1f);
             artBtn.transition = Selectable.Transition.None;
-            UIAssets.PlaceTexture(artBtn.transform, "Art", UIAssets.LoadTexture(spritePath), new Vector2(0.05f, 0f), new Vector2(0.95f, 1f));
+            UIAssets.PlaceSprite(artBtn.transform, "Art", UIAssets.LoadSprite(spritePath), new Vector2(0.05f, 0f), new Vector2(0.95f, 1f));
 
             var plate = UIAssets.SpritePanel(box, "Plate", "Sprites/island_plate", new Vector2(0.08f, 0.08f), new Vector2(0.92f, 0.26f), new Vector4(16, 8, 16, 8)).rectTransform;
             UIFactory.Label(plate, $"<b>{name}</b>", 18, TextAnchor.MiddleCenter, Color.white);

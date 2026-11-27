@@ -97,8 +97,8 @@ namespace Game.Client.UI
                         new Vector2(x0, 0.02f), new Vector2(x0 + 0.32f, 0.98f), new Vector4(10, 10, 10, 10),
                         isSel ? new Color(1f, 0.95f, 0.72f) : Color.white).rectTransform;
                     UIAssets.PlaceTexture(card, "Port", UIAssets.HeroPortrait(h.HeroId), new Vector2(0.08f, 0.22f), new Vector2(0.92f, 0.86f));
-                    UIAssets.PlaceTexture(card, "Elem", UIAssets.ElementTex(cfg?.Element), new Vector2(0.06f, 0.78f), new Vector2(0.28f, 0.96f));
-                    UIAssets.PlaceTexture(card, "Rarity", UIAssets.LoadTexture(UIAssets.RarityBadgePath(cfg?.Rarity ?? 4)), new Vector2(0.55f, 0.76f), new Vector2(0.96f, 0.96f));
+                    UIAssets.PlaceSprite(card, "Elem", UIAssets.ElementSprite(cfg?.Element), new Vector2(0.06f, 0.78f), new Vector2(0.28f, 0.96f));
+                    UIAssets.PlaceSprite(card, "Rarity", UIAssets.LoadSprite(UIAssets.RarityBadgePath(cfg?.Rarity ?? 4)), new Vector2(0.55f, 0.76f), new Vector2(0.96f, 0.96f));
 
                     long uid = h.Uid;
                     var selectBtn = UIFactory.Button(card, "", () => { _selectedUid = uid; Refresh(); }, new Color(0, 0, 0, 0), 14).At(0f, 0.22f, 1f, 1f);

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using TMPro;
 using UnityEditor;
@@ -68,9 +69,9 @@ public class SpecBuilder : EditorWindow
                 img.raycastTarget = n.type == "button";
                 if (!string.IsNullOrEmpty(n.asset))
                 {
-                    string assetPath = n.asset.StartsWith("Assets/") ? n.asset : "Assets/_Game/Art/" + n.asset;
+                    string assetPath = n.asset.StartsWith("Assets/") ? n.asset : "Assets/AssetResources/" + n.asset;
                     var sp = AssetDatabase.LoadAssetAtPath<Sprite>(assetPath)
-                             ?? AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Game/Resources/UI/" + n.asset);
+                             ?? AssetDatabase.LoadAllAssetsAtPath(assetPath).OfType<Sprite>().FirstOrDefault();
                     if (sp == null) Debug.LogError($"{n.id}: thiếu asset {assetPath}");
                     else
                     {

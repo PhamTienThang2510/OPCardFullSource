@@ -21,10 +21,39 @@ namespace Game.Client.UI
         private static readonly Dictionary<string, Sprite> Sprites = new Dictionary<string, Sprite>();
         private static readonly int[] AvailableHeroKeys = { 1001, 1002, 1003, 1004, 1011, 1020 };
 
+        private static UIAssetMap _map;
+        private static bool _mapLoaded;
+
+        private static UIAssetMap Map
+        {
+            get
+            {
+                if (!_mapLoaded)
+                {
+                    _map = Resources.Load<UIAssetMap>("UI/UIAssetMap");
+                    _mapLoaded = true;
+                    if (_map == null) Debug.LogError("Missing Resources/UI/UIAssetMap (run tools/gen-ui-asset-map.py)");
+                }
+                return _map;
+            }
+        }
+
+        private static bool IsWholeTexture(Sprite sp) =>
+            sp.packed == false && sp.textureRect.width >= sp.texture.width && sp.textureRect.height >= sp.texture.height;
+
+        /// <summary>
+        /// Loads a full image (backgrounds, portraits, effect textures). Atlas cut-outs return null:
+        /// use LoadSprite / PlaceSprite for those.
+        /// </summary>
         public static Texture2D LoadTexture(string path)
         {
             if (Textures.TryGetValue(path, out var tex)) return tex;
-            tex = Resources.Load<Texture2D>("UI/" + path);
+            tex = null;
+            if (Map != null && Map.TryGet(path, out var e))
+            {
+                if (e.texture != null) tex = e.texture;
+                else if (e.sprite != null && IsWholeTexture(e.sprite)) tex = e.sprite.texture;
+            }
             Textures[path] = tex;
             return tex;
         }
@@ -38,11 +67,35 @@ namespace Game.Client.UI
         {
             string key = $"{path}|{border}";
             if (Sprites.TryGetValue(key, out var sp)) return sp;
-            var tex = LoadTexture(path);
-            if (tex == null) { Sprites[key] = null; return null; }
-            sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, border);
+            sp = null;
+            if (Map != null && Map.TryGet(path, out var e))
+            {
+                if (e.sprite != null)
+                {
+                    sp = e.sprite;
+                    if (border != Vector4.zero && sp.border == Vector4.zero)
+                        sp = Sprite.Create(sp.texture, sp.textureRect, new Vector2(0.5f, 0.5f), sp.pixelsPerUnit, 0, SpriteMeshType.FullRect, border);
+                }
+                else if (e.texture != null)
+                {
+                    var tex = e.texture;
+                    sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, border);
+                }
+            }
             Sprites[key] = sp;
             return sp;
+        }
+
+        /// <summary>Places a (possibly atlas-packed) sprite as a non-interactive Image.</summary>
+        public static Image PlaceSprite(Transform parent, string name, Sprite sprite, Vector2 aMin, Vector2 aMax, bool preserveAspect = true)
+        {
+            var rt = UIFactory.Rect(parent, name, aMin, aMax);
+            var img = rt.gameObject.AddComponent<Image>();
+            img.sprite = sprite;
+            img.preserveAspect = preserveAspect;
+            img.color = sprite != null ? Color.white : new Color(0.2f, 0.25f, 0.35f, 0.8f);
+            img.raycastTarget = false;
+            return img;
         }
 
         public static Image SpritePanel(Transform parent, string name, string spritePath, Vector2 aMin, Vector2 aMax, Vector4 border, Color? tint = null)
@@ -78,14 +131,14 @@ namespace Game.Client.UI
             return btn;
         }
 
-        public static Texture2D ElementTex(string element)
+        public static Sprite ElementSprite(string element)
         {
             switch (element)
             {
-                case "Flame": return LoadTexture("Sprites/elem_flame");
-                case "Water": return LoadTexture("Sprites/elem_water");
-                case "Iron": return LoadTexture("Sprites/elem_iron");
-                default: return LoadTexture("Sprites/elem_flame");
+                case "Flame": return LoadSprite("Sprites/elem_flame");
+                case "Water": return LoadSprite("Sprites/elem_water");
+                case "Iron": return LoadSprite("Sprites/elem_iron");
+                default: return LoadSprite("Sprites/elem_flame");
             }
         }
 
