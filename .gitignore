@@ -1,0 +1,43 @@
+# ---------- Unity (client/) ----------
+/client/[Ll]ibrary/
+/client/[Tt]emp/
+/client/[Oo]bj/
+/client/[Bb]uild/
+/client/[Bb]uilds/
+/client/[Ll]ogs/
+/client/[Uu]ser[Ss]ettings/
+/client/[Mm]emoryCaptures/
+/client/[Rr]ecordings/
+/client/Assets/Plugins/Editor/JetBrains*
+/client/Assets/AssetStoreTools*
+/client/.vsconfig
+/client/*.csproj
+/client/*.sln
+/client/*.slnx
+/client/*.unityproj
+/client/*.pidb
+/client/*.booproj
+/client/*.svd
+/client/*.pdb
+/client/*.mdb
+/client/*.opendb
+/client/*.VC.db
+/client/*.apk
+/client/*.aab
+/client/*.unitypackage
+/client/crashlytics-build.properties
+/client/sysinfo.txt
+
+# ---------- .NET (server/) ----------
+bin/
+obj/
+*.user
+*.suo
+TestResults/
+
+# ---------- IDE / OS ----------
+.vs/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
