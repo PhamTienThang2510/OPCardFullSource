@@ -1,0 +1,8 @@
+# ProjectVersion.txt
+
+Nguồn [UnityProject/ProjectSettings/ProjectVersion.txt](../../../UnityProject/ProjectSettings/ProjectVersion.txt).
+
+```text
+m_EditorVersion: 6000.3.12f1
+m_EditorVersionWithRevision: 6000.3.12f1 (fca03ac9b0d5)
+```

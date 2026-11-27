@@ -181,7 +181,12 @@ Nguồn: phần ARCHITECTURE đã mô tả nhưng chưa làm, cộng với các 
 - Skill `passive` (kích hoạt đầu trận / khi HP < x%). → `trigger: battle_start | hp_below` + `triggerValue`, event mới `PASSIVE`.
 - Thêm tướng + ải chương 1 (config), sinh lại test vector parity. → tướng 1004 Frost Warden, 1005 Storm Corsair, 1006 Coral Oracle (đều có nội tại, vào pool gacha); ải 1-3 → 1-5; trang bị 3003, 3203; 6 vector (2 vector mới bắt buộc có passive/khống chế/né).
 - Kiểm tra: `dotnet test` 151/151 (Core 97, Server 54). Client: playback hiện "Né!", tên khống chế, "Nội tại: …"; test EditMode mới cho timeline + parity có trang bị.
-- **Còn lại:** hiển thị chỉ số Né + đánh dấu kỹ năng nội tại trong màn Chi tiết tướng (đang để lại vì `Scripts/UI/` đang được làm lại song song).
+- ✅ (2026-11-27) Màn Chi tiết tướng hiện chỉ số Né và gắn nhãn từng chiêu: [Thường] / [Chủ động] (nộ, cooldown) / [Nội tại · điều kiện kích hoạt], kèm hệ số ATK và hiệu ứng áp — giá trị lấy thẳng từ config.
+
+## Khoá đặc tả gameplay — ✅ (2026-11-27)
+- `docs/game-config-export/` là bản đặc tả thông số chuẩn (CLAUDE.md, mục "Thông số gameplay chuẩn").
+- Test `SpecDocsTests` (Core): đối chiếu từng ô của 7 bảng markdown + các mục `progression.md` với `Configs/*.json`, bản copy StreamingAssets, các ví dụ số (Vanguard Knight Lv10 = 4820/424/250/113, lực chiến 4474; sát thương 304 → 380 → 570; chi phí cấp 1→4 = 600 vàng; tỷ lệ gacha 5%/22,5%, pity lượt 50) và bảng màu/cỡ/số hạt FX với `FxManager.cs`.
+- Kiểm tra: `dotnet test` 175/175 (Core 114, Server 61); Unity compile 0 lỗi / 0 cảnh báo; EditMode 27/27.
 
 ## M8 — Vận hành — ✅ Xong, trừ PostgreSQL (2026-11-27)
 - Cấu hình HTTPS/wss, tuỳ chọn PostgreSQL (ARCHITECTURE §3). (Không làm Docker — bỏ theo yêu cầu 2026-11-27.) → HTTPS qua reverse proxy (`Game:TrustForwardedHeaders`) hoặc Kestrel endpoint + `Game:HttpsRedirect`, hướng dẫn trong `docs/DEPLOY.md`. **PostgreSQL chưa làm:** cần tách SQL khỏi `Microsoft.Data.Sqlite` và có Postgres để chạy test; để lại khi thật sự cần nhiều instance server.

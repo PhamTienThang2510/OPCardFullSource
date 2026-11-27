@@ -214,10 +214,10 @@ namespace Game.Client.UI
                 $"ATK: <color=#FFD95A>{s.Atk:N0}</color>\n" +
                 $"DEF: <color=#7FD4FF>{s.Def:N0}</color>\n" +
                 $"SPD: {s.Spd}\n" +
-                $"Crit: {s.CritRate / 100f:0.#}% · CritDMG: {s.CritDmg / 100f:0.#}%";
+                $"Crit: {s.CritRate / 100f:0.#}% · CritDMG: {s.CritDmg / 100f:0.#}%\n" +
+                $"Né: <color=#B8F0FF>{s.Dodge / 100f:0.#}%</color>";
 
-            var skills = cfg == null ? "" : string.Join("\n", cfg.SkillIds.Select(id => App.Config.Skills[id]).Select(k =>
-                $"• <b>{k.Name}</b> ({k.Type}, x{k.DmgCoeff:0.##})"));
+            var skills = cfg == null ? "" : string.Join("\n", cfg.SkillIds.Select(id => App.Config.Skills[id]).Select(SkillLine));
             _skillsText.text = "<b>Kỹ năng Anh hùng</b>\n" + skills;
 
             _costText.text = $"Beli: {App.State.Player.Info?.Gold:N0}    Mảnh: {shards}" + (shardCost > 0 ? $"/{shardCost}" : "");
@@ -237,6 +237,27 @@ namespace Game.Client.UI
                     : $"{GameApp.SlotName(slot)}: <color=#FFD95A>{App.EquipName(worn.EquipId)}</color> ({App.EquipStatsText(worn.EquipId)})";
                 _slotTakeOff[slot].interactable = worn != null;
             }
+        }
+
+        /// <summary>One line per skill: type tag (passives show their trigger), coefficient, rage/cooldown, applied effects — values straight from skills.json / buffs.json.</summary>
+        private string SkillLine(GameProto.Core.Config.SkillConfig k)
+        {
+            string tag;
+            if (k.Type == GameProto.Core.Config.SkillTypes.Passive)
+            {
+                string when = k.Trigger == GameProto.Core.Config.SkillTriggers.HpBelow ? $"HP < {k.TriggerValue / 100f:0.#}%"
+                    : k.Trigger == GameProto.Core.Config.SkillTriggers.BattleStart ? "đầu trận" : k.Trigger;
+                tag = $"<color=#C59BFF>[Nội tại · {when}]</color>";
+            }
+            else if (k.Type == GameProto.Core.Config.SkillTypes.Active) tag = "<color=#FFB347>[Chủ động]</color>";
+            else tag = "<color=#AAAAAA>[Thường]</color>";
+
+            var parts = new List<string>();
+            if (k.DmgCoeff > 0) parts.Add($"x{k.DmgCoeff:0.##} ATK");
+            if (k.Type == GameProto.Core.Config.SkillTypes.Active) parts.Add($"{k.RageCost} nộ · CD {k.Cooldown}");
+            var buffs = k.BuffIds.Where(App.Config.Buffs.ContainsKey).Select(b => App.Config.Buffs[b].Name).ToList();
+            if (buffs.Count > 0) parts.Add(string.Join(", ", buffs));
+            return $"• <b>{k.Name}</b> {tag} " + string.Join(" · ", parts);
         }
 
         private void LevelUp(int times)
