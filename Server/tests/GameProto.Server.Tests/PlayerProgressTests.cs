@@ -59,7 +59,7 @@ public class PlayerProgressTests(GameServerFactory f) : IClassFixture<GameServer
         var device = "overcap-" + Guid.NewGuid();
         var (c, r) = await f.LoginAsync(device);
         c.Dispose();
-        f.Sql("UPDATE players SET stamina = 75 WHERE id = $p", ("$p", r.GetProperty("player").L("id")));
+        f.Sql("UPDATE players SET stamina = 75 WHERE id = @p", ("@p", r.GetProperty("player").L("id")));
         f.Time.Advance(TimeSpan.FromHours(2));
         var p = await Relogin(device);
         Assert.Equal(75, p.L("stamina"));

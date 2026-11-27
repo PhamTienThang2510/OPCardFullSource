@@ -51,7 +51,7 @@ public class EquipAndBreakTests(GameServerFactory f) : IClassFixture<GameServerF
         long pid = Pid(login);
         long knight = Hero(login, 1001).L("uid"), striker = Hero(login, 1002).L("uid");
         long cutlass = login.A("equips")[0].L("uid");
-        f.Sql("INSERT INTO player_equips (player_id, equip_id, level) VALUES ($p, 3002, 1)", ("$p", pid));
+        f.Sql("INSERT INTO player_equips (player_id, equip_id, level) VALUES (@p, 3002, 1)", ("@p", pid));
         long saber = (await c.CallOkAsync(MsgIds.EquipList)).A("equips").Single(e => e.I("equipId") == 3002).L("uid");
 
         await c.CallOkAsync(MsgIds.EquipPutOn, new { equipUid = cutlass, heroUid = striker });
@@ -126,11 +126,11 @@ public class EquipAndBreakTests(GameServerFactory f) : IClassFixture<GameServerF
 
         Assert.Equal(ErrorCodes.BreakLevelRequired, await c.CallErrAsync(MsgIds.HeroBreak, new { heroUid = uid }));
 
-        f.Sql("UPDATE player_heroes SET level = 20 WHERE uid = $u", ("$u", uid));
+        f.Sql("UPDATE player_heroes SET level = 20 WHERE uid = @u", ("@u", uid));
         Assert.Equal(ErrorCodes.MaxLevelReached, await c.CallErrAsync(MsgIds.HeroLevelUp, new { heroUid = uid, times = 1 })); // capped at 20
         Assert.Equal(ErrorCodes.InsufficientCurrency, await c.CallErrAsync(MsgIds.HeroBreak, new { heroUid = uid }));   // no shards
 
-        f.Sql("INSERT INTO player_items (player_id, item_id, count) VALUES ($p, 2001, 12)", ("$p", pid));
+        f.Sql("INSERT INTO player_items (player_id, item_id, count) VALUES (@p, 2001, 12)", ("@p", pid));
         var r = await c.CallOkAsync(MsgIds.HeroBreak, new { heroUid = uid });
         Assert.Equal(1, r.GetProperty("hero").I("breakLv"));
         Assert.Equal(10000 - 5000, r.L("gold"));
@@ -140,7 +140,7 @@ public class EquipAndBreakTests(GameServerFactory f) : IClassFixture<GameServerF
         var lv = await c.CallOkAsync(MsgIds.HeroLevelUp, new { heroUid = uid, times = 1 }); // cap is now 40
         Assert.Equal(21, lv.GetProperty("hero").I("level"));
 
-        f.Sql("UPDATE player_heroes SET break_lv = 3, level = 100 WHERE uid = $u", ("$u", uid));
+        f.Sql("UPDATE player_heroes SET break_lv = 3, level = 100 WHERE uid = @u", ("@u", uid));
         Assert.Equal(ErrorCodes.MaxLevelReached, await c.CallErrAsync(MsgIds.HeroBreak, new { heroUid = uid }));
         Assert.Equal(ErrorCodes.HeroNotFound, await c.CallErrAsync(MsgIds.HeroBreak, new { heroUid = 99_999_999 }));
     }
