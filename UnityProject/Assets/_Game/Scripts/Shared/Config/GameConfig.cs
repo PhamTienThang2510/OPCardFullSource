@@ -142,6 +142,7 @@ namespace GameProto.Core.Config
                     if (en.Level < 1) e.Add($"stages {st.Id}: level must be >= 1");
                 }
                 if (st.Enemies.Select(x => x.Slot).Distinct().Count() != st.Enemies.Count) e.Add($"stages {st.Id}: duplicate slot");
+                if (st.PlayerExp < 0) e.Add($"stages {st.Id}: playerExp must be >= 0");
             }
 
             var p = Progression;
@@ -152,6 +153,11 @@ namespace GameProto.Core.Config
             if (p.StarUpShards == null || p.StarUpShards.Count != p.MaxStar - 1)
                 e.Add("progression: starUpShards must have maxStar - 1 entries");
             if (p.BreakMultipliers == null || p.BreakMultipliers.Count == 0) e.Add("progression: breakMultipliers empty");
+            if (p.PlayerMaxLevel < 1) e.Add("progression: playerMaxLevel must be >= 1");
+            if (p.PlayerExpToNext == null || p.PlayerExpToNext.Count != p.PlayerMaxLevel - 1 || p.PlayerExpToNext.Any(x => x <= 0))
+                e.Add("progression: playerExpToNext must have playerMaxLevel - 1 positive entries");
+            if (p.StaminaMax < 1) e.Add("progression: staminaMax must be >= 1");
+            if (p.StaminaRegenSeconds < 1) e.Add("progression: staminaRegenSeconds must be >= 1");
             if (p.Battle == null) e.Add("progression: battle rules missing");
             else
             {

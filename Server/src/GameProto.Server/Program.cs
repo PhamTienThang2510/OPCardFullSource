@@ -22,6 +22,7 @@ builder.Services.AddSingleton(_ =>
 });
 
 builder.Services.AddSingleton<IGameRandom, CryptoGameRandom>();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<GameService>();
 builder.Services.AddSingleton<WebSocketGateway>();
 

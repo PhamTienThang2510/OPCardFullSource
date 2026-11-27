@@ -11,11 +11,8 @@ public sealed class PlayerRow
     public string Name = "";
     public int Level;
     public long Exp, Gold, Gem, Stamina;
-
-    public PlayerInfo ToInfo() => new()
-    {
-        Id = Id, Name = Name, Level = Level, Exp = Exp, Gold = Gold, Gem = Gem, Stamina = Stamina,
-    };
+    /// <summary>Unix seconds the stamina regen clock counts from.</summary>
+    public long StaminaUpdatedAt;
 }
 
 public sealed class HeroRow
@@ -51,12 +48,12 @@ public sealed class PlayerRepository
 
     // ---- players ----
 
-    private const string PlayerCols = "id, device_id, name, level, exp, gold, gem, stamina";
+    private const string PlayerCols = "id, device_id, name, level, exp, gold, gem, stamina, stamina_updated_at";
 
     private static PlayerRow ReadPlayer(SqliteDataReader r) => new()
     {
         Id = r.GetInt64(0), DeviceId = r.GetString(1), Name = r.GetString(2), Level = r.GetInt32(3),
-        Exp = r.GetInt64(4), Gold = r.GetInt64(5), Gem = r.GetInt64(6), Stamina = r.GetInt64(7),
+        Exp = r.GetInt64(4), Gold = r.GetInt64(5), Gem = r.GetInt64(6), Stamina = r.GetInt64(7), StaminaUpdatedAt = r.GetInt64(8),
     };
 
     private PlayerRow? QueryPlayer(string where, params (string, object?)[] args)
@@ -70,13 +67,13 @@ public sealed class PlayerRepository
     public PlayerRow? FindPlayerByDevice(string deviceId) => QueryPlayer("device_id = $d", ("$d", deviceId));
     public PlayerRow? FindPlayerByToken(string token) => QueryPlayer("session_token = $t", ("$t", token));
 
-    public long InsertPlayer(string deviceId, string name, long gold, long gem, long stamina)
+    public long InsertPlayer(string deviceId, string name, long gold, long gem, long stamina, long staminaUpdatedAt)
     {
         using var cmd = Cmd("""
-            INSERT INTO players (device_id, name, level, exp, gold, gem, stamina, updated_at)
-            VALUES ($d, $n, 1, 0, $g, $gem, $s, $u);
+            INSERT INTO players (device_id, name, level, exp, gold, gem, stamina, stamina_updated_at, updated_at)
+            VALUES ($d, $n, 1, 0, $g, $gem, $s, $su, $u);
             SELECT last_insert_rowid();
-            """, ("$d", deviceId), ("$n", name), ("$g", gold), ("$gem", gem), ("$s", stamina), ("$u", Now()));
+            """, ("$d", deviceId), ("$n", name), ("$g", gold), ("$gem", gem), ("$s", stamina), ("$su", staminaUpdatedAt), ("$u", Now()));
         return (long)cmd.ExecuteScalar()!;
     }
 
@@ -87,10 +84,14 @@ public sealed class PlayerRepository
         cmd.ExecuteNonQuery();
     }
 
-    public void SaveCurrencies(PlayerRow p)
+    /// <summary>Saves level, EXP, currencies and the stamina clock.</summary>
+    public void SavePlayer(PlayerRow p)
     {
-        using var cmd = Cmd("UPDATE players SET gold = $g, gem = $gem, stamina = $s, updated_at = $u WHERE id = $id",
-            ("$g", p.Gold), ("$gem", p.Gem), ("$s", p.Stamina), ("$u", Now()), ("$id", p.Id));
+        using var cmd = Cmd("""
+            UPDATE players SET level = $l, exp = $e, gold = $g, gem = $gem, stamina = $s, stamina_updated_at = $su, updated_at = $u
+            WHERE id = $id
+            """, ("$l", p.Level), ("$e", p.Exp), ("$g", p.Gold), ("$gem", p.Gem), ("$s", p.Stamina), ("$su", p.StaminaUpdatedAt),
+            ("$u", Now()), ("$id", p.Id));
         cmd.ExecuteNonQuery();
     }
 

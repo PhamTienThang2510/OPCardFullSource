@@ -49,7 +49,9 @@ Tài liệu này quy định các message trao đổi giữa Client (Unity C#) v
 ### 2.1 Kiểu dữ liệu dùng chung
 
 ```text
-PlayerInfo    = { id, name, level, exp, gold, gem, stamina }
+PlayerInfo    = { id, name, level, exp, expToNext, gold, gem, stamina, staminaMax, nextStaminaAt, serverTime }
+                // expToNext: EXP cần để lên cấp kế (0 khi max cấp); nextStaminaAt: unix giây khi +1 Thể lực (0 khi đầy);
+                // serverTime: unix giây lúc server trả lời (client dùng để bù lệch đồng hồ khi đếm ngược)
 HeroStats     = { hp, atk, def, spd, critRate, critDmg }          // critRate/critDmg: bp
 HeroInfo      = { uid, heroId, level, star, breakLv, exp, stats: HeroStats, power }
 ItemStack     = { itemId, count }
@@ -67,7 +69,7 @@ StageProgress = { stageId, stars }
 | 1103 | `{ heroUid }` | `{ hero: HeroInfo, items: ItemStack[] }` (số mảnh còn lại của tướng đó) | `1001`, `2001`, `2002`, `2003` |
 | 1201 | `{ slots: FormationSlot[] }` | `{ formation: FormationSlot[] }` | `1001`, `1002`, `2002` |
 | 1301 | `{ bannerId, count }` (`count` ∈ {1, 10}) | `{ rewards: GachaReward[], newHeroes: HeroInfo[], items: ItemStack[], gem, pity }` | `1001`, `1002`, `2001` |
-| 1401 | `{ stageId }` (dùng đội hình đã lưu) | `{ report: BattleReport, player: PlayerInfo, items: ItemStack[], stages: StageProgress[] }` | `1001`, `1002`, `2001`, `3001` |
+| 1401 | `{ stageId }` (dùng đội hình đã lưu) | `{ report: BattleReport, player: PlayerInfo, items: ItemStack[], stages: StageProgress[], expGained }` | `1001`, `1002`, `2001`, `3001` |
 
 `GachaReward = { heroId, rarity, isNew, heroUid, shardItemId, shardCount }` — tướng mới: `isNew = true`, `heroUid` là uid mới, `shardCount = 0`; tướng trùng: `isNew = false`, `heroUid = 0`, nhận `shardCount` mảnh `shardItemId`. `items` trong Resp 1301/1401 là các stack mảnh tướng có thay đổi (số lượng sau cập nhật).
 
@@ -78,7 +80,9 @@ StageProgress = { stageId, stars }
 - **HERO_STAR_UP:** từ sao `S` lên `S+1` tốn `starUpShards[S-1]` mảnh `1000 + heroId`. Đã ở `maxStar` → `2003`.
 - **FORMATION_SET:** 1–5 slot, `slot` ∈ 1..5 không trùng, `heroUid` không trùng và thuộc người chơi (không thuộc → `2002`). Ghi đè toàn bộ đội hình cũ.
 - **GACHA_PULL:** giá `costGem1` (x1) / `costGem10` (x10). Mỗi lượt: nếu `pity + 1 ≥ pityPulls` thì chắc chắn ra độ hiếm cao nhất; ngược lại quay độ hiếm theo `rarityRates` (bp), rồi chọn đều một tướng trong `heroIds` có độ hiếm đó. Ra độ hiếm cao nhất → `pity = 0`, ngược lại `pity + 1`. RNG: crypto RNG phía server.
-- **BATTLE_START:** stage đầu tiên (id nhỏ nhất) luôn mở; stage khác mở khi stage liền trước (theo thứ tự id) đã clear. Đội hình rỗng → `1002`. Tốn `battle.staminaCost` Stamina mỗi trận (cả khi thua). Thắng: nhận `dropRewards`; lần clear đầu tiên nhận thêm `firstRewards`. `stars` của stage lưu giá trị lớn nhất từng đạt.
+- **BATTLE_START:** stage đầu tiên (id nhỏ nhất) luôn mở; stage khác mở khi stage liền trước (theo thứ tự id) đã clear. Đội hình rỗng → `1002`. Tốn `battle.staminaCost` Stamina mỗi trận (cả khi thua). Thắng: nhận `dropRewards`; lần clear đầu tiên nhận thêm `firstRewards`. `stars` của stage lưu giá trị lớn nhất từng đạt. Thắng cộng `stage.playerExp` EXP người chơi (`expGained`, 0 khi thua).
+- **EXP người chơi:** cấp `L` cần `playerExpToNext[L-1]` EXP để lên `L+1`; EXP dư chuyển sang cấp sau; tối đa `playerMaxLevel` (khi đạt max, EXP giữ ở 0).
+- **Hồi Thể lực:** khi `stamina < staminaMax`, cứ mỗi `staminaRegenSeconds` giây hồi 1, không vượt `staminaMax` (tính khi server đọc người chơi, không cần tiến trình nền). Thể lực từ phần thưởng có thể vượt `staminaMax`; khi đó ngừng hồi. Bắt đầu đếm từ lúc Thể lực rơi xuống dưới `staminaMax`.
 
 ### 2.4 Bảng ID vật phẩm
 
@@ -164,12 +168,13 @@ StageProgress = { stageId, stars }
 - `heroes.json`: `{ id, name, role, element, rarity, baseStats: {hp, atk, def, spd}, growthStats: {hp, atk, def, spd}, skillIds: [] }`
 - `skills.json`: `{ id, name, type ("normal"|"active"|"passive"), cooldown, rageCost, dmgCoeff, targetRule, buffIds: [], animKey, fxKey }`
 - `buffs.json`: `{ id, name, type ("buff"|"debuff"|"dot"|"hot"|"shield"|"cc"), duration, stackMax, value, statMods: [{ attrId, percent }] }` — `value` (bp) dùng cho `dot`/`hot`/`shield`, mặc định `0`.
-- `stages.json`: `{ id, name, chapter, enemies: [{slot, monsterId, level}], firstRewards: [], dropRewards: [] }`
+- `stages.json`: `{ id, name, chapter, playerExp, enemies: [{slot, monsterId, level}], firstRewards: [], dropRewards: [] }`
 - `progression.json` (object):
   ```text
   { maxLevel, maxStar, levelUpGoldPerLevel,
     starMultipliers: [bp theo sao 1..maxStar], breakMultipliers: [bp theo breakLv 0..],
     starUpShards: [số mảnh lên sao 1→2, 2→3, ...],
+    playerMaxLevel, playerExpToNext: [EXP lên cấp 1→2, 2→3, ...], staminaMax, staminaRegenSeconds,
     newAccount: { name, gold, gem, stamina, heroIds: [], formation: [heroId theo slot 1..] },
     battle: { maxRounds, maxRage, rageOnAttack, rageOnHit, defBase, defFactor, staminaCost } }
   ```
@@ -185,4 +190,4 @@ StageProgress = { stageId, stars }
 
 ## 5. Lược đồ Database (SQLite)
 
-Theo `ARCHITECTURE.md §3`, bổ sung: `players.device_id` (UNIQUE), `players.session_token`. `player_heroes.uid` là khoá tự tăng toàn cục.
+Theo `ARCHITECTURE.md §3`, bổ sung: `players.device_id` (UNIQUE), `players.session_token`, `players.stamina_updated_at` (unix giây, mốc tính hồi Thể lực). Phiên bản lược đồ lưu ở `PRAGMA user_version`. `player_heroes.uid` là khoá tự tăng toàn cục.

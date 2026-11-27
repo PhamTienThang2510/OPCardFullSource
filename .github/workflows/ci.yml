@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  server:
+    name: Server tests + shared-code sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The Unity client compiles a byte-identical copy of GameProto.Core and Configs/.
+      - name: Unity shared copies are in sync
+        run: |
+          node tools/sync-client.mjs
+          git diff --exit-code -- UnityProject/Assets/_Game/Scripts/Shared UnityProject/Assets/StreamingAssets/Configs
+
+      - name: Test
+        run: dotnet test Server --configuration Release --logger "trx;LogFileName=results.trx"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-test-results
+          path: Server/tests/**/TestResults/*.trx
+
+# Unity (compile + EditMode/PlayMode tests) is not run here: it needs a Unity license in the
+# runner (e.g. GameCI with UNITY_LICENSE / UNITY_EMAIL / UNITY_PASSWORD secrets). Run locally:
+#   Unity.exe -batchmode -nographics -projectPath UnityProject -runTests -testPlatform EditMode -testResults results.xml

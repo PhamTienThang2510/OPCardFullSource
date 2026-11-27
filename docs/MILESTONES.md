@@ -154,5 +154,35 @@ Công việc:
 
 ---
 
-## Ngoài phạm vi (chưa có MSGID trong Contract)
+## Ngoài phạm vi giai đoạn 1 (chưa có MSGID trong Contract)
 `HeroBreak`, `EquipItem`, túi đồ/trang bị chi tiết, Protobuf binary, khắc chế nguyên tố, buff khống chế (cc). Bảng DB `player_equips` vẫn được tạo để giữ đúng lược đồ.
+
+---
+
+# Giai đoạn 2 — đã duyệt 2026-11-27 (làm lần lượt M5 → M8)
+
+Nguồn: phần ARCHITECTURE đã mô tả nhưng chưa làm, cộng với các vấn đề thấy khi chạy thử bản WebGL. Mỗi milestone giữ nguyên quy tắc: cập nhật `CONTRACT.md` trước, test pass 100%, Unity compile sạch, build WebGL chạy được.
+
+## M5 — Nền tảng dự án: CI + cân bằng vòng chơi đầu — ✅ Xong (2026-11-27)
+- **GitHub Actions:** mỗi push/PR chạy `dotnet test Server` + kiểm tra `node tools/sync-client.mjs` không tạo thay đổi. (Unity CI cần license riêng → để tuỳ chọn, ghi hướng dẫn.)
+- **Cân bằng onboarding:** đội khởi đầu cấp 1 hiện thua ải 1-1. Đã hạ quái ải 1-1 xuống Lv2: đội khởi đầu thắng 100% (200 seed) nhưng 0% đạt 3 sao — còn động lực nâng cấp; test `OnboardingBalanceTests` giữ ngưỡng ≥ 90%.
+- **Hồi Thể lực theo thời gian** (ARCHITECTURE §3 Player Service): +1 / 5 phút, tối đa 60, tính lười khi đọc player; thêm `staminaUpdatedAt` vào `PlayerInfo`.
+- **EXP người chơi:** thắng trận cộng EXP, lên cấp người chơi theo bảng trong `progression.json`.
+
+## M6 — Đột phá tướng + Trang bị (HeroBreak / EquipItem)
+- Contract: `1104 HERO_BREAK`, `1501 EQUIP_LIST`, `1502 EQUIP_PUT_ON`, `1503 EQUIP_TAKE_OFF`; bảng `Configs/equips.json` (slot, chỉ số cộng phẳng/%, độ hiếm).
+- `FinalStat` dùng đủ `BreakMultiplier` + `FlatBonuses` từ trang bị (đã có sẵn chỗ trong công thức §4.1).
+- Rơi trang bị từ ải (`dropRewards`), lưu `player_equips`. Màn Túi đồ + ô trang bị trong Chi tiết tướng.
+
+## M7 — Chiều sâu chiến đấu
+- Bảng khắc chế nguyên tố (Iron/Flame/Water) trong config, hệ số sát thương.
+- Buff khống chế thật (Stun/Freeze) + thuộc tính Né (Dodge) → `isDodge` có nghĩa.
+- Skill `passive` (kích hoạt đầu trận / khi HP < x%).
+- Thêm tướng + ải chương 1 (config), sinh lại test vector parity.
+
+## M8 — Vận hành
+- Cấu hình HTTPS/wss, tuỳ chọn PostgreSQL (ARCHITECTURE §3). (Không làm Docker — bỏ theo yêu cầu 2026-11-27.)
+- Rate limit / giới hạn kết nối mỗi IP, log có cấu trúc, `/health` kiểm tra DB.
+- Script build WebGL + đóng gói 1 lệnh.
+
+**Thứ tự đề xuất:** M5 → M6 → M7 → M8 (M5 nhỏ, sửa ngay vấn đề người chơi mới thua trận đầu và có CI bảo vệ cho các bước sau).

@@ -191,6 +191,14 @@ namespace Game.Client.UI
             }
         }
 
+        /// <summary>m:ss (or h:mm:ss) countdown text.</summary>
+        public static string Countdown(long seconds)
+        {
+            if (seconds < 0) seconds = 0;
+            long h = seconds / 3600, m = seconds / 60 % 60, s = seconds % 60;
+            return h > 0 ? $"{h}:{m:00}:{s:00}" : $"{m}:{s:00}";
+        }
+
         // ASCII only: the built-in font has no ★ glyph on WebGL.
         public static string Stars(int n) => n <= 0 ? "-" : new string('*', Math.Min(n, 6));
     }

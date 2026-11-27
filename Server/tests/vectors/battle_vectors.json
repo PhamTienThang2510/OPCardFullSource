@@ -27,18 +27,18 @@
       }
     ],
     "expected": {
-      "win": false,
-      "stars": 0,
-      "rounds": 10,
-      "eventCount": 54,
+      "win": true,
+      "stars": 2,
+      "rounds": 7,
+      "eventCount": 52,
       "power": {
         "1": 3184,
         "2": 3111,
         "3": 2986,
-        "101": 3757,
-        "102": 3667
+        "101": 3327,
+        "102": 3250
       },
-      "digest": "e2d280e1fc08cd6957150243739c1b7c1f14fcd5a7f22428927410988af0ea51"
+      "digest": "81b5a3a8df09a16f5188911426de89c37f7894a0fea8cfa87883b63f2e6ab9f4"
     }
   },
   {
@@ -71,16 +71,16 @@
     "expected": {
       "win": true,
       "stars": 3,
-      "rounds": 5,
-      "eventCount": 22,
+      "rounds": 4,
+      "eventCount": 19,
       "power": {
         "1": 5908,
         "2": 5755,
         "3": 5420,
-        "101": 3757,
-        "102": 3667
+        "101": 3327,
+        "102": 3250
       },
-      "digest": "37d263b9fcdc4ebedac0d86789f8348298b2f73913a1ddc109a16359cd3d87e6"
+      "digest": "49d362ee70d52d13e116f0c35b60a9252bace6bae4bc38db1473024cdb86c2db"
     }
   },
   {

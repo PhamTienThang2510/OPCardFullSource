@@ -53,6 +53,7 @@ namespace Game.Client.UI
         private Text _playerLine, _currencies, _status, _teamPower;
         private RectTransform _stageList;
         private readonly Dictionary<int, Button> _stageButtons = new Dictionary<int, Button>();
+        private float _nextTimerUpdate;
 
         protected override void Build(RectTransform root)
         {
@@ -87,8 +88,10 @@ namespace Game.Client.UI
         {
             var p = App.State.Player.Info;
             if (p == null) return;
-            _playerLine.text = $"{p.Name}  (Lv {p.Level})";
-            _currencies.text = $"Vàng {p.Gold:N0}    Kim cương {p.Gem:N0}    Thể lực {p.Stamina}";
+            _playerLine.text = p.ExpToNext > 0
+                ? $"{p.Name}  <size=22>Lv {p.Level} · {p.Exp}/{p.ExpToNext} EXP</size>"
+                : $"{p.Name}  <size=22>Lv {p.Level} (tối đa)</size>";
+            UpdateCurrencies();
             long power = App.State.Formation.Slots.Sum(s => App.State.Heroes.Get(s.HeroUid)?.Power ?? 0);
             _teamPower.text = $"Lực chiến đội\n<color=#FFD95A>{power:N0}</color>";
 
@@ -98,6 +101,22 @@ namespace Game.Client.UI
                 int stars = App.State.Stages.Stars(kv.Key);
                 UIFactory.SetButton(kv.Value, open ? $"Chiến đấu  {UIFactory.Stars(stars)}" : "Khoá", open);
             }
+        }
+
+        private void UpdateCurrencies()
+        {
+            var p = App.State.Player.Info;
+            if (p == null) return;
+            long wait = App.State.SecondsToNextStamina();
+            string regen = wait < 0 ? "" : wait == 0 ? " <size=18>(đang hồi)</size>" : $" <size=18>(+1 sau {UIFactory.Countdown(wait)})</size>";
+            _currencies.text = $"Vàng {p.Gold:N0}    Kim cương {p.Gem:N0}    Thể lực {p.Stamina}/{p.StaminaMax}{regen}";
+        }
+
+        public override void Tick()
+        {
+            if (Time.unscaledTime < _nextTimerUpdate) return;
+            _nextTimerUpdate = Time.unscaledTime + 0.5f;
+            UpdateCurrencies();
         }
 
         private void OnFight(int stageId)

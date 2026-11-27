@@ -32,11 +32,44 @@ public sealed class Database
         return conn;
     }
 
+    /// <summary>Current schema version, stored in PRAGMA user_version.</summary>
+    public const int SchemaVersion = 2;
+
     public void Migrate()
     {
         using var conn = Open();
+        int version = Scalar(conn, "PRAGMA user_version;");
+        if (version < 1) Exec(conn, V1);
+        if (version < 2 && !HasColumn(conn, "players", "stamina_updated_at"))
+            Exec(conn, "ALTER TABLE players ADD COLUMN stamina_updated_at INTEGER NOT NULL DEFAULT 0;");
+        Exec(conn, $"PRAGMA user_version = {SchemaVersion};");
+    }
+
+    private static int Scalar(SqliteConnection conn, string sql)
+    {
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = """
+        cmd.CommandText = sql;
+        return Convert.ToInt32(cmd.ExecuteScalar());
+    }
+
+    private static void Exec(SqliteConnection conn, string sql)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = sql;
+        cmd.ExecuteNonQuery();
+    }
+
+    private static bool HasColumn(SqliteConnection conn, string table, string column)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = $"PRAGMA table_info({table});";
+        using var r = cmd.ExecuteReader();
+        while (r.Read()) if (r.GetString(1) == column) return true;
+        return false;
+    }
+
+    // Version 1: ARCHITECTURE §3 tables (CREATE IF NOT EXISTS also adopts pre-versioning databases).
+    private const string V1 = """
             PRAGMA journal_mode = WAL;
 
             CREATE TABLE IF NOT EXISTS players (
@@ -101,6 +134,4 @@ public sealed class Database
                 PRIMARY KEY (player_id, banner_id)
             );
             """;
-        cmd.ExecuteNonQuery();
-    }
 }

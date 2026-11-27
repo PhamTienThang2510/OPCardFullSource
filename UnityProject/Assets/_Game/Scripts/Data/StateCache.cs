@@ -102,12 +102,38 @@ namespace Game.Client.Data
         public StageData Stages { get; } = new StageData();
         public int GachaPity { get; private set; }
         public BattleReport LastBattle { get; private set; }
+        public long LastExpGained { get; private set; }
+        /// <summary>Player level before the last battle, to detect a level-up.</summary>
+        public int LevelBeforeLastBattle { get; private set; }
+
+        /// <summary>Server clock minus local clock (seconds), measured when PlayerInfo arrives.</summary>
+        public long ServerClockOffset { get; private set; }
+
+        /// <summary>Local clock source (unix seconds); replaceable in tests.</summary>
+        public Func<long> LocalNow { get; set; } = () => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+        public long ServerNow => LocalNow() + ServerClockOffset;
+
+        /// <summary>Seconds until the next +1 stamina, or -1 when not regenerating.</summary>
+        public long SecondsToNextStamina()
+        {
+            var p = Player.Info;
+            if (p == null || p.NextStaminaAt <= 0) return -1;
+            return Math.Max(0, p.NextStaminaAt - ServerNow);
+        }
+
+        private void SetPlayer(PlayerInfo info)
+        {
+            if (info == null) return;
+            Player.Info = info;
+            if (info.ServerTime > 0) ServerClockOffset = info.ServerTime - LocalNow();
+        }
 
         public event Action Changed;
 
         public void ApplyLogin(LoginResp r)
         {
-            Player.Info = r.Player;
+            SetPlayer(r.Player);
             Player.Token = r.Token;
             Heroes.Replace(r.Heroes);
             Items.Replace(r.Items);
@@ -153,10 +179,12 @@ namespace Game.Client.Data
 
         public void ApplyBattle(BattleStartResp r)
         {
-            if (r.Player != null) Player.Info = r.Player;
+            LevelBeforeLastBattle = Player.Info?.Level ?? 0;
+            SetPlayer(r.Player);
             Items.Merge(r.Items);
             Stages.Replace(r.Stages);
             LastBattle = r.Report;
+            LastExpGained = r.ExpGained;
             Changed?.Invoke();
         }
 

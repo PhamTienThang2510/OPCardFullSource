@@ -117,10 +117,17 @@ namespace Game.Client.UI
             UIFactory.Label(card, $"{_stage.Name}\nĐánh giá: {UIFactory.Stars(_report.Stars)}    Số vòng: {_report.Rounds}", 26,
                 TextAnchor.MiddleCenter).At(0.05f, 0.62f, 0.95f, 0.8f);
 
+            var state = App.State;
+            string exp = state.LastExpGained > 0 ? $"<color=#7FD4FF>+{state.LastExpGained} EXP</color>" : "";
+            int lvNow = state.Player.Info?.Level ?? 0;
+            if (state.LevelBeforeLastBattle > 0 && lvNow > state.LevelBeforeLastBattle)
+                exp += $"   <color=#FFD95A>LÊN CẤP! Lv {lvNow}</color>";
+            if (exp.Length > 0) UIFactory.Label(card, exp, 26, TextAnchor.MiddleCenter).At(0.05f, 0.52f, 0.95f, 0.62f);
+
             string rewards = _report.Rewards.Count == 0
                 ? "<color=#888888>Không có phần thưởng</color>"
                 : string.Join("\n", _report.Rewards.Select(r => $"{App.ItemName(r.ItemId)}  x{r.Count:N0}"));
-            UIFactory.Label(card, "Phần thưởng:\n" + rewards, 26, TextAnchor.UpperCenter).At(0.05f, 0.22f, 0.95f, 0.6f);
+            UIFactory.Label(card, "Phần thưởng:\n" + rewards, 26, TextAnchor.UpperCenter).At(0.05f, 0.2f, 0.95f, 0.51f);
             UIFactory.Button(card, "Về sảnh", () => BackRequested?.Invoke()).At(0.25f, 0.05f, 0.75f, 0.18f);
         }
     }

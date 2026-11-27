@@ -19,11 +19,21 @@ public sealed class FakeRandom : IGameRandom
     public ulong NextSeed() => Seed;
 }
 
+/// <summary>Settable clock for stamina regen tests.</summary>
+public sealed class FakeTime : TimeProvider
+{
+    public DateTimeOffset Now { get; set; } = new(2026, 11, 27, 12, 0, 0, TimeSpan.Zero);
+    public long Unix => Now.ToUnixTimeSeconds();
+    public void Advance(TimeSpan by) => Now += by;
+    public override DateTimeOffset GetUtcNow() => Now;
+}
+
 /// <summary>The real server (Program.cs) on an in-memory TestServer, with its own SQLite file.</summary>
 public sealed class GameServerFactory : WebApplicationFactory<Program>
 {
     public string DbPath { get; }
     public FakeRandom Random { get; } = new();
+    public FakeTime Time { get; } = new();
 
     public GameServerFactory() : this(null) { }
 
@@ -39,6 +49,8 @@ public sealed class GameServerFactory : WebApplicationFactory<Program>
         {
             services.RemoveAll<IGameRandom>();
             services.AddSingleton<IGameRandom>(Random);
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(Time);
         });
     }
 

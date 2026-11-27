@@ -246,6 +246,40 @@ namespace Game.Client.Tests
         }
 
         [Test]
+        public void StaminaCountdown_UsesServerClock_NotLocalClock()
+        {
+            var s = new StateCache { LocalNow = () => 1000 };              // local clock 500 s behind the server
+            s.ApplyLogin(new LoginResp { Player = new PlayerInfo { Stamina = 54, StaminaMax = 60, NextStaminaAt = 1700, ServerTime = 1500 } });
+            Assert.AreEqual(500, s.ServerClockOffset);
+            Assert.AreEqual(200, s.SecondsToNextStamina());
+
+            s.LocalNow = () => 1250;                                       // 250 s later locally
+            Assert.AreEqual(0, s.SecondsToNextStamina());                  // clamps, never negative
+
+            s.ApplyLogin(new LoginResp { Player = new PlayerInfo { Stamina = 60, StaminaMax = 60, NextStaminaAt = 0, ServerTime = 1750 } });
+            Assert.AreEqual(-1, s.SecondsToNextStamina());                 // full: no countdown
+        }
+
+        [Test]
+        public void Battle_RecordsExpGainedAndPreviousLevel()
+        {
+            var s = LoggedIn();
+            s.Player.Info.Level = 1;
+            s.ApplyBattle(new BattleStartResp { Report = new BattleReport { Win = true }, Player = new PlayerInfo { Level = 2, Exp = 20 }, ExpGained = 60 });
+            Assert.AreEqual(60, s.LastExpGained);
+            Assert.AreEqual(1, s.LevelBeforeLastBattle);
+            Assert.AreEqual(2, s.Player.Info.Level);
+        }
+
+        [Test]
+        public void Countdown_Formats()
+        {
+            Assert.AreEqual("0:00", Game.Client.UI.UIFactory.Countdown(-5));
+            Assert.AreEqual("4:05", Game.Client.UI.UIFactory.Countdown(245));
+            Assert.AreEqual("1:00:01", Game.Client.UI.UIFactory.Countdown(3601));
+        }
+
+        [Test]
         public void Wire_Json_RoundTripsThroughServerNaming()
         {
             var json = "{\"report\":{\"battleId\":\"b_1\",\"stageId\":101,\"seed\":9007199254740991,\"win\":true,\"stars\":2,\"rounds\":4," +

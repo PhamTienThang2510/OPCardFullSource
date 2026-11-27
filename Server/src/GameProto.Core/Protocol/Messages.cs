@@ -42,9 +42,16 @@ namespace GameProto.Core.Protocol
         public string Name { get; set; }
         public int Level { get; set; }
         public long Exp { get; set; }
+        /// <summary>EXP needed for the next level; 0 at max level.</summary>
+        public long ExpToNext { get; set; }
         public long Gold { get; set; }
         public long Gem { get; set; }
         public long Stamina { get; set; }
+        public long StaminaMax { get; set; }
+        /// <summary>Unix seconds of the next +1 stamina; 0 when full.</summary>
+        public long NextStaminaAt { get; set; }
+        /// <summary>Server clock (unix seconds) when this was sent, so clients can correct for clock skew.</summary>
+        public long ServerTime { get; set; }
     }
 
     public class HeroStatsDto
@@ -181,5 +188,6 @@ namespace GameProto.Core.Protocol
         public PlayerInfo Player { get; set; }
         public List<ItemStack> Items { get; set; } = new List<ItemStack>();
         public List<StageProgress> Stages { get; set; } = new List<StageProgress>();
+        public long ExpGained { get; set; }
     }
 }

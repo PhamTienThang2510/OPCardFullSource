@@ -26,6 +26,9 @@ namespace Game.Client.UI
 
         public virtual void OnHide() { }
 
+        /// <summary>Per-frame update for the visible screen (timers).</summary>
+        public virtual void Tick() { }
+
         internal void Destroy()
         {
             OnHide();

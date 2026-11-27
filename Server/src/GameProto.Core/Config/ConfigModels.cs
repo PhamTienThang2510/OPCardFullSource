@@ -135,6 +135,7 @@ namespace GameProto.Core.Config
         public int Id { get; set; }
         public string Name { get; set; }
         public int Chapter { get; set; }
+        public int PlayerExp { get; set; }
         public List<StageEnemy> Enemies { get; set; } = new List<StageEnemy>();
         public List<ItemStack> FirstRewards { get; set; } = new List<ItemStack>();
         public List<ItemStack> DropRewards { get; set; } = new List<ItemStack>();
@@ -169,6 +170,10 @@ namespace GameProto.Core.Config
         public List<int> StarMultipliers { get; set; } = new List<int>();
         public List<int> BreakMultipliers { get; set; } = new List<int>();
         public List<int> StarUpShards { get; set; } = new List<int>();
+        public int PlayerMaxLevel { get; set; } = 1;
+        public List<int> PlayerExpToNext { get; set; } = new List<int>();
+        public int StaminaMax { get; set; }
+        public int StaminaRegenSeconds { get; set; }
         public NewAccountConfig NewAccount { get; set; }
         public BattleRules Battle { get; set; }
     }

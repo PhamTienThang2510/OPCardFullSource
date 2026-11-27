@@ -471,7 +471,7 @@ public class BattleTests(GameServerFactory f) : IClassFixture<GameServerFactory>
     }
 
     [Fact]
-    public async Task StarterTeam_LosesStage101_PaysStamina_GetsNothing()
+    public async Task StarterTeam_ClearsStage101_AsInTheGoldenVector()
     {
         f.Random.Seed = 1;
         var (c, _) = await f.LoginAsync();
@@ -479,14 +479,31 @@ public class BattleTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         var r = await c.CallOkAsync(MsgIds.BattleStart, new { stageId = 101 });
 
         var report = r.GetProperty("report");
+        Assert.True(report.GetProperty("win").GetBoolean());
+        Assert.Equal(60, r.L("expGained"));
+        Assert.Equal(54, r.GetProperty("player").L("stamina"));
+        // Same simulation as the golden vector, end to end through the wire format.
+        Assert.Equal(VectorDigest("starter_team_stage101"), BattleDigest.Sha256(report.As<BattleReport>()));
+    }
+
+    [Fact]
+    public async Task Loss_PaysStamina_GivesNoRewardsNoExp_RecordsNoStage()
+    {
+        f.Random.Seed = 1;
+        var (c, login) = await f.LoginAsync();
+        using var _c = c;
+        var mystic = login.A("heroes").Single(h => h.I("heroId") == 1003).L("uid");
+        await c.CallOkAsync(MsgIds.FormationSet, new { slots = new[] { new { slot = 1, heroUid = mystic } } });
+
+        var r = await c.CallOkAsync(MsgIds.BattleStart, new { stageId = 101 });
+        var report = r.GetProperty("report");
         Assert.False(report.GetProperty("win").GetBoolean());
         Assert.Equal(0, report.I("stars"));
         Assert.Empty(report.A("rewards"));
+        Assert.Equal(0, r.L("expGained"));
         Assert.Equal(54, r.GetProperty("player").L("stamina"));
+        Assert.Equal(0, r.GetProperty("player").L("exp"));
         Assert.Empty(r.A("stages"));
-
-        // Same simulation as the golden vector, end to end through the wire format.
-        Assert.Equal(VectorDigest("starter_team_stage101"), BattleDigest.Sha256(report.As<BattleReport>()));
     }
 
     [Fact]

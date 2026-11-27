@@ -86,6 +86,7 @@ namespace Game.Client
         private void Update()
         {
             Api.Tick(Time.unscaledDeltaTime);
+            UI?.Top?.Tick();
             if (_toast != null && _toast.text.Length > 0 && Time.unscaledTime > _toastUntil) _toast.text = "";
         }
 
