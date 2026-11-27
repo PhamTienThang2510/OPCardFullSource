@@ -77,6 +77,27 @@ app.UseStaticFiles(new StaticFileOptions
     },
 });
 
+// Middleware, not an endpoint: a matched endpoint would make the static file middleware skip "/".
+// Runs only when wwwroot has no index.html (no WebGL build yet).
+app.Use(async (ctx, next) =>
+{
+    if (ctx.Request.Path == "/" && ctx.GetEndpoint() == null)
+    {
+        ctx.Response.ContentType = "text/html; charset=utf-8";
+        await ctx.Response.WriteAsync("""
+            <!DOCTYPE html>
+            <html lang="vi"><head><meta charset="utf-8"><title>Game server</title></head>
+            <body>
+              <h1>Game server is running</h1>
+              <p>No WebGL build in wwwroot/ yet. Build it from Unity: menu GameProto &rarr; Build WebGL into Server wwwroot.</p>
+              <p>WebSocket endpoint: <code>/ws</code> &middot; Health: <a href="/health">/health</a></p>
+            </body></html>
+            """);
+        return;
+    }
+    await next();
+});
+
 app.Run();
 
 public partial class Program;

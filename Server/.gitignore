@@ -5,3 +5,7 @@ TestResults/
 *.db
 *.db-wal
 *.db-shm
+
+# Unity WebGL build output (made by Game.Client.Editor.ProjectSetup.BuildWebGL)
+src/GameProto.Server/wwwroot/*
+!src/GameProto.Server/wwwroot/.gitkeep

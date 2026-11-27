@@ -16,8 +16,7 @@ namespace Game.Client.UI
         public static readonly Color DisabledColor = new Color(0.3f, 0.3f, 0.33f, 1f);
         public static readonly Color Gold = new Color(1f, 0.85f, 0.35f);
 
-        private static Font _font;
-        public static Font Font => _font ? _font : (_font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+        public static Font Font => Game.Client.Core.GameAssets.Font;
 
         public static Canvas CreateCanvas(string name, int sortingOrder)
         {

@@ -48,7 +48,7 @@ namespace Game.Client.UI
                 foreach (var g in r.As<GachaPullResp>().Rewards)
                 {
                     var row = UIFactory.Row(_results, 46, g.Rarity >= 5 ? new Color(0.45f, 0.32f, 0.1f) : UIFactory.CardColor);
-                    string what = g.IsNew ? "<color=#7CFF8A>MỚI!</color>" : $"→ {g.ShardCount} {App.ItemName(g.ShardItemId)}";
+                    string what = g.IsNew ? "<color=#7CFF8A>MỚI!</color>" : $"nhận {g.ShardCount} {App.ItemName(g.ShardItemId)}";
                     UIFactory.Label(row, $"{g.Rarity}*  {App.HeroName(g.HeroId)}   {what}", 24).At(0.03f, 0f, 0.97f, 1f);
                 }
             });

@@ -69,15 +69,13 @@ namespace Game.Client.Battle
         private void BuildParts(HeroConfig hero, Font font)
         {
             var prefab = BodyPrefabFor(hero);
-            var body = PoolManager.Instantiate(prefab, () => GameObject.CreatePrimitive(hero != null && hero.Role == "Tank" ? PrimitiveType.Cube : PrimitiveType.Capsule));
-            foreach (var c in body.GetComponentsInChildren<Collider>()) SafeDestroy(c);
+            var body = PoolManager.Instantiate(prefab, () => Game.Client.Core.GameAssets.Primitive(hero != null && hero.Role == "Tank" ? PrimitiveType.Cube : PrimitiveType.Capsule));
             _body = body.transform;
             _body.SetParent(transform, false);
             _bodyRenderer = body.GetComponentInChildren<Renderer>();
             _animator = body.GetComponentInChildren<Animator>();
 
-            var baseDisc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            SafeDestroy(baseDisc.GetComponent<Collider>());
+            var baseDisc = Game.Client.Core.GameAssets.Primitive(PrimitiveType.Cylinder);
             baseDisc.name = "Base";
             baseDisc.transform.SetParent(transform, false);
             baseDisc.transform.localScale = new Vector3(1.3f, 0.03f, 1.3f);
@@ -100,7 +98,7 @@ namespace Game.Client.Battle
             var tm = label.AddComponent<TextMesh>();
             tm.text = hero?.Name ?? "?";
             tm.anchor = TextAnchor.MiddleCenter;
-            tm.characterSize = 0.08f;
+            tm.characterSize = 0.055f;
             tm.fontSize = 48;
             tm.color = Color.white;
             if (font != null)
@@ -112,8 +110,7 @@ namespace Game.Client.Battle
 
         private static Transform MakeBar(Transform parent, string name, float z, Color color, float height)
         {
-            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            SafeDestroy(q.GetComponent<Collider>());
+            var q = Game.Client.Core.GameAssets.Primitive(PrimitiveType.Quad);
             q.name = name;
             q.transform.SetParent(parent, false);
             q.transform.localPosition = new Vector3(0f, 0f, z);

@@ -74,6 +74,10 @@ namespace Game.Client.Editor
             Directory.CreateDirectory(PrefabDir);
             SavePrimitive("Unit_Cube", PrimitiveType.Cube);
             SavePrimitive("Unit_Capsule", PrimitiveType.Capsule);
+            // Collider-free primitives for runtime use (GameAssets.Primitive): CreatePrimitive
+            // in a WebGL player logs errors because the physics module is stripped.
+            foreach (var t in new[] { PrimitiveType.Cube, PrimitiveType.Capsule, PrimitiveType.Cylinder, PrimitiveType.Quad, PrimitiveType.Plane })
+                SavePrimitive("Prim_" + t, t);
 
             var fx = new GameObject(FxManager.PrefabName);
             var ps = fx.AddComponent<ParticleSystem>();

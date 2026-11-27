@@ -90,8 +90,37 @@ public class ProtocolTests(GameServerFactory f) : IClassFixture<GameServerFactor
         Assert.Equal(HttpStatusCode.OK, (await http.GetAsync("/health")).StatusCode);
         var index = await http.GetAsync("/");
         Assert.Equal(HttpStatusCode.OK, index.StatusCode);
-        Assert.Contains("GameProtoClean", await index.Content.ReadAsStringAsync());
+        // Either the WebGL build (when present in wwwroot) or the server placeholder page.
+        Assert.Contains("<html", await index.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
         Assert.Equal(HttpStatusCode.BadRequest, (await http.GetAsync("/ws")).StatusCode);
+    }
+}
+
+public class StaticHostingTests(GameServerFactory f) : IClassFixture<GameServerFactory>
+{
+    [Fact]
+    public async Task Root_ServesWwwrootIndex_WhenPresent_ElsePlaceholder()
+    {
+        var wwwroot = Path.Combine(GameProto.Server.Infrastructure.ConfigLoader.FindConfigDirectory(AppContext.BaseDirectory)!,
+            "..", "Server", "src", "GameProto.Server", "wwwroot");
+        var indexPath = Path.Combine(wwwroot, "index.html");
+        var body = await f.CreateClient().GetStringAsync("/");
+        if (File.Exists(indexPath)) Assert.Equal(File.ReadAllText(indexPath), body);
+        else Assert.Contains("No WebGL build", body);
+    }
+
+    [Fact]
+    public async Task GzipBuildFiles_GetContentEncodingAndInnerType()
+    {
+        var wwwroot = Path.Combine(GameProto.Server.Infrastructure.ConfigLoader.FindConfigDirectory(AppContext.BaseDirectory)!,
+            "..", "Server", "src", "GameProto.Server", "wwwroot");
+        var wasm = Directory.Exists(Path.Combine(wwwroot, "Build"))
+            ? Directory.GetFiles(Path.Combine(wwwroot, "Build"), "*.wasm.gz").FirstOrDefault() : null;
+        if (wasm == null) return; // no WebGL build in this checkout
+        var resp = await f.CreateClient().GetAsync("/Build/" + Path.GetFileName(wasm));
+        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+        Assert.Equal("gzip", Assert.Single(resp.Content.Headers.ContentEncoding));
+        Assert.Equal("application/wasm", resp.Content.Headers.ContentType!.MediaType);
     }
 }
 

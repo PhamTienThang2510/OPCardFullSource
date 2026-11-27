@@ -41,15 +41,15 @@ namespace Game.Client.Battle
             // Two rows per side: slots 1-2 front, 3-5 back. Team 1 on the left (−x).
             float side = team == 1 ? -1f : 1f;
             bool front = slot <= 2;
-            float x = side * (front ? 2.2f : 4.4f);
-            float z = front ? (slot == 1 ? 1.1f : -1.1f) : (slot - 4) * -2.0f;
+            float x = side * (front ? 2.4f : 4.8f);
+            float z = front ? (slot == 1 ? 1.6f : -1.6f) : (slot - 4) * -2.8f;
             return new Vector3(x, 0f, z);
         }
 
         private void EnsureSetup()
         {
             if (_pool != null) return;
-            _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            _font = Game.Client.Core.GameAssets.Font;
             var poolRoot = new GameObject("Pool").transform;
             poolRoot.SetParent(transform, false);
             _pool = new PoolManager(poolRoot);
@@ -77,9 +77,8 @@ namespace Game.Client.Battle
             }
             if (transform.Find("Ground") == null && FindFirstObjectByType<BattleArenaMarker>() == null)
             {
-                var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+                var ground = Game.Client.Core.GameAssets.Primitive(PrimitiveType.Plane);
                 ground.name = "Ground";
-                UnitView.SafeDestroy(ground.GetComponent<Collider>());
                 ground.transform.SetParent(transform, false);
                 ground.transform.localScale = new Vector3(2f, 1f, 1.2f);
                 UnitView.Paint(ground.GetComponent<Renderer>(), new Color(0.22f, 0.3f, 0.26f));
@@ -92,8 +91,8 @@ namespace Game.Client.Battle
             cam.depth = 10;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.08f, 0.1f, 0.14f);
-            cam.transform.position = new Vector3(0f, 7f, -10.5f);
-            cam.transform.rotation = Quaternion.Euler(30f, 0f, 0f);
+            cam.transform.position = new Vector3(0f, 10.5f, -10.5f);
+            cam.transform.rotation = Quaternion.Euler(42f, 0f, 0f);
             cam.fieldOfView = 50f;
         }
 
