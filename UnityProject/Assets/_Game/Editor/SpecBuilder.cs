@@ -48,6 +48,11 @@ public class SpecBuilder : EditorWindow
         cs.referenceResolution = new Vector2(1920, 1080);
         cs.matchWidthOrHeight = 0.5f;
 
+        TMP_FontAsset tmpFont = null;
+        var fontGuids = AssetDatabase.FindAssets("t:TMP_FontAsset", new[] { "Assets/_Game" });
+        if (fontGuids.Length > 0)
+            tmpFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(AssetDatabase.GUIDToAssetPath(fontGuids[0]));
+
         foreach (var n in doc.nodes)
         {
             var go = new GameObject(n.id, typeof(RectTransform));
@@ -71,15 +76,22 @@ public class SpecBuilder : EditorWindow
                     {
                         img.sprite = sp;
                         if (n.slice > 0) { img.type = Image.Type.Sliced; img.pixelsPerUnitMultiplier = 1f; }
+                        else if (n.type != "backdrop") { img.preserveAspect = true; }
                     }
+                }
+                else if (!string.IsNullOrEmpty(n.color) && ColorUtility.TryParseHtmlString(n.color, out var bgCol))
+                {
+                    img.color = bgCol;
                 }
                 if (n.type == "button") go.AddComponent<Button>();
             }
             if (n.type == "text")
             {
                 var t = go.AddComponent<TextMeshProUGUI>();
+                if (tmpFont != null) t.font = tmpFont;
                 t.text = n.text ?? "";
                 t.fontSize = n.font_size;
+                t.overflowMode = TextOverflowModes.Overflow;
                 t.alignment = n.align == "center" ? TextAlignmentOptions.Center
                               : n.align == "right" ? TextAlignmentOptions.Right : TextAlignmentOptions.Left;
                 if (!string.IsNullOrEmpty(n.color) && ColorUtility.TryParseHtmlString(n.color, out var c)) t.color = c;

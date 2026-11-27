@@ -10,12 +10,19 @@ namespace Game.Client.UI
     public static class LoginArt
     {
         private static Texture2D _background;
-        private static Sprite _circle, _ring, _glow, _broom, _megaphone, _fadeLine;
+        private static Sprite _circle, _ring, _glow, _broom, _megaphone, _fadeLine, _tapRing, _bottomFade;
 
         public static Texture2D Background => _background != null ? _background : (_background = PaintBackground(960, 540));
         public static Sprite Circle => _circle != null ? _circle : (_circle = RadialSprite(128, Disk));
         public static Sprite Ring => _ring != null ? _ring : (_ring = RadialSprite(128, RingShape));
         public static Sprite Glow => _glow != null ? _glow : (_glow = RadialSprite(128, r => Mathf.Pow(Mathf.Clamp01(1f - r), 2f)));
+        internal static Sprite TapRing => _tapRing != null ? _tapRing : (_tapRing = RadialSprite(128,
+            r => 0.42f * Mathf.Exp(-Mathf.Pow((r - 0.83f) / 0.065f, 2f)) +
+                 0.58f * Mathf.Exp(-Mathf.Pow((r - 0.83f) / 0.019f, 2f))));
+
+        internal static Sprite BottomFade => _bottomFade != null ? _bottomFade : (_bottomFade = ToSprite(1, 2,
+            new[] { new Color32(255, 255, 255, 255), new Color32(255, 255, 255, 0) }));
+
         public static Sprite Broom => _broom != null ? _broom : (_broom = IconSprite(PaintBroom));
         public static Sprite Megaphone => _megaphone != null ? _megaphone : (_megaphone = IconSprite(PaintMegaphone));
 

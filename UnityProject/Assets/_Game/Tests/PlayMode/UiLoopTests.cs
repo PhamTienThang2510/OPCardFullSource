@@ -77,6 +77,10 @@ namespace Game.Client.Tests
             // Login: pick the server, tap to play, enter a name on first login.
             Game.Client.Core.ClientSettings.PlayerName = "";
             Click(app, "Chuyển Máy Chủ");
+            Click(app, "Nhân vật");
+            Click(app, "Alabasta");
+            Click(app, "Gợi ý");
+            Click(app, "Địa chỉ máy chủ");
             var inputs = app.UI.Top.Root.GetComponentsInChildren<InputField>();
             Assert.AreEqual(1, inputs.Length, "server url input");
             inputs[0].text = _server.WsUrl;

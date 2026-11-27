@@ -6,6 +6,83 @@ using UnityEngine.UI;
 
 namespace Game.Client.UI
 {
+    internal sealed class ImportedUiLayout
+    {
+        private readonly RectTransform[] _nodes;
+
+        public RectTransform Root { get; }
+
+        public ImportedUiLayout(Transform parent, string prefabName)
+        {
+            var prefab = Resources.Load<GameObject>("Prefabs/" + prefabName);
+            if (prefab == null)
+            {
+                Debug.LogError("Missing UI prefab: " + prefabName);
+                Root = UIFactory.Rect(parent, prefabName, Vector2.zero, Vector2.one);
+                _nodes = System.Array.Empty<RectTransform>();
+                return;
+            }
+
+            var instance = Object.Instantiate(prefab, parent, false);
+            Root = (RectTransform)instance.transform;
+            UIFactory.Stretch(Root);
+            _nodes = instance.GetComponentsInChildren<RectTransform>(true);
+            var previewCanvas = instance.GetComponent<Canvas>();
+            if (previewCanvas != null)
+            {
+                previewCanvas.enabled = false;
+                Object.Destroy(previewCanvas);
+            }
+            foreach (var preview in instance.GetComponentsInChildren<Image>(true))
+                preview.enabled = false;
+        }
+
+        public static Image BindImage(RectTransform node, Sprite fallback = null)
+        {
+            var image = node.GetComponent<Image>() ?? node.gameObject.AddComponent<Image>();
+            if (image.sprite == null) image.sprite = fallback;
+            image.enabled = true;
+            image.preserveAspect = false;
+            image.raycastTarget = true;
+            return image;
+        }
+
+        public void BindBackground(string nodeName, string fallbackName, Sprite selectedSprite = null)
+        {
+            var node = Place(Root, nodeName, Vector2.zero, Vector2.one);
+            var image = BindImage(node, UIAssets.LoadSprite("Bg/" + fallbackName));
+            if (selectedSprite != null) image.sprite = selectedSprite;
+            image.raycastTarget = false;
+            if (image.sprite == null)
+            {
+                image.enabled = false;
+                UIAssets.PlaceBg(node, fallbackName);
+                return;
+            }
+
+            var fit = node.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fit.aspectRatio = image.sprite.rect.width / image.sprite.rect.height;
+        }
+
+        public RectTransform Place(Transform parent, string name, Vector2 min, Vector2 max)
+        {
+            var node = _nodes.FirstOrDefault(candidate => candidate.name == name);
+            if (node == null) return UIFactory.Rect(parent, name, min, max);
+
+            node.SetParent(parent, false);
+            node.localRotation = Quaternion.identity;
+            node.localScale = Vector3.one;
+            node.pivot = new Vector2(0.5f, 0.5f);
+            node.anchorMin = min;
+            node.anchorMax = max;
+            node.offsetMin = node.offsetMax = Vector2.zero;
+            node.SetAsLastSibling();
+            node.gameObject.SetActive(true);
+            return node;
+        }
+    }
+
     /// <summary>
     /// Title screen: painted sky/sea background, game logo, notice and clear-cache buttons,
     /// server bar with a server picker, and "tap to play". A name is asked only on first login.
@@ -15,23 +92,48 @@ namespace Game.Client.UI
         public const string GameTitle = "OP CARD";
         public const string GameSubtitle = "AUTO BATTLE";
         public const string TapLabel = "Tap to play";
+        private const string DefaultServerId = "S47";
+        private const string DefaultServerName = "Alabasta S47";
 
-        private const string Notice =
+        private const string WelcomeNotice =
             "<b>Chào mừng thuyền trưởng!</b>\n\n" +
             "• Chiến dịch: vượt ải để nhận vàng, EXP và trang bị.\n" +
             "• Triệu hồi: dùng kim cương để chiêu mộ tướng mới.\n" +
             "• Thể lực hồi dần theo thời gian.\n\n" +
             "Chúc bạn chơi vui vẻ!";
 
+        private const string MaintenanceNotice =
+            "Dear Captains,\n\n" +
+            "To bring you a smoother gaming experience, the game will undergo scheduled maintenance and update. " +
+            "Details are as follows:\n\n" +
+            "Maintenance Time: Nov 25, 06:00 – 07:00\n\n" +
+            "If you cannot update to the latest version 7.3560.58 after maintenance, click the Clear button " +
+            "on the top right corner to reload the full game resources.\n\n" +
+            "Update Contents:\n\n" +
+            "1. Fixed the issue where the support lineup in Guild Battle is empty\n\n" +
+            "2. Added Onigashima Nami to Divine Tree Mark";
+
         private static readonly Color Online = new Color(0.35f, 0.95f, 0.35f);
         private static readonly Color Offline = new Color(0.95f, 0.35f, 0.3f);
         private static readonly Color TapColor = new Color(1f, 0.92f, 0.68f);
+        private static readonly Color ServerInk = new Color(0.44f, 0.23f, 0.19f);
+        private static readonly Color ServerMutedInk = new Color(0.62f, 0.49f, 0.34f);
 
         private string _serverUrl;
         private bool _busy;
-        private Text _tap, _status, _serverId, _serverName;
+        private Graphic _tap;
+        private Text _status, _serverId, _serverName;
         private Image _dot;
         private RectTransform _namePopup, _serverPopup, _noticePopup, _clearPopup;
+        private RectTransform _serverAddressPopup;
+        private ScrollRect _noticeScroll;
+        private Text _noticeBody;
+        private readonly Image[] _noticeTabs = new Image[5];
+        private readonly Text[] _noticeTabLabels = new Text[5];
+        private readonly GameObject[] _serverPages = new GameObject[3];
+        private readonly Image[] _serverTabs = new Image[3];
+        private readonly Text[] _serverTabLabels = new Text[3];
+        private ScrollRect _serverListScroll;
         private InputField _nameInput, _urlInput;
         private Button _nameOk;
 
@@ -41,29 +143,47 @@ namespace Game.Client.UI
         {
             _serverUrl = ClientSettings.ServerUrl;
 
-            // Background (uses extracted login_bg if available, falling back to LoginArt).
-            UIAssets.PlaceBg(root, "login_bg");
+            var layout = new ImportedUiLayout(root, "UILoginMain");
+            root = layout.Root;
+            layout.BindBackground("BG1", "login_beach");
 
-            // Tapping anywhere that is not another control starts the game.
-            var tapArea = UIFactory.Button(root, TapLabel, OnPlay, new Color(0, 0, 0, 0));
+            // Other controls are drawn above this full-screen start button.
+            var tapNode = layout.Place(root, "Button_enter_game", Vector2.zero, Vector2.one);
+            var tapTarget = tapNode.gameObject.AddComponent<Image>();
+            tapTarget.color = Color.clear;
+            var tapArea = tapNode.gameObject.AddComponent<Button>();
+            tapArea.targetGraphic = tapTarget;
+            tapArea.onClick.AddListener(OnPlay);
             UIFactory.Stretch((RectTransform)tapArea.transform);
             tapArea.transition = Selectable.Transition.None;
-            _tap = tapArea.GetComponentInChildren<Text>();
-            _tap.fontSize = 38;
-            _tap.fontStyle = FontStyle.Bold;
-            _tap.color = TapColor;
-            _tap.horizontalOverflow = HorizontalWrapMode.Overflow;
-            _tap.rectTransform.anchorMin = new Vector2(0.38f, 0.14f);
-            _tap.rectTransform.anchorMax = new Vector2(0.62f, 0.23f);
-            _tap.rectTransform.offsetMin = _tap.rectTransform.offsetMax = Vector2.zero;
-            Glow(_tap, new Color(1f, 0.55f, 0.25f, 0.4f));
-            Arrow(root, 0.31f, 0.40f, 0.185f, false);
-            Arrow(root, 0.60f, 0.69f, 0.185f, true);
+            var tapText = UIFactory.Label(tapNode, TapLabel, 38, TextAnchor.MiddleCenter);
+            tapText.At(0.31f, 0.14f, 0.69f, 0.23f);
+            tapText.fontSize = 38;
+            tapText.fontStyle = FontStyle.Bold;
+            tapText.color = TapColor;
+            _tap = tapText;
 
-            BuildLogo(root);
-            CornerButton(root, UIAssets.LoadSprite("Sprites/btn_broom") ?? LoginArt.Broom, "Xóa", 0.94f, () => _clearPopup.gameObject.SetActive(true));
-            CornerButton(root, UIAssets.LoadSprite("Sprites/btn_megaphone") ?? LoginArt.Megaphone, "Thông Báo", 0.824f, () => _noticePopup.gameObject.SetActive(true));
-            BuildServerBar(root);
+            var tapArtwork = layout.Place(tapNode, "Panel_effect_button",
+                new Vector2(0.305f, 0.135f), new Vector2(0.695f, 0.237f));
+            var artwork = ImportedUiLayout.BindImage(tapArtwork, UIAssets.LoadSprite("Sprites/login_tap_to_play"));
+            artwork.preserveAspect = true;
+            artwork.raycastTarget = false;
+            if (artwork.sprite != null)
+            {
+                tapText.enabled = false;
+                _tap = artwork;
+            }
+            else
+            {
+                artwork.enabled = false;
+            }
+
+            BuildLogo(root, layout);
+            CornerButton(root, layout, "Button_clean", UIAssets.LoadSprite("Sprites/btn_broom"), LoginArt.Broom, "Xóa", 0.94f,
+                () => _clearPopup.gameObject.SetActive(true));
+            CornerButton(root, layout, "Button_announcement", UIAssets.LoadSprite("Sprites/btn_megaphone"), LoginArt.Megaphone, "Thông Báo", 0.824f,
+                OpenNotice);
+            BuildServerBar(root, layout);
 
             var version = UIFactory.Label(root, Application.version, 24, TextAnchor.MiddleLeft).At(0.022f, 0.06f, 0.3f, 0.125f);
             version.fontStyle = FontStyle.Bold;
@@ -79,12 +199,14 @@ namespace Game.Client.UI
 
         // ------------------------------------------------------------------ layout
 
-        private static void BuildLogo(RectTransform root)
+        private static void BuildLogo(RectTransform root, ImportedUiLayout layout)
         {
-            var logoTex = UIAssets.LoadTexture("Sprites/game_logo");
-            if (logoTex != null)
+            var sprite = UIAssets.LoadSprite("Sprites/game_logo");
+            if (sprite != null)
             {
-                UIAssets.PlaceTexture(root, "Logo", logoTex, new Vector2(0.015f, 0.77f), new Vector2(0.33f, 0.98f));
+                var image = ImportedUiLayout.BindImage(layout.Place(root, "Image_logo", new Vector2(0.017f, 0.766f),
+                    new Vector2(0.313f, 0.984f)), sprite);
+                image.raycastTarget = false;
                 return;
             }
             var logo = UIFactory.Rect(root, "Logo", new Vector2(0.02f, 0.78f), new Vector2(0.32f, 0.975f));
@@ -113,122 +235,75 @@ namespace Game.Client.UI
             sub.gameObject.AddComponent<Outline>().effectColor = new Color(0.1f, 0.35f, 0.8f, 0.9f);
         }
 
-        /// <summary>A round dark icon button with a caption under it, centred at (0.94, <paramref name="y"/>).</summary>
-        private static void CornerButton(RectTransform root, Sprite icon, string label, float y, UnityEngine.Events.UnityAction onClick)
+        private static void CornerButton(RectTransform root, ImportedUiLayout layout, string nodeName, Sprite icon, Sprite fallback, string label, float y,
+            UnityEngine.Events.UnityAction onClick)
         {
-            var circle = UIFactory.Rect(root, "Corner_" + label, new Vector2(0.94f, y), new Vector2(0.94f, y));
+            var center = new Vector2(0.94f, y);
+            var circle = layout.Place(root, nodeName, center, center);
             circle.sizeDelta = new Vector2(58, 58);
-            var halo = UIFactory.Rect(circle, "Halo", new Vector2(-0.25f, -0.25f), new Vector2(1.25f, 1.25f)).gameObject.AddComponent<Image>();
-            halo.sprite = LoginArt.Glow;
-            halo.color = new Color(0f, 0.05f, 0.2f, 0.5f);
-            halo.raycastTarget = false;
-            var img = circle.gameObject.AddComponent<Image>();
-            img.sprite = LoginArt.Circle;
-            img.color = new Color(0.1f, 0.14f, 0.24f, 0.92f);
-            var btn = circle.gameObject.AddComponent<Button>();
-            btn.targetGraphic = img;
-            btn.onClick.AddListener(onClick);
-            var ring = UIFactory.Rect(circle, "Ring", Vector2.zero, Vector2.one).gameObject.AddComponent<Image>();
-            ring.sprite = LoginArt.Ring;
-            ring.color = new Color(0.55f, 0.62f, 0.75f, 0.7f);
-            ring.raycastTarget = false;
-            var glyph = UIFactory.Rect(circle, "Icon", new Vector2(0.17f, 0.17f), new Vector2(0.83f, 0.83f)).gameObject.AddComponent<Image>();
-            glyph.sprite = icon;
-            glyph.color = new Color(0.93f, 0.95f, 1f);
-            glyph.raycastTarget = false;
+            var image = ImportedUiLayout.BindImage(circle, icon ?? LoginArt.Circle);
 
-            var text = UIFactory.Label(root, label, 22, TextAnchor.MiddleCenter);
-            text.rectTransform.anchorMin = text.rectTransform.anchorMax = new Vector2(0.94f, y - 0.048f);
+            image.color = icon != null ? Color.white : new Color(0.1f, 0.14f, 0.24f, 0.92f);
+            var button = circle.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            button.onClick.AddListener(onClick);
+
+            if (icon == null)
+            {
+                var glyph = UIFactory.Rect(circle, "Icon", new Vector2(0.17f, 0.17f),
+                    new Vector2(0.83f, 0.83f)).gameObject.AddComponent<Image>();
+                glyph.sprite = fallback;
+                glyph.raycastTarget = false;
+            }
+
+            var text = UIFactory.Label(circle, label, 22, TextAnchor.MiddleCenter);
+            text.rectTransform.anchorMin = text.rectTransform.anchorMax = new Vector2(0.5f, -0.09f);
+            text.rectTransform.offsetMin = text.rectTransform.offsetMax = Vector2.zero;
             text.rectTransform.sizeDelta = new Vector2(200, 30);
+            text.raycastTarget = true;
             text.fontStyle = FontStyle.Bold;
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            var o = text.gameObject.AddComponent<Outline>();
-            o.effectColor = new Color(0.02f, 0.06f, 0.2f, 1f);
-            o.effectDistance = new Vector2(2, -2);
+            var outline = text.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.02f, 0.06f, 0.2f, 1f);
+            outline.effectDistance = new Vector2(2, -2);
         }
 
-        private void BuildServerBar(RectTransform root)
+        private void BuildServerBar(RectTransform root, ImportedUiLayout layout)
         {
-            var barImg = UIAssets.SpritePanel(root, "ServerBar", "Sprites/server_bar", new Vector2(0.245f, 0.236f), new Vector2(0.755f, 0.298f), new Vector4(24, 10, 24, 10));
-            var bar = barImg.rectTransform;
+            var bar = layout.Place(root, "Image_change_server", new Vector2(0.245f, 0.230f),
+                new Vector2(0.755f, 0.295f));
+            var barImg = ImportedUiLayout.BindImage(bar, UIAssets.LoadSprite("Sprites/server_bar"));
+            var change = bar.gameObject.AddComponent<Button>();
+            change.targetGraphic = barImg;
+            change.transition = Selectable.Transition.None;
+            change.onClick.AddListener(OpenServerPicker);
 
-            var dot = UIFactory.Rect(bar, "Dot", new Vector2(0.086f, 0.5f), new Vector2(0.086f, 0.5f));
-            dot.sizeDelta = new Vector2(22, 22);
-            _dot = dot.gameObject.AddComponent<Image>();
-            _dot.sprite = UIAssets.LoadSprite("Sprites/dot_green") ?? LoginArt.Circle;
+            var dot = layout.Place(bar, "Image_server_icon", new Vector2(0.086f, 0.5f), new Vector2(0.086f, 0.5f));
+            dot.sizeDelta = new Vector2(24, 24);
+            _dot = ImportedUiLayout.BindImage(dot, UIAssets.LoadSprite("Sprites/dot_green") ?? LoginArt.Circle);
             _dot.raycastTarget = false;
 
-            _serverId = UIFactory.Label(bar, "", 28).At(0.11f, 0f, 0.3f, 1f);
-            _serverName = UIFactory.Label(bar, "", 28, TextAnchor.MiddleCenter).At(0.3f, 0f, 0.7f, 1f);
-            _serverName.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _serverId = UIFactory.Label(bar, "", 28).At(0.123f, 0f, 0.30f, 1f);
+            _serverName = UIFactory.Label(bar, "", 28, TextAnchor.MiddleCenter).At(0.32f, 0f, 0.68f, 1f);
+            _serverName.resizeTextForBestFit = true;
+            _serverName.resizeTextMinSize = 14;
+            _serverName.resizeTextMaxSize = 28;
+            _serverName.verticalOverflow = VerticalWrapMode.Truncate;
 
             var linkColor = new Color(0.96f, 0.9f, 0.62f);
-            var change = UIFactory.Button(bar, "Chuyển Máy Chủ", OpenServerPicker, new Color(0, 0, 0, 0), 26).At(0.68f, 0f, 1f, 1f);
-            var ct = change.GetComponentInChildren<Text>();
-            ct.color = linkColor;
+            var link = UIFactory.Rect(bar, "ChangeServerLabel", new Vector2(0.68f, 0f), Vector2.one);
+            var ct = UIFactory.Label(link, "Chuyển Máy Chủ", 26, TextAnchor.MiddleCenter, linkColor)
+                .At(0f, 0f, 1f, 1f);
+            // Keep the action label first for navigation and the UI loop test.
+            link.SetAsFirstSibling();
             ct.fontStyle = FontStyle.Bold;
-            ct.horizontalOverflow = HorizontalWrapMode.Overflow;
-            var underline = UIFactory.Panel(change.transform, "Underline", linkColor, new Vector2(0.06f, 0.12f), new Vector2(0.94f, 0.15f));
+            ct.resizeTextForBestFit = true;
+            ct.resizeTextMinSize = 14;
+            ct.resizeTextMaxSize = 26;
+            ct.verticalOverflow = VerticalWrapMode.Truncate;
+            var underline = UIFactory.Panel(link, "Underline", linkColor, new Vector2(0.06f, 0.12f), new Vector2(0.94f, 0.15f));
             underline.GetComponent<Image>().raycastTarget = false;
         }
-
-        private static void Glow(Text t, Color color)
-        {
-            var o = t.gameObject.AddComponent<Outline>();
-            o.effectColor = color;
-            o.effectDistance = new Vector2(3, -3);
-            var o2 = t.gameObject.AddComponent<Outline>();
-            o2.effectColor = new Color(color.r, color.g, color.b, color.a * 0.5f);
-            o2.effectDistance = new Vector2(5, -5);
-            t.gameObject.AddComponent<Shadow>().effectColor = new Color(0.5f, 0.2f, 0f, 0.4f);
-        }
-
-        /// <summary>
-        /// A line fading in toward the tap label between <paramref name="xMin"/> and <paramref name="xMax"/>,
-        /// with a small fletched arrow head at the inner end.
-        /// </summary>
-        private static void Arrow(RectTransform root, float xMin, float xMax, float y, bool pointsLeft)
-        {
-            var color = new Color(1f, 0.93f, 0.7f, 0.95f);
-            var holder = UIFactory.Rect(root, "Arrow", new Vector2(xMin, y), new Vector2(xMax, y));
-            holder.sizeDelta = new Vector2(0, 26);
-            if (pointsLeft) holder.localScale = new Vector3(-1, 1, 1);
-
-            var line = UIFactory.Rect(holder, "Line", new Vector2(0f, 0.5f), new Vector2(1f, 0.5f));
-            line.sizeDelta = new Vector2(-4, 2.5f);
-            line.anchoredPosition = new Vector2(-2, 0);
-            AddImage(line, color).sprite = LoginArt.FadeLine;
-
-            // Fletching: two short slanted ticks a little back from the head.
-            for (int i = 0; i < 2; i++)
-            {
-                var f = UIFactory.Rect(holder, "Fletch", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f));
-                f.sizeDelta = new Vector2(2.5f, 16);
-                f.anchoredPosition = new Vector2(-34 + i * 7, 0);
-                f.localRotation = Quaternion.Euler(0, 0, 30);
-                AddImage(f, color);
-            }
-            // Head: a chevron made of two bars.
-            foreach (var sign in new[] { 1, -1 })
-            {
-                var bar = UIFactory.Rect(holder, "Head", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f));
-                bar.pivot = new Vector2(1f, 0.5f);
-                bar.sizeDelta = new Vector2(14, 3);
-                bar.anchoredPosition = Vector2.zero;
-                bar.localRotation = Quaternion.Euler(0, 0, 40 * sign);
-                AddImage(bar, color);
-            }
-        }
-
-        private static Image AddImage(RectTransform rt, Color color)
-        {
-            var img = rt.gameObject.AddComponent<Image>();
-            img.color = color;
-            img.raycastTarget = false;
-            return img;
-        }
-
-        // ------------------------------------------------------------------ popups
 
         private void BuildPopups(RectTransform root)
         {
@@ -239,17 +314,13 @@ namespace Game.Client.UI
             _nameInput.characterLimit = 24;
             _nameOk = UIFactory.Button(card, "Đăng nhập", OnConfirmName).At(0.3f, 0.07f, 0.7f, 0.27f);
 
-            // Server picker.
-            card = Popup(root, "Chọn máy chủ", out _serverPopup, 0.5f);
-            var def = ClientSettings.DefaultServerUrl(Application.absoluteURL);
-            UIFactory.Button(card, "S1   " + ServerName(def), () => SelectServer(def), UIFactory.CardColor).At(0.06f, 0.6f, 0.94f, 0.76f);
-            UIFactory.Label(card, "Hoặc nhập địa chỉ máy chủ", 20).At(0.06f, 0.46f, 0.94f, 0.58f);
-            _urlInput = UIFactory.Input(card, "", "ws://host:port/ws").At(0.06f, 0.31f, 0.94f, 0.46f);
-            UIFactory.Button(card, "Xác nhận", () => SelectServer(_urlInput.text.Trim())).At(0.3f, 0.06f, 0.7f, 0.22f);
+            BuildServerPicker(root);
+            card = Popup(root, "Địa chỉ máy chủ", out _serverAddressPopup, 0.34f);
+            _urlInput = UIFactory.Input(card, "", "ws://host:port/ws").At(0.06f, 0.38f, 0.94f, 0.60f);
+            UIFactory.Button(card, "Xác nhận", () => SelectServer(_urlInput.text.Trim()))
+                .At(0.30f, 0.10f, 0.70f, 0.31f);
 
-            // Notice board.
-            card = Popup(root, "Thông Báo", out _noticePopup, 0.6f);
-            UIFactory.Label(card, Notice, 22, TextAnchor.UpperLeft).At(0.06f, 0.06f, 0.94f, 0.8f);
+            BuildNotice(root);
 
             // Clear local cache.
             card = Popup(root, "Xóa dữ liệu", out _clearPopup, 0.38f);
@@ -257,6 +328,217 @@ namespace Game.Client.UI
                 22, TextAnchor.MiddleCenter).At(0.06f, 0.34f, 0.94f, 0.76f);
             UIFactory.Button(card, "Xóa", OnClearCache, UIFactory.DangerColor).At(0.15f, 0.07f, 0.47f, 0.27f);
             UIFactory.Button(card, "Hủy", () => _clearPopup.gameObject.SetActive(false), UIFactory.CardColor).At(0.53f, 0.07f, 0.85f, 0.27f);
+        }
+
+        private void BuildServerPicker(RectTransform root)
+        {
+            var panel = IllustratedPopup(root, "UILoginServer", "Chọn Máy Chủ", out _serverPopup,
+                new Vector2(0.107f, 0.117f), new Vector2(0.897f, 0.932f), 0.42f);
+
+            var names = new[] { "Gợi ý", "Nhân vật", "Alabasta" };
+            for (var index = 0; index < names.Length; index++)
+            {
+                int tabIndex = index;
+                float top = 0.81f - index * 0.102f;
+                var button = UIFactory.Button(panel, names[index], () => ShowServerTab(tabIndex), Color.clear, 23)
+                    .At(-0.02f, top - 0.098f, 0.135f, top);
+                button.transition = Selectable.Transition.None;
+                _serverTabs[index] = ServerPickerArt(button.transform, "Highlight", "tab", Vector2.zero, Vector2.one);
+                _serverTabs[index].transform.SetAsFirstSibling();
+                _serverTabLabels[index] = button.GetComponentInChildren<Text>();
+                _serverTabLabels[index].fontStyle = FontStyle.Bold;
+                UIFactory.Panel(button.transform, "Divider", new Color(0.58f, 0.46f, 0.33f, 0.36f),
+                    new Vector2(0.18f, 0f), new Vector2(0.87f, 0.027f)).GetComponent<Image>().raycastTarget = false;
+
+                _serverPages[index] = UIFactory.Rect(panel, names[index] + " Servers",
+                    new Vector2(0.163f, 0.123f), new Vector2(0.959f, 0.817f)).gameObject;
+            }
+
+            for (int index = 0; index < 2; index++)
+                BuildServerCard(_serverPages[index].transform, 47, new Vector2(0f, 0.784f), new Vector2(0.49f, 0.982f));
+
+            var list = UIFactory.ScrollList(_serverPages[2].transform, Vector2.zero, Vector2.one, 0f);
+            var listRoot = list.parent.parent;
+            _serverListScroll = listRoot.GetComponent<ScrollRect>();
+            listRoot.GetComponent<Image>().color = Color.clear;
+            list.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 0, 0);
+            for (int row = 0; row < 5; row++)
+            {
+                var line = UIFactory.Row(list, 91, Color.clear);
+                BuildServerCard(line, 47 - row * 2, new Vector2(0f, 0.16f), new Vector2(0.49f, 0.98f));
+                BuildServerCard(line, 46 - row * 2, new Vector2(0.51f, 0.16f), new Vector2(1f, 0.98f));
+            }
+
+            var statuses = new[] { "Đầy đủ", "HOT", "Mượt", "Bảo trì" };
+            var icons = new[] { "full", "hot", "online", "maintenance" };
+            for (int i = 0; i < statuses.Length; i++)
+            {
+                float x = 0.426f + i * 0.127f;
+                var icon = ServerPickerArt(panel.transform, icons[i], icons[i],
+                    new Vector2(x, 0.055f), new Vector2(x + 0.024f, 0.103f));
+                icon.preserveAspect = true;
+                UIFactory.Label(panel.transform, statuses[i], 24, TextAnchor.MiddleLeft, ServerInk)
+                    .At(x + 0.031f, 0.048f, x + 0.125f, 0.11f);
+            }
+
+            var address = UIFactory.Button(panel.transform, "Địa chỉ máy chủ", OpenServerAddress, Color.clear, 15)
+                .At(0.005f, 0.065f, 0.136f, 0.119f);
+            address.GetComponentInChildren<Text>().color = ServerMutedInk;
+            _serverPopup.gameObject.SetActive(false);
+        }
+
+        private void BuildNotice(RectTransform root)
+        {
+            var panel = IllustratedPopup(root, "UILoginNotice", "Thông Báo", out _noticePopup,
+                new Vector2(0.113f, 0.12f), new Vector2(0.904f, 0.94f), 0.72f);
+            var sections = new[] { "Thông Báo Chung", "Thông Báo Bảo Trì", "Khởi Động", "Phiếu Lưu Bút", "Quyết Định" };
+            for (int i = 0; i < sections.Length; i++)
+            {
+                int section = i;
+                float top = 0.813f - i * 0.101f;
+                var button = UIFactory.Button(panel, sections[i], () => ShowNotice(section), Color.clear, 20)
+                    .At(-0.02f, top - 0.089f, 0.134f, top);
+                button.transition = Selectable.Transition.None;
+                var highlight = ServerPickerArt(button.transform, "Highlight", "tab", Vector2.zero, Vector2.one);
+                highlight.transform.SetAsFirstSibling();
+                _noticeTabs[i] = highlight;
+                var label = button.GetComponentInChildren<Text>();
+                label.fontStyle = FontStyle.Bold;
+                label.resizeTextForBestFit = true;
+                label.resizeTextMinSize = 13;
+                label.resizeTextMaxSize = 20;
+                label.verticalOverflow = VerticalWrapMode.Truncate;
+                _noticeTabLabels[i] = label;
+            }
+
+            var content = UIFactory.ScrollList(panel, new Vector2(0.156f, 0.057f),
+                new Vector2(0.947f, 0.824f));
+            var scrollRoot = content.parent.parent;
+            scrollRoot.GetComponent<Image>().color = Color.clear;
+            _noticeScroll = scrollRoot.GetComponent<ScrollRect>();
+            _noticeBody = UIFactory.Label(content, "", 24, TextAnchor.UpperLeft, ServerMutedInk);
+            _noticePopup.gameObject.SetActive(false);
+        }
+
+        private static RectTransform IllustratedPopup(RectTransform root, string prefabName, string heading, out RectTransform overlay,
+            Vector2 min, Vector2 max, float dim)
+        {
+            var layout = new ImportedUiLayout(root, prefabName);
+            overlay = layout.Root;
+            var popup = overlay;
+            var backdrop = UIFactory.Button(popup, "", () => popup.gameObject.SetActive(false),
+                new Color(0.03f, 0.09f, 0.18f, dim));
+            backdrop.transition = Selectable.Transition.None;
+            UIFactory.Stretch((RectTransform)backdrop.transform);
+
+            var panel = ImportedUiLayout.BindImage(layout.Place(popup, "Image_loginblack_bg", min, max), UIAssets.LoadSprite("ServerPicker/panel"));
+            panel.raycastTarget = true;
+            var title = UIFactory.Label(panel.transform, heading, 38, TextAnchor.MiddleLeft, ServerInk)
+                .At(0.116f, 0.844f, 0.46f, 0.929f);
+            title.fontStyle = FontStyle.Bold;
+            var outline = title.gameObject.AddComponent<Outline>();
+            outline.effectColor = Color.white;
+            outline.effectDistance = new Vector2(2f, -2f);
+            return panel.rectTransform;
+        }
+
+        private void BuildServerCard(Transform parent, int number, Vector2 min, Vector2 max)
+        {
+            bool isDefault = number == 47;
+            string serverId = "S" + number;
+            var card = ServerPickerArt(parent, serverId, "server_card", min, max);
+            if (isDefault)
+            {
+                card.raycastTarget = true;
+                var button = card.gameObject.AddComponent<Button>();
+                button.targetGraphic = card;
+                button.onClick.AddListener(() => SelectServer(ClientSettings.DefaultServerUrl(Application.absoluteURL)));
+            }
+
+            string status = number >= 46 ? "online" : "full";
+            var dot = ServerPickerArt(card.transform, "Status", status,
+                new Vector2(0.026f, 0.31f), new Vector2(0.093f, 0.69f));
+            dot.preserveAspect = true;
+            UIFactory.Label(card.transform, serverId, 24, TextAnchor.MiddleLeft, ServerMutedInk)
+                .At(0.098f, 0.51f, 0.56f, 0.93f);
+            UIFactory.Label(card.transform, "Alabasta " + serverId, 24, TextAnchor.MiddleLeft, ServerInk)
+                .At(0.098f, 0.11f, 0.67f, 0.54f);
+
+            if (isDefault)
+            {
+                var avatar = UIFactory.Rect(card.transform, "Avatar",
+                    new Vector2(0.61f, 0.14f), new Vector2(0.745f, 0.87f));
+                var portraitMask = UIFactory.Rect(avatar, "PortraitMask", new Vector2(0.055f, 0.055f),
+                    new Vector2(0.945f, 0.945f)).gameObject.AddComponent<Image>();
+                portraitMask.sprite = LoginArt.Circle;
+                portraitMask.raycastTarget = false;
+                portraitMask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+                ServerPickerArt(portraitMask.transform, "Portrait", "avatar", Vector2.zero, Vector2.one);
+                ServerPickerArt(avatar, "Frame", "avatar_frame", new Vector2(-0.04f, -0.04f),
+                    new Vector2(1.04f, 1.04f));
+
+                var level = UIFactory.Rect(avatar, "LevelBadge", new Vector2(-0.13f, 0.61f), new Vector2(0.34f, 1.08f));
+                var levelFill = level.gameObject.AddComponent<Image>();
+                levelFill.sprite = LoginArt.Circle;
+                levelFill.color = new Color(0.75f, 0.28f, 0.06f);
+                levelFill.raycastTarget = false;
+                var levelText = UIFactory.Label(level, (App.State.Player.Info?.Level ?? 20).ToString(),
+                    17, TextAnchor.MiddleCenter);
+                levelText.gameObject.AddComponent<Outline>().effectColor = new Color(0.48f, 0.14f, 0.03f);
+
+                var badge = ServerPickerArt(card.transform, "Recommended", "recommended",
+                    new Vector2(0.747f, 0.62f), new Vector2(1.02f, 1f));
+                badge.preserveAspect = true;
+            }
+        }
+
+        private static Image ServerPickerArt(Transform parent, string name, string asset, Vector2 min, Vector2 max)
+        {
+            var image = UIAssets.SpritePanel(parent, name, "ServerPicker/" + asset, min, max, Vector4.zero);
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private void ShowServerTab(int activeTab)
+        {
+            for (int i = 0; i < _serverPages.Length; i++)
+            {
+                bool selected = i == activeTab;
+                _serverPages[i].SetActive(selected);
+                _serverTabs[i].enabled = selected;
+                _serverTabLabels[i].color = selected ? Color.white : ServerMutedInk;
+            }
+
+            if (activeTab == 2)
+            {
+                Canvas.ForceUpdateCanvases();
+                _serverListScroll.verticalNormalizedPosition = 1f;
+            }
+        }
+
+        private void OpenNotice()
+        {
+            _noticePopup.gameObject.SetActive(true);
+            ShowNotice(0);
+        }
+
+        private void ShowNotice(int activeTab)
+        {
+            for (int i = 0; i < _noticeTabs.Length; i++)
+            {
+                bool selected = i == activeTab;
+                _noticeTabs[i].enabled = selected;
+                _noticeTabLabels[i].color = selected ? Color.white : ServerMutedInk;
+            }
+
+            _noticeBody.text = activeTab switch
+            {
+                0 or 1 => MaintenanceNotice,
+                2 => WelcomeNotice,
+                _ => "Chưa có thông báo."
+            };
+            Canvas.ForceUpdateCanvases();
+            _noticeScroll.verticalNormalizedPosition = 1f;
         }
 
         /// <summary>A dimmed modal with a titled card; starts hidden. Returns the card to fill.</summary>
@@ -276,30 +558,37 @@ namespace Game.Client.UI
 
         public override void Tick()
         {
-            var c = TapColor;
-            c.a = _busy ? 0.4f : 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 3f);
+            var c = _tap is Image ? Color.white : TapColor;
+            // Fade the prompt in and out once per second while waiting for a tap.
+            c.a = _busy ? 0.4f : 0.55f + 0.45f * Mathf.Cos(Time.unscaledTime * 2f * Mathf.PI);
             _tap.color = c;
         }
 
         private void RefreshServer()
         {
             bool isDefault = _serverUrl == ClientSettings.DefaultServerUrl(Application.absoluteURL);
-            _serverId.text = isDefault ? "S1" : "--";
+            _serverId.text = isDefault ? DefaultServerId : "--";
             _serverName.text = ServerName(_serverUrl);
-            _dot.color = Online;
+            _dot.color = _dot.sprite == LoginArt.Circle ? Online : Color.white;
         }
 
         private static string ServerName(string url)
         {
-            if (url == ClientSettings.DefaultServerUrl(Application.absoluteURL)) return "Máy chủ chính";
+            if (url == ClientSettings.DefaultServerUrl(Application.absoluteURL)) return DefaultServerName;
             return System.Uri.TryCreate(url, System.UriKind.Absolute, out var u) ? u.Authority : url;
         }
 
         private void OpenServerPicker()
         {
             if (_busy) return;
-            _urlInput.text = _serverUrl;
             _serverPopup.gameObject.SetActive(true);
+            ShowServerTab(0);
+        }
+
+        private void OpenServerAddress()
+        {
+            _urlInput.text = _serverUrl;
+            _serverAddressPopup.gameObject.SetActive(true);
         }
 
         private void SelectServer(string url)
@@ -308,6 +597,7 @@ namespace Game.Client.UI
             _serverUrl = url;
             ClientSettings.ServerUrl = url;
             _serverPopup.gameObject.SetActive(false);
+            _serverAddressPopup.gameObject.SetActive(false);
             _status.text = "";
             RefreshServer();
         }
@@ -369,11 +659,12 @@ namespace Game.Client.UI
     /// <summary>03_Loading: SSR+ splash with green progress bar and percentage.</summary>
     public sealed class LoadingScreen : UIScreen
     {
+        private static readonly string[] Backgrounds = { "loading_hancock", "loading_nika", "loading_whitebeard" };
         private readonly System.Action _onComplete;
-        private RectTransform _fill;
+        private RectTransform _fill, _ship, _wheel;
         private Text _pct;
-        private float _progress;
         private bool _done;
+        private float _progress;
 
         public LoadingScreen(System.Action onComplete) { _onComplete = onComplete; }
 
@@ -381,33 +672,96 @@ namespace Game.Client.UI
 
         protected override void Build(RectTransform root)
         {
-            UIAssets.PlaceBg(root, "loading_bg");
-            UIAssets.PlaceTexture(root, "HeroSplash", UIAssets.HeroSplash(1004), new Vector2(0.18f, 0.05f), new Vector2(0.95f, 0.98f));
+            var layout = new ImportedUiLayout(root, "UILoading");
+            root = layout.Root;
+            string background = Backgrounds[Random.Range(0, Backgrounds.Length)];
+            layout.BindBackground("Image_loading_Bg", background, UIAssets.LoadSprite("Bg/" + background));
 
-            var tag = UIFactory.Label(root, "SSR+  * * * * *", 28, TextAnchor.MiddleLeft, new Color(1f, 0.42f, 0.25f)).At(0.03f, 0.56f, 0.45f, 0.63f);
-            tag.fontStyle = FontStyle.Bold;
-            var name = UIFactory.Label(root, "TITAN CAPTAIN", 44, TextAnchor.MiddleLeft, Color.white).At(0.03f, 0.47f, 0.55f, 0.57f);
-            name.fontStyle = FontStyle.BoldAndItalic;
-            var roleBar = UIFactory.Panel(root, "Role", new Color(0.85f, 0.28f, 0.16f, 0.9f), new Vector2(0.03f, 0.41f), new Vector2(0.32f, 0.46f));
-            UIFactory.Label(roleBar, "DMG Boost / Imprison / Shield", 18, TextAnchor.MiddleCenter, Color.white);
+            var shade = layout.Place(root, "Image_bg", Vector2.zero, new Vector2(1f, 0.37f))
+                .gameObject.AddComponent<Image>();
+            shade.sprite = LoginArt.BottomFade;
+            shade.color = new Color(0f, 0f, 0f, 0.87f);
+            shade.raycastTarget = false;
 
-            var track = UIFactory.Panel(root, "Track", new Color(0.08f, 0.1f, 0.14f, 0.9f), new Vector2(0.05f, 0.06f), new Vector2(0.88f, 0.085f));
-            _fill = UIFactory.Panel(track, "Fill", new Color(0.38f, 0.92f, 0.28f, 1f), Vector2.zero, new Vector2(0.02f, 1f));
-            _pct = UIFactory.Label(root, "0%", 24, TextAnchor.MiddleCenter, Color.white).At(0.89f, 0.03f, 0.98f, 0.11f);
+            var track = layout.Place(root, "Image_1", new Vector2(0.062f, 0.059f), new Vector2(0.897f, 0.075f));
+            var edge = track.GetComponent<Image>()?.sprite ?? UIAssets.LoadSprite("Sprites/loading_track");
+            for (int side = 0; side < 2; side++)
+            for (int top = 0; top < 2; top++)
+            {
+                var half = UIFactory.Rect(track, "Border", new Vector2(side * 0.5f, top * 0.5f),
+                    new Vector2((side + 1) * 0.5f, (top + 1) * 0.5f));
+                var image = half.gameObject.AddComponent<Image>();
+                image.sprite = edge;
+                image.color = new Color(1f, 0.95f, 0.82f, 0.66f);
+                image.raycastTarget = false;
+                half.localScale = new Vector3(side == 0 ? -1f : 1f, top == 0 ? 1f : -1f, 1f);
+            }
+
+            var rail = UIFactory.Rect(track, "Rail", new Vector2(0.01f, 0.26f), new Vector2(0.99f, 0.75f));
+            _fill = layout.Place(rail, "LoadingBar_p", Vector2.zero, Vector2.up);
+            var fill = _fill.gameObject.AddComponent<Image>();
+            fill.color = new Color(0.49f, 0.96f, 0.32f);
+            fill.raycastTarget = false;
+
+            _ship = layout.Place(rail, "effect_node", Vector2.zero, Vector2.zero);
+            _ship.pivot = new Vector2(0.5f, 0.1f);
+            _ship.sizeDelta = new Vector2(43f, 43f);
+            var ship = ImportedUiLayout.BindImage(_ship, UIAssets.LoadSprite("Sprites/loading_ship"));
+            ship.color = new Color(1f, 0.98f, 0.76f);
+            ship.preserveAspect = true;
+            ship.raycastTarget = false;
+
+            _wheel = layout.Place(root, "Image_2 (1)", new Vector2(0.947f, 0.079f), new Vector2(0.947f, 0.079f));
+            _wheel.sizeDelta = new Vector2(53f, 53f);
+            BuildHelm(_wheel);
+
+            var percent = layout.Place(root, "Text_loading", new Vector2(0.915f, 0.001f), new Vector2(0.979f, 0.044f));
+            _pct = UIFactory.Label(percent, "0%", 19, TextAnchor.MiddleCenter, Color.white)
+                .At(0f, 0f, 1f, 1f);
             _pct.fontStyle = FontStyle.Bold;
+            _pct.gameObject.AddComponent<Outline>().effectColor = Color.black;
+        }
+
+        private static void BuildHelm(RectTransform wheel)
+        {
+            var ivory = new Color(1f, 0.98f, 0.8f);
+            for (int i = 0; i < 8; i++)
+            {
+                var spoke = UIFactory.Panel(wheel, "Spoke", ivory, Vector2.one * 0.5f, Vector2.one * 0.5f);
+                spoke.pivot = new Vector2(0.5f, 0f);
+                spoke.sizeDelta = new Vector2(i % 2 == 0 ? 3f : 2f, 27f);
+                spoke.localRotation = Quaternion.Euler(0f, 0f, i * 45f);
+                spoke.GetComponent<Image>().raycastTarget = false;
+            }
+
+            var outer = UIFactory.Rect(wheel, "Rim", new Vector2(0.13f, 0.13f), new Vector2(0.87f, 0.87f))
+                .gameObject.AddComponent<Image>();
+            outer.sprite = LoginArt.Ring;
+            outer.color = ivory;
+            outer.raycastTarget = false;
+            var hub = UIFactory.Rect(wheel, "Hub", new Vector2(0.38f, 0.38f), new Vector2(0.62f, 0.62f))
+                .gameObject.AddComponent<Image>();
+            hub.sprite = LoginArt.Circle;
+            hub.color = ivory;
+            hub.raycastTarget = false;
         }
 
         public override void Tick()
         {
             if (_done) return;
-            _progress = Mathf.Clamp01(_progress + Time.unscaledDeltaTime * 2.4f);
-            if (_fill != null) _fill.anchorMax = new Vector2(Mathf.Max(0.02f, _progress), 1f);
-            if (_pct != null) _pct.text = $"{Mathf.RoundToInt(_progress * 100)}%";
             if (_progress >= 1f)
             {
                 _done = true;
                 _onComplete?.Invoke();
+                return;
             }
+
+            _progress = Mathf.Clamp01(_progress + Time.unscaledDeltaTime / 0.95f);
+            _fill.anchorMax = new Vector2(_progress, 1f);
+            _ship.anchorMin = _ship.anchorMax = new Vector2(_progress, 0f);
+            _ship.anchoredPosition = Vector2.zero;
+            _wheel.Rotate(0f, 0f, -125f * Time.unscaledDeltaTime);
+            _pct.text = $"{Mathf.RoundToInt(_progress * 100)}%";
         }
     }
 
@@ -425,7 +779,7 @@ namespace Game.Client.UI
             UIAssets.PlaceBg(root, "home_bg");
 
             // Center hero showcase (clickable to cycle owned heroes).
-            _showcase = UIAssets.PlaceTexture(root, "HeroShowcase", UIAssets.HeroSplash(1002), new Vector2(0.20f, 0.06f), new Vector2(0.70f, 0.94f));
+            _showcase = UIAssets.PlaceTexture(root, "HeroShowcase", UIAssets.HeroSplash(1002), new Vector2(0.06f, 0f), new Vector2(0.80f, 1f));
             var cycleBtn = UIFactory.Button(root, "<>", CycleShowcase, new Color(0, 0, 0, 0.35f), 18).At(0.36f, 0.38f, 0.41f, 0.44f);
             cycleBtn.GetComponentInChildren<Text>().color = Color.white;
 
@@ -441,22 +795,22 @@ namespace Game.Client.UI
             TopIcon(root, "Nạp Tiền", new Vector2(0.33f, 0.87f), new Vector2(0.395f, 0.98f), new Color(0.9f, 0.55f, 0.2f), () => App.UI.Push(new TopUpScreen()));
 
             // Top-right currencies & clock.
-            var curBar = UIFactory.Panel(root, "CurrencyBar", UIAssets.NavyBar, new Vector2(0.60f, 0.90f), new Vector2(0.99f, 0.98f));
+            var curBar = UIFactory.Panel(root, "CurrencyBar", UIAssets.NavyBar, new Vector2(0.71f, 0.93f), new Vector2(0.99f, 0.985f));
             _currencies = UIFactory.Label(curBar, "", 19, TextAnchor.MiddleRight, Color.white).At(0.02f, 0.05f, 0.98f, 0.95f);
             _clock = UIFactory.Label(root, "", 15, TextAnchor.MiddleRight, new Color(0.88f, 0.92f, 1f)).At(0.78f, 0.855f, 0.985f, 0.895f);
 
             // Left quest card + side icons + 3D2Y banner + chat bar.
-            var quest = UIFactory.Panel(root, "QuestCard", new Color(0.10f, 0.14f, 0.24f, 0.88f), new Vector2(0.01f, 0.73f), new Vector2(0.23f, 0.835f));
+            var quest = UIFactory.Panel(root, "QuestCard", new Color(0.10f, 0.14f, 0.24f, 0.88f), new Vector2(0f, 0.745f), new Vector2(0.26f, 0.85f));
             _questText = UIFactory.Label(quest, "<b>Dùng thử người mới</b>\n<size=15>Vượt ải Chiến dịch để nhận thưởng</size>", 16, TextAnchor.MiddleLeft, Color.white).At(0.05f, 0.1f, 0.75f, 0.9f);
-            UIFactory.Button(quest, "Go >>", () => App.UI.Push(new CampaignMapScreen()), UIAssets.GoldBtn, 16).At(0.76f, 0.15f, 0.97f, 0.85f);
+            ArtButton(quest, "Go >>", "quest_go", () => App.UI.Push(new CampaignMapScreen())).At(0.79f, 0.05f, 0.97f, 0.38f);
 
             SideCircleBtn(root, "Mua sắm", new Vector2(0.015f, 0.62f), () => App.UI.Push(new ShopScreen()));
             SideCircleBtn(root, "Hồ sơ", new Vector2(0.085f, 0.62f), () => App.UI.Push(new AvatarProfileScreen()));
             SideCircleBtn(root, "Đăng xuất", new Vector2(0.015f, 0.51f), () => App.Logout());
 
-            var banner = UIFactory.Panel(root, "Banner3D2Y", new Color(0.28f, 0.36f, 0.72f, 0.92f), new Vector2(0.01f, 0.18f), new Vector2(0.25f, 0.29f));
+            var banner = UIFactory.Panel(root, "Banner3D2Y", new Color(0.28f, 0.36f, 0.72f, 0.92f), new Vector2(0.027f, 0.10f), new Vector2(0.282f, 0.233f));
             UIFactory.Label(banner, "<b>3D2Y</b>  <size=16>Sự kiện đặc biệt</size>", 22, TextAnchor.MiddleCenter, UIFactory.Gold);
-            var chat = UIFactory.Panel(root, "ChatBar", new Color(0.05f, 0.08f, 0.15f, 0.82f), new Vector2(0.01f, 0.12f), new Vector2(0.32f, 0.17f));
+            var chat = UIFactory.Panel(root, "ChatBar", new Color(0.05f, 0.08f, 0.15f, 0.82f), new Vector2(0.025f, 0.03f), new Vector2(0.286f, 0.08f));
             UIFactory.Label(chat, "<color=#7FD4FF>[Thế giới]</color> Chào mừng Thuyền trưởng ra khơi!", 15, TextAnchor.MiddleLeft, Color.white).At(0.03f, 0f, 0.97f, 1f);
 
             // Right upper shortcut icons.
@@ -465,26 +819,28 @@ namespace Game.Client.UI
             TopIcon(root, "Thưởng", new Vector2(0.775f, 0.74f), new Vector2(0.84f, 0.85f), new Color(0.65f, 0.42f, 0.88f), () => App.Toast("Đã nhận thưởng điểm danh hôm nay!"));
             TopIcon(root, "Quỹ", new Vector2(0.70f, 0.74f), new Vector2(0.765f, 0.85f), new Color(0.92f, 0.72f, 0.22f), () => App.UI.Push(new TopUpScreen()));
 
-            // Right big mode cards: Arena, Adventure, Set Sail (Campaign) + direct Fight button for UiLoopTests.
-            SpriteModeButton(root, "Sprites/icon_arena", "Arena", new Vector2(0.60f, 0.43f), new Vector2(0.77f, 0.65f), () => App.UI.Push(new ArenaScreen()));
-            SpriteModeButton(root, "Sprites/icon_adventure", "Adventure", new Vector2(0.55f, 0.20f), new Vector2(0.74f, 0.43f), () => App.UI.Push(new AdventureMapScreen()));
+            ArtButton(root, "Arena", "arena", () => App.UI.Push(new ArenaScreen()))
+                .At(0.637f, 0.435f, 0.775f, 0.628f);
+            ArtButton(root, "Adventure", "adventure", () => App.UI.Push(new AdventureMapScreen()))
+                .At(0.581f, 0.199f, 0.752f, 0.393f);
+            ArtButton(root, "Set Sail", "set_sail", () => App.UI.Push(new CampaignMapScreen()))
+                .At(0.742f, 0.254f, 0.935f, 0.538f);
+            _stageSub = UIFactory.Label(root, "", 18, TextAnchor.MiddleCenter, Color.white)
+                .At(0.779f, 0.195f, 0.935f, 0.254f);
+            _stageSub.gameObject.AddComponent<Outline>().effectColor = UIAssets.NavyBar;
 
-            var sailBtn = UIFactory.Button(root, "", () => App.UI.Push(new CampaignMapScreen()), new Color(0.16f, 0.42f, 0.68f, 0.94f), 22).At(0.77f, 0.25f, 0.98f, 0.56f);
-            UIFactory.Label(sailBtn.transform, "<b>Set Sail</b>\n<size=18>Chiến dịch</size>", 30, TextAnchor.MiddleCenter, UIFactory.Gold).At(0.05f, 0.35f, 0.95f, 0.92f);
-            _stageSub = UIFactory.Label(sailBtn.transform, "", 17, TextAnchor.MiddleCenter, Color.white).At(0.05f, 0.06f, 0.95f, 0.34f);
+            _fightBtn = UIAssets.SpriteButton(root, "Chiến đấu", OnQuickFight, "Sprites/btn_gold",
+                    new Vector4(12, 8, 12, 8), UIAssets.GoldBtn, 18, UIAssets.InkDark)
+                .At(0.804f, 0.139f, 0.91f, 0.181f);
 
-            // Direct "Chiến đấu" quick launch button right below Set Sail (also satisfies UiLoopTests).
-            _fightBtn = UIAssets.SpriteButton(root, "Chiến đấu", OnQuickFight, "Sprites/btn_gold", new Vector4(12, 8, 12, 8), UIAssets.GoldBtn, 20, UIAssets.InkDark)
-                .At(0.77f, 0.16f, 0.98f, 0.24f);
-
-            // Bottom Navigation Bar (0.00 - 0.11).
-            var nav = UIFactory.Panel(root, "BottomNav", UIAssets.NavyBar, new Vector2(0.32f, 0f), new Vector2(0.995f, 0.11f));
-            NavBtn(nav, "Guild", 0.01f, 0.145f, () => App.UI.Push(new GuildScreen()));
-            NavBtn(nav, "Đội hình", 0.15f, 0.285f, () => App.UI.Push(new FormationScreen()));
-            NavBtn(nav, "Cabin", 0.29f, 0.425f, () => App.UI.Push(new CabinScreen()));
-            NavBtn(nav, "Túi đồ", 0.43f, 0.565f, () => App.UI.Push(new InventoryScreen()));
-            NavBtn(nav, "Tướng", 0.57f, 0.705f, () => App.UI.Push(new HeroListScreen()));
-            NavBtn(nav, "Triệu hồi", 0.71f, 0.99f, () => App.UI.Push(new GachaScreen()), UIAssets.GoldBtn, UIAssets.InkDark);
+            var nav = UIFactory.Panel(root, "BottomNav", new Color(0.12f, 0.1f, 0.18f, 0.68f),
+                new Vector2(0.389f, 0.028f), new Vector2(1f, 0.116f));
+            ArtButton(nav, "Guild", "guild", () => App.UI.Push(new GuildScreen())).At(0f, 0.03f, 0.147f, 0.97f);
+            ArtButton(nav, "Đội hình", "formation", () => App.UI.Push(new FormationScreen())).At(0.147f, 0.03f, 0.319f, 0.97f);
+            ArtButton(nav, "Cabin", "cabin", () => App.UI.Push(new CabinScreen())).At(0.319f, 0.03f, 0.481f, 0.97f);
+            ArtButton(nav, "Túi đồ", "inventory", () => App.UI.Push(new InventoryScreen())).At(0.481f, 0.03f, 0.655f, 0.97f);
+            ArtButton(nav, "Tướng", "hero", () => App.UI.Push(new HeroListScreen())).At(0.655f, 0.03f, 0.807f, 0.97f);
+            ArtButton(nav, "Triệu hồi", "summon", () => App.UI.Push(new GachaScreen())).At(0.807f, 0f, 0.985f, 1.16f);
         }
 
         private static void TopIcon(Transform parent, string label, Vector2 min, Vector2 max, Color c, UnityEngine.Events.UnityAction onClick)
@@ -498,33 +854,20 @@ namespace Game.Client.UI
             UIFactory.Button(parent, label, onClick, UIAssets.NavyBar, 14).At(min.x, min.y, min.x + 0.065f, min.y + 0.095f);
         }
 
-        private static void SpriteModeButton(Transform parent, string spritePath, string label, Vector2 min, Vector2 max, UnityEngine.Events.UnityAction onClick)
+        private static Button ArtButton(Transform parent, string label, string asset, UnityEngine.Events.UnityAction onClick)
         {
-            var tex = UIAssets.LoadTexture(spritePath);
-            if (tex == null)
+            var sprite = UIAssets.LoadSprite("Home/" + asset);
+            var button = UIFactory.Button(parent, label, onClick, sprite != null ? Color.white : UIAssets.NavyBar, 18);
+            if (sprite != null)
             {
-                ModeButton(parent, label, "", min, max, UIAssets.NavyBar, onClick);
-                return;
+                var image = button.GetComponent<Image>();
+                image.sprite = sprite;
+                image.preserveAspect = true;
+                // The localized artwork includes the visible label.
+                button.GetComponentInChildren<Text>().enabled = false;
             }
-            var b = UIFactory.Button(parent, "", onClick, new Color(0, 0, 0, 0), 18).At(min.x, min.y, max.x, max.y);
-            b.transition = Selectable.Transition.None;
-            UIAssets.PlaceTexture(b.transform, "Icon", tex, new Vector2(0.04f, 0.15f), new Vector2(0.96f, 0.98f));
-            var t = UIFactory.Label(b.transform, $"<b>{label}</b>", 24, TextAnchor.LowerCenter, Color.white).At(0f, 0f, 1f, 0.30f);
-            t.gameObject.AddComponent<Outline>().effectColor = new Color(0.05f, 0.08f, 0.15f, 1f);
-        }
 
-        private static void ModeButton(Transform parent, string title, string sub, Vector2 min, Vector2 max, Color c, UnityEngine.Events.UnityAction onClick)
-        {
-            var b = UIFactory.Button(parent, "", onClick, c, 20).At(min.x, min.y, max.x, max.y);
-            UIFactory.Label(b.transform, $"<b>{title}</b>\n<size=15>{sub}</size>", 24, TextAnchor.MiddleCenter, Color.white);
-        }
-
-        private static void NavBtn(Transform nav, string label, float xMin, float xMax, UnityEngine.Events.UnityAction onClick, Color? bg = null, Color? fg = null)
-        {
-            var b = UIFactory.Button(nav, label, onClick, bg ?? new Color(0.14f, 0.21f, 0.35f, 0.95f), 18).At(xMin, 0.08f, xMax, 0.92f);
-            var t = b.GetComponentInChildren<Text>();
-            t.fontStyle = FontStyle.Bold;
-            if (fg.HasValue) t.color = fg.Value;
+            return button;
         }
 
         private void CycleShowcase()

@@ -30,6 +30,7 @@ namespace Game.Client
         public UIStack UI { get; private set; }
         public EventBus Bus { get; private set; }
 
+        private TapFeedback _tapFeedback;
         private Text _toast;
         private float _toastUntil;
         private Text _boot;
@@ -57,6 +58,7 @@ namespace Game.Client
             toastCanvas.transform.SetParent(transform, false);
             var toastBg = UIFactory.Panel(toastCanvas.transform, "ToastBg", new Color(0, 0, 0, 0), new Vector2(0.2f, 0.02f), new Vector2(0.8f, 0.09f));
             _toast = UIFactory.Label(toastBg, "", 24, TextAnchor.MiddleCenter, Color.white);
+            _tapFeedback = new TapFeedback(toastCanvas.transform);
             _boot = UIFactory.Label(canvas.transform, "Đang tải cấu hình...", 30, TextAnchor.MiddleCenter);
 
             State.Changed += () =>
@@ -88,10 +90,15 @@ namespace Game.Client
         {
             Api.Tick(Time.unscaledDeltaTime);
             UI?.Top?.Tick();
+            _tapFeedback.Tick();
             if (_toast != null && _toast.text.Length > 0 && Time.unscaledTime > _toastUntil) _toast.text = "";
         }
 
-        private void OnDestroy() => Api?.Net.Close();
+        private void OnDestroy()
+        {
+            _tapFeedback?.Dispose();
+            Api?.Net.Close();
+        }
 
         public void Toast(string message, float seconds = 3f)
         {
