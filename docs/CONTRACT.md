@@ -1,0 +1,188 @@
+# Shared Contract — Giao thức & Cấu trúc Dữ liệu Chung
+
+Tài liệu này quy định các message trao đổi giữa Client (Unity C#) và Server, cùng định dạng bảng cấu hình chung.
+
+> **Đơn vị chung:** mọi giá trị phần trăm dùng **basis point (bp)**, `10000 bp = 100%`. Mọi phép tính trong Battle Engine và công thức chỉ số dùng **số nguyên** (làm tròn xuống) để Server và Client cho kết quả giống hệt nhau.
+
+---
+
+## 1. Quy ước Transport & Framing
+
+- **Giao thức:** WebSocket, text frame JSON, tên trường `camelCase`. Endpoint: `ws(s)://<host>/ws`.
+- **Nền tảng Client:** Unity WebGL (trình duyệt). Server phục vụ cả bản build WebGL và `/ws` cùng origin.
+- **Packet Envelope:**
+  ```json
+  {
+    "msgId": 1001,
+    "seq": 1,
+    "code": 0,
+    "payload": {}
+  }
+  ```
+  - Request và Response dùng **cùng `msgId`**; Response lặp lại đúng `seq` của Request.
+  - Request gửi `code = 0`. Response lỗi có `code != 0` và `payload = { "message": "..." }`.
+  - Server xử lý tuần tự các request trên cùng một kết nối.
+- **Mã lỗi chuẩn (`code`):**
+  - `0`: `OK`
+  - `1001`: `INVALID_SESSION` — gửi request (khác `LOGIN`) khi kết nối chưa đăng nhập, hoặc `token` không hợp lệ.
+  - `1002`: `INVALID_PARAMS` — JSON sai, `msgId` không tồn tại, tham số không hợp lệ.
+  - `2001`: `INSUFFICIENT_CURRENCY` — thiếu Gold/Gem/Stamina/mảnh tướng.
+  - `2002`: `HERO_NOT_FOUND`
+  - `2003`: `MAX_LEVEL_REACHED` — đã đạt cấp tối đa hoặc sao tối đa.
+  - `3001`: `STAGE_LOCKED`
+  - `5000`: `INTERNAL_ERROR` — lỗi không lường trước phía server (đã ghi log).
+
+---
+
+## 2. Danh sách Message chính (`MSGID`)
+
+| `msgId` | Tên Message | Hướng | Mô tả |
+|---:|---|---|---|
+| 1001 | `LOGIN_REQ` / `LOGIN_RESP` | C ↔ S | Đăng nhập, trả về thông tin người chơi + toàn bộ state ban đầu |
+| 1101 | `HERO_LIST_REQ` / `RESP` | C ↔ S | Lấy danh sách tướng sở hữu & chỉ số đã tính |
+| 1102 | `HERO_LEVEL_UP_REQ` / `RESP` | C ↔ S | Tăng cấp tướng, trả về level/EXP/chỉ số/lực chiến mới |
+| 1103 | `HERO_STAR_UP_REQ` / `RESP` | C ↔ S | Tăng sao tướng bằng mảnh/nguyên liệu |
+| 1201 | `FORMATION_SET_REQ` / `RESP` | C ↔ S | Lưu đội hình ra trận (tối đa 5 vị trí) |
+| 1301 | `GACHA_PULL_REQ` / `RESP` | C ↔ S | Quay x1 hoặc x10 theo `bannerId`, trả về danh sách phần thưởng |
+| 1401 | `BATTLE_START_REQ` / `RESP` | C ↔ S | Mô phỏng trận đấu theo `stageId` + đội hình, trả về `BattleReport` |
+
+### 2.1 Kiểu dữ liệu dùng chung
+
+```text
+PlayerInfo    = { id, name, level, exp, gold, gem, stamina }
+HeroStats     = { hp, atk, def, spd, critRate, critDmg }          // critRate/critDmg: bp
+HeroInfo      = { uid, heroId, level, star, breakLv, exp, stats: HeroStats, power }
+ItemStack     = { itemId, count }
+FormationSlot = { slot, heroUid }                                // slot 1..5
+StageProgress = { stageId, stars }
+```
+
+### 2.2 Payload từng message
+
+| msgId | Request payload | Response payload | Lỗi có thể trả |
+|---:|---|---|---|
+| 1001 | `{ deviceId, name? }` hoặc `{ token }` | `{ token, player: PlayerInfo, heroes: HeroInfo[], items: ItemStack[], formation: FormationSlot[], stages: StageProgress[] }` | `1001`, `1002` |
+| 1101 | `{}` | `{ heroes: HeroInfo[] }` | `1001` |
+| 1102 | `{ heroUid, times }` (`times` ≥ 1) | `{ hero: HeroInfo, gold }` | `1001`, `1002`, `2001`, `2002`, `2003` |
+| 1103 | `{ heroUid }` | `{ hero: HeroInfo, items: ItemStack[] }` (số mảnh còn lại của tướng đó) | `1001`, `2001`, `2002`, `2003` |
+| 1201 | `{ slots: FormationSlot[] }` | `{ formation: FormationSlot[] }` | `1001`, `1002`, `2002` |
+| 1301 | `{ bannerId, count }` (`count` ∈ {1, 10}) | `{ rewards: GachaReward[], newHeroes: HeroInfo[], items: ItemStack[], gem, pity }` | `1001`, `1002`, `2001` |
+| 1401 | `{ stageId }` (dùng đội hình đã lưu) | `{ report: BattleReport, player: PlayerInfo, items: ItemStack[], stages: StageProgress[] }` | `1001`, `1002`, `2001`, `3001` |
+
+`GachaReward = { heroId, rarity, isNew, heroUid, shardItemId, shardCount }` — tướng mới: `isNew = true`, `heroUid` là uid mới, `shardCount = 0`; tướng trùng: `isNew = false`, `heroUid = 0`, nhận `shardCount` mảnh `shardItemId`. `items` trong Resp 1301/1401 là các stack mảnh tướng có thay đổi (số lượng sau cập nhật).
+
+### 2.3 Luật nghiệp vụ
+
+- **LOGIN:** `deviceId` (1–64 ký tự) là định danh tài khoản; chưa có thì tạo mới theo `progression.json → newAccount`. Mỗi lần đăng nhập cấp `token` mới (32 ký tự hex); `{ token }` dùng để đăng nhập lại khi reconnect (token sai → `1001`). Session gắn với kết nối WebSocket.
+- **HERO_LEVEL_UP:** chi phí lên từ cấp `L` lên `L+1` = `levelUpGoldPerLevel × L` Gold. Nếu `level + times` vượt `maxLevel` thì chỉ tăng tới `maxLevel`. Đã ở `maxLevel` → `2003`. Không đủ Gold cho toàn bộ số cấp → `2001`, không tăng phần nào.
+- **HERO_STAR_UP:** từ sao `S` lên `S+1` tốn `starUpShards[S-1]` mảnh `1000 + heroId`. Đã ở `maxStar` → `2003`.
+- **FORMATION_SET:** 1–5 slot, `slot` ∈ 1..5 không trùng, `heroUid` không trùng và thuộc người chơi (không thuộc → `2002`). Ghi đè toàn bộ đội hình cũ.
+- **GACHA_PULL:** giá `costGem1` (x1) / `costGem10` (x10). Mỗi lượt: nếu `pity + 1 ≥ pityPulls` thì chắc chắn ra độ hiếm cao nhất; ngược lại quay độ hiếm theo `rarityRates` (bp), rồi chọn đều một tướng trong `heroIds` có độ hiếm đó. Ra độ hiếm cao nhất → `pity = 0`, ngược lại `pity + 1`. RNG: crypto RNG phía server.
+- **BATTLE_START:** stage đầu tiên (id nhỏ nhất) luôn mở; stage khác mở khi stage liền trước (theo thứ tự id) đã clear. Đội hình rỗng → `1002`. Tốn `battle.staminaCost` Stamina mỗi trận (cả khi thua). Thắng: nhận `dropRewards`; lần clear đầu tiên nhận thêm `firstRewards`. `stars` của stage lưu giá trị lớn nhất từng đạt.
+
+### 2.4 Bảng ID vật phẩm
+
+| itemId | Ý nghĩa |
+|---:|---|
+| 1 | Gold (cột `players.gold`) |
+| 2 | Gem (cột `players.gem`) |
+| 3 | Stamina (cột `players.stamina`) |
+| `1000 + heroId` | Mảnh tướng (vd `2001` = mảnh tướng 1001), lưu trong `player_items` |
+
+---
+
+## 3. Cấu trúc `BattleReport` (Server → Client)
+
+```json
+{
+  "battleId": "b_20261127_001",
+  "stageId": 101,
+  "seed": 123456789,
+  "win": true,
+  "stars": 3,
+  "rounds": 6,
+  "initialUnits": [
+    { "uid": 1, "team": 1, "slot": 1, "heroId": 1001, "level": 1, "star": 1, "maxHp": 12000, "atk": 1500, "def": 420, "spd": 110, "critRate": 500, "critDmg": 15000, "power": 9876 }
+  ],
+  "events": [
+    {
+      "round": 1,
+      "actorUid": 1,
+      "type": "CAST_SKILL",
+      "skillId": 100102,
+      "actorRageAfter": 0,
+      "selfBuffs": [201],
+      "targets": [
+        { "targetUid": 101, "damage": 3250, "heal": 0, "isCrit": true, "isDodge": false, "hpAfter": 8750, "rageAfter": 10, "appliedBuffs": [] }
+      ]
+    },
+    { "round": 2, "actorUid": 101, "type": "BUFF_TICK", "buffId": 202, "damage": 120, "heal": 0, "hpAfter": 8630 },
+    { "round": 2, "actorUid": 1, "type": "BUFF_EXPIRE", "buffId": 201 },
+    { "round": 3, "actorUid": 101, "type": "DEATH" }
+  ],
+  "rewards": [
+    { "itemId": 1, "count": 500 },
+    { "itemId": 2001, "count": 2 }
+  ]
+}
+```
+
+- **uid:** đội người chơi (`team = 1`) có `uid = slot` (1..5); đội địch (`team = 2`) có `uid = 100 + slot`.
+- **type của event:**
+  - `CAST_SKILL` — `actorUid` dùng `skillId` lên `targets`; `selfBuffs` = buff tích cực gắn lên chính người dùng; `actorRageAfter` = nộ sau khi ra đòn.
+  - `BUFF_TICK` — DoT/HoT kích hoạt đầu lượt của `actorUid` (người mang buff): `damage` hoặc `heal`, `hpAfter`.
+  - `BUFF_EXPIRE` — buff `buffId` hết hạn trên `actorUid`.
+  - `CONTROLLED` — `actorUid` bị khống chế (`buffId`) và mất lượt.
+  - `DEATH` — `actorUid` tử trận.
+- Trường không dùng của event có thể vắng mặt (`null`). `rewards` rỗng khi thua.
+- `battleId`, `seed` do Server sinh (`seed` < 2^53 để an toàn với số JSON); cùng `seed` + cùng đầu vào → `events` giống hệt nhau.
+
+### 3.1 Luật mô phỏng (Deterministic Battle Engine)
+
+1. **Thứ tự lượt:** mỗi `round` (1..`maxRounds`), các unit còn sống ở đầu round lần lượt hành động theo `SPD` hiện tại giảm dần; hoà → `team` nhỏ trước → `slot` nhỏ trước. Unit chết giữa round bị bỏ qua.
+2. **Chu trình một lượt:** `TickStartBuffs` (DoT/HoT, có thể chết) → giảm cooldown skill 1 → `CheckControl` (buff `cc` → `CONTROLLED`, kết thúc lượt) → `SelectSkill` → `SelectTargets` → `CalcDamage` → `ApplyBuffs` → `CheckDeath` → `TickEndBuffs`. Sau mỗi lượt kiểm tra điều kiện kết thúc.
+3. **SelectSkill:** skill `active` đầu tiên trong `skillIds` có cooldown còn lại `0` và `rage ≥ rageCost`; không có thì dùng skill `normal` đầu tiên. Skill `passive` chưa xử lý.
+4. **Nộ:** bắt đầu `0`, tối đa `battle.maxRage`. Dùng `normal`: `+rageOnAttack`. Dùng `active`: `−rageCost`, cooldown đặt = `cooldown`. Mỗi lần bị gây sát thương (còn sống): `+rageOnHit`.
+5. **SelectTargets:** `front_single` = địch còn sống có `slot` nhỏ nhất; `all_enemies`; `all_allies` (gồm cả bản thân); `self`.
+6. **CalcDamage** (chỉ khi `dmgCoeff > 0`), `coeffBp = round(dmgCoeff × 10000)`:
+   - `base = ATK × coeffBp × defBase / (10000 × (defBase + DEF × defFactor))`
+   - Crit: `rng.Next(10000) < critRate` → `dmg = base × critDmg / 10000`
+   - `dmg = max(1, dmg)`; khiên (`shield`) hấp thụ trước khi trừ HP; `damage` trong report là phần trừ vào HP. Không có thuộc tính né → `isDodge = false`.
+   - Hệ nguyên tố chưa có bảng khắc chế → hệ số 1.
+7. **ApplyBuffs:** với mỗi `buffId` của skill: buff loại `buff`/`hot`/`shield` gắn lên **các target nếu target là đồng minh**, ngược lại gắn lên **chính người dùng** (`selfBuffs`); loại `debuff`/`dot`/`cc` gắn lên các target là địch còn sống. Đã có cùng buff → `stacks = min(stacks + 1, stackMax)` và làm mới `duration`.
+8. **Hiệu ứng buff:** `statMods[{attrId, percent}]` cộng `stat × percent × stacks / 10000` vào chỉ số khi đang có buff; `dot`: mỗi đầu lượt người mang mất `ATK_người_gây × value / 10000 × stacks`; `hot`: hồi `MaxHP_người_mang × value / 10000 × stacks` (không vượt MaxHP); `shield`: khiên = `ATK_người_gây × value / 10000`.
+9. **TickEndBuffs:** cuối lượt của unit, mọi buff trên unit đó giảm `duration` 1, **trừ buff vừa gắn trong chính lượt này**; về `0` → `BUFF_EXPIRE`.
+10. **Kết thúc:** hết địch → thắng; hết quân ta → thua; hết `maxRounds` → thua. Thắng: `3★` nếu không mất tướng, `2★` nếu mất 1, còn lại `1★`; thua: `0★`.
+11. **RNG trận đấu:** SplitMix64 với `seed` (uint64); `Next(n) = (uint)(next() >> 33) % n`. Chỉ dùng cho roll crit, theo đúng thứ tự target.
+12. **Quái trong stage:** `monsterId` tham chiếu `heroes.json`, `level` theo stage, sao 1, `breakLv` 0.
+
+---
+
+## 4. Schema Bảng Cấu hình (`Configs/`)
+
+- `attributes.json`: `{ id, name, valueType ("flat"|"percent"), startValue, powerWeight }`
+- `heroes.json`: `{ id, name, role, element, rarity, baseStats: {hp, atk, def, spd}, growthStats: {hp, atk, def, spd}, skillIds: [] }`
+- `skills.json`: `{ id, name, type ("normal"|"active"|"passive"), cooldown, rageCost, dmgCoeff, targetRule, buffIds: [], animKey, fxKey }`
+- `buffs.json`: `{ id, name, type ("buff"|"debuff"|"dot"|"hot"|"shield"|"cc"), duration, stackMax, value, statMods: [{ attrId, percent }] }` — `value` (bp) dùng cho `dot`/`hot`/`shield`, mặc định `0`.
+- `stages.json`: `{ id, name, chapter, enemies: [{slot, monsterId, level}], firstRewards: [], dropRewards: [] }`
+- `progression.json` (object):
+  ```text
+  { maxLevel, maxStar, levelUpGoldPerLevel,
+    starMultipliers: [bp theo sao 1..maxStar], breakMultipliers: [bp theo breakLv 0..],
+    starUpShards: [số mảnh lên sao 1→2, 2→3, ...],
+    newAccount: { name, gold, gem, stamina, heroIds: [], formation: [heroId theo slot 1..] },
+    battle: { maxRounds, maxRage, rageOnAttack, rageOnHit, defBase, defFactor, staminaCost } }
+  ```
+- `gacha.json`: `[{ id, name, costGem1, costGem10, pityPulls, duplicateShards, rarityRates: [{ rarity, rate }], heroIds: [] }]`
+
+### 4.1 Công thức chỉ số & lực chiến
+
+- `FinalStat = (BaseStat + Growth × (Level − 1)) × StarMultiplier[star−1] × BreakMultiplier[breakLv] / 10000² + FlatBonuses` (số nguyên, làm tròn xuống; `FlatBonuses = 0` khi chưa có trang bị). Áp dụng cho `hp`, `atk`, `def`, `spd`.
+- `critRate`, `critDmg` = `startValue` của thuộc tính 101/102 trong `attributes.json`.
+- `Power = floor( Σ stat_flat × powerWeight + Σ (stat_percent / 100) × powerWeight )` — thuộc tính `percent` quy về đơn vị %, vd `critRate 500 bp = 5`.
+
+---
+
+## 5. Lược đồ Database (SQLite)
+
+Theo `ARCHITECTURE.md §3`, bổ sung: `players.device_id` (UNIQUE), `players.session_token`. `player_heroes.uid` là khoá tự tăng toàn cục.

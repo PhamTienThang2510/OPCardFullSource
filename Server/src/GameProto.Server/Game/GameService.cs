@@ -1,0 +1,301 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using GameProto.Core.Battle;
+using GameProto.Core.Config;
+using GameProto.Core.Protocol;
+using GameProto.Core.Rules;
+using GameProto.Server.Infrastructure;
+
+namespace GameProto.Server.Game;
+
+/// <summary>A business-rule failure that maps to a CONTRACT §1 error code.</summary>
+public sealed class GameException(int code, string message) : Exception(message)
+{
+    public int Code { get; } = code;
+}
+
+/// <summary>Per-connection state. A connection is authenticated once LOGIN succeeds.</summary>
+public sealed class Session
+{
+    public long? PlayerId { get; set; }
+}
+
+/// <summary>Handles every msgId in CONTRACT §2. Each request runs in one SQLite transaction.</summary>
+public sealed class GameService(GameConfig cfg, Database db, IGameRandom random)
+{
+    public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+    };
+
+    public GameConfig Config => cfg;
+
+    public object Handle(Session session, int msgId, JsonElement payload)
+    {
+        if (msgId == MsgIds.Login) return Run(repo => Login(session, repo, Parse<LoginReq>(payload)));
+
+        if (session.PlayerId is not long pid) throw new GameException(ErrorCodes.InvalidSession, "Not logged in");
+
+        return msgId switch
+        {
+            MsgIds.HeroList => Run(repo => HeroList(pid, repo)),
+            MsgIds.HeroLevelUp => Run(repo => HeroLevelUp(pid, repo, Parse<HeroLevelUpReq>(payload))),
+            MsgIds.HeroStarUp => Run(repo => HeroStarUp(pid, repo, Parse<HeroStarUpReq>(payload))),
+            MsgIds.FormationSet => Run(repo => FormationSet(pid, repo, Parse<FormationSetReq>(payload))),
+            MsgIds.GachaPull => Run(repo => GachaPull(pid, repo, Parse<GachaPullReq>(payload))),
+            MsgIds.BattleStart => Run(repo => BattleStart(pid, repo, Parse<BattleStartReq>(payload))),
+            _ => throw new GameException(ErrorCodes.InvalidParams, $"Unknown msgId {msgId}"),
+        };
+    }
+
+    private object Run(Func<PlayerRepository, object> work)
+    {
+        using var conn = db.Open();
+        using var tx = conn.BeginTransaction(deferred: false); // BEGIN IMMEDIATE: one writer at a time
+        var result = work(new PlayerRepository(conn, tx));
+        tx.Commit();
+        return result;
+    }
+
+    private static T Parse<T>(JsonElement payload) where T : new()
+    {
+        if (payload.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null) return new T();
+        if (payload.ValueKind != JsonValueKind.Object) throw new GameException(ErrorCodes.InvalidParams, "payload must be an object");
+        try
+        {
+            return payload.Deserialize<T>(Json) ?? new T();
+        }
+        catch (JsonException ex)
+        {
+            throw new GameException(ErrorCodes.InvalidParams, $"Bad payload: {ex.Message}");
+        }
+    }
+
+    // ---------------------------------------------------------------- 1001 LOGIN
+
+    private object Login(Session session, PlayerRepository repo, LoginReq req)
+    {
+        PlayerRow? player;
+        if (!string.IsNullOrEmpty(req.Token))
+        {
+            player = repo.FindPlayerByToken(req.Token)
+                     ?? throw new GameException(ErrorCodes.InvalidSession, "Unknown or expired token");
+        }
+        else
+        {
+            var deviceId = req.DeviceId?.Trim() ?? "";
+            if (deviceId.Length is < 1 or > 64) throw new GameException(ErrorCodes.InvalidParams, "deviceId must be 1-64 characters");
+            player = repo.FindPlayerByDevice(deviceId) ?? CreateAccount(repo, deviceId, req.Name);
+        }
+
+        var token = RandomNumberGenerator.GetHexString(32, lowercase: true);
+        repo.SetToken(player.Id, token);
+        session.PlayerId = player.Id;
+
+        return new LoginResp
+        {
+            Token = token,
+            Player = player.ToInfo(),
+            Heroes = repo.GetHeroes(player.Id).Select(ToInfo).ToList(),
+            Items = repo.GetItems(player.Id),
+            Formation = repo.GetFormation(player.Id),
+            Stages = repo.GetStages(player.Id),
+        };
+    }
+
+    private PlayerRow CreateAccount(PlayerRepository repo, string deviceId, string? requestedName)
+    {
+        var na = cfg.Progression.NewAccount;
+        var name = string.IsNullOrWhiteSpace(requestedName) ? na.Name : requestedName.Trim();
+        if (name.Length > 24) name = name[..24];
+
+        var id = repo.InsertPlayer(deviceId, name, na.Gold, na.Gem, na.Stamina);
+        var uidByHero = new Dictionary<int, long>();
+        foreach (var heroId in na.HeroIds)
+            uidByHero[heroId] = repo.InsertHero(id, heroId, 1, 1, PowerOf(heroId, 1, 1, 0));
+        repo.ReplaceFormation(id, na.Formation.Select((heroId, i) => new FormationSlot { Slot = i + 1, HeroUid = uidByHero[heroId] }));
+        return repo.FindPlayerById(id)!;
+    }
+
+    // ---------------------------------------------------------------- 1101 HERO_LIST
+
+    private object HeroList(long pid, PlayerRepository repo) =>
+        new HeroListResp { Heroes = repo.GetHeroes(pid).Select(ToInfo).ToList() };
+
+    // ---------------------------------------------------------------- 1102 HERO_LEVEL_UP
+
+    private object HeroLevelUp(long pid, PlayerRepository repo, HeroLevelUpReq req)
+    {
+        var p = cfg.Progression;
+        if (req.Times < 1 || req.Times > p.MaxLevel) throw new GameException(ErrorCodes.InvalidParams, $"times must be 1..{p.MaxLevel}");
+        var hero = repo.GetHero(pid, req.HeroUid) ?? throw new GameException(ErrorCodes.HeroNotFound, $"Hero {req.HeroUid} not found");
+        if (hero.Level >= p.MaxLevel) throw new GameException(ErrorCodes.MaxLevelReached, "Hero is at max level");
+
+        var plan = ProgressionRules.PlanLevelUp(p, hero.Level, req.Times);
+        var player = repo.FindPlayerById(pid)!;
+        if (player.Gold < plan.GoldCost) throw new GameException(ErrorCodes.InsufficientCurrency, $"Need {plan.GoldCost} gold");
+
+        player.Gold -= plan.GoldCost;
+        hero.Level = plan.NewLevel;
+        hero.Power = PowerOf(hero.HeroId, hero.Level, hero.Star, hero.BreakLv);
+        repo.SaveCurrencies(player);
+        repo.UpdateHero(hero);
+        return new HeroLevelUpResp { Hero = ToInfo(hero), Gold = player.Gold };
+    }
+
+    // ---------------------------------------------------------------- 1103 HERO_STAR_UP
+
+    private object HeroStarUp(long pid, PlayerRepository repo, HeroStarUpReq req)
+    {
+        var hero = repo.GetHero(pid, req.HeroUid) ?? throw new GameException(ErrorCodes.HeroNotFound, $"Hero {req.HeroUid} not found");
+        int cost = ProgressionRules.StarUpShardCost(cfg.Progression, hero.Star);
+        if (cost < 0) throw new GameException(ErrorCodes.MaxLevelReached, "Hero is at max star");
+
+        int shardId = ItemIds.ShardOf(hero.HeroId);
+        if (repo.GetItemCount(pid, shardId) < cost) throw new GameException(ErrorCodes.InsufficientCurrency, $"Need {cost} shards of item {shardId}");
+
+        long left = repo.AddItem(pid, shardId, -cost);
+        hero.Star++;
+        hero.Power = PowerOf(hero.HeroId, hero.Level, hero.Star, hero.BreakLv);
+        repo.UpdateHero(hero);
+        return new HeroStarUpResp { Hero = ToInfo(hero), Items = [new ItemStack(shardId, left)] };
+    }
+
+    // ---------------------------------------------------------------- 1201 FORMATION_SET
+
+    private object FormationSet(long pid, PlayerRepository repo, FormationSetReq req)
+    {
+        var slots = req.Slots ?? [];
+        if (slots.Count is < 1 or > 5) throw new GameException(ErrorCodes.InvalidParams, "Formation needs 1-5 slots");
+        if (slots.Any(s => s.Slot is < 1 or > 5)) throw new GameException(ErrorCodes.InvalidParams, "slot must be 1..5");
+        if (slots.Select(s => s.Slot).Distinct().Count() != slots.Count) throw new GameException(ErrorCodes.InvalidParams, "Duplicate slot");
+        if (slots.Select(s => s.HeroUid).Distinct().Count() != slots.Count) throw new GameException(ErrorCodes.InvalidParams, "Duplicate hero");
+
+        var owned = repo.GetHeroes(pid).Select(h => h.Uid).ToHashSet();
+        var missing = slots.FirstOrDefault(s => !owned.Contains(s.HeroUid));
+        if (missing != null) throw new GameException(ErrorCodes.HeroNotFound, $"Hero {missing.HeroUid} not found");
+
+        var ordered = slots.OrderBy(s => s.Slot).Select(s => new FormationSlot { Slot = s.Slot, HeroUid = s.HeroUid }).ToList();
+        repo.ReplaceFormation(pid, ordered);
+        return new FormationSetResp { Formation = ordered };
+    }
+
+    // ---------------------------------------------------------------- 1301 GACHA_PULL
+
+    private object GachaPull(long pid, PlayerRepository repo, GachaPullReq req)
+    {
+        if (!cfg.Banners.TryGetValue(req.BannerId, out var banner)) throw new GameException(ErrorCodes.InvalidParams, $"Unknown banner {req.BannerId}");
+        if (req.Count is not (1 or 10)) throw new GameException(ErrorCodes.InvalidParams, "count must be 1 or 10");
+
+        long cost = req.Count == 1 ? banner.CostGem1 : banner.CostGem10;
+        var player = repo.FindPlayerById(pid)!;
+        if (player.Gem < cost) throw new GameException(ErrorCodes.InsufficientCurrency, $"Need {cost} gem");
+        player.Gem -= cost;
+
+        var ownedHeroIds = repo.GetHeroes(pid).Select(h => h.HeroId).ToHashSet();
+        int pity = repo.GetPity(pid, banner.Id);
+        var resp = new GachaPullResp();
+        var changedShards = new SortedDictionary<int, long>();
+
+        for (int i = 0; i < req.Count; i++)
+        {
+            var roll = GachaRoller.Roll(cfg, banner, pity, random.NextInt);
+            pity = roll.PityAfter;
+            var reward = new GachaReward { HeroId = roll.HeroId, Rarity = roll.Rarity };
+            if (ownedHeroIds.Add(roll.HeroId))
+            {
+                reward.IsNew = true;
+                reward.HeroUid = repo.InsertHero(pid, roll.HeroId, 1, 1, PowerOf(roll.HeroId, 1, 1, 0));
+                resp.NewHeroes.Add(ToInfo(repo.GetHero(pid, reward.HeroUid)!));
+            }
+            else
+            {
+                reward.ShardItemId = ItemIds.ShardOf(roll.HeroId);
+                reward.ShardCount = banner.DuplicateShards;
+                changedShards[reward.ShardItemId] = repo.AddItem(pid, reward.ShardItemId, banner.DuplicateShards);
+            }
+            resp.Rewards.Add(reward);
+        }
+
+        repo.SetPity(pid, banner.Id, pity);
+        repo.SaveCurrencies(player);
+        resp.Items = changedShards.Select(kv => new ItemStack(kv.Key, kv.Value)).ToList();
+        resp.Gem = player.Gem;
+        resp.Pity = pity;
+        return resp;
+    }
+
+    // ---------------------------------------------------------------- 1401 BATTLE_START
+
+    private object BattleStart(long pid, PlayerRepository repo, BattleStartReq req)
+    {
+        if (!cfg.Stages.TryGetValue(req.StageId, out var stage)) throw new GameException(ErrorCodes.InvalidParams, $"Unknown stage {req.StageId}");
+
+        var prev = cfg.PreviousStage(stage.Id);
+        if (prev != null && repo.GetStageStars(pid, prev.Id) <= 0)
+            throw new GameException(ErrorCodes.StageLocked, $"Clear stage {prev.Id} first");
+
+        var formation = repo.GetFormation(pid);
+        if (formation.Count == 0) throw new GameException(ErrorCodes.InvalidParams, "Formation is empty");
+
+        var player = repo.FindPlayerById(pid)!;
+        int staminaCost = cfg.Battle.StaminaCost;
+        if (player.Stamina < staminaCost) throw new GameException(ErrorCodes.InsufficientCurrency, $"Need {staminaCost} stamina");
+        player.Stamina -= staminaCost;
+
+        var heroes = repo.GetHeroes(pid).ToDictionary(h => h.Uid);
+        var allies = formation.Select(f =>
+        {
+            var h = heroes[f.HeroUid];
+            return new BattleUnitSpec { Slot = f.Slot, HeroId = h.HeroId, Level = h.Level, Star = h.Star, BreakLv = h.BreakLv };
+        });
+
+        var battleId = $"b_{DateTime.UtcNow:yyyyMMdd}_{RandomNumberGenerator.GetHexString(8, lowercase: true)}";
+        var report = new BattleEngine(cfg).Run(BattleSetup.ForStage(stage, allies), random.NextSeed(), battleId);
+
+        var changedItems = new SortedDictionary<int, long>();
+        if (report.Win)
+        {
+            bool firstClear = repo.GetStageStars(pid, stage.Id) <= 0;
+            var rewards = stage.DropRewards.AsEnumerable();
+            if (firstClear) rewards = rewards.Concat(stage.FirstRewards);
+            foreach (var r in rewards)
+            {
+                report.Rewards.Add(new ItemStack(r.ItemId, r.Count));
+                switch (r.ItemId)
+                {
+                    case ItemIds.Gold: player.Gold += r.Count; break;
+                    case ItemIds.Gem: player.Gem += r.Count; break;
+                    case ItemIds.Stamina: player.Stamina += r.Count; break;
+                    default: changedItems[r.ItemId] = repo.AddItem(pid, r.ItemId, r.Count); break;
+                }
+            }
+            repo.RecordStageClear(pid, stage.Id, report.Stars);
+        }
+
+        repo.SaveCurrencies(player);
+        return new BattleStartResp
+        {
+            Report = report,
+            Player = player.ToInfo(),
+            Items = changedItems.Select(kv => new ItemStack(kv.Key, kv.Value)).ToList(),
+            Stages = repo.GetStages(pid),
+        };
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    private long PowerOf(int heroId, int level, int star, int breakLv) =>
+        StatCalculator.Power(cfg, StatCalculator.Compute(cfg, cfg.Heroes[heroId], level, star, breakLv));
+
+    private HeroInfo ToInfo(HeroRow h)
+    {
+        var s = StatCalculator.Compute(cfg, cfg.Heroes[h.HeroId], h.Level, h.Star, h.BreakLv);
+        return new HeroInfo
+        {
+            Uid = h.Uid, HeroId = h.HeroId, Level = h.Level, Star = h.Star, BreakLv = h.BreakLv, Exp = h.Exp,
+            Stats = new HeroStatsDto { Hp = s.Hp, Atk = s.Atk, Def = s.Def, Spd = s.Spd, CritRate = s.CritRate, CritDmg = s.CritDmg },
+            Power = StatCalculator.Power(cfg, s),
+        };
+    }
+}

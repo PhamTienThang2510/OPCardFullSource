@@ -1,0 +1,139 @@
+using System;
+using System.Collections;
+using System.Linq;
+using Game.Client.Battle;
+using Game.Client.UI;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace Game.Client.Tests
+{
+    /// <summary>
+    /// Plays the main loop through the real UI against the real server, by clicking buttons:
+    /// Login → Heroes (level up) → Gacha → Formation → Battle (watch, skip) → Result → Hub.
+    /// Any LogError / exception during the run fails the test.
+    /// </summary>
+    [Category("Integration")]
+    public class UiLoopTests
+    {
+        private ServerHarness _server;
+        private string _savedServerUrl, _savedName;
+
+        [OneTimeSetUp]
+        public void StartServer()
+        {
+            _server = new ServerHarness();
+            if (!_server.TryStart(out var error)) Assert.Ignore(error);
+            _savedServerUrl = PlayerPrefs.GetString("gp.serverUrl", "");
+            _savedName = PlayerPrefs.GetString("gp.name", "");
+        }
+
+        [OneTimeTearDown]
+        public void StopServer()
+        {
+            _server?.Dispose();
+            PlayerPrefs.SetString("gp.serverUrl", _savedServerUrl ?? "");
+            PlayerPrefs.SetString("gp.name", _savedName ?? "");
+            PlayerPrefs.Save();
+        }
+
+        private static IEnumerator WaitUntil(Func<bool> condition, float seconds, string what)
+        {
+            float until = Time.realtimeSinceStartup + seconds;
+            while (!condition())
+            {
+                if (Time.realtimeSinceStartup > until) Assert.Fail("Timed out waiting for " + what);
+                yield return null;
+            }
+        }
+
+        private static Button FindButton(GameApp app, string labelPrefix)
+        {
+            var root = app.UI.Top.Root;
+            var button = root.GetComponentsInChildren<Button>()
+                .FirstOrDefault(b => b.GetComponentInChildren<Text>()?.text.StartsWith(labelPrefix, StringComparison.Ordinal) == true);
+            Assert.IsNotNull(button, $"button '{labelPrefix}' on {app.UI.Top.GetType().Name}");
+            return button;
+        }
+
+        private static void Click(GameApp app, string labelPrefix)
+        {
+            var b = FindButton(app, labelPrefix);
+            Assert.IsTrue(b.interactable, $"button '{labelPrefix}' is disabled");
+            b.onClick.Invoke();
+        }
+
+        [UnityTest]
+        public IEnumerator MainLoop_ThroughUiButtons()
+        {
+            SceneManager.LoadScene("Boot");
+            GameApp app = null;
+            yield return WaitUntil(() => (app = UnityEngine.Object.FindFirstObjectByType<GameApp>()) != null && app.UI?.Top is LoginScreen, 20, "login screen");
+            yield return WaitUntil(_server.IsListening, 60, "server");
+
+            // Login
+            var inputs = app.UI.Top.Root.GetComponentsInChildren<InputField>();
+            Assert.AreEqual(2, inputs.Length);
+            inputs[0].text = _server.WsUrl;
+            inputs[1].text = "UiTester";
+            Click(app, "Đăng nhập");
+            yield return WaitUntil(() => app.UI.Top is MainHubScreen, 20, "hub after login");
+            Assert.AreEqual("UiTester", app.State.Player.Info.Name);
+
+            // Heroes → detail → level up 10
+            Click(app, "Tướng");
+            Assert.IsInstanceOf<HeroListScreen>(app.UI.Top);
+            Assert.AreEqual(3, app.UI.Top.Root.GetComponentsInChildren<Button>().Count(b => b.GetComponentInChildren<Text>().text == "Chi tiết"));
+            Click(app, "Chi tiết");
+            Assert.IsInstanceOf<HeroDetailScreen>(app.UI.Top);
+            long gold = app.State.Player.Info.Gold;
+            Click(app, "Lên 10 cấp");
+            yield return WaitUntil(() => app.State.Player.Info.Gold < gold, 10, "level up");
+            Click(app, "< Quay lại");
+            Click(app, "< Quay lại");
+            Assert.IsInstanceOf<MainHubScreen>(app.UI.Top);
+
+            // Gacha x1
+            Click(app, "Triệu hồi");
+            Assert.IsInstanceOf<GachaScreen>(app.UI.Top);
+            Click(app, "Triệu hồi x1");
+            yield return WaitUntil(() => app.State.Player.Info.Gem == 900, 10, "gacha");
+            yield return null;
+            Assert.IsTrue(app.UI.Top.Root.GetComponentsInChildren<Text>().Any(t => t.text.Contains("Mảnh") || t.text.Contains("MỚI")), "gacha result row");
+            Click(app, "< Quay lại");
+
+            // Formation: save the current team
+            Click(app, "Đội hình");
+            Assert.IsInstanceOf<FormationScreen>(app.UI.Top);
+            Click(app, "Lưu đội hình");
+            yield return new WaitForSecondsRealtime(0.5f);
+            Click(app, "< Quay lại");
+
+            // Battle on stage 101: watch a bit, then skip
+            Click(app, "Chiến đấu");
+            yield return WaitUntil(() => app.UI.Top is BattleHudScreen, 10, "battle HUD");
+            BattlePlaybackController controller = null;
+            yield return WaitUntil(() => (controller = UnityEngine.Object.FindFirstObjectByType<BattlePlaybackController>()) != null && controller.IsPlaying, 10, "playback");
+            Assert.IsTrue(SceneManager.GetSceneByName(GameApp.BattleSceneName).isLoaded, "Battle scene loaded additively");
+            Assert.AreEqual(app.State.LastBattle.InitialUnits.Count, controller.Views.Count);
+            yield return new WaitForSeconds(2f);
+            Assert.Greater(controller.Timeline.Index, 0, "playback advanced");
+            Click(app, "Bỏ qua");
+            yield return WaitUntil(() => app.UI.Top is BattleResultScreen, 15, "result screen");
+
+            var texts = app.UI.Top.Root.GetComponentsInChildren<Text>().Select(t => t.text).ToList();
+            Assert.IsTrue(texts.Contains(app.State.LastBattle.Win ? "CHIẾN THẮNG" : "THẤT BẠI"));
+            Assert.AreEqual(54, app.State.Player.Info.Stamina);
+
+            Click(app, "Về sảnh");
+            yield return WaitUntil(() => app.UI.Top is MainHubScreen, 10, "hub after battle");
+            yield return null;
+            Assert.IsFalse(SceneManager.GetSceneByName(GameApp.BattleSceneName).isLoaded, "Battle scene unloaded");
+
+            app.Api.Net.Close();
+        }
+    }
+}

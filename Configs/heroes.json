@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1001,
+    "name": "Vanguard Knight",
+    "role": "Tank",
+    "element": "Iron",
+    "rarity": 4,
+    "baseStats": { "hp": 3200, "atk": 280, "def": 160, "spd": 95 },
+    "growthStats": { "hp": 180, "atk": 16, "def": 10, "spd": 2 },
+    "skillIds": [100101, 100102]
+  },
+  {
+    "id": 1002,
+    "name": "Ember Striker",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": { "hp": 2200, "atk": 450, "def": 95, "spd": 120 },
+    "growthStats": { "hp": 120, "atk": 28, "def": 6, "spd": 3 },
+    "skillIds": [100201, 100202]
+  },
+  {
+    "id": 1003,
+    "name": "Tide Mystic",
+    "role": "Support",
+    "element": "Water",
+    "rarity": 4,
+    "baseStats": { "hp": 2600, "atk": 300, "def": 120, "spd": 112 },
+    "growthStats": { "hp": 145, "atk": 18, "def": 8, "spd": 2 },
+    "skillIds": [100301, 100302]
+  }
+]

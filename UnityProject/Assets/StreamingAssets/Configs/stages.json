@@ -1,0 +1,25 @@
+[
+  {
+    "id": 101,
+    "name": "Stage 1-1: Harbor Outskirts",
+    "chapter": 1,
+    "enemies": [
+      { "slot": 1, "monsterId": 1001, "level": 5 },
+      { "slot": 2, "monsterId": 1002, "level": 5 }
+    ],
+    "firstRewards": [{ "itemId": 2, "count": 300 }],
+    "dropRewards": [{ "itemId": 1, "count": 500 }]
+  },
+  {
+    "id": 102,
+    "name": "Stage 1-2: Coral Docks",
+    "chapter": 1,
+    "enemies": [
+      { "slot": 1, "monsterId": 1001, "level": 10 },
+      { "slot": 2, "monsterId": 1003, "level": 10 },
+      { "slot": 3, "monsterId": 1002, "level": 10 }
+    ],
+    "firstRewards": [{ "itemId": 2, "count": 300 }, { "itemId": 2002, "count": 10 }],
+    "dropRewards": [{ "itemId": 1, "count": 800 }]
+  }
+]

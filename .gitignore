@@ -1,34 +1,34 @@
 # ---------- Unity (client/) ----------
-/client/[Ll]ibrary/
-/client/[Tt]emp/
-/client/[Oo]bj/
-/client/[Bb]uild/
-/client/[Bb]uilds/
-/client/[Ll]ogs/
-/client/[Uu]ser[Ss]ettings/
-/client/[Mm]emoryCaptures/
-/client/[Rr]ecordings/
-/client/Assets/Plugins/Editor/JetBrains*
-/client/Assets/AssetStoreTools*
-/client/.vsconfig
-/client/*.csproj
-/client/*.sln
-/client/*.slnx
-/client/*.unityproj
-/client/*.pidb
-/client/*.booproj
-/client/*.svd
-/client/*.pdb
-/client/*.mdb
-/client/*.opendb
-/client/*.VC.db
-/client/*.apk
-/client/*.aab
-/client/*.unitypackage
-/client/crashlytics-build.properties
-/client/sysinfo.txt
+/UnityProject/[Ll]ibrary/
+/UnityProject/[Tt]emp/
+/UnityProject/[Oo]bj/
+/UnityProject/[Bb]uild/
+/UnityProject/[Bb]uilds/
+/UnityProject/[Ll]ogs/
+/UnityProject/[Uu]ser[Ss]ettings/
+/UnityProject/[Mm]emoryCaptures/
+/UnityProject/[Rr]ecordings/
+/UnityProject/Assets/Plugins/Editor/JetBrains*
+/UnityProject/Assets/AssetStoreTools*
+/UnityProject/.vsconfig
+/UnityProject/*.csproj
+/UnityProject/*.sln
+/UnityProject/*.slnx
+/UnityProject/*.unityproj
+/UnityProject/*.pidb
+/UnityProject/*.booproj
+/UnityProject/*.svd
+/UnityProject/*.pdb
+/UnityProject/*.mdb
+/UnityProject/*.opendb
+/UnityProject/*.VC.db
+/UnityProject/*.apk
+/UnityProject/*.aab
+/UnityProject/*.unitypackage
+/UnityProject/crashlytics-build.properties
+/UnityProject/sysinfo.txt
 
-# ---------- .NET (server/) ----------
+# ---------- .NET (Server/) ----------
 bin/
 obj/
 *.user
@@ -41,3 +41,7 @@ TestResults/
 *.swp
 .DS_Store
 Thumbs.db
+
+# ---------- Batchmode logs / test results (repo root) ----------
+/*.log
+/test_*.xml

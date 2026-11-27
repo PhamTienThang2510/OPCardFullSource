@@ -1,0 +1,25 @@
+{
+  "maxLevel": 100,
+  "maxStar": 6,
+  "levelUpGoldPerLevel": 100,
+  "starMultipliers": [10000, 11000, 12500, 14500, 17000, 20000],
+  "breakMultipliers": [10000],
+  "starUpShards": [10, 20, 40, 80, 120],
+  "newAccount": {
+    "name": "Player",
+    "gold": 10000,
+    "gem": 1000,
+    "stamina": 60,
+    "heroIds": [1001, 1002, 1003],
+    "formation": [1001, 1002, 1003]
+  },
+  "battle": {
+    "maxRounds": 15,
+    "maxRage": 100,
+    "rageOnAttack": 25,
+    "rageOnHit": 10,
+    "defBase": 1000,
+    "defFactor": 3,
+    "staminaCost": 6
+  }
+}

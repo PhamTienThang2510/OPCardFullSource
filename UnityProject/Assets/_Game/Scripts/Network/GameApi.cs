@@ -1,0 +1,148 @@
+using System;
+using System.Collections.Generic;
+using Game.Client.Data;
+using GameProto.Core.Protocol;
+using UnityEngine;
+
+namespace Game.Client.Network
+{
+    /// <summary>
+    /// Typed calls for every msgId (docs/CONTRACT.md §2). On success the response is applied to
+    /// <see cref="StateCache"/> before the callback runs. Also re-connects and re-logs in with the
+    /// session token after an unexpected disconnect.
+    /// </summary>
+    public sealed class GameApi
+    {
+        private readonly NetworkClient _net;
+        private readonly StateCache _state;
+        private string _url;
+        private float _reconnectIn = -1f;
+        private float _backoff = 1f;
+        private Action<Response> _onConnect;
+
+        public const float MaxBackoff = 15f;
+
+        public NetworkClient Net => _net;
+        public bool Reconnecting => _reconnectIn >= 0f;
+
+        public event Action<string> ConnectionLost;
+        public event Action Reconnected;
+
+        public GameApi(NetworkClient net, StateCache state)
+        {
+            _net = net;
+            _state = state;
+            _net.Connected += OnConnected;
+            _net.Disconnected += OnDisconnected;
+        }
+
+        /// <summary>Connects; <paramref name="onConnect"/> gets an Ok response or a Disconnected failure.</summary>
+        public void Connect(string url, Action<Response> onConnect)
+        {
+            _url = url;
+            _reconnectIn = -1f;
+            _onConnect = onConnect;
+            _net.Connect(url);
+        }
+
+        public void Logout()
+        {
+            _reconnectIn = -1f;
+            _onConnect = null;
+            _net.Close();
+            _state.Clear();
+        }
+
+        public void Tick(float deltaTime)
+        {
+            _net.Tick();
+            if (_reconnectIn < 0f) return;
+            _reconnectIn -= deltaTime;
+            if (_reconnectIn < 0f && !_net.IsConnecting && !_net.IsConnected)
+            {
+                _onConnect = null;
+                _net.Connect(_url);
+            }
+        }
+
+        private void OnConnected()
+        {
+            var cb = _onConnect;
+            _onConnect = null;
+            if (cb != null)
+            {
+                cb(new Response { Code = 0 });
+                return;
+            }
+            // Automatic reconnect: restore the session with the token.
+            if (_state.Player.Token == null) return;
+            Login(new LoginReq { Token = _state.Player.Token }, r =>
+            {
+                if (r.Ok)
+                {
+                    _backoff = 1f;
+                    Reconnected?.Invoke();
+                }
+                else
+                {
+                    Debug.LogWarning($"[Net] Re-login failed: {r.Message}");
+                }
+            });
+        }
+
+        private void OnDisconnected(string reason)
+        {
+            var cb = _onConnect;
+            _onConnect = null;
+            if (cb != null)
+            {
+                cb(new Response { Code = Response.Disconnected, Payload = new Newtonsoft.Json.Linq.JObject { ["message"] = reason } });
+                return;
+            }
+            if (!_state.Player.LoggedIn) return;
+            ConnectionLost?.Invoke(reason);
+            _reconnectIn = _backoff;
+            _backoff = Mathf.Min(_backoff * 2f, MaxBackoff);
+        }
+
+        private void Call<TResp>(int msgId, object req, Action<TResp> apply, Action<Response> done)
+        {
+            _net.Request(msgId, req, r =>
+            {
+                if (r.Ok)
+                {
+                    try
+                    {
+                        apply(r.As<TResp>());
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.LogException(ex);
+                    }
+                }
+                done?.Invoke(r);
+            });
+        }
+
+        public void Login(LoginReq req, Action<Response> done) =>
+            Call<LoginResp>(MsgIds.Login, req, _state.ApplyLogin, done);
+
+        public void HeroList(Action<Response> done) =>
+            Call<HeroListResp>(MsgIds.HeroList, new HeroListReq(), _state.ApplyHeroList, done);
+
+        public void LevelUp(long heroUid, int times, Action<Response> done) =>
+            Call<HeroLevelUpResp>(MsgIds.HeroLevelUp, new HeroLevelUpReq { HeroUid = heroUid, Times = times }, _state.ApplyLevelUp, done);
+
+        public void StarUp(long heroUid, Action<Response> done) =>
+            Call<HeroStarUpResp>(MsgIds.HeroStarUp, new HeroStarUpReq { HeroUid = heroUid }, _state.ApplyStarUp, done);
+
+        public void SetFormation(List<FormationSlot> slots, Action<Response> done) =>
+            Call<FormationSetResp>(MsgIds.FormationSet, new FormationSetReq { Slots = slots }, _state.ApplyFormation, done);
+
+        public void GachaPull(int bannerId, int count, Action<Response> done) =>
+            Call<GachaPullResp>(MsgIds.GachaPull, new GachaPullReq { BannerId = bannerId, Count = count }, _state.ApplyGacha, done);
+
+        public void StartBattle(int stageId, Action<Response> done) =>
+            Call<BattleStartResp>(MsgIds.BattleStart, new BattleStartReq { StageId = stageId }, _state.ApplyBattle, done);
+    }
+}

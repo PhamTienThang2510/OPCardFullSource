@@ -1,0 +1,156 @@
+[
+  {
+    "name": "starter_team_stage101",
+    "stageId": 101,
+    "seed": 1,
+    "allies": [
+      {
+        "slot": 1,
+        "heroId": 1001,
+        "level": 1,
+        "star": 1,
+        "breakLv": 0
+      },
+      {
+        "slot": 2,
+        "heroId": 1002,
+        "level": 1,
+        "star": 1,
+        "breakLv": 0
+      },
+      {
+        "slot": 3,
+        "heroId": 1003,
+        "level": 1,
+        "star": 1,
+        "breakLv": 0
+      }
+    ],
+    "expected": {
+      "win": false,
+      "stars": 0,
+      "rounds": 10,
+      "eventCount": 54,
+      "power": {
+        "1": 3184,
+        "2": 3111,
+        "3": 2986,
+        "101": 3757,
+        "102": 3667
+      },
+      "digest": "e2d280e1fc08cd6957150243739c1b7c1f14fcd5a7f22428927410988af0ea51"
+    }
+  },
+  {
+    "name": "lv20_stage101",
+    "stageId": 101,
+    "seed": 424242,
+    "allies": [
+      {
+        "slot": 1,
+        "heroId": 1001,
+        "level": 20,
+        "star": 1,
+        "breakLv": 0
+      },
+      {
+        "slot": 2,
+        "heroId": 1002,
+        "level": 20,
+        "star": 1,
+        "breakLv": 0
+      },
+      {
+        "slot": 3,
+        "heroId": 1003,
+        "level": 20,
+        "star": 1,
+        "breakLv": 0
+      }
+    ],
+    "expected": {
+      "win": true,
+      "stars": 3,
+      "rounds": 5,
+      "eventCount": 22,
+      "power": {
+        "1": 5908,
+        "2": 5755,
+        "3": 5420,
+        "101": 3757,
+        "102": 3667
+      },
+      "digest": "37d263b9fcdc4ebedac0d86789f8348298b2f73913a1ddc109a16359cd3d87e6"
+    }
+  },
+  {
+    "name": "mixed_stars_stage102",
+    "stageId": 102,
+    "seed": 9007199254740991,
+    "allies": [
+      {
+        "slot": 1,
+        "heroId": 1001,
+        "level": 30,
+        "star": 3,
+        "breakLv": 0
+      },
+      {
+        "slot": 2,
+        "heroId": 1002,
+        "level": 25,
+        "star": 2,
+        "breakLv": 0
+      },
+      {
+        "slot": 3,
+        "heroId": 1003,
+        "level": 28,
+        "star": 1,
+        "breakLv": 0
+      }
+    ],
+    "expected": {
+      "win": true,
+      "stars": 3,
+      "rounds": 6,
+      "eventCount": 35,
+      "power": {
+        "1": 9097,
+        "2": 7061,
+        "3": 6444,
+        "101": 4474,
+        "102": 4139,
+        "103": 4363
+      },
+      "digest": "491d09fcb0ac4809171af59906ef81fe3828820921a7bda30b01e006a7b7cdff"
+    }
+  },
+  {
+    "name": "solo_striker_stage102",
+    "stageId": 102,
+    "seed": 77,
+    "allies": [
+      {
+        "slot": 2,
+        "heroId": 1002,
+        "level": 50,
+        "star": 6,
+        "breakLv": 0
+      }
+    ],
+    "expected": {
+      "win": true,
+      "stars": 3,
+      "rounds": 3,
+      "eventCount": 12,
+      "power": {
+        "2": 19549,
+        "101": 4474,
+        "102": 4139,
+        "103": 4363
+      },
+      "digest": "925f96cb7e27b6fb546a0be5a183dfe8239b067bee4c7d94d7f3763467acd821"
+    }
+  }
+]

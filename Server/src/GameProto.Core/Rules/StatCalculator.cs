@@ -1,0 +1,69 @@
+using System;
+using GameProto.Core.Config;
+
+namespace GameProto.Core.Rules
+{
+    public class HeroStats
+    {
+        public long Hp { get; set; }
+        public int Atk { get; set; }
+        public int Def { get; set; }
+        public int Spd { get; set; }
+        public int CritRate { get; set; } // bp
+        public int CritDmg { get; set; }  // bp
+
+        public long Get(int attrId)
+        {
+            switch (attrId)
+            {
+                case AttrIds.Hp: return Hp;
+                case AttrIds.Atk: return Atk;
+                case AttrIds.Def: return Def;
+                case AttrIds.Spd: return Spd;
+                case AttrIds.CritRate: return CritRate;
+                case AttrIds.CritDmg: return CritDmg;
+                default: return 0;
+            }
+        }
+    }
+
+    /// <summary>CONTRACT.md §4.1 — integer-only so server and client agree exactly.</summary>
+    public static class StatCalculator
+    {
+        public static HeroStats Compute(GameConfig cfg, HeroConfig hero, int level, int star, int breakLv)
+        {
+            var p = cfg.Progression;
+            long starBp = p.StarMultipliers[Clamp(star - 1, p.StarMultipliers.Count)];
+            long breakBp = p.BreakMultipliers[Clamp(breakLv, p.BreakMultipliers.Count)];
+            int lv = Math.Max(1, level);
+
+            long Final(int baseStat, int growth, int attrId) =>
+                (baseStat + (long)growth * (lv - 1)) * starBp * breakBp / 100_000_000L + cfg.StartValue(attrId);
+
+            return new HeroStats
+            {
+                Hp = Final(hero.BaseStats.Hp, hero.GrowthStats.Hp, AttrIds.Hp),
+                Atk = (int)Final(hero.BaseStats.Atk, hero.GrowthStats.Atk, AttrIds.Atk),
+                Def = (int)Final(hero.BaseStats.Def, hero.GrowthStats.Def, AttrIds.Def),
+                Spd = (int)Final(hero.BaseStats.Spd, hero.GrowthStats.Spd, AttrIds.Spd),
+                CritRate = cfg.StartValue(AttrIds.CritRate),
+                CritDmg = cfg.StartValue(AttrIds.CritDmg),
+            };
+        }
+
+        /// <summary>Power = floor(Σ flat × weight + Σ (percent / 100) × weight); weights taken to 2 decimals.</summary>
+        public static long Power(GameConfig cfg, HeroStats stats)
+        {
+            long total = 0; // in units of 1/10000 power
+            foreach (var a in cfg.Attributes)
+            {
+                long w100 = (long)Math.Round(a.PowerWeight * 100, MidpointRounding.AwayFromZero);
+                long v = stats.Get(a.Id);
+                total += a.IsPercent ? v * w100 : v * w100 * 100;
+            }
+            return total / 10000;
+        }
+
+        private static int Clamp(int idx, int count) => idx < 0 ? 0 : (idx >= count ? count - 1 : idx);
+    }
+}
