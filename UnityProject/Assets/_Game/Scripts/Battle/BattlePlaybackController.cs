@@ -190,6 +190,7 @@ namespace Game.Client.Battle
             switch (e.Type)
             {
                 case BattleEventTypes.CastSkill:
+                case BattleEventTypes.Passive:
                     yield return ShowCast(e, actor);
                     break;
                 case BattleEventTypes.BuffTick:
@@ -207,7 +208,11 @@ namespace Game.Client.Battle
                     yield return new WaitForSeconds(Step * 0.2f);
                     break;
                 case BattleEventTypes.Controlled:
-                    if (actor != null) _popups.Show("Bị khống chế", actor.HitPoint + Vector3.up, new Color(0.8f, 0.6f, 1f), 0.7f);
+                    if (actor != null)
+                    {
+                        string ccName = _cfg != null && e.BuffId.HasValue && _cfg.Buffs.TryGetValue(e.BuffId.Value, out var ccBuff) ? ccBuff.Name : null;
+                        _popups.Show(ccName != null ? ccName + " - mất lượt" : "Bị khống chế", actor.HitPoint + Vector3.up, new Color(0.8f, 0.6f, 1f), 0.7f);
+                    }
                     yield return new WaitForSeconds(Step * 0.5f);
                     break;
                 case BattleEventTypes.Death:
@@ -228,7 +233,9 @@ namespace Game.Client.Battle
             bool onEnemies = targets.Any(x => x.Item2.Team != actor.Team);
             Vector3? lungeTo = onEnemies && targets.Count == 1 ? targets[0].Item2.HitPoint : (Vector3?)null;
 
-            if (skill != null && skill.Type == SkillTypes.Active)
+            if (e.Type == BattleEventTypes.Passive && skill != null)
+                _popups.Show("Nội tại: " + skill.Name, actor.HitPoint + Vector3.up * 1.2f, new Color(0.55f, 0.85f, 1f), 0.85f);
+            else if (skill != null && skill.Type == SkillTypes.Active)
                 _popups.Show(skill.Name, actor.HitPoint + Vector3.up * 1.2f, new Color(1f, 0.9f, 0.4f), 0.9f);
 
             yield return actor.PlayCast(skill?.AnimKey ?? "attack", lungeTo, Step * 0.6f);
@@ -236,7 +243,9 @@ namespace Game.Client.Battle
             foreach (var (t, view) in targets)
             {
                 _fx.Play(skill?.FxKey, view.HitPoint);
-                if (t.Damage > 0)
+                if (t.IsDodge)
+                    _popups.Show("Né!", view.HitPoint + Vector3.up * 0.6f, new Color(0.7f, 0.9f, 1f), 1f);
+                else if (t.Damage > 0)
                 {
                     _popups.Show((t.IsCrit ? "CRIT " : "") + t.Damage, view.HitPoint + Vector3.up * 0.6f,
                         t.IsCrit ? new Color(1f, 0.85f, 0.1f) : Color.white, t.IsCrit ? 1.3f : 1f);

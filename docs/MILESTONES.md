@@ -169,20 +169,24 @@ Nguồn: phần ARCHITECTURE đã mô tả nhưng chưa làm, cộng với các 
 - **Hồi Thể lực theo thời gian** (ARCHITECTURE §3 Player Service): +1 / 5 phút, tối đa 60, tính lười khi đọc player; thêm `staminaUpdatedAt` vào `PlayerInfo`.
 - **EXP người chơi:** thắng trận cộng EXP, lên cấp người chơi theo bảng trong `progression.json`.
 
-## M6 — Đột phá tướng + Trang bị (HeroBreak / EquipItem)
+## M6 — Đột phá tướng + Trang bị (HeroBreak / EquipItem) — ✅ Xong (2026-11-27)
 - Contract: `1104 HERO_BREAK`, `1501 EQUIP_LIST`, `1502 EQUIP_PUT_ON`, `1503 EQUIP_TAKE_OFF`; bảng `Configs/equips.json` (slot, chỉ số cộng phẳng/%, độ hiếm).
 - `FinalStat` dùng đủ `BreakMultiplier` + `FlatBonuses` từ trang bị (đã có sẵn chỗ trong công thức §4.1).
-- Rơi trang bị từ ải (`dropRewards`), lưu `player_equips`. Màn Túi đồ + ô trang bị trong Chi tiết tướng.
+- Rơi trang bị từ ải (`equipDrops`), lưu `player_equips`. Màn Túi đồ + ô trang bị trong Chi tiết tướng.
+- Kiểm tra: `dotnet test` 132/132 (Core 78, Server 54); Unity compile 0 lỗi / 0 cảnh báo; EditMode 26/26; PlayMode vòng lặp UI (gồm mặc trang bị + Túi đồ) pass; build WebGL thành công.
 
-## M7 — Chiều sâu chiến đấu
-- Bảng khắc chế nguyên tố (Iron/Flame/Water) trong config, hệ số sát thương.
-- Buff khống chế thật (Stun/Freeze) + thuộc tính Né (Dodge) → `isDodge` có nghĩa.
-- Skill `passive` (kích hoạt đầu trận / khi HP < x%).
-- Thêm tướng + ải chương 1 (config), sinh lại test vector parity.
+## M7 — Chiều sâu chiến đấu — ✅ Xong phần lõi (2026-11-27)
+- Bảng khắc chế nguyên tố (Iron/Flame/Water) trong config, hệ số sát thương. → `progression.battle.elementMultipliers`: Water→Flame→Iron→Water ×1.25, chiều ngược ×0.8.
+- Buff khống chế thật (Stun/Freeze) + thuộc tính Né (Dodge) → `isDodge` có nghĩa. → buff 204 Stun (40%), 205 Freeze (60%, −20% DEF); field `chance` cho buff; thuộc tính 103 Dodge (từ trang bị 3203 Mist Cloak). Không roll RNG khi né = 0 / chance = 100% → trận cũ giữ nguyên từng byte.
+- Skill `passive` (kích hoạt đầu trận / khi HP < x%). → `trigger: battle_start | hp_below` + `triggerValue`, event mới `PASSIVE`.
+- Thêm tướng + ải chương 1 (config), sinh lại test vector parity. → tướng 1004 Frost Warden, 1005 Storm Corsair, 1006 Coral Oracle (đều có nội tại, vào pool gacha); ải 1-3 → 1-5; trang bị 3003, 3203; 6 vector (2 vector mới bắt buộc có passive/khống chế/né).
+- Kiểm tra: `dotnet test` 151/151 (Core 97, Server 54). Client: playback hiện "Né!", tên khống chế, "Nội tại: …"; test EditMode mới cho timeline + parity có trang bị.
+- **Còn lại:** hiển thị chỉ số Né + đánh dấu kỹ năng nội tại trong màn Chi tiết tướng (đang để lại vì `Scripts/UI/` đang được làm lại song song).
 
-## M8 — Vận hành
-- Cấu hình HTTPS/wss, tuỳ chọn PostgreSQL (ARCHITECTURE §3). (Không làm Docker — bỏ theo yêu cầu 2026-11-27.)
-- Rate limit / giới hạn kết nối mỗi IP, log có cấu trúc, `/health` kiểm tra DB.
-- Script build WebGL + đóng gói 1 lệnh.
+## M8 — Vận hành — ✅ Xong, trừ PostgreSQL (2026-11-27)
+- Cấu hình HTTPS/wss, tuỳ chọn PostgreSQL (ARCHITECTURE §3). (Không làm Docker — bỏ theo yêu cầu 2026-11-27.) → HTTPS qua reverse proxy (`Game:TrustForwardedHeaders`) hoặc Kestrel endpoint + `Game:HttpsRedirect`, hướng dẫn trong `docs/DEPLOY.md`. **PostgreSQL chưa làm:** cần tách SQL khỏi `Microsoft.Data.Sqlite` và có Postgres để chạy test; để lại khi thật sự cần nhiều instance server.
+- Rate limit / giới hạn kết nối mỗi IP, log có cấu trúc, `/health` kiểm tra DB. → `Game:Limits` (token bucket mỗi kết nối → lỗi `1003 RATE_LIMITED`; quá số kết nối mỗi IP → HTTP 429); log JSON ở Production kèm scope `ConnId`/`Ip`; `/health` ping DB, trả 503 khi hỏng.
+- Script build WebGL + đóng gói 1 lệnh. → `node tools/package.mjs` ra `dist/server/` (đã chạy thử: `/health` 200, phục vụ WebGL).
+- Kiểm tra: `dotnet test` 158/158 (Core 97, Server 61, gồm 8 test `OpsTests` mới).
 
 **Thứ tự đề xuất:** M5 → M6 → M7 → M8 (M5 nhỏ, sửa ngay vấn đề người chơi mới thua trận đầu và có CI bảo vệ cho các bước sau).

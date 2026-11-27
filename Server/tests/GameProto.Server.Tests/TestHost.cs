@@ -42,9 +42,18 @@ public sealed class GameServerFactory : WebApplicationFactory<Program>
         DbPath = dbPath ?? Path.Combine(Path.GetTempPath(), $"gameproto_test_{Guid.NewGuid():N}.db");
     }
 
+    /// <summary>Extra settings applied on top of the defaults (e.g. Game:Limits for limit tests).</summary>
+    public Dictionary<string, string> Settings { get; } = new()
+    {
+        // Functional tests fire requests back to back from one IP; limits get their own tests.
+        ["Game:Limits:MaxConnectionsPerIp"] = "0",
+        ["Game:Limits:MessagesPerSecond"] = "0",
+    };
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("Game:DbPath", DbPath);
+        foreach (var (k, v) in Settings) builder.UseSetting(k, v);
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<IGameRandom>();

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chốt ngày · OPCardFullSource</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --ink: #1d2330; --muted: #677085; --line: #e3e6ec;
+    --ok: #1f8a4c; --ok-bg: #e6f5ec; --bad: #c23a3a; --bad-bg: #fbeaea; --mid: #b86e00; --mid-bg: #fff3df;
+    --accent: #2f5bd3; --accent-bg: #eaf0ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #12151b; --card: #1a1e26; --ink: #e6e9ef; --muted: #98a1b3; --line: #2b313c;
+      --ok: #4cc685; --ok-bg: #173325; --bad: #f07474; --bad-bg: #3a1d1f; --mid: #f0b04c; --mid-bg: #3a2c14;
+      --accent: #7c9cff; --accent-bg: #1f2a47; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 system-ui, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { position: sticky; top: 0; z-index: 2; background: var(--card); border-bottom: 1px solid var(--line);
+    display: flex; gap: 12px; align-items: center; padding: 10px 20px; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0 8px 0 0; }
+  header .sp { flex: 1; }
+  .layout { display: grid; grid-template-columns: 220px 1fr; gap: 16px; padding: 16px 20px 40px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  aside .card { position: sticky; top: 70px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+  .card h2 { font-size: 15px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .hint { font-weight: 400; color: var(--muted); font-size: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 1100px) { .grid2 { grid-template-columns: 1fr; } }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .tile .k { color: var(--muted); font-size: 12px; }
+  .tile .v { font-size: 22px; font-weight: 600; margin-top: 2px; }
+  .tile .s { color: var(--muted); font-size: 12px; }
+  .tile.ok { border-left: 4px solid var(--ok); } .tile.bad { border-left: 4px solid var(--bad); }
+  .tile.mid { border-left: 4px solid var(--mid); } .tile.none { border-left: 4px solid var(--line); }
+  button { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 7px;
+    padding: 6px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .55; cursor: progress; }
+  input[type=date] { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; white-space: nowrap; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); } .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .pill.mid { background: var(--mid-bg); color: var(--mid); } .pill.none { background: var(--bg); color: var(--muted); }
+  .pill.acc { background: var(--accent-bg); color: var(--accent); }
+  code, .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+  .muted { color: var(--muted); }
+  ul.plain { list-style: none; margin: 0; padding: 0; }
+  ul.plain li { padding: 7px 0; border-bottom: 1px solid var(--line); display: flex; gap: 8px; }
+  ul.plain li:last-child { border-bottom: 0; }
+  .ic { flex: none; width: 18px; text-align: center; }
+  .check-row { display: grid; grid-template-columns: 150px 1fr auto; gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .check-row:last-child { border-bottom: 0; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 12px; margin-top: 4px; }
+  pre { white-space: pre-wrap; word-break: break-word; background: var(--bg); padding: 8px; border-radius: 6px; max-height: 260px; overflow: auto; font-size: 12px; }
+  textarea { width: 100%; min-height: 110px; font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); resize: vertical; }
+  label.f { display: block; font-weight: 600; margin: 10px 0 4px; }
+  label.f:first-of-type { margin-top: 0; }
+  .hist a { display: flex; justify-content: space-between; gap: 6px; padding: 6px 8px; border-radius: 6px; color: inherit; text-decoration: none; }
+  .hist a:hover, .hist a.cur { background: var(--accent-bg); }
+  .banner { padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .banner.ok { background: var(--ok-bg); color: var(--ok); } .banner.mid { background: var(--mid-bg); color: var(--mid); }
+  .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: s 1s linear infinite; vertical-align: -2px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  #toast { position: fixed; bottom: 18px; right: 18px; background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; }
+  #toast.show { opacity: .95; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📋 Chốt ngày</h1>
+  <span class="muted" id="branch"></span>
+  <span class="sp"></span>
+  <input type="date" id="date">
+  <button id="refresh">Làm mới</button>
+  <button id="runAll">Chạy tất cả kiểm tra</button>
+  <button class="primary" id="finalize">Chốt ngày</button>
+</header>
+
+<div class="layout">
+  <aside><div class="card"><h2>Lịch sử</h2><div class="hist" id="history"></div></div></aside>
+  <main>
+    <div id="banner"></div>
+    <div class="tiles" id="tiles"></div>
+
+    <div class="grid2">
+      <section class="card"><h2>✅ Đã làm được <span class="hint" id="commitHint"></span></h2><div id="commits"></div></section>
+      <section class="card"><h2>🧪 Kiểm tra <span class="hint">kết quả lưu theo ngày</span></h2><div id="checks"></div></section>
+    </div>
+
+    <section class="card"><h2>🗺️ Milestone <span class="hint">từ docs/MILESTONES.md</span></h2><div id="milestones"></div></section>
+
+    <div class="grid2">
+      <section class="card"><h2>🏛️ Đúng kiến trúc không? <span class="hint">tự kiểm theo CLAUDE.md</span></h2><ul class="plain" id="arch"></ul></section>
+      <section class="card"><h2>⚠️ Cảnh báo</h2><ul class="plain" id="warnings"></ul></section>
+    </div>
+
+    <div class="grid2">
+      <section class="card"><h2>🔭 Còn lại / tương lai</h2><ul class="plain" id="remaining"></ul></section>
+      <section class="card"><h2>📝 Ghi chú cuối ngày <span class="hint" id="saveState"></span></h2>
+        <label class="f" for="nDone">Hôm nay đã làm (tự viết thêm)</label><textarea id="nDone" placeholder="- ..."></textarea>
+        <label class="f" for="nTomorrow">Kế hoạch ngày mai</label><textarea id="nTomorrow" placeholder="- ..."></textarea>
+        <label class="f" for="nBlockers">Vướng mắc / cần hỏi</label><textarea id="nBlockers" placeholder="- ..."></textarea>
+      </section>
+    </div>
+  </main>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const tm = iso => iso ? new Date(iso).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "";
+const CHECK_INFO = {
+  tests: { name: "dotnet test", desc: "Toàn bộ unit + integration test của Server" },
+  sync: { name: "Đồng bộ client", desc: "node tools/sync-client.mjs: bản lõi + config trong Unity" },
+  unity: { name: "Compile Unity", desc: "Batchmode; nếu Editor đang mở thì đọc Editor.log" },
+};
+let date = new Date().toLocaleDateString("sv-SE"), day = null, data = null, running = new Set();
+
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2500); }
+async function api(path, opts = {}) {
+  const r = await fetch(`${path}${path.includes("?") ? "&" : "?"}date=${date}`, { headers: { "Content-Type": "application/json" }, ...opts });
+  const body = (r.headers.get("content-type") || "").includes("json") ? await r.json() : await r.text();
+  if (!r.ok) throw new Error(body.error || r.statusText);
+  return body;
+}
+
+async function load() {
+  $("date").value = date;
+  location.hash = date;
+  day = await api("/api/day");
+  running = new Set(day.running || []);
+  // Ngày đã chốt: hiển thị đúng ảnh chụp lúc chốt; chưa chốt: dữ liệu trực tiếp.
+  data = day.finalized ? day.finalized.snapshot : await api("/api/live");
+  for (const [k, id] of [["done", "nDone"], ["tomorrow", "nTomorrow"], ["blockers", "nBlockers"]]) $(id).value = day.notes[k] || "";
+  render();
+  loadHistory();
+}
+
+function render() {
+  const g = data.git, c = day.checks || {};
+  $("branch").textContent = `nhánh ${g.branch}`;
+  $("banner").innerHTML = day.finalized
+    ? `<div class="banner ok">🔒 Đã chốt lúc ${new Date(day.finalized.at).toLocaleString("vi-VN")}. Đây là ảnh chụp lúc chốt.
+         <a href="/api/markdown?date=${date}" target="_blank">Xem file Markdown</a> · <code>reports/daily/${date}.md</code>
+         <span class="sp"></span><button id="unfin">Mở lại để chốt lại</button></div>`
+    : (date !== day.today ? `<div class="banner mid">Ngày ${date} chưa được chốt. Commit lọc theo ngày này; phần "chưa commit" là trạng thái hiện tại.</div>` : "");
+  if ($("unfin")) $("unfin").onclick = async () => { await api("/api/unfinalize", { method: "POST" }); toast("Đã mở lại"); load(); };
+
+  const archOk = data.arch.filter(a => a.ok).length;
+  const high = data.warnings.filter(w => w.level === "high").length;
+  const u = g.uncommitted;
+  const tile = (k, v, s, cls) => `<div class="tile ${cls}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  const ck = x => !x ? "none" : x.ok ? "ok" : "bad";
+  const done = data.milestones.filter(m => m.state === "done").length;
+  $("tiles").innerHTML =
+    tile("Commit trong ngày", g.commits.length, `+${g.commits.reduce((a, k) => a + k.add, 0)} / −${g.commits.reduce((a, k) => a + k.del, 0)} dòng`, g.commits.length ? "ok" : "none") +
+    tile("Chưa commit", u.modified + u.untracked, `+${u.add} / −${u.del} dòng`, u.modified + u.untracked ? (u.add > 500 ? "bad" : "mid") : "ok") +
+    tile("Test server", c.tests ? (c.tests.total ? `${c.tests.passed}/${c.tests.total}` : "✗") : "—", c.tests ? `${c.tests.ok ? "pass" : "lỗi"} · ${tm(c.tests.at)}` : "chưa chạy", ck(c.tests)) +
+    tile("Compile Unity", c.unity ? (c.unity.ok ? "Sạch" : "Lỗi") : "—", c.unity ? `${c.unity.mode === "editor" ? "từ Editor" : "batchmode"} · ${tm(c.unity.at)}` : "chưa chạy", ck(c.unity)) +
+    tile("Kiến trúc", `${archOk}/${data.arch.length}`, "quy tắc đạt", archOk === data.arch.length ? "ok" : "bad") +
+    tile("Milestone", `${done}/${data.milestones.length}`, "xong hoàn toàn", done === data.milestones.length ? "ok" : "mid") +
+    tile("Cảnh báo", data.warnings.length, `${high} mức cao`, high ? "bad" : data.warnings.length ? "mid" : "ok");
+
+  $("commitHint").textContent = `${g.commits.length} commit`;
+  $("commits").innerHTML = (g.commits.length
+    ? `<table><tr><th>Giờ</th><th>Nội dung</th><th>Thay đổi</th></tr>${g.commits.map(k => `<tr><td class="mono">${esc(k.time)}<br><span class="muted">${esc(k.hash)}</span></td><td>${esc(k.subject)}</td><td class="mono">${k.files} file<br><span style="color:var(--ok)">+${k.add}</span> <span style="color:var(--bad)">−${k.del}</span></td></tr>`).join("")}</table>`
+    : `<p class="muted">Không có commit nào trong ngày ${date}.</p>`) +
+    (u.modified + u.untracked ? `<details><summary>${u.modified + u.untracked} mục chưa commit</summary><pre>${esc(u.entries.map(e => `${e.status} ${e.path}`).join("\n"))}</pre></details>` : "");
+
+  $("checks").innerHTML = Object.entries(CHECK_INFO).map(([key, info]) => {
+    const r = c[key], busy = running.has(key);
+    const pill = busy ? `<span class="pill acc"><span class="spin"></span> đang chạy</span>` : !r ? `<span class="pill none">chưa chạy</span>` : `<span class="pill ${r.ok ? "ok" : "bad"}">${r.ok ? "Đạt" : "Lỗi"}</span>`;
+    let extra = "";
+    if (r?.suites?.length) extra += `<div class="muted">${r.suites.map(s => `${esc(s.name)}: ${s.passed}/${s.total}`).join(" · ")} · ${r.seconds}s</div>`;
+    if (r?.lines?.length) extra += `<div class="muted">${r.lines.map(l => `${esc(l.what)}: ${l.files} file`).join(" · ")}</div>`;
+    if (r?.note) extra += `<div class="muted">${esc(r.note)}</div>`;
+    const errs = [...(r?.failures || []), ...(r?.buildErrors || []), ...(r?.errors || [])];
+    if (errs.length) extra += `<pre>${esc(errs.join("\n"))}</pre>`;
+    if (r?.tail && !r.ok) extra += `<details><summary>Log</summary><pre>${esc(r.tail)}</pre></details>`;
+    return `<div class="check-row"><div><b>${info.name}</b><div class="muted" style="font-size:12px">${info.desc}</div></div>
+      <div>${pill} ${r ? `${esc(r.summary)} <span class="muted">· ${tm(r.at)}</span>` : ""}${extra}</div>
+      <button data-check="${key}" ${busy || day.finalized ? "disabled" : ""}>Chạy</button></div>`;
+  }).join("");
+  document.querySelectorAll("[data-check]").forEach(b => b.onclick = () => runCheck(b.dataset.check));
+
+  const stPill = m => `<span class="pill ${m.state === "done" ? "ok" : m.state === "partial" ? "mid" : "none"}">${esc(m.status)}</span>`;
+  $("milestones").innerHTML = `<table><tr><th>Mốc</th><th>Nội dung</th><th>Trạng thái</th><th>Đã kiểm tra bằng</th></tr>${data.milestones.map(m =>
+    `<tr><td><b>${esc(m.id)}</b></td><td>${esc(m.title)}</td><td>${stPill(m)}</td><td class="muted">${esc(m.check)}</td></tr>`).join("")}</table>`;
+
+  $("arch").innerHTML = data.arch.map(a => `<li><span class="ic">${a.ok ? "✅" : "❌"}</span><div><b>${esc(a.name)}</b> <span class="pill none">${esc(a.rule)}</span><div class="muted">${esc(a.detail)}</div></div></li>`).join("");
+  const icon = { high: "🔴", mid: "🟠", low: "⚪" };
+  $("warnings").innerHTML = data.warnings.length ? data.warnings.map(w => `<li><span class="ic">${icon[w.level]}</span><div>${esc(w.text)}</div></li>`).join("") : `<li><span class="ic">🎉</span><div class="muted">Không có cảnh báo.</div></li>`;
+  $("remaining").innerHTML = data.remaining.length ? data.remaining.map(r => `<li><span class="ic">○</span><div><span class="pill none">${esc(r.from)}</span> ${esc(r.text)}</div></li>`).join("") : `<li class="muted">Không thấy mục nào còn lại trong MILESTONES.md.</li>`;
+
+  for (const id of ["nDone", "nTomorrow", "nBlockers"]) $(id).disabled = !!day.finalized;
+  $("finalize").disabled = !!day.finalized;
+  $("runAll").disabled = !!day.finalized || running.size > 0;
+}
+
+async function runCheck(key) {
+  running.add(key); render();
+  try { const r = await api(`/api/check/${key}`, { method: "POST" }); day.checks[key] = r; toast(`${CHECK_INFO[key].name}: ${r.summary}`); }
+  catch (e) { toast(`${CHECK_INFO[key].name}: ${e.message}`); }
+  finally { running.delete(key); render(); }
+}
+
+async function loadHistory() {
+  const list = await api("/api/history");
+  $("history").innerHTML = list.length ? list.map(d => `<a href="#${d.date}" class="${d.date === date ? "cur" : ""}">
+    <span>${d.finalized ? "🔒" : "✏️"} ${d.date}</span><span class="muted">${d.tests ? (d.testsOk ? "✅" : "❌") : ""}</span></a>`).join("") : `<p class="muted">Chưa có ngày nào.</p>`;
+}
+
+let saveTimer;
+for (const [id, key] of [["nDone", "done"], ["nTomorrow", "tomorrow"], ["nBlockers", "blockers"]]) {
+  $(id).addEventListener("input", () => {
+    $("saveState").textContent = "đang lưu…";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      await api("/api/notes", { method: "POST", body: JSON.stringify({ done: $("nDone").value, tomorrow: $("nTomorrow").value, blockers: $("nBlockers").value }) });
+      $("saveState").textContent = `đã lưu ${tm(new Date().toISOString())}`;
+      loadHistory();
+    }, 600);
+  });
+}
+$("date").onchange = e => { date = e.target.value; load(); };
+window.onhashchange = () => { const h = location.hash.slice(1); if (/^\d{4}-\d{2}-\d{2}$/.test(h) && h !== date) { date = h; load(); } };
+$("refresh").onclick = () => load().then(() => toast("Đã làm mới"));
+$("runAll").onclick = async () => { for (const k of ["sync", "tests", "unity"]) await runCheck(k); };
+$("finalize").onclick = async () => {
+  const missing = Object.keys(CHECK_INFO).filter(k => !day.checks?.[k]);
+  if (missing.length && !confirm(`Chưa chạy: ${missing.map(k => CHECK_INFO[k].name).join(", ")}. Vẫn chốt ngày?`)) return;
+  clearTimeout(saveTimer);
+  await api("/api/notes", { method: "POST", body: JSON.stringify({ done: $("nDone").value, tomorrow: $("nTomorrow").value, blockers: $("nBlockers").value }) });
+  const r = await api("/api/finalize", { method: "POST" });
+  toast(`Đã chốt · ${r.markdown}`);
+  load();
+};
+if (/^\d{4}-\d{2}-\d{2}$/.test(location.hash.slice(1))) date = location.hash.slice(1);
+load().catch(e => { document.querySelector("main").innerHTML = `<div class="card">Lỗi tải dữ liệu: ${esc(e.message)}</div>`; });
+</script>
+</body>
+</html>

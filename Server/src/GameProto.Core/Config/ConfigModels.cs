@@ -14,6 +14,7 @@ namespace GameProto.Core.Config
         public const int Spd = 4;
         public const int CritRate = 101;
         public const int CritDmg = 102;
+        public const int Dodge = 103;
     }
 
     public class AttributeConfig
@@ -54,6 +55,14 @@ namespace GameProto.Core.Config
         public const string Passive = "passive";
     }
 
+    public static class SkillTriggers
+    {
+        public const string BattleStart = "battle_start";
+        public const string HpBelow = "hp_below";
+
+        public static bool IsValid(string t) => t == BattleStart || t == HpBelow;
+    }
+
     public static class TargetRules
     {
         public const string FrontSingle = "front_single";
@@ -79,6 +88,10 @@ namespace GameProto.Core.Config
         public List<int> BuffIds { get; set; } = new List<int>();
         public string AnimKey { get; set; }
         public string FxKey { get; set; }
+        /// <summary>Passive skills only: "battle_start" | "hp_below".</summary>
+        public string Trigger { get; set; }
+        /// <summary>hp_below: fires when HP drops under this share of MaxHP (bp).</summary>
+        public int TriggerValue { get; set; }
     }
 
     public static class BuffTypes
@@ -111,6 +124,8 @@ namespace GameProto.Core.Config
         public int Duration { get; set; }
         public int StackMax { get; set; }
         public int Value { get; set; } // bp, used by dot / hot / shield
+        /// <summary>Chance (bp) that a debuff / dot / cc lands on each enemy target.</summary>
+        public int Chance { get; set; } = 10000;
         public List<StatMod> StatMods { get; set; } = new List<StatMod>();
     }
 
@@ -121,6 +136,38 @@ namespace GameProto.Core.Config
 
         public ItemStack() { }
         public ItemStack(int itemId, long count) { ItemId = itemId; Count = count; }
+    }
+
+    public static class EquipSlots
+    {
+        public const string Weapon = "weapon";
+        public const string Armor = "armor";
+        public const string Accessory = "accessory";
+        public static readonly string[] All = { Weapon, Armor, Accessory };
+
+        public static bool IsValid(string slot) => slot == Weapon || slot == Armor || slot == Accessory;
+    }
+
+    public class EquipStat
+    {
+        public int AttrId { get; set; }
+        /// <summary>Flat amount for flat attributes, bp for percent attributes.</summary>
+        public int Value { get; set; }
+    }
+
+    public class EquipConfig
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public string Slot { get; set; }
+        public int Rarity { get; set; }
+        public List<EquipStat> Stats { get; set; } = new List<EquipStat>();
+    }
+
+    public class EquipDrop
+    {
+        public int EquipId { get; set; }
+        public int Chance { get; set; } // bp
     }
 
     public class StageEnemy
@@ -139,6 +186,7 @@ namespace GameProto.Core.Config
         public List<StageEnemy> Enemies { get; set; } = new List<StageEnemy>();
         public List<ItemStack> FirstRewards { get; set; } = new List<ItemStack>();
         public List<ItemStack> DropRewards { get; set; } = new List<ItemStack>();
+        public List<EquipDrop> EquipDrops { get; set; } = new List<EquipDrop>();
     }
 
     public class NewAccountConfig
@@ -149,6 +197,20 @@ namespace GameProto.Core.Config
         public long Stamina { get; set; }
         public List<int> HeroIds { get; set; } = new List<int>();
         public List<int> Formation { get; set; } = new List<int>();
+        public List<int> EquipIds { get; set; } = new List<int>();
+    }
+
+    public class BreakCost
+    {
+        public long Gold { get; set; }
+        public int Shards { get; set; }
+    }
+
+    public class ElementMultiplier
+    {
+        public string Attacker { get; set; }
+        public string Defender { get; set; }
+        public int Bp { get; set; }
     }
 
     public class BattleRules
@@ -160,6 +222,8 @@ namespace GameProto.Core.Config
         public int DefBase { get; set; }
         public int DefFactor { get; set; }
         public int StaminaCost { get; set; }
+        /// <summary>Damage multiplier by (attacker element, defender element); missing pair = 10000.</summary>
+        public List<ElementMultiplier> ElementMultipliers { get; set; } = new List<ElementMultiplier>();
     }
 
     public class ProgressionConfig
@@ -169,6 +233,10 @@ namespace GameProto.Core.Config
         public int LevelUpGoldPerLevel { get; set; }
         public List<int> StarMultipliers { get; set; } = new List<int>();
         public List<int> BreakMultipliers { get; set; } = new List<int>();
+        /// <summary>Max hero level per break level (last entry = maxLevel).</summary>
+        public List<int> BreakLevelCaps { get; set; } = new List<int>();
+        /// <summary>Cost to go from break level i to i + 1.</summary>
+        public List<BreakCost> BreakCosts { get; set; } = new List<BreakCost>();
         public List<int> StarUpShards { get; set; } = new List<int>();
         public int PlayerMaxLevel { get; set; } = 1;
         public List<int> PlayerExpToNext { get; set; } = new List<int>();

@@ -24,12 +24,17 @@ namespace Game.Client.Tests
                 Assert.IsTrue(File.Exists(Path.Combine(ConfigLoader.StreamingDirectory, f)), f);
 
             var cfg = TestUtil.Config();
-            Assert.AreEqual(3, cfg.HeroList.Count);
-            Assert.AreEqual(6, cfg.SkillList.Count);
-            Assert.AreEqual(3, cfg.BuffList.Count);
-            Assert.AreEqual(2, cfg.StageList.Count);
+            Assert.AreEqual(6, cfg.HeroList.Count);
+            Assert.AreEqual(15, cfg.SkillList.Count);
+            Assert.AreEqual(8, cfg.BuffList.Count);
+            Assert.AreEqual(5, cfg.StageList.Count);
             Assert.AreEqual(1, cfg.BannerList.Count);
-            Assert.AreEqual(6, cfg.Attributes.Count);
+            Assert.AreEqual(8, cfg.EquipList.Count);
+            Assert.AreEqual(7, cfg.Attributes.Count);
+            Assert.AreEqual(6, cfg.Battle.ElementMultipliers.Count);
+            Assert.AreEqual("hp_below", cfg.Skills[100403].Trigger);
+            Assert.AreEqual(4000, cfg.Buffs[204].Chance);
+            Assert.AreEqual(10000, cfg.Buffs[201].Chance, "chance defaults to 100%");
             Assert.AreEqual(15, cfg.Battle.MaxRounds);
             Assert.AreEqual("Vanguard Knight", cfg.Heroes[1001].Name);
         }
@@ -269,6 +274,36 @@ namespace Game.Client.Tests
             Assert.AreEqual(60, s.LastExpGained);
             Assert.AreEqual(1, s.LevelBeforeLastBattle);
             Assert.AreEqual(2, s.Player.Info.Level);
+        }
+
+        [Test]
+        public void Equipment_LoginPutOnTakeOffAndDrops()
+        {
+            var s = LoggedIn();
+            s.ApplyLogin(new LoginResp
+            {
+                Player = new PlayerInfo { Gold = 1000 },
+                Heroes = { Hero(1, 1001), Hero(2, 1002) },
+                Equips = { new EquipInfo { Uid = 10, EquipId = 3001, Level = 1 } },
+            });
+            Assert.AreEqual(1, s.Equips.Count);
+            Assert.IsEmpty(s.Equips.WornBy(2));
+
+            s.ApplyEquipChange(new EquipChangeResp
+            {
+                Equips = { new EquipInfo { Uid = 10, EquipId = 3001, Level = 1, HeroUid = 2 } },
+                Heroes = { Hero(2, 1002, 1, 999) },
+            });
+            Assert.AreEqual(10, s.Equips.WornBy(2).Single().Uid);
+            Assert.AreEqual(999, s.Heroes.Get(2).Power);
+
+            s.ApplyBattle(new BattleStartResp { Report = new BattleReport(), NewEquips = { new EquipInfo { Uid = 11, EquipId = 3101, Level = 1 } } });
+            Assert.AreEqual(2, s.Equips.Count);
+
+            s.ApplyBreak(new HeroBreakResp { Hero = Hero(1, 1001, 20, 5000), Gold = 0, Items = { new ItemStack(2001, 2) } });
+            Assert.AreEqual(0, s.Player.Info.Gold);
+            Assert.AreEqual(2, s.Items.Count(2001));
+            Assert.AreEqual(5000, s.Heroes.Get(1).Power);
         }
 
         [Test]

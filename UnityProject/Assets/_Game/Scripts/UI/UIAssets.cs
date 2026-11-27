@@ -1,0 +1,184 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Game.Client.UI
+{
+    /// <summary>
+    /// Loads curated UI backgrounds and hero portraits from Resources/UI/ with caching,
+    /// plus shared visual styling helpers (rarity badges, element colors, parchment/navy panels).
+    /// </summary>
+    public static class UIAssets
+    {
+        public static readonly Color NavyBar = new Color(0.08f, 0.12f, 0.22f, 0.92f);
+        public static readonly Color Parchment = new Color(0.95f, 0.92f, 0.84f, 0.96f);
+        public static readonly Color ParchmentDark = new Color(0.84f, 0.78f, 0.65f, 1f);
+        public static readonly Color GoldBtn = new Color(0.95f, 0.76f, 0.24f, 1f);
+        public static readonly Color BlueBtn = new Color(0.22f, 0.56f, 0.90f, 1f);
+        public static readonly Color InkDark = new Color(0.18f, 0.14f, 0.10f, 1f);
+
+        private static readonly Dictionary<string, Texture2D> Textures = new Dictionary<string, Texture2D>();
+        private static readonly Dictionary<string, Sprite> Sprites = new Dictionary<string, Sprite>();
+        private static readonly int[] AvailableHeroKeys = { 1001, 1002, 1003, 1004, 1011, 1020 };
+
+        public static Texture2D LoadTexture(string path)
+        {
+            if (Textures.TryGetValue(path, out var tex)) return tex;
+            tex = Resources.Load<Texture2D>("UI/" + path);
+            Textures[path] = tex;
+            return tex;
+        }
+
+        public static Sprite LoadSprite(string path)
+        {
+            return LoadSlicedSprite(path, Vector4.zero);
+        }
+
+        public static Sprite LoadSlicedSprite(string path, Vector4 border)
+        {
+            string key = $"{path}|{border}";
+            if (Sprites.TryGetValue(key, out var sp)) return sp;
+            var tex = LoadTexture(path);
+            if (tex == null) { Sprites[key] = null; return null; }
+            sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, border);
+            Sprites[key] = sp;
+            return sp;
+        }
+
+        public static Image SpritePanel(Transform parent, string name, string spritePath, Vector2 aMin, Vector2 aMax, Vector4 border, Color? tint = null)
+        {
+            var rt = UIFactory.Rect(parent, name, aMin, aMax);
+            var img = rt.gameObject.AddComponent<Image>();
+            var sp = LoadSlicedSprite(spritePath, border);
+            if (sp != null)
+            {
+                img.sprite = sp;
+                img.type = border == Vector4.zero ? Image.Type.Simple : Image.Type.Sliced;
+                img.color = tint ?? Color.white;
+            }
+            else
+            {
+                img.color = tint ?? NavyBar;
+            }
+            return img;
+        }
+
+        public static Button SpriteButton(Transform parent, string label, UnityEngine.Events.UnityAction onClick, string spritePath, Vector4 border, Color? fallbackColor = null, int fontSize = 20, Color? textColor = null)
+        {
+            var sp = LoadSlicedSprite(spritePath, border);
+            var btn = UIFactory.Button(parent, label, onClick, sp != null ? Color.white : (fallbackColor ?? GoldBtn), fontSize);
+            if (sp != null)
+            {
+                var img = btn.GetComponent<Image>();
+                img.sprite = sp;
+                img.type = border == Vector4.zero ? Image.Type.Simple : Image.Type.Sliced;
+            }
+            var t = btn.GetComponentInChildren<Text>();
+            if (t != null && textColor.HasValue) t.color = textColor.Value;
+            return btn;
+        }
+
+        public static Texture2D ElementTex(string element)
+        {
+            switch (element)
+            {
+                case "Flame": return LoadTexture("Sprites/elem_flame");
+                case "Water": return LoadTexture("Sprites/elem_water");
+                case "Iron": return LoadTexture("Sprites/elem_iron");
+                default: return LoadTexture("Sprites/elem_flame");
+            }
+        }
+
+        public static string CardFramePath(int rarity) =>
+            rarity >= 5 ? "Sprites/card_wanted_red" : rarity == 4 ? "Sprites/card_gold" : "Sprites/card_purple";
+
+        public static string RarityBadgePath(int rarity) =>
+            rarity >= 5 ? "Sprites/badge_ssr_plus" : rarity == 4 ? "Sprites/badge_ssr" : "Sprites/badge_sr";
+
+        public static Texture2D Bg(string name) => LoadTexture("Bg/" + name);
+
+        public static Texture2D HeroPortrait(int heroId)
+        {
+            var tex = LoadTexture("Heroes/portrait_" + heroId);
+            if (tex != null) return tex;
+            int fallback = AvailableHeroKeys[Mathf.Abs(heroId) % AvailableHeroKeys.Length];
+            return LoadTexture("Heroes/portrait_" + fallback);
+        }
+
+        public static Texture2D HeroSplash(int heroId)
+        {
+            var tex = LoadTexture("Heroes/splash_" + heroId);
+            if (tex != null) return tex;
+            int fallback = AvailableHeroKeys[Mathf.Abs(heroId) % AvailableHeroKeys.Length];
+            return LoadTexture("Heroes/splash_" + fallback);
+        }
+
+        /// <summary>Places a full-bleed background texture (falling back to LoginArt if missing).</summary>
+        public static RawImage PlaceBg(Transform parent, string bgName, Color? tint = null)
+        {
+            var holder = UIFactory.Rect(parent, "Bg_" + bgName, Vector2.zero, Vector2.one);
+            holder.gameObject.AddComponent<RectMask2D>();
+            var imgRect = UIFactory.Rect(holder, "Tex", Vector2.zero, Vector2.one);
+            var raw = imgRect.gameObject.AddComponent<RawImage>();
+            var tex = Bg(bgName) ?? LoginArt.Background;
+            raw.texture = tex;
+            raw.color = tint ?? Color.white;
+            raw.raycastTarget = false;
+            var fit = imgRect.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fit.aspectRatio = tex != null && tex.height > 0 ? (float)tex.width / tex.height : 16f / 9f;
+            return raw;
+        }
+
+        public static RawImage PlaceTexture(Transform parent, string name, Texture2D tex, Vector2 aMin, Vector2 aMax, bool preserveAspect = true)
+        {
+            var rt = UIFactory.Rect(parent, name, aMin, aMax);
+            var raw = rt.gameObject.AddComponent<RawImage>();
+            raw.texture = tex;
+            raw.color = tex != null ? Color.white : new Color(0.2f, 0.25f, 0.35f, 0.8f);
+            raw.raycastTarget = false;
+            if (preserveAspect && tex != null && tex.height > 0)
+            {
+                var fit = rt.gameObject.AddComponent<AspectRatioFitter>();
+                fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+                fit.aspectRatio = (float)tex.width / tex.height;
+            }
+            return raw;
+        }
+
+        public static Color ElementColor(string element)
+        {
+            switch (element)
+            {
+                case "Flame": return new Color(0.92f, 0.32f, 0.24f);
+                case "Water": return new Color(0.22f, 0.65f, 0.95f);
+                case "Iron": return new Color(0.42f, 0.78f, 0.45f);
+                default: return new Color(0.70f, 0.50f, 0.90f);
+            }
+        }
+
+        public static string RarityTag(int rarity) => rarity >= 5 ? "SSR+" : rarity == 4 ? "SSR" : "SR";
+
+        public static Color RarityColor(int rarity) =>
+            rarity >= 5 ? new Color(1f, 0.42f, 0.22f) : rarity == 4 ? new Color(1f, 0.80f, 0.25f) : new Color(0.68f, 0.46f, 0.95f);
+
+        /// <summary>Creates a standard top bar with Back button, title, and Gold/Gem display.</summary>
+        public static RectTransform TopBar(RectTransform root, string title, GameApp app, bool showBack = true)
+        {
+            var bar = UIFactory.Panel(root, "TopBar", NavyBar, new Vector2(0f, 0.90f), Vector2.one);
+            if (showBack)
+            {
+                UIFactory.Button(bar, "< Quay lại", () => app.UI.Pop(), new Color(0.18f, 0.24f, 0.38f, 0.95f), 20)
+                    .At(0.01f, 0.14f, 0.14f, 0.86f);
+            }
+            var titleLabel = UIFactory.Label(bar, title, 28, TextAnchor.MiddleLeft, UIFactory.Gold)
+                .At(showBack ? 0.155f : 0.02f, 0.05f, 0.55f, 0.95f);
+            titleLabel.fontStyle = FontStyle.Bold;
+
+            var p = app.State.Player.Info;
+            string cur = p != null ? $"Beli: <color=#FFD95A>{p.Gold:N0}</color>    Kim cương: <color=#7FD4FF>{p.Gem:N0}</color>    TL: {p.Stamina}/{p.StaminaMax}" : "";
+            UIFactory.Label(bar, cur, 20, TextAnchor.MiddleRight, Color.white).At(0.54f, 0.05f, 0.985f, 0.95f);
+            return bar;
+        }
+    }
+}

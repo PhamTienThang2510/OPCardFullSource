@@ -55,6 +55,27 @@ namespace Game.Client.Data
         }
     }
 
+    public sealed class EquipInventory
+    {
+        private readonly SortedDictionary<long, EquipInfo> _byUid = new SortedDictionary<long, EquipInfo>();
+
+        public IEnumerable<EquipInfo> All => _byUid.Values;
+        public int Count => _byUid.Count;
+        public EquipInfo Get(long uid) => _byUid.TryGetValue(uid, out var e) ? e : null;
+        public IEnumerable<EquipInfo> WornBy(long heroUid) => _byUid.Values.Where(e => e.HeroUid == heroUid);
+
+        internal void Replace(IEnumerable<EquipInfo> equips)
+        {
+            _byUid.Clear();
+            Upsert(equips);
+        }
+
+        internal void Upsert(IEnumerable<EquipInfo> equips)
+        {
+            foreach (var e in equips ?? Enumerable.Empty<EquipInfo>()) _byUid[e.Uid] = e;
+        }
+    }
+
     public sealed class FormationData
     {
         private readonly List<FormationSlot> _slots = new List<FormationSlot>();
@@ -98,6 +119,7 @@ namespace Game.Client.Data
         public PlayerState Player { get; } = new PlayerState();
         public HeroInventory Heroes { get; } = new HeroInventory();
         public ItemInventory Items { get; } = new ItemInventory();
+        public EquipInventory Equips { get; } = new EquipInventory();
         public FormationData Formation { get; } = new FormationData();
         public StageData Stages { get; } = new StageData();
         public int GachaPity { get; private set; }
@@ -137,6 +159,7 @@ namespace Game.Client.Data
             Player.Token = r.Token;
             Heroes.Replace(r.Heroes);
             Items.Replace(r.Items);
+            Equips.Replace(r.Equips);
             Formation.Replace(r.Formation);
             Stages.Replace(r.Stages);
             Changed?.Invoke();
@@ -162,6 +185,27 @@ namespace Game.Client.Data
             Changed?.Invoke();
         }
 
+        public void ApplyBreak(HeroBreakResp r)
+        {
+            Heroes.Upsert(r.Hero);
+            if (Player.Info != null) Player.Info.Gold = r.Gold;
+            Items.Merge(r.Items);
+            Changed?.Invoke();
+        }
+
+        public void ApplyEquipList(EquipListResp r)
+        {
+            Equips.Replace(r.Equips);
+            Changed?.Invoke();
+        }
+
+        public void ApplyEquipChange(EquipChangeResp r)
+        {
+            Equips.Upsert(r.Equips);
+            foreach (var h in r.Heroes ?? new List<HeroInfo>()) Heroes.Upsert(h);
+            Changed?.Invoke();
+        }
+
         public void ApplyFormation(FormationSetResp r)
         {
             Formation.Replace(r.Formation);
@@ -182,6 +226,7 @@ namespace Game.Client.Data
             LevelBeforeLastBattle = Player.Info?.Level ?? 0;
             SetPlayer(r.Player);
             Items.Merge(r.Items);
+            Equips.Upsert(r.NewEquips);
             Stages.Replace(r.Stages);
             LastBattle = r.Report;
             LastExpGained = r.ExpGained;
@@ -194,6 +239,7 @@ namespace Game.Client.Data
             Player.Token = null;
             Heroes.Replace(null);
             Items.Replace(null);
+            Equips.Replace(null);
             Formation.Replace(null);
             Stages.Replace(null);
             LastBattle = null;

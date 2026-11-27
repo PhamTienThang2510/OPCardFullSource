@@ -3,7 +3,9 @@
   "maxStar": 6,
   "levelUpGoldPerLevel": 100,
   "starMultipliers": [10000, 11000, 12500, 14500, 17000, 20000],
-  "breakMultipliers": [10000],
+  "breakMultipliers": [10000, 11500, 13000, 15000],
+  "breakLevelCaps": [20, 40, 60, 100],
+  "breakCosts": [{ "gold": 5000, "shards": 10 }, { "gold": 20000, "shards": 30 }, { "gold": 60000, "shards": 60 }],
   "starUpShards": [10, 20, 40, 80, 120],
   "playerMaxLevel": 30,
   "playerExpToNext": [100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 950, 1000, 1050, 1100, 1150, 1200, 1250, 1300, 1350, 1400, 1450, 1500],
@@ -15,7 +17,8 @@
     "gem": 1000,
     "stamina": 60,
     "heroIds": [1001, 1002, 1003],
-    "formation": [1001, 1002, 1003]
+    "formation": [1001, 1002, 1003],
+    "equipIds": [3001]
   },
   "battle": {
     "maxRounds": 15,
@@ -24,6 +27,14 @@
     "rageOnHit": 10,
     "defBase": 1000,
     "defFactor": 3,
-    "staminaCost": 6
+    "staminaCost": 6,
+    "elementMultipliers": [
+      { "attacker": "Water", "defender": "Flame", "bp": 12500 },
+      { "attacker": "Flame", "defender": "Iron", "bp": 12500 },
+      { "attacker": "Iron", "defender": "Water", "bp": 12500 },
+      { "attacker": "Flame", "defender": "Water", "bp": 8000 },
+      { "attacker": "Iron", "defender": "Flame", "bp": 8000 },
+      { "attacker": "Water", "defender": "Iron", "bp": 8000 }
+    ]
   }
 }

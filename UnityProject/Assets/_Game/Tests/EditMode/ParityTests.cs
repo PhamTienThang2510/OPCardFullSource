@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Game.Client.Core;
 using GameProto.Core.Battle;
 using GameProto.Core.Rules;
@@ -66,9 +67,33 @@ namespace Game.Client.Tests
             foreach (var v in LoadVectors())
                 foreach (var a in v.Allies)
                 {
-                    long p = StatCalculator.Power(cfg, StatCalculator.Compute(cfg, cfg.Heroes[a.HeroId], a.Level, a.Star, a.BreakLv));
+                    long p = StatCalculator.Power(cfg, StatCalculator.Compute(cfg, cfg.Heroes[a.HeroId], a.Level, a.Star, a.BreakLv, a.EquipIds));
                     Assert.AreEqual(v.Expected.Power[a.Slot.ToString()], p, v.Name);
                 }
+        }
+
+        [Test]
+        public void Timeline_ReplaysCombatDepthVectors_ToTheReportedOutcome()
+        {
+            var cfg = TestUtil.Config();
+            foreach (var v in LoadVectors())
+            {
+                var r = new BattleEngine(cfg).Run(BattleSetup.ForStage(cfg.Stages[v.StageId], v.Allies), v.Seed, "vector");
+                var tl = new Game.Client.Battle.BattleTimeline(r);
+                bool sawPassive = false;
+                while (!tl.Finished)
+                {
+                    var e = tl.Step();
+                    if (e.Type != BattleEventTypes.Passive) continue;
+                    sawPassive = true;
+                    foreach (var t in e.Targets)
+                        foreach (var b in t.AppliedBuffs)
+                            Assert.IsTrue(tl.Unit(t.TargetUid).Buffs.Contains(b) || !tl.Unit(t.TargetUid).Alive, v.Name);
+                }
+                int loser = r.Win ? 2 : 1;
+                if (r.Win) Assert.IsTrue(tl.Team(loser).All(u => !u.Alive), v.Name);
+                if (v.Name.StartsWith("new_heroes") || v.Name.StartsWith("full_team")) Assert.IsTrue(sawPassive, v.Name + " shows a passive");
+            }
         }
     }
 }

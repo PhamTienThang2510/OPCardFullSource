@@ -32,6 +32,13 @@ public sealed class Database
         return conn;
     }
 
+    /// <summary>Round-trips a trivial query; throws if the database is unreachable or broken.</summary>
+    public void Ping()
+    {
+        using var conn = Open();
+        if (Scalar(conn, "SELECT 1;") != 1) throw new InvalidOperationException("SELECT 1 returned an unexpected value");
+    }
+
     /// <summary>Current schema version, stored in PRAGMA user_version.</summary>
     public const int SchemaVersion = 2;
 

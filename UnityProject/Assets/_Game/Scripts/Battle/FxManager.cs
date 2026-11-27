@@ -29,6 +29,9 @@ namespace Game.Client.Battle
             ["fx_heal_wave"] = new FxStyle { Color = new Color(0.3f, 1f, 0.45f), Size = 0.26f, Count = 26 },
             ["fx_buff_tick_dot"] = new FxStyle { Color = new Color(1f, 0.35f, 0f), Size = 0.15f, Count = 10 },
             ["fx_buff_tick_hot"] = new FxStyle { Color = new Color(0.4f, 1f, 0.5f), Size = 0.15f, Count = 10 },
+            ["fx_frost_slam"] = new FxStyle { Color = new Color(0.6f, 0.9f, 1f), Size = 0.32f, Count = 34 },
+            ["fx_thunder"] = new FxStyle { Color = new Color(0.95f, 0.95f, 0.35f), Size = 0.36f, Count = 40 },
+            ["fx_haste"] = new FxStyle { Color = new Color(0.5f, 1f, 0.9f), Size = 0.22f, Count = 20 },
             ["fx_death"] = new FxStyle { Color = new Color(0.5f, 0.5f, 0.5f), Size = 0.3f, Count = 35 },
         };
 

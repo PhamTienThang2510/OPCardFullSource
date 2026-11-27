@@ -9,28 +9,31 @@
         "heroId": 1001,
         "level": 1,
         "star": 1,
-        "breakLv": 0
+        "breakLv": 0,
+        "equipIds": []
       },
       {
         "slot": 2,
         "heroId": 1002,
         "level": 1,
         "star": 1,
-        "breakLv": 0
+        "breakLv": 0,
+        "equipIds": []
       },
       {
         "slot": 3,
         "heroId": 1003,
         "level": 1,
         "star": 1,
-        "breakLv": 0
+        "breakLv": 0,
+        "equipIds": []
       }
     ],
     "expected": {
       "win": true,
       "stars": 2,
       "rounds": 7,
-      "eventCount": 52,
+      "eventCount": 47,
       "power": {
         "1": 3184,
         "2": 3111,
@@ -38,7 +41,7 @@
         "101": 3327,
         "102": 3250
       },
-      "digest": "81b5a3a8df09a16f5188911426de89c37f7894a0fea8cfa87883b63f2e6ab9f4"
+      "digest": "31326ed5d8fabd4aa901f3201b1c03193f4dcdf83419a99628c785093c754017"
     }
   },
   {
@@ -51,28 +54,31 @@
         "heroId": 1001,
         "level": 20,
         "star": 1,
-        "breakLv": 0
+        "breakLv": 0,
+        "equipIds": []
       },
       {
         "slot": 2,
         "heroId": 1002,
         "level": 20,
         "star": 1,
-        "breakLv": 0
+        "breakLv": 0,
+        "equipIds": []
       },
       {
         "slot": 3,
         "heroId": 1003,
         "level": 20,
         "star": 1,
-        "breakLv": 0
+        "breakLv": 0,
+        "equipIds": []
       }
     ],
     "expected": {
       "win": true,
       "stars": 3,
       "rounds": 4,
-      "eventCount": 19,
+      "eventCount": 18,
       "power": {
         "1": 5908,
         "2": 5755,
@@ -80,7 +86,7 @@
         "101": 3327,
         "102": 3250
       },
-      "digest": "49d362ee70d52d13e116f0c35b60a9252bace6bae4bc38db1473024cdb86c2db"
+      "digest": "1ec039490cda87df9a2bd49e03b207e697c5365dca4129a41077b549876de5d4"
     }
   },
   {
@@ -93,28 +99,31 @@
         "heroId": 1001,
         "level": 30,
         "star": 3,
-        "breakLv": 0
+        "breakLv": 0,
+        "equipIds": []
       },
       {
         "slot": 2,
         "heroId": 1002,
         "level": 25,
         "star": 2,
-        "breakLv": 0
+        "breakLv": 0,
+        "equipIds": []
       },
       {
         "slot": 3,
         "heroId": 1003,
         "level": 28,
         "star": 1,
-        "breakLv": 0
+        "breakLv": 0,
+        "equipIds": []
       }
     ],
     "expected": {
       "win": true,
       "stars": 3,
       "rounds": 6,
-      "eventCount": 35,
+      "eventCount": 38,
       "power": {
         "1": 9097,
         "2": 7061,
@@ -123,7 +132,7 @@
         "102": 4139,
         "103": 4363
       },
-      "digest": "491d09fcb0ac4809171af59906ef81fe3828820921a7bda30b01e006a7b7cdff"
+      "digest": "9f7b56ddc6ce56e6cb2e9502871e43f0a570e5e6ebc664deec800d10964ffa5e"
     }
   },
   {
@@ -136,21 +145,143 @@
         "heroId": 1002,
         "level": 50,
         "star": 6,
-        "breakLv": 0
+        "breakLv": 0,
+        "equipIds": []
       }
     ],
     "expected": {
       "win": true,
       "stars": 3,
       "rounds": 3,
-      "eventCount": 12,
+      "eventCount": 11,
       "power": {
         "2": 19549,
         "101": 4474,
         "102": 4139,
         "103": 4363
       },
-      "digest": "925f96cb7e27b6fb546a0be5a183dfe8239b067bee4c7d94d7f3763467acd821"
+      "digest": "2708122ef90b9b5263ffebcb4d6ef30cf9f8b2c4fc89653ea674b1dbc94e830d"
+    }
+  },
+  {
+    "name": "new_heroes_stage104",
+    "stageId": 104,
+    "seed": 20261127,
+    "allies": [
+      {
+        "slot": 1,
+        "heroId": 1004,
+        "level": 25,
+        "star": 2,
+        "breakLv": 0,
+        "equipIds": []
+      },
+      {
+        "slot": 2,
+        "heroId": 1005,
+        "level": 25,
+        "star": 2,
+        "breakLv": 0,
+        "equipIds": []
+      },
+      {
+        "slot": 3,
+        "heroId": 1006,
+        "level": 25,
+        "star": 2,
+        "breakLv": 0,
+        "equipIds": []
+      }
+    ],
+    "expected": {
+      "win": true,
+      "stars": 3,
+      "rounds": 9,
+      "eventCount": 79,
+      "power": {
+        "1": 7425,
+        "2": 7085,
+        "3": 6545,
+        "101": 5621,
+        "102": 5502,
+        "103": 5104
+      },
+      "digest": "cce75b88a15d9e29990c48050d6168578d34b300f8991e03e51763e68d2ed31f"
+    }
+  },
+  {
+    "name": "full_team_dodge_stage105",
+    "stageId": 105,
+    "seed": 5150,
+    "allies": [
+      {
+        "slot": 1,
+        "heroId": 1004,
+        "level": 32,
+        "star": 3,
+        "breakLv": 0,
+        "equipIds": [
+          3203,
+          3102
+        ]
+      },
+      {
+        "slot": 2,
+        "heroId": 1001,
+        "level": 30,
+        "star": 2,
+        "breakLv": 0,
+        "equipIds": [
+          3101
+        ]
+      },
+      {
+        "slot": 3,
+        "heroId": 1005,
+        "level": 32,
+        "star": 3,
+        "breakLv": 0,
+        "equipIds": [
+          3003,
+          3203
+        ]
+      },
+      {
+        "slot": 4,
+        "heroId": 1002,
+        "level": 30,
+        "star": 2,
+        "breakLv": 0,
+        "equipIds": []
+      },
+      {
+        "slot": 5,
+        "heroId": 1006,
+        "level": 30,
+        "star": 2,
+        "breakLv": 0,
+        "equipIds": [
+          3203
+        ]
+      }
+    ],
+    "expected": {
+      "win": true,
+      "stars": 3,
+      "rounds": 6,
+      "eventCount": 83,
+      "power": {
+        "1": 10513,
+        "2": 8363,
+        "3": 9828,
+        "4": 7823,
+        "5": 7303,
+        "101": 6637,
+        "102": 6482,
+        "103": 5857,
+        "104": 6336
+      },
+      "digest": "4b98e6796cb35954af82fbf9b6db83e6203edde15798fc9b1690c291bb5ca900"
     }
   }
 ]

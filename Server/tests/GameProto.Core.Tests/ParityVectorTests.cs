@@ -54,12 +54,16 @@ public class ParityVectorTests
     private static List<Vector> Inputs()
     {
         BattleUnitSpec U(int slot, int hero, int lv, int star) => new() { Slot = slot, HeroId = hero, Level = lv, Star = star };
+        BattleUnitSpec Eq(BattleUnitSpec u, params int[] equipIds) { u.EquipIds = equipIds.ToList(); return u; }
         return
         [
             new() { Name = "starter_team_stage101", StageId = 101, Seed = 1, Allies = [U(1, 1001, 1, 1), U(2, 1002, 1, 1), U(3, 1003, 1, 1)] },
             new() { Name = "lv20_stage101", StageId = 101, Seed = 424242, Allies = [U(1, 1001, 20, 1), U(2, 1002, 20, 1), U(3, 1003, 20, 1)] },
             new() { Name = "mixed_stars_stage102", StageId = 102, Seed = 9007199254740991, Allies = [U(1, 1001, 30, 3), U(2, 1002, 25, 2), U(3, 1003, 28, 1)] },
             new() { Name = "solo_striker_stage102", StageId = 102, Seed = 77, Allies = [U(2, 1002, 50, 6)] },
+            // M7: element counters, passives (battle_start + hp_below), stun/freeze chance, dodge from equipment.
+            new() { Name = "new_heroes_stage104", StageId = 104, Seed = 20261127, Allies = [U(1, 1004, 25, 2), U(2, 1005, 25, 2), U(3, 1006, 25, 2)] },
+            new() { Name = "full_team_dodge_stage105", StageId = 105, Seed = 5150, Allies = [Eq(U(1, 1004, 32, 3), 3203, 3102), Eq(U(2, 1001, 30, 2), 3101), Eq(U(3, 1005, 32, 3), 3003, 3203), U(4, 1002, 30, 2), Eq(U(5, 1006, 30, 2), 3203)] },
         ];
     }
 
@@ -93,8 +97,20 @@ public class ParityVectorTests
         foreach (var v in vectors)
             foreach (var a in v.Allies)
             {
-                long expected = StatCalculator.Power(cfg, StatCalculator.Compute(cfg, cfg.Heroes[a.HeroId], a.Level, a.Star, a.BreakLv));
+                long expected = StatCalculator.Power(cfg, StatCalculator.Compute(cfg, cfg.Heroes[a.HeroId], a.Level, a.Star, a.BreakLv, a.EquipIds));
                 Assert.Equal(expected, v.Expected.Power[a.Slot.ToString()]);
             }
+    }
+
+    [Fact]
+    public void Vectors_CoverCombatDepthMechanics()
+    {
+        var cfg = TestConfigs.Real();
+        var vectors = JsonSerializer.Deserialize<List<Vector>>(File.ReadAllText(VectorPath), Json)!;
+        var events = vectors.SelectMany(v => new BattleEngine(cfg).Run(BattleSetup.ForStage(cfg.Stages[v.StageId], v.Allies), v.Seed, "vector").Events).ToList();
+        Assert.True(events.Any(e => e.Type == BattleEventTypes.Passive && cfg.Skills[e.SkillId!.Value].Trigger == "battle_start"), "vectors never show a battle_start passive");
+        Assert.True(events.Any(e => e.Type == BattleEventTypes.Passive && cfg.Skills[e.SkillId!.Value].Trigger == "hp_below"), "vectors never show a hp_below passive");
+        Assert.True(events.Any(e => e.Type == BattleEventTypes.Controlled), "vectors never show a crowd control");
+        Assert.True(events.Any(e => e.Targets != null && e.Targets.Any(t => t.IsDodge)), "vectors never show a dodge");
     }
 }

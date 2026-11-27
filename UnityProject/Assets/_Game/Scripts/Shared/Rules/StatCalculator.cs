@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GameProto.Core.Config;
 
 namespace GameProto.Core.Rules
@@ -11,6 +12,7 @@ namespace GameProto.Core.Rules
         public int Spd { get; set; }
         public int CritRate { get; set; } // bp
         public int CritDmg { get; set; }  // bp
+        public int Dodge { get; set; }    // bp
 
         public long Get(int attrId)
         {
@@ -22,6 +24,7 @@ namespace GameProto.Core.Rules
                 case AttrIds.Spd: return Spd;
                 case AttrIds.CritRate: return CritRate;
                 case AttrIds.CritDmg: return CritDmg;
+                case AttrIds.Dodge: return Dodge;
                 default: return 0;
             }
         }
@@ -30,7 +33,8 @@ namespace GameProto.Core.Rules
     /// <summary>CONTRACT.md §4.1 — integer-only so server and client agree exactly.</summary>
     public static class StatCalculator
     {
-        public static HeroStats Compute(GameConfig cfg, HeroConfig hero, int level, int star, int breakLv)
+        /// <param name="equipIds">Config ids of the equipment worn (flat bonuses), or null.</param>
+        public static HeroStats Compute(GameConfig cfg, HeroConfig hero, int level, int star, int breakLv, IEnumerable<int> equipIds = null)
         {
             var p = cfg.Progression;
             long starBp = p.StarMultipliers[Clamp(star - 1, p.StarMultipliers.Count)];
@@ -40,7 +44,7 @@ namespace GameProto.Core.Rules
             long Final(int baseStat, int growth, int attrId) =>
                 (baseStat + (long)growth * (lv - 1)) * starBp * breakBp / 100_000_000L + cfg.StartValue(attrId);
 
-            return new HeroStats
+            var s = new HeroStats
             {
                 Hp = Final(hero.BaseStats.Hp, hero.GrowthStats.Hp, AttrIds.Hp),
                 Atk = (int)Final(hero.BaseStats.Atk, hero.GrowthStats.Atk, AttrIds.Atk),
@@ -48,7 +52,27 @@ namespace GameProto.Core.Rules
                 Spd = (int)Final(hero.BaseStats.Spd, hero.GrowthStats.Spd, AttrIds.Spd),
                 CritRate = cfg.StartValue(AttrIds.CritRate),
                 CritDmg = cfg.StartValue(AttrIds.CritDmg),
+                Dodge = cfg.StartValue(AttrIds.Dodge),
             };
+            if (equipIds == null) return s;
+            foreach (var id in equipIds)
+            {
+                if (!cfg.Equips.TryGetValue(id, out var eq)) continue;
+                foreach (var st in eq.Stats)
+                {
+                    switch (st.AttrId)
+                    {
+                        case AttrIds.Hp: s.Hp += st.Value; break;
+                        case AttrIds.Atk: s.Atk += st.Value; break;
+                        case AttrIds.Def: s.Def += st.Value; break;
+                        case AttrIds.Spd: s.Spd += st.Value; break;
+                        case AttrIds.CritRate: s.CritRate += st.Value; break;
+                        case AttrIds.CritDmg: s.CritDmg += st.Value; break;
+                        case AttrIds.Dodge: s.Dodge += st.Value; break;
+                    }
+                }
+            }
+            return s;
         }
 
         /// <summary>Power = floor(Σ flat × weight + Σ (percent / 100) × weight); weights taken to 2 decimals.</summary>

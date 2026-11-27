@@ -5,9 +5,22 @@
     "role": "Tank",
     "element": "Iron",
     "rarity": 4,
-    "baseStats": { "hp": 3200, "atk": 280, "def": 160, "spd": 95 },
-    "growthStats": { "hp": 180, "atk": 16, "def": 10, "spd": 2 },
-    "skillIds": [100101, 100102]
+    "baseStats": {
+      "hp": 3200,
+      "atk": 280,
+      "def": 160,
+      "spd": 95
+    },
+    "growthStats": {
+      "hp": 180,
+      "atk": 16,
+      "def": 10,
+      "spd": 2
+    },
+    "skillIds": [
+      100101,
+      100102
+    ]
   },
   {
     "id": 1002,
@@ -15,9 +28,22 @@
     "role": "DPS",
     "element": "Flame",
     "rarity": 5,
-    "baseStats": { "hp": 2200, "atk": 450, "def": 95, "spd": 120 },
-    "growthStats": { "hp": 120, "atk": 28, "def": 6, "spd": 3 },
-    "skillIds": [100201, 100202]
+    "baseStats": {
+      "hp": 2200,
+      "atk": 450,
+      "def": 95,
+      "spd": 120
+    },
+    "growthStats": {
+      "hp": 120,
+      "atk": 28,
+      "def": 6,
+      "spd": 3
+    },
+    "skillIds": [
+      100201,
+      100202
+    ]
   },
   {
     "id": 1003,
@@ -25,8 +51,93 @@
     "role": "Support",
     "element": "Water",
     "rarity": 4,
-    "baseStats": { "hp": 2600, "atk": 300, "def": 120, "spd": 112 },
-    "growthStats": { "hp": 145, "atk": 18, "def": 8, "spd": 2 },
-    "skillIds": [100301, 100302]
+    "baseStats": {
+      "hp": 2600,
+      "atk": 300,
+      "def": 120,
+      "spd": 112
+    },
+    "growthStats": {
+      "hp": 145,
+      "atk": 18,
+      "def": 8,
+      "spd": 2
+    },
+    "skillIds": [
+      100301,
+      100302
+    ]
+  },
+  {
+    "id": 1004,
+    "name": "Frost Warden",
+    "role": "Tank",
+    "element": "Water",
+    "rarity": 4,
+    "baseStats": {
+      "hp": 3400,
+      "atk": 260,
+      "def": 175,
+      "spd": 90
+    },
+    "growthStats": {
+      "hp": 190,
+      "atk": 15,
+      "def": 11,
+      "spd": 2
+    },
+    "skillIds": [
+      100401,
+      100402,
+      100403
+    ]
+  },
+  {
+    "id": 1005,
+    "name": "Storm Corsair",
+    "role": "DPS",
+    "element": "Iron",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 2100,
+      "atk": 470,
+      "def": 90,
+      "spd": 126
+    },
+    "growthStats": {
+      "hp": 115,
+      "atk": 29,
+      "def": 6,
+      "spd": 3
+    },
+    "skillIds": [
+      100501,
+      100502,
+      100503
+    ]
+  },
+  {
+    "id": 1006,
+    "name": "Coral Oracle",
+    "role": "Support",
+    "element": "Flame",
+    "rarity": 4,
+    "baseStats": {
+      "hp": 2500,
+      "atk": 310,
+      "def": 115,
+      "spd": 115
+    },
+    "growthStats": {
+      "hp": 140,
+      "atk": 19,
+      "def": 7,
+      "spd": 2
+    },
+    "skillIds": [
+      100601,
+      100602,
+      100603
+    ]
   }
 ]

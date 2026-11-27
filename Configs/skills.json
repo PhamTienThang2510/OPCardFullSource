@@ -4,5 +4,14 @@
   { "id": 100201, "name": "Flame Slash", "type": "normal", "cooldown": 0, "rageCost": 0, "dmgCoeff": 1.0, "targetRule": "front_single", "buffIds": [], "animKey": "attack", "fxKey": "fx_hit_fire" },
   { "id": 100202, "name": "Meteor Burst", "type": "active", "cooldown": 2, "rageCost": 100, "dmgCoeff": 2.4, "targetRule": "all_enemies", "buffIds": [202], "animKey": "skill3", "fxKey": "fx_meteor_burst" },
   { "id": 100301, "name": "Aqua Bolt", "type": "normal", "cooldown": 0, "rageCost": 0, "dmgCoeff": 1.0, "targetRule": "front_single", "buffIds": [], "animKey": "attack", "fxKey": "fx_hit_water" },
-  { "id": 100302, "name": "Tidal Blessing", "type": "active", "cooldown": 2, "rageCost": 100, "dmgCoeff": 0.0, "targetRule": "all_allies", "buffIds": [203], "animKey": "skill1", "fxKey": "fx_heal_wave" }
+  { "id": 100302, "name": "Tidal Blessing", "type": "active", "cooldown": 2, "rageCost": 100, "dmgCoeff": 0.0, "targetRule": "all_allies", "buffIds": [203], "animKey": "skill1", "fxKey": "fx_heal_wave" },
+  { "id": 100401, "name": "Ice Fist", "type": "normal", "cooldown": 0, "rageCost": 0, "dmgCoeff": 1, "targetRule": "front_single", "buffIds": [], "animKey": "attack", "fxKey": "fx_hit_water" },
+  { "id": 100402, "name": "Glacial Slam", "type": "active", "cooldown": 2, "rageCost": 100, "dmgCoeff": 1.4, "targetRule": "front_single", "buffIds": [205], "animKey": "skill1", "fxKey": "fx_frost_slam" },
+  { "id": 100403, "name": "Frozen Heart", "type": "passive", "cooldown": 0, "rageCost": 0, "dmgCoeff": 0, "targetRule": "self", "buffIds": [206], "animKey": "skill1", "fxKey": "fx_shield_up", "trigger": "hp_below", "triggerValue": 4000 },
+  { "id": 100501, "name": "Cutlass Flurry", "type": "normal", "cooldown": 0, "rageCost": 0, "dmgCoeff": 1, "targetRule": "front_single", "buffIds": [], "animKey": "attack", "fxKey": "fx_hit_basic" },
+  { "id": 100502, "name": "Thunder Volley", "type": "active", "cooldown": 2, "rageCost": 100, "dmgCoeff": 1.8, "targetRule": "all_enemies", "buffIds": [204], "animKey": "skill3", "fxKey": "fx_thunder" },
+  { "id": 100503, "name": "Gale Step", "type": "passive", "cooldown": 0, "rageCost": 0, "dmgCoeff": 0, "targetRule": "self", "buffIds": [207], "animKey": "skill1", "fxKey": "fx_haste", "trigger": "battle_start" },
+  { "id": 100601, "name": "Cinder Spark", "type": "normal", "cooldown": 0, "rageCost": 0, "dmgCoeff": 1, "targetRule": "front_single", "buffIds": [], "animKey": "attack", "fxKey": "fx_hit_fire" },
+  { "id": 100602, "name": "Sunfire Hymn", "type": "active", "cooldown": 2, "rageCost": 100, "dmgCoeff": 0, "targetRule": "all_allies", "buffIds": [208,203], "animKey": "skill1", "fxKey": "fx_heal_wave" },
+  { "id": 100603, "name": "Ember Ward", "type": "passive", "cooldown": 0, "rageCost": 0, "dmgCoeff": 0, "targetRule": "all_allies", "buffIds": [201], "animKey": "skill1", "fxKey": "fx_shield_up", "trigger": "battle_start" }
 ]

@@ -293,7 +293,7 @@ public class HeroTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         var (c, login) = await f.LoginAsync();
         using var _c = c;
         long uid = login.A("heroes")[0].L("uid");
-        f.Sql("UPDATE player_heroes SET level = 99 WHERE uid = $u", ("$u", uid));
+        f.Sql("UPDATE player_heroes SET level = 99, break_lv = 3 WHERE uid = $u", ("$u", uid)); // last break: cap = maxLevel
         var r = await c.CallOkAsync(MsgIds.HeroLevelUp, new { heroUid = uid, times = 5 });
         Assert.Equal(100, r.GetProperty("hero").I("level"));
         Assert.Equal(10000 - 9900, r.L("gold"));
@@ -375,7 +375,7 @@ public class GachaTests(GameServerFactory f) : IClassFixture<GameServerFactory>
     [Fact]
     public async Task SinglePull_Duplicate_GivesShards()
     {
-        f.Random.IntFn = n => n - 1; // 4★, last hero in pool → 1003 (already owned)
+        f.Random.IntFn = n => n == 10000 ? 9999 : 1; // 4★ roll, 2nd hero of each pool → 1003 (owned) / 1005
         var (c, _) = await f.LoginAsync();
         using var _c = c;
         var r = await c.CallOkAsync(MsgIds.GachaPull, new { bannerId = 1, count = 1 });
@@ -396,7 +396,7 @@ public class GachaTests(GameServerFactory f) : IClassFixture<GameServerFactory>
     [Fact]
     public async Task TenPull_CostsDiscountedPrice_AndStacksShards()
     {
-        f.Random.IntFn = n => n - 1;
+        f.Random.IntFn = n => n == 10000 ? 9999 : 1; // 4★ roll, 2nd hero of each pool → 1003 (owned) / 1005
         var (c, _) = await f.LoginAsync();
         using var _c = c;
         var r = await c.CallOkAsync(MsgIds.GachaPull, new { bannerId = 1, count = 10 });
@@ -421,7 +421,7 @@ public class GachaTests(GameServerFactory f) : IClassFixture<GameServerFactory>
     [Fact]
     public async Task Pity_GuaranteesTopRarity_OnFiftiethPull_AndPersists()
     {
-        f.Random.IntFn = n => n - 1;
+        f.Random.IntFn = n => n == 10000 ? 9999 : 1; // 4★ roll, 2nd hero of each pool → 1003 (owned) / 1005
         var (c, login) = await f.LoginAsync();
         using var _c = c;
         f.Sql("INSERT INTO gacha_pity (player_id, banner_id, pull_count) VALUES ($p, 1, 48)", ("$p", Pid(login)));
@@ -432,7 +432,7 @@ public class GachaTests(GameServerFactory f) : IClassFixture<GameServerFactory>
 
         var r50 = await c.CallOkAsync(MsgIds.GachaPull, new { bannerId = 1, count = 1 });
         Assert.Equal(5, r50.A("rewards")[0].I("rarity"));
-        Assert.Equal(1002, r50.A("rewards")[0].I("heroId"));
+        Assert.Equal(1005, r50.A("rewards")[0].I("heroId"));
         Assert.Equal(0, r50.I("pity"));
     }
 

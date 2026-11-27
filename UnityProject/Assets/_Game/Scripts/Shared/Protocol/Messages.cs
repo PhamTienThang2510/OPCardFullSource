@@ -11,9 +11,13 @@ namespace GameProto.Core.Protocol
         public const int HeroList = 1101;
         public const int HeroLevelUp = 1102;
         public const int HeroStarUp = 1103;
+        public const int HeroBreak = 1104;
         public const int FormationSet = 1201;
         public const int GachaPull = 1301;
         public const int BattleStart = 1401;
+        public const int EquipList = 1501;
+        public const int EquipPutOn = 1502;
+        public const int EquipTakeOff = 1503;
     }
 
     /// <summary>docs/CONTRACT.md §1.</summary>
@@ -22,9 +26,12 @@ namespace GameProto.Core.Protocol
         public const int Ok = 0;
         public const int InvalidSession = 1001;
         public const int InvalidParams = 1002;
+        public const int RateLimited = 1003;
         public const int InsufficientCurrency = 2001;
         public const int HeroNotFound = 2002;
         public const int MaxLevelReached = 2003;
+        public const int BreakLevelRequired = 2004;
+        public const int EquipNotFound = 2005;
         public const int StageLocked = 3001;
         public const int InternalError = 5000;
     }
@@ -62,6 +69,7 @@ namespace GameProto.Core.Protocol
         public int Spd { get; set; }
         public int CritRate { get; set; }
         public int CritDmg { get; set; }
+        public int Dodge { get; set; }
     }
 
     public class HeroInfo
@@ -88,6 +96,15 @@ namespace GameProto.Core.Protocol
         public int Stars { get; set; }
     }
 
+    public class EquipInfo
+    {
+        public long Uid { get; set; }
+        public int EquipId { get; set; }
+        public int Level { get; set; }
+        /// <summary>Hero wearing it, 0 when in the bag.</summary>
+        public long HeroUid { get; set; }
+    }
+
     // ---- 1001 LOGIN ----
     public class LoginReq
     {
@@ -102,6 +119,7 @@ namespace GameProto.Core.Protocol
         public PlayerInfo Player { get; set; }
         public List<HeroInfo> Heroes { get; set; } = new List<HeroInfo>();
         public List<ItemStack> Items { get; set; } = new List<ItemStack>();
+        public List<EquipInfo> Equips { get; set; } = new List<EquipInfo>();
         public List<FormationSlot> Formation { get; set; } = new List<FormationSlot>();
         public List<StageProgress> Stages { get; set; } = new List<StageProgress>();
     }
@@ -136,6 +154,19 @@ namespace GameProto.Core.Protocol
     public class HeroStarUpResp
     {
         public HeroInfo Hero { get; set; }
+        public List<ItemStack> Items { get; set; } = new List<ItemStack>();
+    }
+
+    // ---- 1104 HERO_BREAK ----
+    public class HeroBreakReq
+    {
+        public long HeroUid { get; set; }
+    }
+
+    public class HeroBreakResp
+    {
+        public HeroInfo Hero { get; set; }
+        public long Gold { get; set; }
         public List<ItemStack> Items { get; set; } = new List<ItemStack>();
     }
 
@@ -187,7 +218,34 @@ namespace GameProto.Core.Protocol
         public BattleReport Report { get; set; }
         public PlayerInfo Player { get; set; }
         public List<ItemStack> Items { get; set; } = new List<ItemStack>();
+        public List<EquipInfo> NewEquips { get; set; } = new List<EquipInfo>();
         public List<StageProgress> Stages { get; set; } = new List<StageProgress>();
         public long ExpGained { get; set; }
+    }
+
+    // ---- 1501 EQUIP_LIST / 1502 EQUIP_PUT_ON / 1503 EQUIP_TAKE_OFF ----
+    public class EquipListReq { }
+
+    public class EquipListResp
+    {
+        public List<EquipInfo> Equips { get; set; } = new List<EquipInfo>();
+    }
+
+    public class EquipPutOnReq
+    {
+        public long EquipUid { get; set; }
+        public long HeroUid { get; set; }
+    }
+
+    public class EquipTakeOffReq
+    {
+        public long EquipUid { get; set; }
+    }
+
+    /// <summary>Response of 1502 and 1503: the changed equipment and the heroes whose stats changed.</summary>
+    public class EquipChangeResp
+    {
+        public List<EquipInfo> Equips { get; set; } = new List<EquipInfo>();
+        public List<HeroInfo> Heroes { get; set; } = new List<HeroInfo>();
     }
 }

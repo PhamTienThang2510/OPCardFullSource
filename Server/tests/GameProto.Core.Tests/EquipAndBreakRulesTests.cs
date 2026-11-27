@@ -1,0 +1,99 @@
+using GameProto.Core.Battle;
+using GameProto.Core.Config;
+using GameProto.Core.Rules;
+
+namespace GameProto.Core.Tests;
+
+public class EquipAndBreakRulesTests
+{
+    private readonly GameConfig _cfg = TestConfigs.Real();
+
+    [Fact]
+    public void RealEquipsConfig_Loads()
+    {
+        Assert.Equal(8, _cfg.EquipList.Count);
+        Assert.Equal(EquipSlots.Weapon, _cfg.Equips[3001].Slot);
+        Assert.Equal(3, _cfg.Stages[101].EquipDrops.Count);
+    }
+
+    [Fact]
+    public void Equipment_AddsFlatAndPercentBonuses()
+    {
+        var bare = StatCalculator.Compute(_cfg, _cfg.Heroes[1001], 1, 1, 0);
+        var geared = StatCalculator.Compute(_cfg, _cfg.Heroes[1001], 1, 1, 0, new[] { 3002, 3102, 3202 });
+        Assert.Equal(bare.Atk + 140, geared.Atk);
+        Assert.Equal(bare.Hp + 1400, geared.Hp);
+        Assert.Equal(bare.Def + 70, geared.Def);
+        Assert.Equal(bare.Spd + 10, geared.Spd);
+        Assert.Equal(bare.CritRate + 300, geared.CritRate);
+        Assert.Equal(bare.CritDmg + 2000, geared.CritDmg);
+        Assert.True(StatCalculator.Power(_cfg, geared) > StatCalculator.Power(_cfg, bare));
+    }
+
+    [Fact]
+    public void UnknownEquipIds_AreIgnored() =>
+        Assert.Equal(StatCalculator.Compute(_cfg, _cfg.Heroes[1001], 1, 1, 0).Atk,
+            StatCalculator.Compute(_cfg, _cfg.Heroes[1001], 1, 1, 0, new[] { 999999 }).Atk);
+
+    [Fact]
+    public void BreakMultiplier_ScalesGrowthStats()
+    {
+        var b0 = StatCalculator.Compute(_cfg, _cfg.Heroes[1001], 20, 1, 0);
+        var b1 = StatCalculator.Compute(_cfg, _cfg.Heroes[1001], 20, 1, 1); // x1.15
+        Assert.Equal((3200 + 180 * 19) * 11500L / 10000, b1.Hp);
+        Assert.True(b1.Hp > b0.Hp);
+    }
+
+    [Theory]
+    [InlineData(0, 20)]
+    [InlineData(1, 40)]
+    [InlineData(2, 60)]
+    [InlineData(3, 100)]
+    public void LevelCap_FollowsBreakLevel(int breakLv, int cap) =>
+        Assert.Equal(cap, ProgressionRules.LevelCap(_cfg.Progression, breakLv));
+
+    [Fact]
+    public void LevelUp_StopsAtTheBreakCap()
+    {
+        var plan = ProgressionRules.PlanLevelUp(_cfg.Progression, 15, 10, breakLv: 0);
+        Assert.Equal(20, plan.NewLevel);
+        Assert.Equal(100L * (15 + 16 + 17 + 18 + 19), plan.GoldCost);
+        Assert.Equal(20, ProgressionRules.PlanLevelUp(_cfg.Progression, 20, 5, breakLv: 0).NewLevel); // already capped: no-op
+    }
+
+    [Fact]
+    public void BreakCost_ByLevel_NullAtMax()
+    {
+        Assert.Equal(5000, ProgressionRules.NextBreakCost(_cfg.Progression, 0)!.Gold);
+        Assert.Equal(60, ProgressionRules.NextBreakCost(_cfg.Progression, 2)!.Shards);
+        Assert.Null(ProgressionRules.NextBreakCost(_cfg.Progression, 3));
+    }
+
+    [Fact]
+    public void BattleUnits_IncludeEquipment()
+    {
+        var spec = new BattleUnitSpec { Slot = 1, HeroId = 1002, Level = 5, EquipIds = [3002] };
+        var r = new BattleEngine(_cfg).Run(BattleSetup.ForStage(_cfg.Stages[101], [spec]), 1, "eq");
+        var unit = r.InitialUnits.Single(u => u.Uid == 1);
+        Assert.Equal(StatCalculator.Compute(_cfg, _cfg.Heroes[1002], 5, 1, 0).Atk + 140, unit.Atk);
+    }
+
+    private static ConfigException Invalid(Action<Tables> mutate)
+    {
+        var t = TestConfigs.LoadTables();
+        mutate(t);
+        return Assert.Throws<ConfigException>(() => t.Build());
+    }
+
+    [Fact]
+    public void BadEquipSlot_IsRejected() =>
+        Assert.Contains(Invalid(t => t.Equips[0].Slot = "helmet").Errors, e => e.Contains("bad slot"));
+
+    [Fact]
+    public void UnknownEquipDrop_IsRejected() =>
+        Assert.Contains(Invalid(t => t.Stages[0].EquipDrops.Add(new EquipDrop { EquipId = 4242, Chance = 100 })).Errors, e => e.Contains("unknown equip 4242"));
+
+    [Fact]
+    public void BreakCaps_MustEndAtMaxLevel() =>
+        Assert.Contains(Invalid(t => t.Progression.BreakLevelCaps[^1] = 90).Errors, e => e.Contains("breakLevelCaps"));
+}

@@ -136,6 +136,18 @@ namespace Game.Client.Network
         public void StarUp(long heroUid, Action<Response> done) =>
             Call<HeroStarUpResp>(MsgIds.HeroStarUp, new HeroStarUpReq { HeroUid = heroUid }, _state.ApplyStarUp, done);
 
+        public void Break(long heroUid, Action<Response> done) =>
+            Call<HeroBreakResp>(MsgIds.HeroBreak, new HeroBreakReq { HeroUid = heroUid }, _state.ApplyBreak, done);
+
+        public void EquipList(Action<Response> done) =>
+            Call<EquipListResp>(MsgIds.EquipList, new EquipListReq(), _state.ApplyEquipList, done);
+
+        public void EquipPutOn(long equipUid, long heroUid, Action<Response> done) =>
+            Call<EquipChangeResp>(MsgIds.EquipPutOn, new EquipPutOnReq { EquipUid = equipUid, HeroUid = heroUid }, _state.ApplyEquipChange, done);
+
+        public void EquipTakeOff(long equipUid, Action<Response> done) =>
+            Call<EquipChangeResp>(MsgIds.EquipTakeOff, new EquipTakeOffReq { EquipUid = equipUid }, _state.ApplyEquipChange, done);
+
         public void SetFormation(List<FormationSlot> slots, Action<Response> done) =>
             Call<FormationSetResp>(MsgIds.FormationSet, new FormationSetReq { Slots = slots }, _state.ApplyFormation, done);
 

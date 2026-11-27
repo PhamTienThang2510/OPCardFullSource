@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Linq;
 using Game.Client.Battle;
 using Game.Client.Config;
 using Game.Client.Core;
@@ -179,6 +180,30 @@ namespace Game.Client
 
         public string HeroName(int heroId) => Config != null && Config.Heroes.TryGetValue(heroId, out var h) ? h.Name : "Tướng " + heroId;
 
+        public string EquipName(int equipId) => Config != null && Config.Equips.TryGetValue(equipId, out var e) ? e.Name : "Trang bị " + equipId;
+
+        public static string SlotName(string slot)
+        {
+            switch (slot)
+            {
+                case EquipSlots.Weapon: return "Vũ khí";
+                case EquipSlots.Armor: return "Giáp";
+                case EquipSlots.Accessory: return "Phụ kiện";
+                default: return slot;
+            }
+        }
+
+        /// <summary>"+60 ATK, +3% Chí mạng" style summary of an equipment's stats.</summary>
+        public string EquipStatsText(int equipId)
+        {
+            if (Config == null || !Config.Equips.TryGetValue(equipId, out var e)) return "";
+            return string.Join(", ", e.Stats.Select(s =>
+            {
+                var a = Config.AttributeById.TryGetValue(s.AttrId, out var attr) ? attr : null;
+                return a != null && a.IsPercent ? $"+{s.Value / 100f:0.#}% {a.Name}" : $"+{s.Value} {a?.Name ?? s.AttrId.ToString()}";
+            }));
+        }
+
         public string ItemName(int itemId)
         {
             switch (itemId)
@@ -187,6 +212,7 @@ namespace Game.Client
                 case ItemIds.Gem: return "Kim cương";
                 case ItemIds.Stamina: return "Thể lực";
                 default:
+                    if (ItemIds.IsEquipItem(itemId)) return EquipName(itemId - ItemIds.EquipBase);
                     return itemId > ItemIds.ShardBase ? "Mảnh " + HeroName(itemId - ItemIds.ShardBase) : "Vật phẩm " + itemId;
             }
         }

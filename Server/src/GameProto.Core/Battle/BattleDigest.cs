@@ -25,9 +25,12 @@ namespace GameProto.Core.Battle
                 if (e.SelfBuffs != null) sb.Append("|S:").Append(string.Join(",", e.SelfBuffs));
                 if (e.Targets != null)
                     foreach (var t in e.Targets)
+                    {
                         sb.Append("|T:").Append(t.TargetUid).Append(',').Append(t.Damage).Append(',').Append(t.Heal).Append(',')
                           .Append(t.IsCrit ? 1 : 0).Append(',').Append(t.HpAfter).Append(',').Append(t.RageAfter).Append(',')
                           .Append(string.Join("+", t.AppliedBuffs));
+                        if (t.IsDodge) sb.Append(",dodge"); // only when true, so pre-dodge digests keep their format
+                    }
                 sb.Append('\n');
             }
             return sb.ToString();

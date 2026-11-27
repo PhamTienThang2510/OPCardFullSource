@@ -13,8 +13,9 @@ public sealed class Tables
     public List<StageConfig> Stages = [];
     public List<GachaBannerConfig> Banners = [];
     public ProgressionConfig Progression = new();
+    public List<EquipConfig> Equips = [];
 
-    public GameConfig Build() => new(Attributes, Heroes, Skills, Buffs, Stages, Banners, Progression);
+    public GameConfig Build() => new(Attributes, Heroes, Skills, Buffs, Stages, Banners, Progression, Equips);
 
     public HeroConfig Hero(int id) => Heroes.Single(h => h.Id == id);
     public SkillConfig Skill(int id) => Skills.Single(s => s.Id == id);
@@ -70,6 +71,7 @@ public static class TestConfigs
         Stages = Read<List<StageConfig>>("stages.json"),
         Banners = Read<List<GachaBannerConfig>>("gacha.json"),
         Progression = Read<ProgressionConfig>("progression.json"),
+        Equips = Read<List<EquipConfig>>("equips.json"),
     };
 
     public static GameConfig Real() => LoadTables().Build();

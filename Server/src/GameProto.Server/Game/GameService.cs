@@ -43,6 +43,10 @@ public sealed class GameService(GameConfig cfg, Database db, IGameRandom random,
             MsgIds.HeroList => Run(repo => HeroList(pid, repo)),
             MsgIds.HeroLevelUp => Run(repo => HeroLevelUp(pid, repo, Parse<HeroLevelUpReq>(payload))),
             MsgIds.HeroStarUp => Run(repo => HeroStarUp(pid, repo, Parse<HeroStarUpReq>(payload))),
+            MsgIds.HeroBreak => Run(repo => HeroBreak(pid, repo, Parse<HeroBreakReq>(payload))),
+            MsgIds.EquipList => Run(repo => new EquipListResp { Equips = repo.GetEquips(pid).Select(e => e.ToInfo()).ToList() }),
+            MsgIds.EquipPutOn => Run(repo => EquipPutOn(pid, repo, Parse<EquipPutOnReq>(payload))),
+            MsgIds.EquipTakeOff => Run(repo => EquipTakeOff(pid, repo, Parse<EquipTakeOffReq>(payload))),
             MsgIds.FormationSet => Run(repo => FormationSet(pid, repo, Parse<FormationSetReq>(payload))),
             MsgIds.GachaPull => Run(repo => GachaPull(pid, repo, Parse<GachaPullReq>(payload))),
             MsgIds.BattleStart => Run(repo => BattleStart(pid, repo, Parse<BattleStartReq>(payload))),
@@ -99,8 +103,9 @@ public sealed class GameService(GameConfig cfg, Database db, IGameRandom random,
         {
             Token = token,
             Player = Info(player),
-            Heroes = repo.GetHeroes(player.Id).Select(ToInfo).ToList(),
+            Heroes = repo.GetHeroes(player.Id).Select(h => ToInfo(repo, h)).ToList(),
             Items = repo.GetItems(player.Id),
+            Equips = repo.GetEquips(player.Id).Select(e => e.ToInfo()).ToList(),
             Formation = repo.GetFormation(player.Id),
             Stages = repo.GetStages(player.Id),
         };
@@ -117,13 +122,14 @@ public sealed class GameService(GameConfig cfg, Database db, IGameRandom random,
         foreach (var heroId in na.HeroIds)
             uidByHero[heroId] = repo.InsertHero(id, heroId, 1, 1, PowerOf(heroId, 1, 1, 0));
         repo.ReplaceFormation(id, na.Formation.Select((heroId, i) => new FormationSlot { Slot = i + 1, HeroUid = uidByHero[heroId] }));
+        foreach (var equipId in na.EquipIds) repo.InsertEquip(id, equipId);
         return repo.FindPlayerById(id)!;
     }
 
     // ---------------------------------------------------------------- 1101 HERO_LIST
 
     private object HeroList(long pid, PlayerRepository repo) =>
-        new HeroListResp { Heroes = repo.GetHeroes(pid).Select(ToInfo).ToList() };
+        new HeroListResp { Heroes = repo.GetHeroes(pid).Select(h => ToInfo(repo, h)).ToList() };
 
     // ---------------------------------------------------------------- 1102 HERO_LEVEL_UP
 
@@ -132,18 +138,18 @@ public sealed class GameService(GameConfig cfg, Database db, IGameRandom random,
         var p = cfg.Progression;
         if (req.Times < 1 || req.Times > p.MaxLevel) throw new GameException(ErrorCodes.InvalidParams, $"times must be 1..{p.MaxLevel}");
         var hero = repo.GetHero(pid, req.HeroUid) ?? throw new GameException(ErrorCodes.HeroNotFound, $"Hero {req.HeroUid} not found");
-        if (hero.Level >= p.MaxLevel) throw new GameException(ErrorCodes.MaxLevelReached, "Hero is at max level");
+        int cap = ProgressionRules.LevelCap(p, hero.BreakLv);
+        if (hero.Level >= cap)
+            throw new GameException(ErrorCodes.MaxLevelReached, cap < p.MaxLevel ? $"Level cap {cap} reached: break the hero first" : "Hero is at max level");
 
-        var plan = ProgressionRules.PlanLevelUp(p, hero.Level, req.Times);
+        var plan = ProgressionRules.PlanLevelUp(p, hero.Level, req.Times, hero.BreakLv);
         var player = LoadPlayer(repo, pid);
         if (player.Gold < plan.GoldCost) throw new GameException(ErrorCodes.InsufficientCurrency, $"Need {plan.GoldCost} gold");
 
         player.Gold -= plan.GoldCost;
         hero.Level = plan.NewLevel;
-        hero.Power = PowerOf(hero.HeroId, hero.Level, hero.Star, hero.BreakLv);
         repo.SavePlayer(player);
-        repo.UpdateHero(hero);
-        return new HeroLevelUpResp { Hero = ToInfo(hero), Gold = player.Gold };
+        return new HeroLevelUpResp { Hero = SaveHero(repo, hero), Gold = player.Gold };
     }
 
     // ---------------------------------------------------------------- 1103 HERO_STAR_UP
@@ -159,9 +165,77 @@ public sealed class GameService(GameConfig cfg, Database db, IGameRandom random,
 
         long left = repo.AddItem(pid, shardId, -cost);
         hero.Star++;
-        hero.Power = PowerOf(hero.HeroId, hero.Level, hero.Star, hero.BreakLv);
-        repo.UpdateHero(hero);
-        return new HeroStarUpResp { Hero = ToInfo(hero), Items = [new ItemStack(shardId, left)] };
+        return new HeroStarUpResp { Hero = SaveHero(repo, hero), Items = [new ItemStack(shardId, left)] };
+    }
+
+    // ---------------------------------------------------------------- 1104 HERO_BREAK
+
+    private object HeroBreak(long pid, PlayerRepository repo, HeroBreakReq req)
+    {
+        var p = cfg.Progression;
+        var hero = repo.GetHero(pid, req.HeroUid) ?? throw new GameException(ErrorCodes.HeroNotFound, $"Hero {req.HeroUid} not found");
+        var cost = ProgressionRules.NextBreakCost(p, hero.BreakLv)
+                   ?? throw new GameException(ErrorCodes.MaxLevelReached, "Hero is at max break");
+        int cap = ProgressionRules.LevelCap(p, hero.BreakLv);
+        if (hero.Level < cap) throw new GameException(ErrorCodes.BreakLevelRequired, $"Reach level {cap} first");
+
+        var player = LoadPlayer(repo, pid);
+        int shardId = ItemIds.ShardOf(hero.HeroId);
+        if (player.Gold < cost.Gold || repo.GetItemCount(pid, shardId) < cost.Shards)
+            throw new GameException(ErrorCodes.InsufficientCurrency, $"Need {cost.Gold} gold and {cost.Shards} shards of item {shardId}");
+
+        player.Gold -= cost.Gold;
+        long left = repo.AddItem(pid, shardId, -cost.Shards);
+        hero.BreakLv++;
+        repo.SavePlayer(player);
+        return new HeroBreakResp { Hero = SaveHero(repo, hero), Gold = player.Gold, Items = [new ItemStack(shardId, left)] };
+    }
+
+    // ---------------------------------------------------------------- 1502 / 1503 EQUIPMENT
+
+    private object EquipPutOn(long pid, PlayerRepository repo, EquipPutOnReq req)
+    {
+        var equip = repo.GetEquip(pid, req.EquipUid) ?? throw new GameException(ErrorCodes.EquipNotFound, $"Equip {req.EquipUid} not found");
+        var hero = repo.GetHero(pid, req.HeroUid) ?? throw new GameException(ErrorCodes.HeroNotFound, $"Hero {req.HeroUid} not found");
+        var resp = new EquipChangeResp();
+        if (equip.HeroUid == hero.Uid)
+        {
+            resp.Equips.Add(equip.ToInfo());
+            resp.Heroes.Add(ToInfo(repo, hero));
+            return resp;
+        }
+
+        var slot = cfg.Equips[equip.EquipId].Slot;
+        var affected = new HashSet<long> { hero.Uid };
+        // One item per slot: whatever the target hero wears in that slot goes back to the bag.
+        foreach (var worn in repo.GetEquipsOfHero(pid, hero.Uid).Where(w => cfg.Equips[w.EquipId].Slot == slot))
+        {
+            repo.SetEquipHero(pid, worn.Uid, 0);
+            worn.HeroUid = 0;
+            resp.Equips.Add(worn.ToInfo());
+        }
+        if (equip.HeroUid != 0) affected.Add(equip.HeroUid); // moved from another hero
+        repo.SetEquipHero(pid, equip.Uid, hero.Uid);
+        equip.HeroUid = hero.Uid;
+        resp.Equips.Add(equip.ToInfo());
+
+        foreach (var uid in affected) resp.Heroes.Add(SaveHero(repo, repo.GetHero(pid, uid)!));
+        return resp;
+    }
+
+    private object EquipTakeOff(long pid, PlayerRepository repo, EquipTakeOffReq req)
+    {
+        var equip = repo.GetEquip(pid, req.EquipUid) ?? throw new GameException(ErrorCodes.EquipNotFound, $"Equip {req.EquipUid} not found");
+        var resp = new EquipChangeResp();
+        long heroUid = equip.HeroUid;
+        if (heroUid != 0)
+        {
+            repo.SetEquipHero(pid, equip.Uid, 0);
+            equip.HeroUid = 0;
+            resp.Heroes.Add(SaveHero(repo, repo.GetHero(pid, heroUid)!));
+        }
+        resp.Equips.Add(equip.ToInfo());
+        return resp;
     }
 
     // ---------------------------------------------------------------- 1201 FORMATION_SET
@@ -209,7 +283,7 @@ public sealed class GameService(GameConfig cfg, Database db, IGameRandom random,
             {
                 reward.IsNew = true;
                 reward.HeroUid = repo.InsertHero(pid, roll.HeroId, 1, 1, PowerOf(roll.HeroId, 1, 1, 0));
-                resp.NewHeroes.Add(ToInfo(repo.GetHero(pid, reward.HeroUid)!));
+                resp.NewHeroes.Add(ToInfo(repo, repo.GetHero(pid, reward.HeroUid)!));
             }
             else
             {
@@ -251,7 +325,11 @@ public sealed class GameService(GameConfig cfg, Database db, IGameRandom random,
         var allies = formation.Select(f =>
         {
             var h = heroes[f.HeroUid];
-            return new BattleUnitSpec { Slot = f.Slot, HeroId = h.HeroId, Level = h.Level, Star = h.Star, BreakLv = h.BreakLv };
+            return new BattleUnitSpec
+            {
+                Slot = f.Slot, HeroId = h.HeroId, Level = h.Level, Star = h.Star, BreakLv = h.BreakLv,
+                EquipIds = repo.GetEquipsOfHero(pid, h.Uid).Select(e => e.EquipId).ToList(),
+            };
         });
 
         var battleId = $"b_{time.GetUtcNow():yyyyMMdd}_{RandomNumberGenerator.GetHexString(8, lowercase: true)}";
@@ -259,6 +337,7 @@ public sealed class GameService(GameConfig cfg, Database db, IGameRandom random,
 
         var changedItems = new SortedDictionary<int, long>();
         long expGained = 0;
+        var newEquips = new List<EquipInfo>();
         if (report.Win)
         {
             bool firstClear = repo.GetStageStars(pid, stage.Id) <= 0;
@@ -277,6 +356,15 @@ public sealed class GameService(GameConfig cfg, Database db, IGameRandom random,
             }
             repo.RecordStageClear(pid, stage.Id, report.Stars);
 
+            // Equipment drops: rolled with the server RNG, independent of the battle seed.
+            foreach (var drop in stage.EquipDrops)
+            {
+                if (random.NextInt(10000) >= drop.Chance) continue;
+                var uid = repo.InsertEquip(pid, drop.EquipId);
+                report.Rewards.Add(new ItemStack(ItemIds.EquipItem(drop.EquipId), 1));
+                newEquips.Add(new EquipInfo { Uid = uid, EquipId = drop.EquipId, Level = 1, HeroUid = 0 });
+            }
+
             expGained = stage.PlayerExp;
             var lv = PlayerRules.AddExp(cfg.Progression, player.Level, player.Exp, expGained);
             (player.Level, player.Exp) = (lv.Level, lv.Exp);
@@ -288,6 +376,7 @@ public sealed class GameService(GameConfig cfg, Database db, IGameRandom random,
             Report = report,
             Player = Info(player),
             ExpGained = expGained,
+            NewEquips = newEquips,
             Items = changedItems.Select(kv => new ItemStack(kv.Key, kv.Value)).ToList(),
             Stages = repo.GetStages(pid),
         };
@@ -323,13 +412,23 @@ public sealed class GameService(GameConfig cfg, Database db, IGameRandom random,
     private long PowerOf(int heroId, int level, int star, int breakLv) =>
         StatCalculator.Power(cfg, StatCalculator.Compute(cfg, cfg.Heroes[heroId], level, star, breakLv));
 
-    private HeroInfo ToInfo(HeroRow h)
+    /// <summary>Recomputes the stored power (incl. equipment), saves the hero and returns its info.</summary>
+    private HeroInfo SaveHero(PlayerRepository repo, HeroRow h)
     {
-        var s = StatCalculator.Compute(cfg, cfg.Heroes[h.HeroId], h.Level, h.Star, h.BreakLv);
+        var info = ToInfo(repo, h);
+        h.Power = info.Power;
+        repo.UpdateHero(h);
+        return info;
+    }
+
+    private HeroInfo ToInfo(PlayerRepository repo, HeroRow h)
+    {
+        var equipIds = repo.GetEquipsOfHero(h.PlayerId, h.Uid).Select(e => e.EquipId).ToList();
+        var s = StatCalculator.Compute(cfg, cfg.Heroes[h.HeroId], h.Level, h.Star, h.BreakLv, equipIds);
         return new HeroInfo
         {
             Uid = h.Uid, HeroId = h.HeroId, Level = h.Level, Star = h.Star, BreakLv = h.BreakLv, Exp = h.Exp,
-            Stats = new HeroStatsDto { Hp = s.Hp, Atk = s.Atk, Def = s.Def, Spd = s.Spd, CritRate = s.CritRate, CritDmg = s.CritDmg },
+            Stats = new HeroStatsDto { Hp = s.Hp, Atk = s.Atk, Def = s.Def, Spd = s.Spd, CritRate = s.CritRate, CritDmg = s.CritDmg, Dodge = s.Dodge },
             Power = StatCalculator.Power(cfg, s),
         };
     }

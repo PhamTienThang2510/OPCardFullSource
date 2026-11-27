@@ -31,6 +31,7 @@ namespace GameProto.Core.Battle
         public int Spd { get; set; }
         public int CritRate { get; set; }
         public int CritDmg { get; set; }
+        public int Dodge { get; set; }
         public long Power { get; set; }
     }
 
@@ -39,6 +40,7 @@ namespace GameProto.Core.Battle
         public const string CastSkill = "CAST_SKILL";
         public const string BuffTick = "BUFF_TICK";
         public const string BuffExpire = "BUFF_EXPIRE";
+        public const string Passive = "PASSIVE";
         public const string Controlled = "CONTROLLED";
         public const string Death = "DEATH";
     }
@@ -79,6 +81,8 @@ namespace GameProto.Core.Battle
         public int Level { get; set; } = 1;
         public int Star { get; set; } = 1;
         public int BreakLv { get; set; }
+        /// <summary>Config ids of worn equipment (flat stat bonuses).</summary>
+        public List<int> EquipIds { get; set; } = new List<int>();
     }
 
     public class BattleSetup

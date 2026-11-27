@@ -34,6 +34,8 @@ namespace Game.Client.Network
                 case 2001: return "Không đủ tài nguyên";
                 case 2002: return "Không tìm thấy tướng";
                 case 2003: return "Đã đạt mức tối đa";
+                case 2004: return "Cần đạt cấp tối đa trước khi đột phá";
+                case 2005: return "Không tìm thấy trang bị";
                 case 3001: return "Ải chưa mở khoá";
                 default: return "Lỗi " + code;
             }

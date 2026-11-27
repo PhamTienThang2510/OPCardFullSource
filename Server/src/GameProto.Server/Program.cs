@@ -1,6 +1,7 @@
 using GameProto.Server.Game;
 using GameProto.Server.Infrastructure;
 using GameProto.Server.Net;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.StaticFiles;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,8 +26,28 @@ builder.Services.AddSingleton<IGameRandom, CryptoGameRandom>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<GameService>();
 builder.Services.AddSingleton<WebSocketGateway>();
+builder.Services.Configure<LimitOptions>(builder.Configuration.GetSection("Game:Limits"));
+builder.Services.AddSingleton<ConnectionTracker>();
+
+// Behind a TLS-terminating reverse proxy (nginx, Caddy, a cloud LB): trust X-Forwarded-For/Proto so
+// per-IP limits see the real client and the page/wss scheme is right. Off by default.
+bool trustProxy = builder.Configuration.GetValue("Game:TrustForwardedHeaders", false);
+if (trustProxy)
+{
+    builder.Services.Configure<ForwardedHeadersOptions>(o =>
+    {
+        o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        o.KnownIPNetworks.Clear(); // proxy addresses vary per deployment; restrict at the network level instead
+        o.KnownProxies.Clear();
+    });
+}
 
 var app = builder.Build();
+var startedAt = DateTimeOffset.UtcNow;
+
+if (trustProxy) app.UseForwardedHeaders();
+// Direct TLS: configure Kestrel:Endpoints:Https (see docs/DEPLOY.md), then optionally redirect http → https.
+if (app.Configuration.GetValue("Game:HttpsRedirect", false)) app.UseHttpsRedirection();
 
 // Fail fast on bad config / DB at startup rather than on the first request.
 var cfg = app.Services.GetRequiredService<GameProto.Core.Config.GameConfig>();
@@ -40,18 +61,53 @@ foreach (var origin in app.Configuration.GetSection("Game:AllowedOrigins").Get<s
     wsOptions.AllowedOrigins.Add(origin);
 app.UseWebSockets(wsOptions);
 
-app.Map("/ws", async (HttpContext ctx, WebSocketGateway gateway) =>
+app.Map("/ws", async (HttpContext ctx, WebSocketGateway gateway, ConnectionTracker tracker,
+    Microsoft.Extensions.Options.IOptions<LimitOptions> limits, ILogger<WebSocketGateway> log) =>
 {
     if (!ctx.WebSockets.IsWebSocketRequest)
     {
         ctx.Response.StatusCode = StatusCodes.Status400BadRequest;
         return;
     }
-    using var socket = await ctx.WebSockets.AcceptWebSocketAsync();
-    await gateway.RunAsync(socket, ctx.RequestAborted);
+    var ip = ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+    if (!tracker.TryAcquire(ip, limits.Value.MaxConnectionsPerIp))
+    {
+        log.LogWarning("Refused WebSocket from {Ip}: {Count} connections already open", ip, tracker.For(ip));
+        ctx.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        return;
+    }
+    try
+    {
+        using var socket = await ctx.WebSockets.AcceptWebSocketAsync();
+        await gateway.RunAsync(socket, ctx.RequestAborted, ip);
+    }
+    finally
+    {
+        tracker.Release(ip);
+    }
 });
 
-app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+app.MapGet("/health", (Database db, GameProto.Core.Config.GameConfig config, ConnectionTracker tracker, ILogger<Database> log) =>
+{
+    try
+    {
+        db.Ping();
+    }
+    catch (Exception ex)
+    {
+        log.LogError(ex, "Health check: database unavailable");
+        return Results.Json(new { status = "degraded", db = "error" }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+    return Results.Ok(new
+    {
+        status = "ok",
+        db = "ok",
+        heroes = config.HeroList.Count,
+        stages = config.StageList.Count,
+        connections = tracker.Total,
+        uptimeSeconds = (long)(DateTimeOffset.UtcNow - startedAt).TotalSeconds,
+    });
+});
 
 // ---- Unity WebGL build (wwwroot/) ----
 // Unity emits Build/*.data|.wasm|.js, optionally pre-compressed as .br / .gz.

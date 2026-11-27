@@ -27,6 +27,7 @@ namespace GameProto.Core.Config
         public IReadOnlyList<BuffConfig> BuffList { get; }
         public IReadOnlyList<StageConfig> StageList { get; } // sorted by id
         public IReadOnlyList<GachaBannerConfig> BannerList { get; }
+        public IReadOnlyList<EquipConfig> EquipList { get; }
         public ProgressionConfig Progression { get; }
 
         public IReadOnlyDictionary<int, AttributeConfig> AttributeById { get; }
@@ -35,6 +36,7 @@ namespace GameProto.Core.Config
         public IReadOnlyDictionary<int, BuffConfig> Buffs { get; }
         public IReadOnlyDictionary<int, StageConfig> Stages { get; }
         public IReadOnlyDictionary<int, GachaBannerConfig> Banners { get; }
+        public IReadOnlyDictionary<int, EquipConfig> Equips { get; }
 
         public BattleRules Battle => Progression.Battle;
 
@@ -45,7 +47,8 @@ namespace GameProto.Core.Config
             IEnumerable<BuffConfig> buffs,
             IEnumerable<StageConfig> stages,
             IEnumerable<GachaBannerConfig> banners,
-            ProgressionConfig progression)
+            ProgressionConfig progression,
+            IEnumerable<EquipConfig> equips)
         {
             var errors = new List<string>();
             Attributes = Nn(attributes).ToList();
@@ -54,6 +57,7 @@ namespace GameProto.Core.Config
             BuffList = Nn(buffs).ToList();
             StageList = Nn(stages).OrderBy(s => s.Id).ToList();
             BannerList = Nn(banners).ToList();
+            EquipList = Nn(equips).ToList();
             Progression = progression;
 
             AttributeById = Index(Attributes, a => a.Id, "attributes", errors);
@@ -62,6 +66,7 @@ namespace GameProto.Core.Config
             Buffs = Index(BuffList, b => b.Id, "buffs", errors);
             Stages = Index(StageList, s => s.Id, "stages", errors);
             Banners = Index(BannerList, b => b.Id, "gacha", errors);
+            Equips = Index(EquipList, x => x.Id, "equips", errors);
 
             Validate(errors);
             if (errors.Count > 0) throw new ConfigException(errors);
@@ -121,6 +126,13 @@ namespace GameProto.Core.Config
                 if (s.Cooldown < 0 || s.RageCost < 0 || s.DmgCoeff < 0) e.Add($"skills {s.Id}: negative cooldown/rageCost/dmgCoeff");
                 foreach (var bid in s.BuffIds ?? new List<int>())
                     if (!Buffs.ContainsKey(bid)) e.Add($"skills {s.Id}: unknown buff {bid}");
+                if (s.Type == SkillTypes.Passive)
+                {
+                    if (!SkillTriggers.IsValid(s.Trigger)) e.Add($"skills {s.Id}: passive needs trigger battle_start|hp_below, got '{s.Trigger}'");
+                    else if (s.Trigger == SkillTriggers.HpBelow && (s.TriggerValue < 1 || s.TriggerValue > 9999))
+                        e.Add($"skills {s.Id}: hp_below triggerValue must be 1..9999");
+                }
+                else if (s.Trigger != null) e.Add($"skills {s.Id}: only passive skills have a trigger");
             }
 
             foreach (var b in BuffList)
@@ -128,6 +140,7 @@ namespace GameProto.Core.Config
                 if (!BuffTypes.IsValid(b.Type)) e.Add($"buffs {b.Id}: bad type '{b.Type}'");
                 if (b.Duration < 1) e.Add($"buffs {b.Id}: duration must be >= 1");
                 if (b.StackMax < 1) e.Add($"buffs {b.Id}: stackMax must be >= 1");
+                if (b.Chance < 1 || b.Chance > 10000) e.Add($"buffs {b.Id}: chance must be 1..10000");
                 foreach (var m in b.StatMods ?? new List<StatMod>())
                     if (!AttributeById.ContainsKey(m.AttrId)) e.Add($"buffs {b.Id}: unknown attrId {m.AttrId}");
             }
@@ -143,6 +156,11 @@ namespace GameProto.Core.Config
                 }
                 if (st.Enemies.Select(x => x.Slot).Distinct().Count() != st.Enemies.Count) e.Add($"stages {st.Id}: duplicate slot");
                 if (st.PlayerExp < 0) e.Add($"stages {st.Id}: playerExp must be >= 0");
+                foreach (var d in st.EquipDrops ?? new List<EquipDrop>())
+                {
+                    if (!Equips.ContainsKey(d.EquipId)) e.Add($"stages {st.Id}: unknown equip {d.EquipId}");
+                    if (d.Chance < 0 || d.Chance > 10000) e.Add($"stages {st.Id}: equip drop chance must be 0..10000");
+                }
             }
 
             var p = Progression;
@@ -153,6 +171,16 @@ namespace GameProto.Core.Config
             if (p.StarUpShards == null || p.StarUpShards.Count != p.MaxStar - 1)
                 e.Add("progression: starUpShards must have maxStar - 1 entries");
             if (p.BreakMultipliers == null || p.BreakMultipliers.Count == 0) e.Add("progression: breakMultipliers empty");
+            else
+            {
+                if (p.BreakLevelCaps == null || p.BreakLevelCaps.Count != p.BreakMultipliers.Count)
+                    e.Add("progression: breakLevelCaps must have one entry per break level");
+                else if (p.BreakLevelCaps[p.BreakLevelCaps.Count - 1] != p.MaxLevel ||
+                         p.BreakLevelCaps.Zip(p.BreakLevelCaps.Skip(1), (a, b) => a < b).Any(ok => !ok))
+                    e.Add("progression: breakLevelCaps must increase and end at maxLevel");
+                if (p.BreakCosts == null || p.BreakCosts.Count != p.BreakMultipliers.Count - 1)
+                    e.Add("progression: breakCosts must have breakMultipliers - 1 entries");
+            }
             if (p.PlayerMaxLevel < 1) e.Add("progression: playerMaxLevel must be >= 1");
             if (p.PlayerExpToNext == null || p.PlayerExpToNext.Count != p.PlayerMaxLevel - 1 || p.PlayerExpToNext.Any(x => x <= 0))
                 e.Add("progression: playerExpToNext must have playerMaxLevel - 1 positive entries");
@@ -163,6 +191,13 @@ namespace GameProto.Core.Config
             {
                 if (p.Battle.MaxRounds < 1) e.Add("progression.battle: maxRounds must be >= 1");
                 if (p.Battle.DefBase < 1) e.Add("progression.battle: defBase must be >= 1");
+                var pairs = new HashSet<string>();
+                foreach (var m in p.Battle.ElementMultipliers ?? new List<ElementMultiplier>())
+                {
+                    if (string.IsNullOrEmpty(m.Attacker) || string.IsNullOrEmpty(m.Defender)) e.Add("progression.battle: elementMultipliers entry needs attacker and defender");
+                    else if (!pairs.Add(m.Attacker + ">" + m.Defender)) e.Add($"progression.battle: duplicate element pair {m.Attacker}>{m.Defender}");
+                    if (m.Bp < 1) e.Add($"progression.battle: element multiplier {m.Attacker}>{m.Defender} must be >= 1");
+                }
             }
             if (p.NewAccount == null) e.Add("progression: newAccount missing");
             else
@@ -172,6 +207,15 @@ namespace GameProto.Core.Config
                 foreach (var hid in p.NewAccount.Formation)
                     if (!p.NewAccount.HeroIds.Contains(hid)) e.Add($"progression.newAccount: formation hero {hid} not in heroIds");
                 if (p.NewAccount.Formation.Count > 5) e.Add("progression.newAccount: formation has more than 5 slots");
+                foreach (var id in p.NewAccount.EquipIds ?? new List<int>())
+                    if (!Equips.ContainsKey(id)) e.Add($"progression.newAccount: unknown equip {id}");
+            }
+
+            foreach (var q in EquipList)
+            {
+                if (!EquipSlots.IsValid(q.Slot)) e.Add($"equips {q.Id}: bad slot '{q.Slot}'");
+                foreach (var st in q.Stats ?? new List<EquipStat>())
+                    if (!AttributeById.ContainsKey(st.AttrId)) e.Add($"equips {q.Id}: unknown attrId {st.AttrId}");
             }
 
             foreach (var g in BannerList)

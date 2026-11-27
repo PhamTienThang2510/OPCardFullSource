@@ -74,11 +74,17 @@ namespace Game.Client.Tests
             yield return WaitUntil(() => (app = UnityEngine.Object.FindFirstObjectByType<GameApp>()) != null && app.UI?.Top is LoginScreen, 20, "login screen");
             yield return WaitUntil(_server.IsListening, 60, "server");
 
-            // Login
+            // Login: pick the server, tap to play, enter a name on first login.
+            Game.Client.Core.ClientSettings.PlayerName = "";
+            Click(app, "Chuyển Máy Chủ");
             var inputs = app.UI.Top.Root.GetComponentsInChildren<InputField>();
-            Assert.AreEqual(2, inputs.Length);
+            Assert.AreEqual(1, inputs.Length, "server url input");
             inputs[0].text = _server.WsUrl;
-            inputs[1].text = "UiTester";
+            Click(app, "Xác nhận");
+            Click(app, LoginScreen.TapLabel);
+            inputs = app.UI.Top.Root.GetComponentsInChildren<InputField>();
+            Assert.AreEqual(1, inputs.Length, "name input");
+            inputs[0].text = "UiTester";
             Click(app, "Đăng nhập");
             yield return WaitUntil(() => app.UI.Top is MainHubScreen, 20, "hub after login");
             Assert.AreEqual("UiTester", app.State.Player.Info.Name);
@@ -92,9 +98,18 @@ namespace Game.Client.Tests
             long gold = app.State.Player.Info.Gold;
             Click(app, "Lên 10 cấp");
             yield return WaitUntil(() => app.State.Player.Info.Gold < gold, 10, "level up");
+            // Equip the starter weapon from the bag through the hero's gear panel.
+            var heroUid = app.State.Heroes.All.OrderByDescending(h => h.Power).First().Uid; // first row = highest power
+            Click(app, "Đổi");
+            yield return WaitUntil(() => app.State.Equips.WornBy(heroUid).Any(), 10, "equip put on");
             Click(app, "< Quay lại");
             Click(app, "< Quay lại");
             Assert.IsInstanceOf<MainHubScreen>(app.UI.Top);
+
+            Click(app, "Túi đồ");
+            Assert.IsInstanceOf<InventoryScreen>(app.UI.Top);
+            Assert.IsTrue(app.UI.Top.Root.GetComponentsInChildren<Text>().Any(t => t.text.Contains("đang mặc")), "worn item listed");
+            Click(app, "< Quay lại");
 
             // Gacha x1
             Click(app, "Triệu hồi");

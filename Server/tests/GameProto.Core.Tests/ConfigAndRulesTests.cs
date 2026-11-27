@@ -10,10 +10,10 @@ public class ConfigTests
     public void RealConfigs_LoadAndValidate()
     {
         var cfg = TestConfigs.Real();
-        Assert.Equal(3, cfg.HeroList.Count);
-        Assert.Equal(6, cfg.SkillList.Count);
-        Assert.Equal(3, cfg.BuffList.Count);
-        Assert.Equal(2, cfg.StageList.Count);
+        Assert.Equal(6, cfg.HeroList.Count);
+        Assert.Equal(15, cfg.SkillList.Count);
+        Assert.Equal(8, cfg.BuffList.Count);
+        Assert.Equal(5, cfg.StageList.Count);
         Assert.Single(cfg.BannerList);
         Assert.Equal(15, cfg.Battle.MaxRounds);
         Assert.Equal(3000, cfg.Buffs[202].Value);
@@ -127,7 +127,7 @@ public class ProgressionRulesTests
     [Fact]
     public void LevelUpCost_IsSumOf100xLevel()
     {
-        var plan = ProgressionRules.PlanLevelUp(_p, 1, 3);
+        var plan = ProgressionRules.PlanLevelUp(_p, 1, 3, breakLv: 0);
         Assert.Equal(4, plan.NewLevel);
         Assert.Equal(100 + 200 + 300, plan.GoldCost);
     }
@@ -135,7 +135,7 @@ public class ProgressionRulesTests
     [Fact]
     public void LevelUp_CapsAtMaxLevel()
     {
-        var plan = ProgressionRules.PlanLevelUp(_p, 99, 5);
+        var plan = ProgressionRules.PlanLevelUp(_p, 99, 5, breakLv: 3);
         Assert.Equal(100, plan.NewLevel);
         Assert.Equal(9900, plan.GoldCost);
     }
@@ -171,7 +171,7 @@ public class GachaRollerTests
     {
         var r = GachaRoller.Roll(_cfg, Banner, 10, n => n - 1);
         Assert.Equal(4, r.Rarity);
-        Assert.Equal(1003, r.HeroId); // last of [1001, 1003]
+        Assert.Equal(1006, r.HeroId); // last 4* of [1001, 1003, 1004, 1006]
         Assert.Equal(11, r.PityAfter);
     }
 

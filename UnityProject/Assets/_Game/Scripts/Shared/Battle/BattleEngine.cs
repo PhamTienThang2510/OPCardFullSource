@@ -18,6 +18,7 @@ namespace GameProto.Core.Battle
 
         private readonly GameConfig _cfg;
         private readonly BattleRules _rules;
+        private readonly Dictionary<string, int> _elementBp = new Dictionary<string, int>();
 
         private List<BattleUnit> _units;
         private List<BattleEvent> _events;
@@ -29,6 +30,8 @@ namespace GameProto.Core.Battle
         {
             _cfg = cfg;
             _rules = cfg.Battle;
+            foreach (var m in _rules.ElementMultipliers ?? new List<ElementMultiplier>())
+                _elementBp[m.Attacker + ">" + m.Defender] = m.Bp;
         }
 
         public BattleReport Run(BattleSetup setup, ulong seed, string battleId)
@@ -45,7 +48,19 @@ namespace GameProto.Core.Battle
             var report = new BattleReport { BattleId = battleId, StageId = setup.StageId, Seed = seed };
             foreach (var u in _units) report.InitialUnits.Add(u.Snapshot());
 
-            int? winner = null;
+            // Battle-start passives, in team -> slot -> skill order.
+            _round = 1;
+            _actor = null;
+            foreach (var u in _units)
+                foreach (var sid in u.Hero.SkillIds)
+                {
+                    var sk = _cfg.Skills[sid];
+                    if (sk.Type == SkillTypes.Passive && sk.Trigger == SkillTriggers.BattleStart && u.Alive) Resolve(u, sk, true);
+                }
+            CheckHpPassives();
+
+            int? winner = Winner();
+            if (winner != null) report.Rounds = 1;
             for (_round = 1; _round <= _rules.MaxRounds && winner == null; _round++)
             {
                 // Order is fixed at round start; units killed mid-round are skipped.
@@ -76,7 +91,7 @@ namespace GameProto.Core.Battle
         {
             if (!_cfg.Heroes.TryGetValue(spec.HeroId, out var hero))
                 throw new ArgumentException($"Unknown hero {spec.HeroId}");
-            var stats = StatCalculator.Compute(_cfg, hero, spec.Level, spec.Star, spec.BreakLv);
+            var stats = StatCalculator.Compute(_cfg, hero, spec.Level, spec.Star, spec.BreakLv, spec.EquipIds);
             return new BattleUnit
             {
                 Uid = team == AllyTeam ? spec.Slot : 100 + spec.Slot,
@@ -92,6 +107,7 @@ namespace GameProto.Core.Battle
                 BaseSpd = stats.Spd,
                 BaseCritRate = stats.CritRate,
                 BaseCritDmg = stats.CritDmg,
+                BaseDodge = stats.Dodge,
                 Power = StatCalculator.Power(_cfg, stats),
             };
         }
@@ -126,6 +142,8 @@ namespace GameProto.Core.Battle
                     Emit(new BattleEvent { ActorUid = u.Uid, Type = BattleEventTypes.BuffTick, BuffId = b.Config.Id, Damage = 0, Heal = heal, HpAfter = u.Hp });
                 }
             }
+            CheckHpPassives();
+            if (!u.Alive || Winner() != null) return;
 
             // 2. Cooldowns tick down at the start of the owner's turn.
             foreach (var key in u.Cooldowns.Keys.ToList())
@@ -140,12 +158,24 @@ namespace GameProto.Core.Battle
                 return;
             }
 
-            // 4. SelectSkill, 5. SelectTargets
-            var skill = SelectSkill(u);
+            // 4-8. SelectSkill -> SelectTargets -> CalcDamage -> ApplyBuffs -> CheckDeath
+            Resolve(u, SelectSkill(u), false);
+            CheckHpPassives();
+
+            // 9. TickEndBuffs
+            if (u.Alive) TickEndBuffs(u);
+        }
+
+        /// <summary>
+        /// Casts <paramref name="skill"/>: targets, damage (element, dodge, crit, shields), buffs,
+        /// caster rage/cooldown (not for passives), one CAST_SKILL / PASSIVE event, then deaths.
+        /// </summary>
+        private void Resolve(BattleUnit u, SkillConfig skill, bool passive)
+        {
             var targets = SelectTargets(u, skill.TargetRule);
             bool targetsAllies = TargetRules.TargetsAllies(skill.TargetRule);
 
-            // 6. CalcDamage
+            // CalcDamage
             long coeffBp = (long)Math.Round(skill.DmgCoeff * 10000, MidpointRounding.AwayFromZero);
             var entries = new List<BattleTarget>();
             var newlyDead = new List<BattleUnit>();
@@ -156,22 +186,31 @@ namespace GameProto.Core.Battle
                 {
                     long def = t.Def;
                     long dmg = (long)u.Atk * coeffBp * _rules.DefBase / (10000L * (_rules.DefBase + def * _rules.DefFactor));
-                    if (_rng.Next(10000) < u.CritRate)
+                    dmg = dmg * ElementBp(u.Hero.Element, t.Hero.Element) / 10000;
+                    int dodge = t.Dodge;
+                    if (dodge > 0 && _rng.Next(10000) < dodge)
                     {
-                        entry.IsCrit = true;
-                        dmg = dmg * u.CritDmg / 10000;
+                        entry.IsDodge = true;
                     }
-                    dmg = Math.Max(1, dmg);
-                    dmg = AbsorbWithShields(t, dmg);
-                    t.Hp = Math.Max(0, t.Hp - dmg);
-                    entry.Damage = dmg;
-                    if (t.Alive) t.Rage = Math.Min(_rules.MaxRage, t.Rage + _rules.RageOnHit);
-                    else newlyDead.Add(t);
+                    else
+                    {
+                        if (_rng.Next(10000) < u.CritRate)
+                        {
+                            entry.IsCrit = true;
+                            dmg = dmg * u.CritDmg / 10000;
+                        }
+                        dmg = Math.Max(1, dmg);
+                        dmg = AbsorbWithShields(t, dmg);
+                        t.Hp = Math.Max(0, t.Hp - dmg);
+                        entry.Damage = dmg;
+                        if (t.Alive) t.Rage = Math.Min(_rules.MaxRage, t.Rage + _rules.RageOnHit);
+                        else newlyDead.Add(t);
+                    }
                 }
                 entries.Add(entry);
             }
 
-            // 7. ApplyBuffs
+            // ApplyBuffs
             var selfBuffs = new List<int>();
             foreach (var buffId in skill.BuffIds)
             {
@@ -192,19 +231,27 @@ namespace GameProto.Core.Battle
                 else
                 {
                     for (int i = 0; i < targets.Count; i++)
-                        if (targets[i].Alive && targets[i].Team != u.Team) { ApplyBuff(targets[i], bc, u); entries[i].AppliedBuffs.Add(buffId); }
+                    {
+                        if (!targets[i].Alive || targets[i].Team == u.Team || entries[i].IsDodge) continue;
+                        if (bc.Chance < 10000 && _rng.Next(10000) >= bc.Chance) continue;
+                        ApplyBuff(targets[i], bc, u);
+                        entries[i].AppliedBuffs.Add(buffId);
+                    }
                 }
             }
 
-            // Rage for the caster
-            if (skill.Type == SkillTypes.Active)
+            // Rage / cooldown for the caster (passives are free)
+            if (!passive)
             {
-                u.Rage = Math.Max(0, u.Rage - skill.RageCost);
-                u.Cooldowns[skill.Id] = skill.Cooldown;
-            }
-            else
-            {
-                u.Rage = Math.Min(_rules.MaxRage, u.Rage + _rules.RageOnAttack);
+                if (skill.Type == SkillTypes.Active)
+                {
+                    u.Rage = Math.Max(0, u.Rage - skill.RageCost);
+                    u.Cooldowns[skill.Id] = skill.Cooldown;
+                }
+                else
+                {
+                    u.Rage = Math.Min(_rules.MaxRage, u.Rage + _rules.RageOnAttack);
+                }
             }
 
             for (int i = 0; i < targets.Count; i++)
@@ -216,19 +263,43 @@ namespace GameProto.Core.Battle
             Emit(new BattleEvent
             {
                 ActorUid = u.Uid,
-                Type = BattleEventTypes.CastSkill,
+                Type = passive ? BattleEventTypes.Passive : BattleEventTypes.CastSkill,
                 SkillId = skill.Id,
                 ActorRageAfter = u.Rage,
                 SelfBuffs = selfBuffs,
                 Targets = entries,
             });
 
-            // 8. CheckDeath
             foreach (var d in newlyDead) Kill(d);
-
-            // 9. TickEndBuffs
-            if (u.Alive) TickEndBuffs(u);
         }
+
+        /// <summary>Fires every hp_below passive whose threshold is crossed (uid order, once per battle, repeated until stable).</summary>
+        private void CheckHpPassives()
+        {
+            bool fired = true;
+            while (fired && Winner() == null)
+            {
+                fired = false;
+                foreach (var u in _units)
+                {
+                    if (!u.Alive) continue;
+                    foreach (var sid in u.Hero.SkillIds)
+                    {
+                        var sk = _cfg.Skills[sid];
+                        if (sk.Type != SkillTypes.Passive || sk.Trigger != SkillTriggers.HpBelow || u.FiredPassives.Contains(sk.Id)) continue;
+                        if (u.Hp * 10000 >= u.MaxHp * sk.TriggerValue) continue;
+                        u.FiredPassives.Add(sk.Id);
+                        Resolve(u, sk, true);
+                        fired = true;
+                        if (Winner() != null) return;
+                        if (!u.Alive) break;
+                    }
+                }
+            }
+        }
+
+        private int ElementBp(string attacker, string defender) =>
+            attacker != null && defender != null && _elementBp.TryGetValue(attacker + ">" + defender, out var bp) ? bp : 10000;
 
         private SkillConfig SelectSkill(BattleUnit u)
         {
@@ -335,10 +406,11 @@ namespace GameProto.Core.Battle
             public int Uid, Team, Slot, Level, Star;
             public HeroConfig Hero;
             public long MaxHp, Hp, Power;
-            public int BaseAtk, BaseDef, BaseSpd, BaseCritRate, BaseCritDmg;
+            public int BaseAtk, BaseDef, BaseSpd, BaseCritRate, BaseCritDmg, BaseDodge;
             public int Rage;
             public readonly Dictionary<int, int> Cooldowns = new Dictionary<int, int>();
             public readonly List<ActiveBuff> Buffs = new List<ActiveBuff>();
+            public readonly HashSet<int> FiredPassives = new HashSet<int>();
 
             public bool Alive => Hp > 0;
             public int Atk => Modded(BaseAtk, AttrIds.Atk);
@@ -346,6 +418,7 @@ namespace GameProto.Core.Battle
             public int Spd => Modded(BaseSpd, AttrIds.Spd);
             public int CritRate => Modded(BaseCritRate, AttrIds.CritRate);
             public int CritDmg => Modded(BaseCritDmg, AttrIds.CritDmg);
+            public int Dodge => Modded(BaseDodge, AttrIds.Dodge);
 
             private int Modded(int baseValue, int attrId)
             {
@@ -360,7 +433,7 @@ namespace GameProto.Core.Battle
             {
                 Uid = Uid, Team = Team, Slot = Slot, HeroId = Hero.Id, Level = Level, Star = Star,
                 MaxHp = MaxHp, Atk = BaseAtk, Def = BaseDef, Spd = BaseSpd,
-                CritRate = BaseCritRate, CritDmg = BaseCritDmg, Power = Power,
+                CritRate = BaseCritRate, CritDmg = BaseCritDmg, Dodge = BaseDodge, Power = Power,
             };
         }
     }

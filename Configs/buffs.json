@@ -1,5 +1,10 @@
 [
   { "id": 201, "name": "Defense Up", "type": "buff", "duration": 2, "stackMax": 1, "value": 0, "statMods": [{ "attrId": 3, "percent": 2500 }] },
   { "id": 202, "name": "Burn", "type": "dot", "duration": 2, "stackMax": 3, "value": 3000, "statMods": [] },
-  { "id": 203, "name": "Regeneration", "type": "hot", "duration": 2, "stackMax": 1, "value": 800, "statMods": [] }
+  { "id": 203, "name": "Regeneration", "type": "hot", "duration": 2, "stackMax": 1, "value": 800, "statMods": [] },
+  { "id": 204, "name": "Stun", "type": "cc", "duration": 1, "stackMax": 1, "value": 0, "chance": 4000, "statMods": [] },
+  { "id": 205, "name": "Freeze", "type": "cc", "duration": 1, "stackMax": 1, "value": 0, "chance": 6000, "statMods": [{ "attrId": 3, "percent": -2000 }] },
+  { "id": 206, "name": "Ice Barrier", "type": "shield", "duration": 2, "stackMax": 1, "value": 20000, "statMods": [] },
+  { "id": 207, "name": "Haste", "type": "buff", "duration": 2, "stackMax": 1, "value": 0, "statMods": [{ "attrId": 4, "percent": 2500 }] },
+  { "id": 208, "name": "Attack Up", "type": "buff", "duration": 2, "stackMax": 1, "value": 0, "statMods": [{ "attrId": 2, "percent": 2000 }] }
 ]

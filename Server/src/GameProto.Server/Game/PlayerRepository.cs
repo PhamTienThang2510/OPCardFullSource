@@ -15,6 +15,17 @@ public sealed class PlayerRow
     public long StaminaUpdatedAt;
 }
 
+public sealed class EquipRow
+{
+    public long Uid;
+    public long PlayerId;
+    public int EquipId, Level;
+    /// <summary>0 when not worn.</summary>
+    public long HeroUid;
+
+    public EquipInfo ToInfo() => new() { Uid = Uid, EquipId = EquipId, Level = Level, HeroUid = HeroUid };
+}
+
 public sealed class HeroRow
 {
     public long Uid;
@@ -166,6 +177,49 @@ public sealed class PlayerRepository
             SELECT count FROM player_items WHERE player_id = $p AND item_id = $i;
             """, ("$p", playerId), ("$i", itemId), ("$d", delta));
         return (long)cmd.ExecuteScalar()!;
+    }
+
+    // ---- equipment ----
+
+    private const string EquipCols = "uid, player_id, equip_id, level, COALESCE(equipped_hero_uid, 0)";
+
+    private static EquipRow ReadEquip(SqliteDataReader r) => new()
+    {
+        Uid = r.GetInt64(0), PlayerId = r.GetInt64(1), EquipId = r.GetInt32(2), Level = r.GetInt32(3), HeroUid = r.GetInt64(4),
+    };
+
+    private List<EquipRow> QueryEquips(string where, params (string, object?)[] args)
+    {
+        using var cmd = Cmd($"SELECT {EquipCols} FROM player_equips WHERE {where} ORDER BY uid", args);
+        using var r = cmd.ExecuteReader();
+        var list = new List<EquipRow>();
+        while (r.Read()) list.Add(ReadEquip(r));
+        return list;
+    }
+
+    public List<EquipRow> GetEquips(long playerId) => QueryEquips("player_id = $p", ("$p", playerId));
+
+    public EquipRow? GetEquip(long playerId, long uid) =>
+        QueryEquips("player_id = $p AND uid = $u", ("$p", playerId), ("$u", uid)).FirstOrDefault();
+
+    public List<EquipRow> GetEquipsOfHero(long playerId, long heroUid) =>
+        QueryEquips("player_id = $p AND equipped_hero_uid = $h", ("$p", playerId), ("$h", heroUid));
+
+    public long InsertEquip(long playerId, int equipId)
+    {
+        using var cmd = Cmd("""
+            INSERT INTO player_equips (player_id, equip_id, level, equipped_hero_uid) VALUES ($p, $e, 1, NULL);
+            SELECT last_insert_rowid();
+            """, ("$p", playerId), ("$e", equipId));
+        return (long)cmd.ExecuteScalar()!;
+    }
+
+    /// <summary>Puts the equipment on <paramref name="heroUid"/>, or in the bag when 0.</summary>
+    public void SetEquipHero(long playerId, long equipUid, long heroUid)
+    {
+        using var cmd = Cmd("UPDATE player_equips SET equipped_hero_uid = $h WHERE uid = $u AND player_id = $p",
+            ("$h", heroUid == 0 ? null : heroUid), ("$u", equipUid), ("$p", playerId));
+        cmd.ExecuteNonQuery();
     }
 
     // ---- formation ----

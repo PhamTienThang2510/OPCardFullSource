@@ -42,6 +42,14 @@ namespace Game.Client.Core
             set { PlayerPrefs.SetString(ServerKey, value ?? ""); PlayerPrefs.Save(); }
         }
 
+        /// <summary>Forgets the saved server and character name. The device id (= the account) is kept.</summary>
+        public static void ClearCache()
+        {
+            PlayerPrefs.DeleteKey(NameKey);
+            PlayerPrefs.DeleteKey(ServerKey);
+            PlayerPrefs.Save();
+        }
+
         /// <summary>On WebGL the page is served by the game server, so /ws lives on the same origin.</summary>
         public static string DefaultServerUrl(string pageUrl)
         {

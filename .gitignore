@@ -45,3 +45,14 @@ Thumbs.db
 # ---------- Batchmode logs / test results (repo root) ----------
 /*.log
 /test_*.xml
+
+# ---------- Reference game resources ----------
+/_GameResources/
+/ui-rip/
+
+# ---------- Packaged server (tools/package.mjs) ----------
+/dist/
+
+# ---------- Daily report (tools/daily-report) ----------
+/reports/daily/_cache/
+/_AssetExtraction/

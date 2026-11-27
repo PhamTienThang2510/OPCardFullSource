@@ -50,6 +50,7 @@ namespace Game.Client.Battle
             switch (e.Type)
             {
                 case BattleEventTypes.CastSkill:
+                case BattleEventTypes.Passive:
                     if (actor != null && e.ActorRageAfter.HasValue) actor.Rage = e.ActorRageAfter.Value;
                     if (actor != null && e.SelfBuffs != null) actor.Buffs.UnionWith(e.SelfBuffs);
                     if (e.Targets != null)
