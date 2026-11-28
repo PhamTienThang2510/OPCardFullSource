@@ -39,7 +39,7 @@ public sealed class HeroRow
 /// All SQL for one request, run inside a single transaction. The SQL is portable between SQLite and PostgreSQL
 /// (CONTRACT §5): @name parameters, INSERT … RETURNING, upserts with table-qualified columns, values read via Convert.
 /// </summary>
-public sealed class PlayerRepository
+public sealed partial class PlayerRepository
 {
     private readonly DbConnection _conn;
     private readonly DbTransaction _tx;

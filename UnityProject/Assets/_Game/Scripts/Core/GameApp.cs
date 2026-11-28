@@ -22,7 +22,9 @@ namespace Game.Client
     /// </summary>
     public sealed class GameApp : MonoBehaviour
     {
-        public const string BattleSceneName = "Battle";
+        public const string BattleSceneName = "OP_HanAn_01";
+        public const string FormationScenePath = "Assets/_Game/Scenes/OP_JiaBan_01.unity";
+        public const string BattleScenePath = "Assets/_Game/Scenes/" + BattleSceneName + ".unity";
 
         public GameConfig Config { get; private set; }
         public StateCache State { get; private set; }
@@ -30,11 +32,15 @@ namespace Game.Client
         public UIStack UI { get; private set; }
         public EventBus Bus { get; private set; }
 
+        [SerializeField] private GameObject hubPreviewWorld;
+        internal GameObject HubPreviewWorld => hubPreviewWorld;
+
         private TapFeedback _tapFeedback;
         private Text _toast;
         private float _toastUntil;
         private Text _boot;
         private bool _battleRunning;
+        private AsyncOperation _arenaLoad, _arenaUnload;
 
         private void Awake()
         {
@@ -72,6 +78,13 @@ namespace Game.Client
 
         private void Start()
         {
+            if (hubPreviewWorld != null)
+            {
+                Destroy(_boot.gameObject);
+                UI.Replace(new MainHubScreen());
+                return;
+            }
+
             StartCoroutine(ConfigLoader.LoadFromStreamingAssets(cfg =>
             {
                 Config = cfg;
@@ -128,30 +141,98 @@ namespace Game.Client
 
         // ------------------------------------------------------------------ battle flow
 
+        internal IEnumerator LoadFormationDeck()
+        {
+            if (_arenaUnload != null)
+                yield return _arenaUnload;
+
+            if (SceneManager.GetSceneByPath(FormationScenePath).isLoaded ||
+                !Application.CanStreamedLevelBeLoaded(FormationScenePath)) yield break;
+
+            if (_arenaLoad == null || _arenaLoad.isDone)
+                _arenaLoad = SceneManager.LoadSceneAsync(FormationScenePath, LoadSceneMode.Additive);
+            yield return _arenaLoad;
+        }
+
+        internal void ReleaseFormationDeck()
+        {
+            if (!_battleRunning) StartCoroutine(UnloadFormationDeck(previewOnly: true));
+        }
+
+        private IEnumerator UnloadFormationDeck(bool previewOnly = false)
+        {
+            if (previewOnly) yield return null;
+            if (_arenaLoad != null && !_arenaLoad.isDone) yield return _arenaLoad;
+            if (previewOnly && (_battleRunning || UI.Top is FormationScreen)) yield break;
+            var arena = SceneManager.GetSceneByPath(FormationScenePath);
+            if (arena.isLoaded && (_arenaUnload == null || _arenaUnload.isDone))
+                _arenaUnload = SceneManager.UnloadSceneAsync(arena);
+            if (_arenaUnload != null) yield return _arenaUnload;
+        }
+
         public void StartBattle(int stageId, Action<string> onError)
         {
-            if (_battleRunning) return;
+            if (_battleRunning)
+            {
+                onError?.Invoke("Đang vào trận");
+                return;
+            }
+
+            _battleRunning = true;
+            bool returnToCampaign = UI.Top is FormationScreen { IsCampaign: true };
             Api.StartBattle(stageId, r =>
             {
-                if (!r.Ok) { onError?.Invoke(r.Message); return; }
-                StartCoroutine(BattleFlow(Config.Stages[stageId]));
+                if (!r.Ok)
+                {
+                    _battleRunning = false;
+                    onError?.Invoke(r.Message);
+                    return;
+                }
+                StartCoroutine(BattleFlow(Config.Stages[stageId], returnToCampaign));
             });
         }
 
-        private IEnumerator BattleFlow(StageConfig stage)
+        /// <summary>ARENA_FIGHT (1902), then the same playback + result flow as a stage; returns to the arena screen.</summary>
+        public void StartArenaFight(long opponentId, string opponentName, Action<string> onError)
         {
+            if (_battleRunning)
+            {
+                onError?.Invoke("Đang vào trận");
+                return;
+            }
+
             _battleRunning = true;
+            Api.ArenaFight(opponentId, r =>
+            {
+                if (!r.Ok)
+                {
+                    _battleRunning = false;
+                    onError?.Invoke(r.Message);
+                    return;
+                }
+                int delta = State.LastArenaFight?.PointsDelta ?? 0;
+                var title = new StageConfig { Id = 0, Name = $"Sân Đấu · {opponentName}   ({delta:+0;-0;0} điểm)" };
+                StartCoroutine(BattleFlow(title, false, "Về Sân Đấu", () => UI.PopTo<ArenaScreen>()));
+            });
+        }
+
+        private IEnumerator BattleFlow(StageConfig stage, bool returnToCampaign, string backLabel = null, Action exit = null)
+        {
             var report = State.LastBattle;
             var hud = UI.Push(new BattleHudScreen(stage));
 
             BattlePlaybackController controller = null;
-            bool sceneLoaded = false;
-            if (Application.CanStreamedLevelBeLoaded(BattleSceneName))
+            yield return UnloadFormationDeck();
+            if (Application.CanStreamedLevelBeLoaded(BattleScenePath))
+                yield return SceneManager.LoadSceneAsync(BattleScenePath, LoadSceneMode.Additive);
+            var arena = SceneManager.GetSceneByPath(BattleScenePath);
+            if (arena.isLoaded)
             {
-                var op = SceneManager.LoadSceneAsync(BattleSceneName, LoadSceneMode.Additive);
-                while (!op.isDone) yield return null;
-                sceneLoaded = true;
-                controller = FindFirstObjectByType<BattlePlaybackController>();
+                foreach (var root in arena.GetRootGameObjects())
+                {
+                    controller = root.GetComponentInChildren<BattlePlaybackController>();
+                    if (controller != null) break;
+                }
             }
             if (controller == null)
                 controller = new GameObject("BattlePlayback").AddComponent<BattlePlaybackController>();
@@ -164,23 +245,22 @@ namespace Game.Client
             while (!finished) yield return null;
             yield return new WaitForSeconds(0.8f);
 
-            UI.Pop(); // HUD
-            var result = UI.Push(new BattleResultScreen(report, stage));
+            var result = UI.Push(new BattleResultScreen(report, stage, backLabel ?? (returnToCampaign ? "Về bản đồ" : "Về sảnh")));
             bool back = false;
             result.BackRequested += () => back = true;
             while (!back) yield return null;
 
-            if (sceneLoaded)
-            {
-                var unload = SceneManager.UnloadSceneAsync(BattleSceneName);
-                while (unload != null && !unload.isDone) yield return null;
-            }
-            else if (controller != null)
-            {
+            if (arena.isLoaded)
+                yield return SceneManager.UnloadSceneAsync(arena);
+            else
                 Destroy(controller.gameObject);
-            }
             _battleRunning = false;
-            UI.Replace(new MainHubScreen());
+            if (exit != null)
+                exit();
+            else if (returnToCampaign)
+                UI.PopTo<CampaignMapScreen>();
+            else
+                UI.Replace(new MainHubScreen());
         }
 
         // ------------------------------------------------------------------ display helpers

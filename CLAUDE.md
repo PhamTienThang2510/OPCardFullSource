@@ -5,7 +5,7 @@ Dự án phát triển game Turn-Based / Auto-Battle RPG gốc theo kiến trúc
 - `docs/ARCHITECTURE.md`: Kiến trúc tổng thể Unity Client (C#), Backend Server và Database.
 - `docs/CONTRACT.md`: Giao thức gói tin (`MSGID`), `BattleReport` và schema các bảng cấu hình.
 - `docs/MILESTONES.md`: Lộ trình, trạng thái từng milestone và việc còn lại.
-- `docs/game-config-export/`: **Bản đặc tả thông số gameplay chuẩn** (tướng, chiêu, hiệu ứng, thuộc tính, trang bị, gacha, tiến trình, ải, công thức chỉ số/lực chiến, luật chiến đấu, hiệu ứng hiển thị). Xem mục "Thông số gameplay chuẩn" bên dưới.
+- `markdown/`: **Tài liệu thông số và cấu hình gameplay chuẩn** (tướng, chiêu, buff/debuff, thuộc tính, kinh nghiệm, giải phóng, quái, hạng/phần thưởng, hiệu ứng, cơ chế tính toán, danh mục cấu hình Lua) và `markdown/unity/` (thiết lập ProjectSettings/Packages của Unity). Xem mục "Thông số gameplay chuẩn" bên dưới.
 - `Configs/`: Dữ liệu cấu hình JSON (`attributes.json`, `heroes.json`, `skills.json`, `buffs.json`, `equips.json`, `gacha.json`, `progression.json`, `stages.json`).
 - `Server/`: Mã nguồn Backend Server + unit/integration test.
 - `UnityProject/`: Dự án Unity Client (C#), mã nguồn đặt trong `Assets/_Game/Scripts/`.
@@ -13,19 +13,19 @@ Dự án phát triển game Turn-Based / Auto-Battle RPG gốc theo kiến trúc
 ## Quy tắc làm việc
 1. **Bám sát Contract:** Mọi API/packet và cấu trúc JSON phải khớp với `docs/CONTRACT.md`. Nếu cần thêm trường mới, cập nhật `docs/CONTRACT.md` trước khi sửa code.
 2. **Tách Logic khỏi UnityEngine:** Lõi tính chỉ số, công thức lực chiến và mô phỏng trận đấu (Battle Engine) phải viết thuần để chạy được unit test headless không cần mở Editor.
-3. **Tuân thủ chặt thông số gameplay trong `docs/game-config-export/`:** (xem mục dưới).
+3. **Bám theo tài liệu trong `markdown/`:** (xem mục dưới).
 4. **Kiểm tra sau mỗi milestone:**
    - Server: chạy toàn bộ unit test và test API trước khi kết thúc task.
    - Unity: kiểm tra compile sạch qua batchmode (`Unity.exe -batchmode -quit -nographics -projectPath UnityProject -logFile ...`).
 5. **Nhánh:** làm và commit thẳng trên `main`, không cần tách nhánh feature.
 
-## Thông số gameplay chuẩn (`docs/game-config-export/`)
-Đây là nguồn sự thật về **giá trị** và **cơ chế** gameplay. Code, config và test phải khớp đúng từng con số:
-- Bảng dữ liệu: [heroes](docs/game-config-export/heroes.md), [skills](docs/game-config-export/skills.md), [buffs](docs/game-config-export/buffs.md), [attributes](docs/game-config-export/attributes.md), [equips](docs/game-config-export/equips.md), [gacha](docs/game-config-export/gacha.md), [progression](docs/game-config-export/progression.md), [stages](docs/game-config-export/stages.md) — mỗi dòng/trường phải trùng với `Configs/*.json` (và bản copy `UnityProject/Assets/StreamingAssets/Configs/`).
-- Cơ chế: [công thức chỉ số/lực chiến/tiến trình](docs/game-config-export/cong-thuc-chi-so.md), [luật chiến đấu](docs/game-config-export/chien-dau.md) (thứ tự lượt, chọn chiêu, nộ, mục tiêu, sát thương, khắc hệ, né/chí mạng, buff/DoT/HoT/khiên/khống chế, kết quả, sao trận), [hiệu ứng hiển thị](docs/game-config-export/hieu-ung-hien-thi.md) (màu/cỡ/số hạt theo `fxKey`), [tài nguyên tướng](docs/game-config-export/tai-nguyen-tuong.md).
+## Thông số gameplay chuẩn (`markdown/`)
+Thư mục `markdown/` là nguồn sự thật về **giá trị** và **cơ chế** gameplay. Code, config và test phải bám theo:
+- Mục lục: [markdown/README.md](markdown/README.md). Bảng dữ liệu: [tướng](markdown/heroes.md), [chiêu thức](markdown/skills.md), [buff/debuff](markdown/buffs.md), [thuộc tính](markdown/attributes.md), [kinh nghiệm tướng](markdown/hero_exp.md), [giải phóng tướng](markdown/hero_liberation.md), [quái/PvE](markdown/monsters.md), [hạng và phần thưởng](markdown/stages.md).
+- Cơ chế: [cơ chế tính toán](markdown/mechanics.md), [hiệu ứng chiến đấu](markdown/effects.md), [tính năng và kiến trúc](markdown/game-features-and-architecture.md), [danh mục cấu hình Lua](markdown/config-index.md).
+- Unity: [markdown/unity/](markdown/unity/) — thiết lập `ProjectSettings/` và `Packages/` của dự án Unity phải khớp các file này.
 - Quy định:
-  - Không tự ý đổi chỉ số tướng, hệ số chiêu, thời lượng/giá trị/xác suất hiệu ứng, công thức, thứ tự xử lý hay làm tròn. Phép chia là chia nguyên bỏ phần lẻ, tỷ lệ lưu bằng bp (10000 = 100%) đúng như tài liệu.
-  - Muốn thay đổi thông số/cơ chế: cập nhật markdown trong `docs/game-config-export/` **trước**, rồi mới sửa `Configs/` + code, chạy `node tools/sync-client.mjs` và sinh lại test vector nếu kết quả trận thay đổi.
-  - Ví dụ số trong tài liệu (vd Vanguard Knight cấp 10: HP 4820 / ATK 424 / DEF 250 / SPD 113, lực chiến 4474; ATK 450 vs DEF 160 → 304, thuận hệ 380, chí mạng 570) là test bắt buộc.
-  - Test `SpecDocsTests` (Server/tests/GameProto.Core.Tests) đối chiếu các bảng markdown với `Configs/*.json` và các ví dụ số; test này phải luôn pass. Nếu lệch, sửa phía sai so với tài liệu, không sửa test để cho qua.
-  - Client (`FxManager`, UI hiển thị chỉ số/chiêu/hiệu ứng) dùng đúng giá trị trong tài liệu; khi thêm `fxKey` hay tướng mới phải bổ sung tài liệu tương ứng.
+  - Không tự ý đổi chỉ số, hệ số, thời lượng/giá trị/xác suất hiệu ứng, công thức, thứ tự xử lý hay làm tròn so với tài liệu. Giữ tên trường gốc khi đưa vào `Configs/`.
+  - Chỗ tài liệu ghi "chưa xác nhận" / "công thức còn thiếu": không tự bịa; hỏi chủ dự án hoặc ghi rõ giả định trong `docs/MILESTONES.md`.
+  - Muốn thay đổi thông số/cơ chế: cập nhật `markdown/` **trước**, rồi mới sửa `Configs/` + code, chạy `node tools/sync-client.mjs` và sinh lại test vector nếu kết quả trận thay đổi.
+  - Client (`FxManager`, UI hiển thị chỉ số/chiêu/hiệu ứng) dùng đúng giá trị trong tài liệu.

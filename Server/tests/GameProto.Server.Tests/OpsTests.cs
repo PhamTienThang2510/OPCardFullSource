@@ -45,8 +45,9 @@ public class OpsTests
         var body = JsonDocument.Parse(await resp.Content.ReadAsStringAsync()).RootElement;
         Assert.Equal("ok", body.GetProperty("status").GetString());
         Assert.Equal("ok", body.GetProperty("db").GetString());
-        Assert.Equal(6, body.GetProperty("heroes").GetInt32());
-        Assert.Equal(5, body.GetProperty("stages").GetInt32());
+        var cfg = f.Services.GetRequiredService<GameProto.Core.Config.GameConfig>();
+        Assert.Equal(cfg.HeroList.Count, body.GetProperty("heroes").GetInt32());
+        Assert.Equal(cfg.StageList.Count, body.GetProperty("stages").GetInt32());
         Assert.Equal(1, body.GetProperty("connections").GetInt32());
         Assert.True(body.GetProperty("uptimeSeconds").GetInt64() >= 0);
     }

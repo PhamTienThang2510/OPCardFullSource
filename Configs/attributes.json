@@ -1,9 +1,380 @@
 [
-  { "id": 1, "name": "HP", "valueType": "flat", "startValue": 0, "powerWeight": 0.4 },
-  { "id": 2, "name": "ATK", "valueType": "flat", "startValue": 0, "powerWeight": 2.0 },
-  { "id": 3, "name": "DEF", "valueType": "flat", "startValue": 0, "powerWeight": 2.66 },
-  { "id": 4, "name": "SPD", "valueType": "flat", "startValue": 0, "powerWeight": 6.4 },
-  { "id": 101, "name": "CritRate", "valueType": "percent", "startValue": 500, "powerWeight": 2.1 },
-  { "id": 102, "name": "CritDmg", "valueType": "percent", "startValue": 15000, "powerWeight": 2.0 },
-  { "id": 103, "name": "Dodge", "valueType": "percent", "startValue": 0, "powerWeight": 2.5 }
+  {
+    "id": 1,
+    "name": "HP",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 0.4
+  },
+  {
+    "id": 2,
+    "name": "ATK",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 2.0
+  },
+  {
+    "id": 3,
+    "name": "DEF",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 2.66
+  },
+  {
+    "id": 4,
+    "name": "SPD",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 6.4
+  },
+  {
+    "id": 101,
+    "name": "CritRate",
+    "valueType": "percent",
+    "startValue": 500,
+    "powerWeight": 2.1
+  },
+  {
+    "id": 102,
+    "name": "CritDmg",
+    "valueType": "percent",
+    "startValue": 15000,
+    "powerWeight": 2.0
+  },
+  {
+    "id": 103,
+    "name": "Dodge",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 2.5
+  },
+  {
+    "id": 5,
+    "name": "SPD",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 12.61
+  },
+  {
+    "id": 6,
+    "name": "HP",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 0.04
+  },
+  {
+    "id": 7,
+    "name": "ATK",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 0.4
+  },
+  {
+    "id": 8,
+    "name": "DEF",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 2.655
+  },
+  {
+    "id": 9,
+    "name": "SPD",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 12.61
+  },
+  {
+    "id": 10,
+    "name": "HP",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 0.0
+  },
+  {
+    "id": 11,
+    "name": "ATK",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 0.0
+  },
+  {
+    "id": 12,
+    "name": "DEF",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 0.0
+  },
+  {
+    "id": 13,
+    "name": "SPD",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 0.0
+  },
+  {
+    "id": 18,
+    "name": "HP",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 0.04
+  },
+  {
+    "id": 19,
+    "name": "ATK",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 0.4
+  },
+  {
+    "id": 20,
+    "name": "DEF",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 2.655
+  },
+  {
+    "id": 21,
+    "name": "SPD",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 12.61
+  },
+  {
+    "id": 22,
+    "name": "HP Growth",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 0.0
+  },
+  {
+    "id": 23,
+    "name": "ATK Growth",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 0.0
+  },
+  {
+    "id": 24,
+    "name": "DEF Growth",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 0.0
+  },
+  {
+    "id": 25,
+    "name": "SPD Growth",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 0.0
+  },
+  {
+    "id": 104,
+    "name": "Dodge",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 2.1
+  },
+  {
+    "id": 105,
+    "name": "HIT",
+    "valueType": "percent",
+    "startValue": 10000,
+    "powerWeight": 1.4
+  },
+  {
+    "id": 106,
+    "name": "Crit DMG",
+    "valueType": "percent",
+    "startValue": 15000,
+    "powerWeight": 2.0
+  },
+  {
+    "id": 107,
+    "name": "CC",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 2.1
+  },
+  {
+    "id": 108,
+    "name": "CC RES",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 1.4
+  },
+  {
+    "id": 14,
+    "name": "P.DMG",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 2.7
+  },
+  {
+    "id": 15,
+    "name": "M.DMG",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 2.7
+  },
+  {
+    "id": 16,
+    "name": "P.DMG RED",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 1.8
+  },
+  {
+    "id": 17,
+    "name": "M.DMG RED",
+    "valueType": "flat",
+    "startValue": 0,
+    "powerWeight": 1.8
+  },
+  {
+    "id": 111,
+    "name": "Healing",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 1.25
+  },
+  {
+    "id": 112,
+    "name": "Healing Received",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 1.25
+  },
+  {
+    "id": 109,
+    "name": "DMG Bonus",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 3.6
+  },
+  {
+    "id": 110,
+    "name": "DMG RED",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 2.4
+  },
+  {
+    "id": 999,
+    "name": "Level Cap Increased",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 0.0
+  },
+  {
+    "id": 113,
+    "name": "Skill DMG",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 0.0
+  },
+  {
+    "id": 114,
+    "name": "Skill RES",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 0.0
+  },
+  {
+    "id": 115,
+    "name": "Healing & Crit",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 0.0
+  },
+  {
+    "id": 116,
+    "name": "Healing & Crit DMG",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 0.0
+  },
+  {
+    "id": 117,
+    "name": "DMG Bonus Against Counters",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 0.0
+  },
+  {
+    "id": 118,
+    "name": "HIT Against Counters",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 0.0
+  },
+  {
+    "id": 119,
+    "name": "DMG RED Against Counters",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 0.0
+  },
+  {
+    "id": 120,
+    "name": "Crit DMG RED",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 2.0
+  },
+  {
+    "id": 121,
+    "name": "PvP DMG Boost",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 2.4
+  },
+  {
+    "id": 122,
+    "name": "PvP DMG RED",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 1.6
+  },
+  {
+    "id": 123,
+    "name": "PvP CC",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 1.4
+  },
+  {
+    "id": 124,
+    "name": "PvP CC RES",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 0.933
+  },
+  {
+    "id": 125,
+    "name": "PvP Crit",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 1.4
+  },
+  {
+    "id": 126,
+    "name": "PvP Crit RES",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 0.933
+  },
+  {
+    "id": 127,
+    "name": "Debuff DMG DEF",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 1.333
+  },
+  {
+    "id": 128,
+    "name": "Shield Boost",
+    "valueType": "percent",
+    "startValue": 0,
+    "powerWeight": 0.0
+  }
 ]

@@ -20,7 +20,8 @@
     "skillIds": [
       100101,
       100102
-    ]
+    ],
+    "modelKey": "10470"
   },
   {
     "id": 1002,
@@ -43,7 +44,8 @@
     "skillIds": [
       100201,
       100202
-    ]
+    ],
+    "modelKey": "10580"
   },
   {
     "id": 1003,
@@ -66,7 +68,8 @@
     "skillIds": [
       100301,
       100302
-    ]
+    ],
+    "modelKey": "10030"
   },
   {
     "id": 1004,
@@ -90,7 +93,8 @@
       100401,
       100402,
       100403
-    ]
+    ],
+    "modelKey": "10230"
   },
   {
     "id": 1005,
@@ -114,7 +118,8 @@
       100501,
       100502,
       100503
-    ]
+    ],
+    "modelKey": "10070"
   },
   {
     "id": 1006,
@@ -138,6 +143,2418 @@
       100601,
       100602,
       100603
-    ]
+    ],
+    "modelKey": "10290"
+  },
+  {
+    "id": 10320,
+    "name": "Keulen-Schwinger",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 1,
+    "baseStats": {
+      "hp": 128,
+      "atk": 30,
+      "def": 14,
+      "spd": 26
+    },
+    "growthStats": {
+      "hp": 41,
+      "atk": 7,
+      "def": 2,
+      "spd": 3
+    },
+    "skillIds": [
+      103200,
+      103201
+    ],
+    "modelKey": "10320"
+  },
+  {
+    "id": 10330,
+    "name": "Stahlklauen-Pirat",
+    "role": "Support",
+    "element": "Flame",
+    "rarity": 2,
+    "baseStats": {
+      "hp": 176,
+      "atk": 51,
+      "def": 21,
+      "spd": 40
+    },
+    "growthStats": {
+      "hp": 45,
+      "atk": 11,
+      "def": 3,
+      "spd": 4
+    },
+    "skillIds": [
+      103300,
+      103301,
+      103302
+    ],
+    "modelKey": "10330"
+  },
+  {
+    "id": 10340,
+    "name": "Usopp",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 3,
+    "baseStats": {
+      "hp": 259,
+      "atk": 66,
+      "def": 29,
+      "spd": 51
+    },
+    "growthStats": {
+      "hp": 58,
+      "atk": 13,
+      "def": 4,
+      "spd": 4
+    },
+    "skillIds": [
+      103400,
+      103401,
+      103402
+    ],
+    "modelKey": "10340"
+  },
+  {
+    "id": 10350,
+    "name": "Chopper",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 4,
+    "baseStats": {
+      "hp": 360,
+      "atk": 67,
+      "def": 32,
+      "spd": 59
+    },
+    "growthStats": {
+      "hp": 77,
+      "atk": 14,
+      "def": 4,
+      "spd": 5
+    },
+    "skillIds": [
+      103500,
+      103501,
+      103502,
+      103503
+    ],
+    "modelKey": "10350"
+  },
+  {
+    "id": 10360,
+    "name": "Ruffy",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 4,
+    "baseStats": {
+      "hp": 424,
+      "atk": 52,
+      "def": 34,
+      "spd": 61
+    },
+    "growthStats": {
+      "hp": 91,
+      "atk": 11,
+      "def": 5,
+      "spd": 5
+    },
+    "skillIds": [
+      103600,
+      103601,
+      103602,
+      103603
+    ],
+    "modelKey": "10360"
+  },
+  {
+    "id": 10370,
+    "name": "Sanji",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 4,
+    "baseStats": {
+      "hp": 324,
+      "atk": 74,
+      "def": 33,
+      "spd": 58
+    },
+    "growthStats": {
+      "hp": 69,
+      "atk": 15,
+      "def": 4,
+      "spd": 5
+    },
+    "skillIds": [
+      103700,
+      103701,
+      103702,
+      103703
+    ],
+    "modelKey": "10370"
+  },
+  {
+    "id": 10380,
+    "name": "Scharfschützenkönig",
+    "role": "Support",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 544,
+      "atk": 138,
+      "def": 56,
+      "spd": 107
+    },
+    "growthStats": {
+      "hp": 75,
+      "atk": 18,
+      "def": 5,
+      "spd": 6
+    },
+    "skillIds": [
+      103800,
+      103801,
+      103802,
+      103803
+    ],
+    "modelKey": "10380"
+  },
+  {
+    "id": 10410,
+    "name": "Brook",
+    "role": "Support",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 612,
+      "atk": 155,
+      "def": 63,
+      "spd": 121
+    },
+    "growthStats": {
+      "hp": 85,
+      "atk": 21,
+      "def": 6,
+      "spd": 6
+    },
+    "skillIds": [
+      104100,
+      104101,
+      104102,
+      104103,
+      104104
+    ],
+    "modelKey": "10410"
+  },
+  {
+    "id": 10420,
+    "name": "Franky",
+    "role": "Tank",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 849,
+      "atk": 105,
+      "def": 68,
+      "spd": 123
+    },
+    "growthStats": {
+      "hp": 118,
+      "atk": 14,
+      "def": 6,
+      "spd": 6
+    },
+    "skillIds": [
+      104200,
+      104201,
+      104202,
+      104203,
+      104204
+    ],
+    "modelKey": "10420"
+  },
+  {
+    "id": 10110,
+    "name": "Robin",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 720,
+      "atk": 135,
+      "def": 64,
+      "spd": 119
+    },
+    "growthStats": {
+      "hp": 100,
+      "atk": 18,
+      "def": 6,
+      "spd": 6
+    },
+    "skillIds": [
+      101100,
+      101101,
+      101102,
+      101103,
+      101104
+    ],
+    "modelKey": "10110"
+  },
+  {
+    "id": 10030,
+    "name": "Neue Welt – Sanji",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 648,
+      "atk": 148,
+      "def": 66,
+      "spd": 116
+    },
+    "growthStats": {
+      "hp": 90,
+      "atk": 20,
+      "def": 6,
+      "spd": 6
+    },
+    "skillIds": [
+      100300,
+      100301,
+      100302,
+      100303,
+      100304
+    ],
+    "modelKey": "10030"
+  },
+  {
+    "id": 10430,
+    "name": "Neue Welt – Chopper",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 800,
+      "atk": 150,
+      "def": 71,
+      "spd": 133
+    },
+    "growthStats": {
+      "hp": 118,
+      "atk": 21,
+      "def": 7,
+      "spd": 6
+    },
+    "skillIds": [
+      104300,
+      104301,
+      104302,
+      104303,
+      104304
+    ],
+    "modelKey": "10430"
+  },
+  {
+    "id": 10290,
+    "name": "Hancock",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 680,
+      "atk": 172,
+      "def": 70,
+      "spd": 134
+    },
+    "growthStats": {
+      "hp": 100,
+      "atk": 24,
+      "def": 7,
+      "spd": 6
+    },
+    "skillIds": [
+      102900,
+      102901,
+      102902,
+      102903,
+      102904
+    ],
+    "modelKey": "10290"
+  },
+  {
+    "id": 10010,
+    "name": "Neue Welt – Ruffy",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 720,
+      "atk": 165,
+      "def": 73,
+      "spd": 129
+    },
+    "growthStats": {
+      "hp": 106,
+      "atk": 23,
+      "def": 7,
+      "spd": 6
+    },
+    "skillIds": [
+      100100,
+      100101,
+      100102,
+      100103,
+      100104
+    ],
+    "modelKey": "10010"
+  },
+  {
+    "id": 10440,
+    "name": "Miss Goldenweek",
+    "role": "Support",
+    "element": "Water",
+    "rarity": 1,
+    "baseStats": {
+      "hp": 119,
+      "atk": 31,
+      "def": 16,
+      "spd": 26
+    },
+    "growthStats": {
+      "hp": 39,
+      "atk": 8,
+      "def": 3,
+      "spd": 3
+    },
+    "skillIds": [
+      104400,
+      104401
+    ],
+    "modelKey": "10440"
+  },
+  {
+    "id": 10450,
+    "name": "Kuro",
+    "role": "Support",
+    "element": "Water",
+    "rarity": 2,
+    "baseStats": {
+      "hp": 194,
+      "atk": 46,
+      "def": 24,
+      "spd": 39
+    },
+    "growthStats": {
+      "hp": 50,
+      "atk": 10,
+      "def": 3,
+      "spd": 4
+    },
+    "skillIds": [
+      104500,
+      104501,
+      104502
+    ],
+    "modelKey": "10450"
+  },
+  {
+    "id": 10460,
+    "name": "Arlong",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 3,
+    "baseStats": {
+      "hp": 285,
+      "atk": 59,
+      "def": 33,
+      "spd": 50
+    },
+    "growthStats": {
+      "hp": 64,
+      "atk": 11,
+      "def": 4,
+      "spd": 4
+    },
+    "skillIds": [
+      104600,
+      104601,
+      104602
+    ],
+    "modelKey": "10460"
+  },
+  {
+    "id": 10230,
+    "name": "Zoro",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 4,
+    "baseStats": {
+      "hp": 356,
+      "atk": 66,
+      "def": 38,
+      "spd": 57
+    },
+    "growthStats": {
+      "hp": 76,
+      "atk": 14,
+      "def": 5,
+      "spd": 5
+    },
+    "skillIds": [
+      102300,
+      102301,
+      102302,
+      102303
+    ],
+    "modelKey": "10230"
+  },
+  {
+    "id": 10240,
+    "name": "Jango",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 4,
+    "baseStats": {
+      "hp": 411,
+      "atk": 57,
+      "def": 40,
+      "spd": 56
+    },
+    "growthStats": {
+      "hp": 84,
+      "atk": 12,
+      "def": 5,
+      "spd": 5
+    },
+    "skillIds": [
+      102400,
+      102401,
+      102402,
+      102403
+    ],
+    "modelKey": "10240"
+  },
+  {
+    "id": 10250,
+    "name": "Alvida",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 4,
+    "baseStats": {
+      "hp": 396,
+      "atk": 60,
+      "def": 37,
+      "spd": 58
+    },
+    "growthStats": {
+      "hp": 84,
+      "atk": 12,
+      "def": 5,
+      "spd": 5
+    },
+    "skillIds": [
+      102500,
+      102501,
+      102502,
+      102503
+    ],
+    "modelKey": "10250"
+  },
+  {
+    "id": 10260,
+    "name": "Jozu",
+    "role": "Tank",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 830,
+      "atk": 84,
+      "def": 69,
+      "spd": 107
+    },
+    "growthStats": {
+      "hp": 115,
+      "atk": 11,
+      "def": 6,
+      "spd": 6
+    },
+    "skillIds": [
+      102600,
+      102601,
+      102602,
+      102603
+    ],
+    "modelKey": "10260"
+  },
+  {
+    "id": 10270,
+    "name": "Buggy",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 712,
+      "atk": 133,
+      "def": 76,
+      "spd": 114
+    },
+    "growthStats": {
+      "hp": 99,
+      "atk": 18,
+      "def": 7,
+      "spd": 6
+    },
+    "skillIds": [
+      102700,
+      102701,
+      102702,
+      102703,
+      102704
+    ],
+    "modelKey": "10270"
+  },
+  {
+    "id": 10280,
+    "name": "Hawkins",
+    "role": "Support",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 658,
+      "atk": 142,
+      "def": 70,
+      "spd": 120
+    },
+    "growthStats": {
+      "hp": 94,
+      "atk": 18,
+      "def": 6,
+      "spd": 6
+    },
+    "skillIds": [
+      102800,
+      102801,
+      102802,
+      102803,
+      102804
+    ],
+    "modelKey": "10280"
+  },
+  {
+    "id": 10050,
+    "name": "Perona",
+    "role": "Support",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 673,
+      "atk": 139,
+      "def": 73,
+      "spd": 118
+    },
+    "growthStats": {
+      "hp": 94,
+      "atk": 18,
+      "def": 6,
+      "spd": 6
+    },
+    "skillIds": [
+      100500,
+      100501,
+      100502,
+      100503,
+      100504
+    ],
+    "modelKey": "10050"
+  },
+  {
+    "id": 10060,
+    "name": "Kid",
+    "role": "Tank",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 934,
+      "atk": 94,
+      "def": 78,
+      "spd": 121
+    },
+    "growthStats": {
+      "hp": 130,
+      "atk": 13,
+      "def": 7,
+      "spd": 6
+    },
+    "skillIds": [
+      100600,
+      100601,
+      100602,
+      100603,
+      100604
+    ],
+    "modelKey": "10060"
+  },
+  {
+    "id": 10090,
+    "name": "Jinbe",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 792,
+      "atk": 148,
+      "def": 84,
+      "spd": 127
+    },
+    "growthStats": {
+      "hp": 117,
+      "atk": 21,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      100900,
+      100901,
+      100902,
+      100903,
+      100904
+    ],
+    "modelKey": "10090"
+  },
+  {
+    "id": 10630,
+    "name": "Whitebeard",
+    "role": "Support",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 748,
+      "atk": 155,
+      "def": 81,
+      "spd": 132
+    },
+    "growthStats": {
+      "hp": 110,
+      "atk": 22,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      106300,
+      106301,
+      106302,
+      106303,
+      106304
+    ],
+    "modelKey": "10630"
+  },
+  {
+    "id": 10070,
+    "name": "Law",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 880,
+      "atk": 135,
+      "def": 82,
+      "spd": 130
+    },
+    "growthStats": {
+      "hp": 130,
+      "atk": 19,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      100700,
+      100701,
+      100702,
+      100703,
+      100704
+    ],
+    "modelKey": "10070"
+  },
+  {
+    "id": 10120,
+    "name": "Marine-Soldat",
+    "role": "DPS",
+    "element": "Iron",
+    "rarity": 1,
+    "baseStats": {
+      "hp": 103,
+      "atk": 36,
+      "def": 16,
+      "spd": 25
+    },
+    "growthStats": {
+      "hp": 33,
+      "atk": 9,
+      "def": 3,
+      "spd": 3
+    },
+    "skillIds": [
+      101200,
+      101201
+    ],
+    "modelKey": "10120"
+  },
+  {
+    "id": 10130,
+    "name": "Helmeppo",
+    "role": "Support",
+    "element": "Iron",
+    "rarity": 2,
+    "baseStats": {
+      "hp": 159,
+      "atk": 56,
+      "def": 23,
+      "spd": 40
+    },
+    "growthStats": {
+      "hp": 41,
+      "atk": 12,
+      "def": 3,
+      "spd": 4
+    },
+    "skillIds": [
+      101300,
+      101301,
+      101302
+    ],
+    "modelKey": "10130"
+  },
+  {
+    "id": 10140,
+    "name": "Morgan",
+    "role": "Tank",
+    "element": "Iron",
+    "rarity": 3,
+    "baseStats": {
+      "hp": 305,
+      "atk": 51,
+      "def": 33,
+      "spd": 54
+    },
+    "growthStats": {
+      "hp": 69,
+      "atk": 10,
+      "def": 4,
+      "spd": 5
+    },
+    "skillIds": [
+      101400,
+      101401,
+      101402
+    ],
+    "modelKey": "10140"
+  },
+  {
+    "id": 10150,
+    "name": "Koby",
+    "role": "DPS",
+    "element": "Iron",
+    "rarity": 4,
+    "baseStats": {
+      "hp": 291,
+      "atk": 81,
+      "def": 36,
+      "spd": 57
+    },
+    "growthStats": {
+      "hp": 62,
+      "atk": 17,
+      "def": 5,
+      "spd": 5
+    },
+    "skillIds": [
+      101500,
+      101501,
+      101502,
+      101503
+    ],
+    "modelKey": "10150"
+  },
+  {
+    "id": 10160,
+    "name": "Sentomaru",
+    "role": "Tank",
+    "element": "Iron",
+    "rarity": 4,
+    "baseStats": {
+      "hp": 382,
+      "atk": 57,
+      "def": 37,
+      "spd": 61
+    },
+    "growthStats": {
+      "hp": 81,
+      "atk": 12,
+      "def": 5,
+      "spd": 5
+    },
+    "skillIds": [
+      101600,
+      101601,
+      101602,
+      101603
+    ],
+    "modelKey": "10160"
+  },
+  {
+    "id": 10470,
+    "name": "Kalifa",
+    "role": "DPS",
+    "element": "Iron",
+    "rarity": 4,
+    "baseStats": {
+      "hp": 291,
+      "atk": 81,
+      "def": 36,
+      "spd": 57
+    },
+    "growthStats": {
+      "hp": 62,
+      "atk": 17,
+      "def": 5,
+      "spd": 5
+    },
+    "skillIds": [
+      104700,
+      104701,
+      104702,
+      104703
+    ],
+    "modelKey": "10470"
+  },
+  {
+    "id": 10520,
+    "name": "Kaku",
+    "role": "DPS",
+    "element": "Iron",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 518,
+      "atk": 145,
+      "def": 65,
+      "spd": 102
+    },
+    "growthStats": {
+      "hp": 72,
+      "atk": 19,
+      "def": 6,
+      "spd": 6
+    },
+    "skillIds": [
+      105200,
+      105201,
+      105202,
+      105203
+    ],
+    "modelKey": "10520"
+  },
+  {
+    "id": 10170,
+    "name": "Hina",
+    "role": "DPS",
+    "element": "Iron",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 583,
+      "atk": 163,
+      "def": 73,
+      "spd": 115
+    },
+    "growthStats": {
+      "hp": 81,
+      "atk": 22,
+      "def": 7,
+      "spd": 6
+    },
+    "skillIds": [
+      101700,
+      101701,
+      101702,
+      101703,
+      101704
+    ],
+    "modelKey": "10170"
+  },
+  {
+    "id": 10530,
+    "name": "Tashigi",
+    "role": "DPS",
+    "element": "Iron",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 568,
+      "atk": 166,
+      "def": 70,
+      "spd": 117
+    },
+    "growthStats": {
+      "hp": 81,
+      "atk": 22,
+      "def": 6,
+      "spd": 6
+    },
+    "skillIds": [
+      105300,
+      105301,
+      105302,
+      105303,
+      105304
+    ],
+    "modelKey": "10530"
+  },
+  {
+    "id": 10080,
+    "name": "Lucci",
+    "role": "Tank",
+    "element": "Iron",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 764,
+      "atk": 115,
+      "def": 75,
+      "spd": 122
+    },
+    "growthStats": {
+      "hp": 107,
+      "atk": 15,
+      "def": 7,
+      "spd": 6
+    },
+    "skillIds": [
+      100800,
+      100801,
+      100802,
+      100803,
+      100804
+    ],
+    "modelKey": "10080"
+  },
+  {
+    "id": 10540,
+    "name": "Smoker",
+    "role": "Support",
+    "element": "Iron",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 550,
+      "atk": 170,
+      "def": 70,
+      "spd": 120
+    },
+    "growthStats": {
+      "hp": 77,
+      "atk": 23,
+      "def": 6,
+      "spd": 6
+    },
+    "skillIds": [
+      105400,
+      105401,
+      105402,
+      105403,
+      105404
+    ],
+    "modelKey": "10540"
+  },
+  {
+    "id": 10190,
+    "name": "Akainu",
+    "role": "DPS",
+    "element": "Iron",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 720,
+      "atk": 165,
+      "def": 79,
+      "spd": 132
+    },
+    "growthStats": {
+      "hp": 106,
+      "atk": 23,
+      "def": 7,
+      "spd": 6
+    },
+    "skillIds": [
+      101900,
+      101901,
+      101902,
+      101903,
+      101904
+    ],
+    "modelKey": "10190"
+  },
+  {
+    "id": 10180,
+    "name": "Kizaru",
+    "role": "DPS",
+    "element": "Iron",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 648,
+      "atk": 181,
+      "def": 81,
+      "spd": 128
+    },
+    "growthStats": {
+      "hp": 96,
+      "atk": 25,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      101800,
+      101801,
+      101802,
+      101803,
+      101804
+    ],
+    "modelKey": "10180"
+  },
+  {
+    "id": 10550,
+    "name": "Aokiji",
+    "role": "Support",
+    "element": "Iron",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 612,
+      "atk": 189,
+      "def": 78,
+      "spd": 133
+    },
+    "growthStats": {
+      "hp": 90,
+      "atk": 27,
+      "def": 7,
+      "spd": 6
+    },
+    "skillIds": [
+      105500,
+      105501,
+      105502,
+      105503,
+      105504
+    ],
+    "modelKey": "10550"
+  },
+  {
+    "id": 10560,
+    "name": "Blueno",
+    "role": "Support",
+    "element": "Flame",
+    "rarity": 3,
+    "baseStats": {
+      "hp": 271,
+      "atk": 77,
+      "def": 32,
+      "spd": 54
+    },
+    "growthStats": {
+      "hp": 61,
+      "atk": 15,
+      "def": 4,
+      "spd": 5
+    },
+    "skillIds": [
+      105600,
+      105601,
+      105602
+    ],
+    "modelKey": "10560"
+  },
+  {
+    "id": 10570,
+    "name": "Mr. 2 Bon Clay",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 4,
+    "baseStats": {
+      "hp": 399,
+      "atk": 76,
+      "def": 37,
+      "spd": 61
+    },
+    "growthStats": {
+      "hp": 85,
+      "atk": 15,
+      "def": 5,
+      "spd": 5
+    },
+    "skillIds": [
+      105700,
+      105701,
+      105702,
+      105703
+    ],
+    "modelKey": "10570"
+  },
+  {
+    "id": 10580,
+    "name": "Nami",
+    "role": "Support",
+    "element": "Flame",
+    "rarity": 4,
+    "baseStats": {
+      "hp": 339,
+      "atk": 87,
+      "def": 37,
+      "spd": 61
+    },
+    "growthStats": {
+      "hp": 72,
+      "atk": 18,
+      "def": 5,
+      "spd": 5
+    },
+    "skillIds": [
+      105800,
+      105801,
+      105802,
+      105803
+    ],
+    "modelKey": "10580"
+  },
+  {
+    "id": 10590,
+    "name": "Wyper",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 4,
+    "baseStats": {
+      "hp": 359,
+      "atk": 83,
+      "def": 38,
+      "spd": 59
+    },
+    "growthStats": {
+      "hp": 77,
+      "atk": 17,
+      "def": 5,
+      "spd": 5
+    },
+    "skillIds": [
+      105900,
+      105901,
+      105902,
+      105903
+    ],
+    "modelKey": "10590"
+  },
+  {
+    "id": 10600,
+    "name": "Kinemon",
+    "role": "Tank",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 838,
+      "atk": 105,
+      "def": 70,
+      "spd": 111
+    },
+    "growthStats": {
+      "hp": 116,
+      "atk": 14,
+      "def": 6,
+      "spd": 6
+    },
+    "skillIds": [
+      106000,
+      106001,
+      106002,
+      106003
+    ],
+    "modelKey": "10600"
+  },
+  {
+    "id": 10610,
+    "name": "Rebecca",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 759,
+      "atk": 177,
+      "def": 81,
+      "spd": 125
+    },
+    "growthStats": {
+      "hp": 112,
+      "atk": 25,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      106100,
+      106101,
+      106102,
+      106103,
+      106104
+    ],
+    "modelKey": "10610"
+  },
+  {
+    "id": 10220,
+    "name": "Kuma",
+    "role": "Tank",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 1100,
+      "atk": 138,
+      "def": 92,
+      "spd": 146
+    },
+    "growthStats": {
+      "hp": 156,
+      "atk": 19,
+      "def": 8,
+      "spd": 7
+    },
+    "skillIds": [
+      102200,
+      102201,
+      102202,
+      102203,
+      102204
+    ],
+    "modelKey": "10220"
+  },
+  {
+    "id": 10620,
+    "name": "Ivankov",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 932,
+      "atk": 177,
+      "def": 87,
+      "spd": 142
+    },
+    "growthStats": {
+      "hp": 132,
+      "atk": 24,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      106200,
+      106201,
+      106202,
+      106203,
+      106204
+    ],
+    "modelKey": "10620"
+  },
+  {
+    "id": 10020,
+    "name": "Neue Welt - Nami",
+    "role": "Support",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 792,
+      "atk": 204,
+      "def": 86,
+      "spd": 143
+    },
+    "growthStats": {
+      "hp": 112,
+      "atk": 28,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      100200,
+      100201,
+      100202,
+      100203,
+      100204
+    ],
+    "modelKey": "10020"
+  },
+  {
+    "id": 10300,
+    "name": "Ace",
+    "role": "Support",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 868,
+      "atk": 224,
+      "def": 94,
+      "spd": 157
+    },
+    "growthStats": {
+      "hp": 114,
+      "atk": 28,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      103000,
+      103001,
+      103002,
+      103003,
+      103004
+    ],
+    "modelKey": "10300"
+  },
+  {
+    "id": 10200,
+    "name": "Uta",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 1021,
+      "atk": 194,
+      "def": 95,
+      "spd": 156
+    },
+    "growthStats": {
+      "hp": 134,
+      "atk": 24,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      102000,
+      102001,
+      102002,
+      102003,
+      102004
+    ],
+    "modelKey": "10200"
+  },
+  {
+    "id": 10210,
+    "name": "Marco",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 1006,
+      "atk": 197,
+      "def": 98,
+      "spd": 154
+    },
+    "growthStats": {
+      "hp": 134,
+      "atk": 24,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      102100,
+      102101,
+      102102,
+      102103,
+      102104
+    ],
+    "modelKey": "10210"
+  },
+  {
+    "id": 10390,
+    "name": "Nika Ruffy",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 919,
+      "atk": 214,
+      "def": 98,
+      "spd": 151
+    },
+    "growthStats": {
+      "hp": 121,
+      "atk": 27,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      103900,
+      103901,
+      103902,
+      103903,
+      103904
+    ],
+    "modelKey": "10390"
+  },
+  {
+    "id": 10310,
+    "name": "Shanks",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 920,
+      "atk": 213,
+      "def": 92,
+      "spd": 157
+    },
+    "growthStats": {
+      "hp": 123,
+      "atk": 26,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      103100,
+      103101,
+      103102,
+      103103,
+      103104
+    ],
+    "modelKey": "10310"
+  },
+  {
+    "id": 10640,
+    "name": "Enel",
+    "role": "Support",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 875,
+      "atk": 222,
+      "def": 92,
+      "spd": 161
+    },
+    "growthStats": {
+      "hp": 115,
+      "atk": 28,
+      "def": 8,
+      "spd": 7
+    },
+    "skillIds": [
+      106400,
+      106401,
+      106402,
+      106403,
+      106404
+    ],
+    "modelKey": "10640"
+  },
+  {
+    "id": 10760,
+    "name": "Sabo",
+    "role": "Support",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 898,
+      "atk": 227,
+      "def": 93,
+      "spd": 163
+    },
+    "growthStats": {
+      "hp": 118,
+      "atk": 28,
+      "def": 8,
+      "spd": 7
+    },
+    "skillIds": [
+      107600,
+      107601,
+      107602,
+      107603,
+      107604
+    ],
+    "modelKey": "10760"
+  },
+  {
+    "id": 10770,
+    "name": "Garp",
+    "role": "Tank",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 1275,
+      "atk": 151,
+      "def": 99,
+      "spd": 166
+    },
+    "growthStats": {
+      "hp": 168,
+      "atk": 19,
+      "def": 8,
+      "spd": 7
+    },
+    "skillIds": [
+      107700,
+      107701,
+      107702,
+      107703,
+      107704
+    ],
+    "modelKey": "10770"
+  },
+  {
+    "id": 10800,
+    "name": "Reiju",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 1070,
+      "atk": 196,
+      "def": 93,
+      "spd": 163
+    },
+    "growthStats": {
+      "hp": 141,
+      "atk": 25,
+      "def": 8,
+      "spd": 7
+    },
+    "skillIds": [
+      108000,
+      108001,
+      108002,
+      108003,
+      108004
+    ],
+    "modelKey": "10800"
+  },
+  {
+    "id": 10740,
+    "name": "Falkenauge Mihawk",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 915,
+      "atk": 215,
+      "def": 94,
+      "spd": 152
+    },
+    "growthStats": {
+      "hp": 120,
+      "atk": 27,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      107400,
+      107401,
+      107402,
+      107403,
+      107404
+    ],
+    "modelKey": "10740"
+  },
+  {
+    "id": 10830,
+    "name": "Kozuki Oden",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 921,
+      "atk": 221,
+      "def": 100,
+      "spd": 158
+    },
+    "growthStats": {
+      "hp": 121,
+      "atk": 28,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      108300,
+      108301,
+      108302,
+      108303,
+      108304
+    ],
+    "modelKey": "10830"
+  },
+  {
+    "id": 10850,
+    "name": "Kriegszeitalters",
+    "role": "Support",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 924,
+      "atk": 231,
+      "def": 98,
+      "spd": 157
+    },
+    "growthStats": {
+      "hp": 122,
+      "atk": 29,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      108500,
+      108501,
+      108502,
+      108503,
+      108504
+    ],
+    "modelKey": "10850"
+  },
+  {
+    "id": 10870,
+    "name": "Vinsmoke - Sanji",
+    "role": "DPS",
+    "element": "Flame",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 921,
+      "atk": 221,
+      "def": 100,
+      "spd": 158
+    },
+    "growthStats": {
+      "hp": 121,
+      "atk": 28,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      108700,
+      108701,
+      108702,
+      108703,
+      108704
+    ],
+    "modelKey": "10870"
+  },
+  {
+    "id": 10650,
+    "name": "Shimotsuki Ryuma",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 3,
+    "baseStats": {
+      "hp": 292,
+      "atk": 73,
+      "def": 33,
+      "spd": 54
+    },
+    "growthStats": {
+      "hp": 66,
+      "atk": 14,
+      "def": 4,
+      "spd": 5
+    },
+    "skillIds": [
+      106500,
+      106501,
+      106502
+    ],
+    "modelKey": "10650"
+  },
+  {
+    "id": 10660,
+    "name": "Bellamy",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 4,
+    "baseStats": {
+      "hp": 366,
+      "atk": 82,
+      "def": 37,
+      "spd": 60
+    },
+    "growthStats": {
+      "hp": 78,
+      "atk": 17,
+      "def": 5,
+      "spd": 5
+    },
+    "skillIds": [
+      106600,
+      106601,
+      106602,
+      106603
+    ],
+    "modelKey": "10660"
+  },
+  {
+    "id": 10680,
+    "name": "X Drake",
+    "role": "Tank",
+    "element": "Water",
+    "rarity": 4,
+    "baseStats": {
+      "hp": 480,
+      "atk": 58,
+      "def": 38,
+      "spd": 64
+    },
+    "growthStats": {
+      "hp": 102,
+      "atk": 12,
+      "def": 5,
+      "spd": 6
+    },
+    "skillIds": [
+      106800,
+      106801,
+      106802,
+      106803
+    ],
+    "modelKey": "10680"
+  },
+  {
+    "id": 10690,
+    "name": "Monet",
+    "role": "Support",
+    "element": "Water",
+    "rarity": 4,
+    "baseStats": {
+      "hp": 345,
+      "atk": 86,
+      "def": 35,
+      "spd": 63
+    },
+    "growthStats": {
+      "hp": 74,
+      "atk": 17,
+      "def": 5,
+      "spd": 5
+    },
+    "skillIds": [
+      106900,
+      106901,
+      106902,
+      106903
+    ],
+    "modelKey": "10690"
+  },
+  {
+    "id": 10700,
+    "name": "Shiryu des Regens",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 650,
+      "atk": 146,
+      "def": 66,
+      "spd": 108
+    },
+    "growthStats": {
+      "hp": 90,
+      "atk": 19,
+      "def": 6,
+      "spd": 6
+    },
+    "skillIds": [
+      107000,
+      107001,
+      107002,
+      107003
+    ],
+    "modelKey": "10700"
+  },
+  {
+    "id": 10710,
+    "name": "Moria",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 772,
+      "atk": 173,
+      "def": 79,
+      "spd": 128
+    },
+    "growthStats": {
+      "hp": 114,
+      "atk": 24,
+      "def": 7,
+      "spd": 6
+    },
+    "skillIds": [
+      107100,
+      107101,
+      107102,
+      107103,
+      107104
+    ],
+    "modelKey": "10710"
+  },
+  {
+    "id": 10040,
+    "name": "Neue Welt - Zoro",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 854,
+      "atk": 192,
+      "def": 87,
+      "spd": 142
+    },
+    "growthStats": {
+      "hp": 121,
+      "atk": 26,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      100400,
+      100401,
+      100402,
+      100403,
+      100404
+    ],
+    "modelKey": "10040"
+  },
+  {
+    "id": 10100,
+    "name": "Crocodile",
+    "role": "Support",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 806,
+      "atk": 201,
+      "def": 83,
+      "spd": 147
+    },
+    "growthStats": {
+      "hp": 114,
+      "atk": 27,
+      "def": 8,
+      "spd": 7
+    },
+    "skillIds": [
+      101000,
+      101001,
+      101002,
+      101003,
+      101004
+    ],
+    "modelKey": "10100"
+  },
+  {
+    "id": 10720,
+    "name": "Doflamingo",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 869,
+      "atk": 189,
+      "def": 84,
+      "spd": 144
+    },
+    "growthStats": {
+      "hp": 121,
+      "atk": 26,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      107200,
+      107201,
+      107202,
+      107203,
+      107204
+    ],
+    "modelKey": "10720"
+  },
+  {
+    "id": 10510,
+    "name": "Charlotte Linlin",
+    "role": "Support",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 883,
+      "atk": 220,
+      "def": 91,
+      "spd": 161
+    },
+    "growthStats": {
+      "hp": 116,
+      "atk": 27,
+      "def": 8,
+      "spd": 7
+    },
+    "skillIds": [
+      105100,
+      105101,
+      105102,
+      105103,
+      105104
+    ],
+    "modelKey": "10510"
+  },
+  {
+    "id": 10500,
+    "name": "Yamato",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 950,
+      "atk": 207,
+      "def": 98,
+      "spd": 153
+    },
+    "growthStats": {
+      "hp": 123,
+      "atk": 26,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      105000,
+      105001,
+      105002,
+      105003,
+      105004
+    ],
+    "modelKey": "10500"
+  },
+  {
+    "id": 10480,
+    "name": "Neue Welt – Perona",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 1039,
+      "atk": 191,
+      "def": 92,
+      "spd": 160
+    },
+    "growthStats": {
+      "hp": 137,
+      "atk": 24,
+      "def": 8,
+      "spd": 7
+    },
+    "skillIds": [
+      104800,
+      104801,
+      104802,
+      104803,
+      104804
+    ],
+    "modelKey": "10480"
+  },
+  {
+    "id": 10400,
+    "name": "Kaido",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 935,
+      "atk": 210,
+      "def": 95,
+      "spd": 155
+    },
+    "growthStats": {
+      "hp": 123,
+      "atk": 26,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      104000,
+      104001,
+      104002,
+      104003,
+      104004
+    ],
+    "modelKey": "10400"
+  },
+  {
+    "id": 10670,
+    "name": "Shirahoshi",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 1036,
+      "atk": 191,
+      "def": 92,
+      "spd": 158
+    },
+    "growthStats": {
+      "hp": 134,
+      "atk": 24,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      106700,
+      106701,
+      106702,
+      106703,
+      106704
+    ],
+    "modelKey": "10670"
+  },
+  {
+    "id": 10490,
+    "name": "Blackbeard",
+    "role": "Support",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 883,
+      "atk": 221,
+      "def": 97,
+      "spd": 155
+    },
+    "growthStats": {
+      "hp": 114,
+      "atk": 28,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      104900,
+      104901,
+      104902,
+      104903,
+      104904
+    ],
+    "modelKey": "10490"
+  },
+  {
+    "id": 10730,
+    "name": "Magellan",
+    "role": "Tank",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 1205,
+      "atk": 152,
+      "def": 101,
+      "spd": 160
+    },
+    "growthStats": {
+      "hp": 158,
+      "atk": 19,
+      "def": 8,
+      "spd": 7
+    },
+    "skillIds": [
+      107300,
+      107301,
+      107302,
+      107303,
+      107304
+    ],
+    "modelKey": "10730"
+  },
+  {
+    "id": 10750,
+    "name": "Carrot",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 922,
+      "atk": 213,
+      "def": 99,
+      "spd": 149
+    },
+    "growthStats": {
+      "hp": 121,
+      "atk": 27,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      107500,
+      107501,
+      107502,
+      107503,
+      107504
+    ],
+    "modelKey": "10750"
+  },
+  {
+    "id": 10790,
+    "name": "Katakuri",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 939,
+      "atk": 220,
+      "def": 98,
+      "spd": 158
+    },
+    "growthStats": {
+      "hp": 123,
+      "atk": 28,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      107900,
+      107901,
+      107902,
+      107903,
+      107904
+    ],
+    "modelKey": "10790"
+  },
+  {
+    "id": 10810,
+    "name": "Neue Welt – Kuzan",
+    "role": "Support",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 883,
+      "atk": 230,
+      "def": 95,
+      "spd": 161
+    },
+    "growthStats": {
+      "hp": 116,
+      "atk": 29,
+      "def": 8,
+      "spd": 7
+    },
+    "skillIds": [
+      108100,
+      108101,
+      108102,
+      108103,
+      108104
+    ],
+    "modelKey": "10810"
+  },
+  {
+    "id": 10840,
+    "name": "Charlotte Pudding",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 1092,
+      "atk": 192,
+      "def": 96,
+      "spd": 158
+    },
+    "growthStats": {
+      "hp": 144,
+      "atk": 24,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      108400,
+      108401,
+      108402,
+      108403,
+      108404
+    ],
+    "modelKey": "10840"
+  },
+  {
+    "id": 10860,
+    "name": "Issho",
+    "role": "Tank",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 1277,
+      "atk": 150,
+      "def": 102,
+      "spd": 163
+    },
+    "growthStats": {
+      "hp": 168,
+      "atk": 19,
+      "def": 9,
+      "spd": 7
+    },
+    "skillIds": [
+      108600,
+      108601,
+      108602,
+      108603,
+      108604
+    ],
+    "modelKey": "10860"
+  },
+  {
+    "id": 10880,
+    "name": "Onigashima - Law",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 967,
+      "atk": 223,
+      "def": 98,
+      "spd": 157
+    },
+    "growthStats": {
+      "hp": 127,
+      "atk": 28,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      108800,
+      108801,
+      108802,
+      108803,
+      108804
+    ],
+    "modelKey": "10880"
+  },
+  {
+    "id": 108801,
+    "name": "Bepo",
+    "role": "DPS",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 967,
+      "atk": 223,
+      "def": 98,
+      "spd": 157
+    },
+    "growthStats": {
+      "hp": 127,
+      "atk": 28,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      1088010,
+      1088011,
+      1088012,
+      1088013
+    ],
+    "modelKey": "108801"
+  },
+  {
+    "id": 10900,
+    "name": "Onigashima-Nami",
+    "role": "Support",
+    "element": "Water",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 963,
+      "atk": 229,
+      "def": 97,
+      "spd": 155
+    },
+    "growthStats": {
+      "hp": 127,
+      "atk": 29,
+      "def": 8,
+      "spd": 6
+    },
+    "skillIds": [
+      109000,
+      109001,
+      109002,
+      109003,
+      109004
+    ],
+    "modelKey": "10900"
+  },
+  {
+    "id": 10780,
+    "name": "Roger",
+    "role": "Tank",
+    "element": "Iron",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 1324,
+      "atk": 156,
+      "def": 102,
+      "spd": 168
+    },
+    "growthStats": {
+      "hp": 174,
+      "atk": 20,
+      "def": 9,
+      "spd": 7
+    },
+    "skillIds": [
+      107800,
+      107801,
+      107802,
+      107803,
+      107804
+    ],
+    "modelKey": "10780"
+  },
+  {
+    "id": 10820,
+    "name": "Goldener Löwe - Shiki",
+    "role": "DPS",
+    "element": "Iron",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 967,
+      "atk": 234,
+      "def": 97,
+      "spd": 159
+    },
+    "growthStats": {
+      "hp": 127,
+      "atk": 29,
+      "def": 8,
+      "spd": 7
+    },
+    "skillIds": [
+      108200,
+      108201,
+      108202,
+      108203,
+      108204
+    ],
+    "modelKey": "10820"
+  },
+  {
+    "id": 10890,
+    "name": "Rayleigh",
+    "role": "DPS",
+    "element": "Iron",
+    "rarity": 5,
+    "baseStats": {
+      "hp": 1075,
+      "atk": 212,
+      "def": 94,
+      "spd": 164
+    },
+    "growthStats": {
+      "hp": 141,
+      "atk": 27,
+      "def": 8,
+      "spd": 7
+    },
+    "skillIds": [
+      108900,
+      108901,
+      108902,
+      108903,
+      108904
+    ],
+    "modelKey": "10890"
   }
 ]

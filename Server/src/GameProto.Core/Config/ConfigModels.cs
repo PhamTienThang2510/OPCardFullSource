@@ -46,6 +46,8 @@ namespace GameProto.Core.Config
         public StatBlock BaseStats { get; set; }
         public StatBlock GrowthStats { get; set; }
         public List<int> SkillIds { get; set; } = new List<int>();
+        /// <summary>Client-only: folder name of the battle model under AssetResources/Heros/ (CONTRACT §4). Ignored by the server.</summary>
+        public string ModelKey { get; set; }
     }
 
     public static class SkillTypes
@@ -244,6 +246,13 @@ namespace GameProto.Core.Config
         public int StaminaRegenSeconds { get; set; }
         public NewAccountConfig NewAccount { get; set; }
         public BattleRules Battle { get; set; }
+        /// <summary>Time zone of the daily reset, in minutes east of UTC (420 = 00:00 in Vietnam).</summary>
+        public int DailyResetUtcOffsetMinutes { get; set; }
+        public SignInConfig SignIn { get; set; }
+        public IdleConfig Idle { get; set; }
+        public MailConfig Mail { get; set; }
+        public ShopConfig Shop { get; set; }
+        public ArenaConfig Arena { get; set; }
     }
 
     public class RarityRate

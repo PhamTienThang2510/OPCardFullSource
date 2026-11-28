@@ -110,6 +110,8 @@ namespace GameProto.Core.Config
 
             foreach (var h in HeroList)
             {
+                if (h.Id < 1 || Rules.ItemIds.ShardOf(h.Id) >= Rules.ItemIds.EquipBase)
+                    e.Add($"heroes {h.Id}: id must be 1..{Rules.ItemIds.EquipBase - Rules.ItemIds.ShardBase - 1} so its shard id stays below the equipment range");
                 if (h.BaseStats == null || h.GrowthStats == null) e.Add($"heroes {h.Id}: missing baseStats/growthStats");
                 if (h.SkillIds == null || h.SkillIds.Count == 0) { e.Add($"heroes {h.Id}: no skills"); continue; }
                 foreach (var sid in h.SkillIds)
@@ -211,6 +213,8 @@ namespace GameProto.Core.Config
                     if (!Equips.ContainsKey(id)) e.Add($"progression.newAccount: unknown equip {id}");
             }
 
+            ValidateLiveOps(p, e);
+
             foreach (var q in EquipList)
             {
                 if (!EquipSlots.IsValid(q.Slot)) e.Add($"equips {q.Id}: bad slot '{q.Slot}'");
@@ -228,6 +232,104 @@ namespace GameProto.Core.Config
                     if (!g.HeroIds.Any(hid => Heroes.TryGetValue(hid, out var h) && h.Rarity == r.Rarity))
                         e.Add($"gacha {g.Id}: no hero of rarity {r.Rarity}");
                 if (g.PityPulls < 1) e.Add($"gacha {g.Id}: pityPulls must be >= 1");
+            }
+        }
+
+        /// <summary>True for Gold/Gem/Stamina, a shard of a known hero or one piece of a known equipment.</summary>
+        public bool IsValidItem(int itemId)
+        {
+            if (Rules.ItemIds.IsCurrency(itemId)) return true;
+            if (Rules.ItemIds.IsEquipItem(itemId)) return Equips.ContainsKey(itemId - Rules.ItemIds.EquipBase);
+            return itemId > Rules.ItemIds.ShardBase && Heroes.ContainsKey(itemId - Rules.ItemIds.ShardBase);
+        }
+
+        private void ValidateRewards(IEnumerable<ItemStack> rewards, string where, List<string> e, bool allowEmpty = false)
+        {
+            var list = rewards?.ToList() ?? new List<ItemStack>();
+            if (list.Count == 0 && !allowEmpty) e.Add($"{where}: no rewards");
+            foreach (var r in list)
+            {
+                if (!IsValidItem(r.ItemId)) e.Add($"{where}: unknown itemId {r.ItemId}");
+                if (r.Count < 1) e.Add($"{where}: count must be >= 1");
+            }
+        }
+
+        private void ValidateLiveOps(ProgressionConfig p, List<string> e)
+        {
+            if (p.DailyResetUtcOffsetMinutes <= -1440 || p.DailyResetUtcOffsetMinutes >= 1440)
+                e.Add("progression: dailyResetUtcOffsetMinutes must be within (-1440, 1440)");
+
+            if (p.SignIn == null || p.SignIn.Rewards == null || p.SignIn.Rewards.Count == 0) e.Add("progression.signIn: rewards missing");
+            else
+                for (int i = 0; i < p.SignIn.Rewards.Count; i++) ValidateRewards(p.SignIn.Rewards[i], $"progression.signIn day {i + 1}", e);
+
+            var idle = p.Idle;
+            if (idle == null) e.Add("progression.idle: missing");
+            else
+            {
+                if (idle.MaxSeconds < 1) e.Add("progression.idle: maxSeconds must be >= 1");
+                if (idle.MinClaimSeconds < 0) e.Add("progression.idle: minClaimSeconds must be >= 0");
+                var stageIds = new HashSet<int>();
+                foreach (var r in idle.Rates ?? new List<IdleRate>())
+                {
+                    if (!stageIds.Add(r.StageId)) e.Add($"progression.idle: duplicate stageId {r.StageId}");
+                    if (r.StageId != 0 && !Stages.ContainsKey(r.StageId)) e.Add($"progression.idle: unknown stageId {r.StageId}");
+                    if (r.GoldPerHour < 0 || r.ExpPerHour < 0) e.Add($"progression.idle: negative rate for stage {r.StageId}");
+                }
+                if (!stageIds.Contains(0)) e.Add("progression.idle: rates need a stageId 0 row");
+            }
+
+            var mail = p.Mail;
+            if (mail == null || mail.Welcome == null) e.Add("progression.mail: welcome mail missing");
+            else
+            {
+                if (mail.KeepDays < 1) e.Add("progression.mail: keepDays must be >= 1");
+                if (string.IsNullOrEmpty(mail.Welcome.Title)) e.Add("progression.mail.welcome: title missing");
+                ValidateRewards(mail.Welcome.Attachments, "progression.mail.welcome", e, allowEmpty: true);
+            }
+
+            if (p.Shop == null || p.Shop.Goods == null) e.Add("progression.shop: goods missing");
+            else
+            {
+                var ids = new HashSet<int>();
+                foreach (var g in p.Shop.Goods)
+                {
+                    if (!ids.Add(g.Id)) e.Add($"progression.shop: duplicate id {g.Id}");
+                    if (!IsValidItem(g.ItemId)) e.Add($"progression.shop {g.Id}: unknown itemId {g.ItemId}");
+                    if (g.CostItemId != Rules.ItemIds.Gold && g.CostItemId != Rules.ItemIds.Gem) e.Add($"progression.shop {g.Id}: costItemId must be 1 (Gold) or 2 (Gem)");
+                    if (g.Count < 1 || g.Cost < 1 || g.DailyLimit < 1) e.Add($"progression.shop {g.Id}: count, cost and dailyLimit must be >= 1");
+                }
+            }
+
+            var a = p.Arena;
+            if (a == null) { e.Add("progression.arena: missing"); return; }
+            if (a.StartPoints < 0 || a.WinPoints < 0 || a.LosePoints < 0 || a.DefenderLosePoints < 0) e.Add("progression.arena: points must be >= 0");
+            if (a.TicketsPerDay < 1) e.Add("progression.arena: ticketsPerDay must be >= 1");
+            if (a.OpponentCount < 1) e.Add("progression.arena: opponentCount must be >= 1");
+            ValidateRewards(a.WinRewards, "progression.arena.winRewards", e, allowEmpty: true);
+            ValidateRewards(a.LoseRewards, "progression.arena.loseRewards", e, allowEmpty: true);
+            int nextRank = 1;
+            var bands = a.DailyRankRewards ?? new List<ArenaRankReward>();
+            for (int i = 0; i < bands.Count; i++)
+            {
+                var b = bands[i];
+                if (b.RankFrom != nextRank) e.Add($"progression.arena.dailyRankRewards: band {i + 1} must start at rank {nextRank}");
+                bool last = i == bands.Count - 1;
+                if (last ? b.RankTo != 0 : b.RankTo < b.RankFrom) e.Add($"progression.arena.dailyRankRewards: band {i + 1} has a bad rankTo (only the last band uses 0)");
+                ValidateRewards(b.Rewards, $"progression.arena.dailyRankRewards band {i + 1}", e);
+                nextRank = b.RankTo + 1;
+            }
+            if (bands.Count > 0 && string.IsNullOrEmpty(a.RankMailTitle)) e.Add("progression.arena: rankMailTitle missing");
+            var botIds = new HashSet<long>();
+            foreach (var bot in a.Bots ?? new List<ArenaBot>())
+            {
+                if (bot.Id >= 0 || !botIds.Add(bot.Id)) e.Add($"progression.arena.bots: id {bot.Id} must be negative and unique");
+                if (bot.Heroes == null || bot.Heroes.Count < 1 || bot.Heroes.Count > 5) e.Add($"progression.arena.bots {bot.Id}: needs 1..5 heroes");
+                foreach (var h in bot.Heroes ?? new List<ArenaBotHero>())
+                {
+                    if (!Heroes.ContainsKey(h.HeroId)) e.Add($"progression.arena.bots {bot.Id}: unknown hero {h.HeroId}");
+                    if (h.Level < 1 || h.Level > p.MaxLevel || h.Star < 1 || h.Star > p.MaxStar) e.Add($"progression.arena.bots {bot.Id}: hero {h.HeroId} level/star out of range");
+                }
             }
         }
     }

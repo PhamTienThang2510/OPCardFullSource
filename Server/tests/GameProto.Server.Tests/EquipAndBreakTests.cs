@@ -105,9 +105,9 @@ public class EquipAndBreakTests(GameServerFactory f) : IClassFixture<GameServerF
             Assert.True(r.GetProperty("report").GetProperty("win").GetBoolean());
             Assert.Equal([3001, 3101, 3201], r.A("newEquips").Select(e => e.I("equipId")));
             var rewardIds = r.GetProperty("report").A("rewards").Select(x => x.I("itemId")).ToList();
-            Assert.Contains(13001, rewardIds);
-            Assert.Contains(13101, rewardIds);
-            Assert.Contains(13201, rewardIds);
+            Assert.Contains(1003001, rewardIds);
+            Assert.Contains(1003101, rewardIds);
+            Assert.Contains(1003201, rewardIds);
             Assert.Equal(4, (await c.CallOkAsync(MsgIds.EquipList)).A("equips").Count); // + starter weapon
         }
         finally

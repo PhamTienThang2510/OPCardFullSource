@@ -131,12 +131,20 @@ namespace Game.Client.Tests
             yield return new WaitForSecondsRealtime(0.5f);
             Click(app, "< Quay lại");
 
-            // Battle on stage 101: watch a bit, then skip
-            Click(app, "Chiến đấu");
+            // Sail to stage 101, confirm at the harbor, then watch and skip the deck battle.
+            Click(app, "Set Sail");
+            Assert.IsInstanceOf<CampaignMapScreen>(app.UI.Top);
+            Click(app, "Bắt đầu");
+            Assert.IsInstanceOf<FormationScreen>(app.UI.Top);
+            yield return WaitUntil(() => SceneManager.GetSceneByPath(GameApp.FormationScenePath).isLoaded, 10, "formation deck");
+            Assert.IsFalse(SceneManager.GetSceneByName(GameApp.BattleSceneName).isLoaded);
+            yield return WaitUntil(() => GameObject.Find("Formation Models") != null, 10, "3D formation");
+            Click(app, "Vào trận");
             yield return WaitUntil(() => app.UI.Top is BattleHudScreen, 10, "battle HUD");
             BattlePlaybackController controller = null;
             yield return WaitUntil(() => (controller = UnityEngine.Object.FindFirstObjectByType<BattlePlaybackController>()) != null && controller.IsPlaying, 10, "playback");
             Assert.IsTrue(SceneManager.GetSceneByName(GameApp.BattleSceneName).isLoaded, "Battle scene loaded additively");
+            Assert.IsFalse(SceneManager.GetSceneByPath(GameApp.FormationScenePath).isLoaded);
             Assert.AreEqual(app.State.LastBattle.InitialUnits.Count, controller.Views.Count);
             yield return new WaitForSeconds(2f);
             Assert.Greater(controller.Timeline.Index, 0, "playback advanced");
@@ -147,10 +155,11 @@ namespace Game.Client.Tests
             Assert.IsTrue(texts.Contains(app.State.LastBattle.Win ? "CHIẾN THẮNG" : "THẤT BẠI"));
             Assert.AreEqual(54, app.State.Player.Info.Stamina);
 
-            Click(app, "Về sảnh");
-            yield return WaitUntil(() => app.UI.Top is MainHubScreen, 10, "hub after battle");
-            yield return null;
+            Click(app, "Về bản đồ");
+            yield return WaitUntil(() => app.UI.Top is CampaignMapScreen, 10, "campaign after battle");
             Assert.IsFalse(SceneManager.GetSceneByName(GameApp.BattleSceneName).isLoaded, "Battle scene unloaded");
+            Click(app, "‹   Cất cánh");
+            Assert.IsInstanceOf<MainHubScreen>(app.UI.Top);
 
             app.Api.Net.Close();
         }

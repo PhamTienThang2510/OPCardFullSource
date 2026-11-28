@@ -34,6 +34,8 @@ namespace Game.Client.Editor
             {
                 new EditorBuildSettingsScene(BootScene, true),
                 new EditorBuildSettingsScene(BattleScene, true),
+                new EditorBuildSettingsScene(GameApp.FormationScenePath, true),
+                new EditorBuildSettingsScene(GameApp.BattleScenePath, true),
             };
             ConfigurePlayer();
             AssetDatabase.SaveAssets();
@@ -55,7 +57,7 @@ namespace Game.Client.Editor
             var output = WebGLOutput;
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { BootScene, BattleScene },
+                scenes = new[] { BootScene, BattleScene, GameApp.FormationScenePath, GameApp.BattleScenePath },
                 locationPathName = output,
                 target = BuildTarget.WebGL,
                 targetGroup = BuildTargetGroup.WebGL,

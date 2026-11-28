@@ -36,5 +36,306 @@
       { "attacker": "Iron", "defender": "Flame", "bp": 8000 },
       { "attacker": "Water", "defender": "Iron", "bp": 8000 }
     ]
+  },
+  "dailyResetUtcOffsetMinutes": 420,
+  "signIn": {
+    "rewards": [
+      [
+        {
+          "itemId": 1,
+          "count": 5000
+        }
+      ],
+      [
+        {
+          "itemId": 2,
+          "count": 50
+        }
+      ],
+      [
+        {
+          "itemId": 3,
+          "count": 30
+        }
+      ],
+      [
+        {
+          "itemId": 1,
+          "count": 10000
+        }
+      ],
+      [
+        {
+          "itemId": 2002,
+          "count": 10
+        }
+      ],
+      [
+        {
+          "itemId": 2,
+          "count": 100
+        }
+      ],
+      [
+        {
+          "itemId": 2,
+          "count": 200
+        },
+        {
+          "itemId": 2005,
+          "count": 20
+        }
+      ]
+    ]
+  },
+  "idle": {
+    "maxSeconds": 43200,
+    "minClaimSeconds": 60,
+    "rates": [
+      {
+        "stageId": 0,
+        "goldPerHour": 300,
+        "expPerHour": 20
+      },
+      {
+        "stageId": 101,
+        "goldPerHour": 600,
+        "expPerHour": 30
+      },
+      {
+        "stageId": 102,
+        "goldPerHour": 900,
+        "expPerHour": 40
+      },
+      {
+        "stageId": 103,
+        "goldPerHour": 1200,
+        "expPerHour": 50
+      },
+      {
+        "stageId": 104,
+        "goldPerHour": 1500,
+        "expPerHour": 60
+      },
+      {
+        "stageId": 105,
+        "goldPerHour": 1800,
+        "expPerHour": 80
+      }
+    ]
+  },
+  "mail": {
+    "keepDays": 30,
+    "welcome": {
+      "title": "Chào mừng Thuyền trưởng!",
+      "body": "Cảm ơn bạn đã ra khơi cùng chúng tôi. Đây là quà khởi hành, chúc chuyến đi thuận buồm xuôi gió!",
+      "attachments": [
+        {
+          "itemId": 2,
+          "count": 200
+        },
+        {
+          "itemId": 1,
+          "count": 10000
+        }
+      ]
+    }
+  },
+  "shop": {
+    "goods": [
+      {
+        "id": 1,
+        "itemId": 3,
+        "count": 30,
+        "costItemId": 2,
+        "cost": 50,
+        "dailyLimit": 3
+      },
+      {
+        "id": 2,
+        "itemId": 1,
+        "count": 20000,
+        "costItemId": 2,
+        "cost": 100,
+        "dailyLimit": 5
+      },
+      {
+        "id": 3,
+        "itemId": 2001,
+        "count": 5,
+        "costItemId": 1,
+        "cost": 5000,
+        "dailyLimit": 2
+      },
+      {
+        "id": 4,
+        "itemId": 2004,
+        "count": 5,
+        "costItemId": 1,
+        "cost": 8000,
+        "dailyLimit": 2
+      },
+      {
+        "id": 5,
+        "itemId": 2002,
+        "count": 5,
+        "costItemId": 2,
+        "cost": 150,
+        "dailyLimit": 1
+      },
+      {
+        "id": 6,
+        "itemId": 2005,
+        "count": 5,
+        "costItemId": 2,
+        "cost": 200,
+        "dailyLimit": 1
+      }
+    ]
+  },
+  "arena": {
+    "startPoints": 1000,
+    "ticketsPerDay": 5,
+    "opponentCount": 3,
+    "winPoints": 20,
+    "losePoints": 10,
+    "defenderLosePoints": 10,
+    "winRewards": [
+      {
+        "itemId": 1,
+        "count": 2000
+      }
+    ],
+    "loseRewards": [
+      {
+        "itemId": 1,
+        "count": 500
+      }
+    ],
+    "dailyRankRewards": [
+      {
+        "rankFrom": 1,
+        "rankTo": 1,
+        "rewards": [
+          {
+            "itemId": 2,
+            "count": 300
+          }
+        ]
+      },
+      {
+        "rankFrom": 2,
+        "rankTo": 3,
+        "rewards": [
+          {
+            "itemId": 2,
+            "count": 200
+          }
+        ]
+      },
+      {
+        "rankFrom": 4,
+        "rankTo": 10,
+        "rewards": [
+          {
+            "itemId": 2,
+            "count": 120
+          }
+        ]
+      },
+      {
+        "rankFrom": 11,
+        "rankTo": 50,
+        "rewards": [
+          {
+            "itemId": 2,
+            "count": 60
+          }
+        ]
+      },
+      {
+        "rankFrom": 51,
+        "rankTo": 0,
+        "rewards": [
+          {
+            "itemId": 2,
+            "count": 20
+          }
+        ]
+      }
+    ],
+    "rankMailTitle": "Thưởng xếp hạng Sân đấu",
+    "rankMailBody": "Hôm qua bạn xếp hạng {rank} ở Sân đấu. Đây là phần thưởng của bạn!",
+    "bots": [
+      {
+        "id": -1,
+        "name": "Hải tặc tập sự",
+        "level": 5,
+        "points": 900,
+        "heroes": [
+          {
+            "heroId": 1001,
+            "level": 5,
+            "star": 1
+          },
+          {
+            "heroId": 1002,
+            "level": 5,
+            "star": 1
+          },
+          {
+            "heroId": 1003,
+            "level": 5,
+            "star": 1
+          }
+        ]
+      },
+      {
+        "id": -2,
+        "name": "Thương thuyền Coral",
+        "level": 10,
+        "points": 1000,
+        "heroes": [
+          {
+            "heroId": 1004,
+            "level": 10,
+            "star": 1
+          },
+          {
+            "heroId": 1002,
+            "level": 10,
+            "star": 1
+          },
+          {
+            "heroId": 1003,
+            "level": 10,
+            "star": 1
+          }
+        ]
+      },
+      {
+        "id": -3,
+        "name": "Hạm đội Bão",
+        "level": 15,
+        "points": 1100,
+        "heroes": [
+          {
+            "heroId": 1004,
+            "level": 15,
+            "star": 1
+          },
+          {
+            "heroId": 1005,
+            "level": 15,
+            "star": 1
+          },
+          {
+            "heroId": 1006,
+            "level": 15,
+            "star": 1
+          }
+        ]
+      }
+    ]
   }
 }

@@ -112,12 +112,51 @@ MonoBehaviour:
   - key: Home/arena
     texture: {fileID: 2800000, guid: 35a697c0cb0bad2489c47275a7ce0097, type: 3}
     sprite: {fileID: 21300000, guid: 35a697c0cb0bad2489c47275a7ce0097, type: 3}
+  - key: Home/avatar
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 436ea3e317a9c384882e35624fd8cc6a, type: 2}
+  - key: Home/banner
+    texture: {fileID: 2800000, guid: 6af8a010c612a994bb2b1dd37714ee72, type: 3}
+    sprite: {fileID: 21300000, guid: 6af8a010c612a994bb2b1dd37714ee72, type: 3}
+  - key: Home/banner_time
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 125d4fc344fdf654d8fdd8bd8f917416, type: 2}
+  - key: Home/beli
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 2bd96b7f7434ab94397f85c1e4f3e4ae, type: 2}
   - key: Home/cabin
     texture: {fileID: 2800000, guid: 5897322244458144c98413e74318a93c, type: 3}
     sprite: {fileID: 21300000, guid: 5897322244458144c98413e74318a93c, type: 3}
+  - key: Home/chat
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 5fd09103d28d0604aa40a95c9f0918b9, type: 2}
+  - key: Home/crew
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: f6494483331e6bc4283bb7c0d57e6f92, type: 2}
+  - key: Home/cycle
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 413f2a572e6ea0641b3750409f7e777c, type: 2}
+  - key: Home/events
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: fad8eb59da5d3e34abbc49cb65260778, type: 2}
+  - key: Home/first
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 77e321f765f0fbe439d079e73f421d14, type: 2}
+  - key: Home/fish
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 19c3ddf91a28d114ebb72f3bebc2143d, type: 2}
   - key: Home/formation
     texture: {fileID: 2800000, guid: 2471c76855d653b49824ae67dcb11507, type: 3}
     sprite: {fileID: 21300000, guid: 2471c76855d653b49824ae67dcb11507, type: 3}
+  - key: Home/friends
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 32863414332aa2a4c826acea787c4571, type: 2}
+  - key: Home/fund
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 93b053ca411f1b34c9b26a27cf65e70b, type: 2}
+  - key: Home/gem
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 8be08424a99439f40a29523109fc7ecf, type: 2}
   - key: Home/guild
     texture: {fileID: 2800000, guid: 6452cd28bfa0c1d4abaaeb310a966e90, type: 3}
     sprite: {fileID: 21300000, guid: 6452cd28bfa0c1d4abaaeb310a966e90, type: 3}
@@ -127,15 +166,63 @@ MonoBehaviour:
   - key: Home/inventory
     texture: {fileID: 2800000, guid: be527ddb13d4fab41971a13ae462dbe4, type: 3}
     sprite: {fileID: 21300000, guid: be527ddb13d4fab41971a13ae462dbe4, type: 3}
+  - key: Home/level
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 0779293023c841143b5429a7c45f41a5, type: 2}
+  - key: Home/mail
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 856bbae71baf17440923f0e53454d498, type: 2}
+  - key: Home/market
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 8b45ed5ed91348846a73f3354582ee1c, type: 2}
+  - key: Home/notice
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 394fba5f8fde4c04cb1e9e850be7de40, type: 2}
+  - key: Home/plus
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: fb97d6dff0df4404094ecf94d09f69ab, type: 2}
+  - key: Home/power
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 9cfae306873e2e548ad7e9a29452f97e, type: 2}
+  - key: Home/profile
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 527a24220bda1e348b793811d7c2d808, type: 2}
+  - key: Home/profile_strip
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 0d596d870287f144c819a2413bf068ea, type: 2}
   - key: Home/quest_go
     texture: {fileID: 2800000, guid: 1220db4495a073d4cba569f4a40651e7, type: 3}
     sprite: {fileID: 21300000, guid: 1220db4495a073d4cba569f4a40651e7, type: 3}
+  - key: Home/rewards
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 55c44a7eb8cacbf4f8ab221d04ba67fb, type: 2}
   - key: Home/set_sail
     texture: {fileID: 2800000, guid: 3f406f7d01df9a54bbeb3952ec05c434, type: 3}
     sprite: {fileID: 21300000, guid: 3f406f7d01df9a54bbeb3952ec05c434, type: 3}
+  - key: Home/shop
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 1431cbcbe1927b640bdc34023f3947c0, type: 2}
+  - key: Home/signin
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: af2d3f399b1a11b4c951486cb0c2749a, type: 2}
+  - key: Home/skip
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 32f32861ce57a0a489f1021a60f22788, type: 2}
   - key: Home/summon
     texture: {fileID: 2800000, guid: 3f89b80731627ba47ac6ff074769544e, type: 3}
     sprite: {fileID: 21300000, guid: 3f89b80731627ba47ac6ff074769544e, type: 3}
+  - key: Home/thousand
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 17cd5dbb6974779449fda87509324a8a, type: 2}
+  - key: Home/time
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: ee776eda146be8240baf109627a33e3a, type: 2}
+  - key: Home/topup
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 5fd8803d691273d4d843cc9fd328979c, type: 2}
+  - key: Home/wish
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 7861e3b0a713fd54db205e109954f5c9, type: 2}
   - key: ServerPicker/avatar
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: 5ecd3173d89103b49946a583f6faeed0, type: 2}
@@ -259,3 +346,48 @@ MonoBehaviour:
   - key: Sprites/tap_spark
     texture: {fileID: 2800000, guid: f9e6a2d79c1d0f744b183794cb138787, type: 3}
     sprite: {fileID: 0}
+  - key: Voyage/assignment
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: cdf23320e5f6e35489d4820f983afc0c, type: 2}
+  - key: Voyage/banner
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: b39c0419c09fe0b4e9d8fab133059155, type: 2}
+  - key: Voyage/cleared
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 00be4cf1099b29b48a89567feb592bbd, type: 2}
+  - key: Voyage/clock
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 7bdffc916b6573248996ed2ebf3ad0c5, type: 2}
+  - key: Voyage/farm
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: c135ee21423e54e4fbfee43bcfe6aeae, type: 2}
+  - key: Voyage/fill
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: f28c983dd12f94c4e9eec6af2894a773, type: 2}
+  - key: Voyage/node
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 12f283c5426e0534fb0661f8c8a8c24b, type: 2}
+  - key: Voyage/reward
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 398d903a9affeb54caf79b0a5486ef43, type: 2}
+  - key: Voyage/selected
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 4e4014a00fcbddf47a69c8bd0b571343, type: 2}
+  - key: Voyage/skip
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: a8ed6b459aa065649b47d9709c1fea87, type: 2}
+  - key: Voyage/skirmish
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: fe7986bff2e057b43baa603bd1437063, type: 2}
+  - key: Voyage/start
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 49e3c98225c0b6543b80860b87703d25, type: 2}
+  - key: Voyage/task
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 0a4fc86b6e2bf614f9b824a2a85875a0, type: 2}
+  - key: Voyage/title
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: c52545bddca1a544a9c1b4477c64b4d4, type: 2}
+  - key: Voyage/track
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: ebb851a592027da44825192d8562bd3f, type: 2}

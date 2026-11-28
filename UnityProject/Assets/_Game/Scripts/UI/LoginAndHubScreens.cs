@@ -149,9 +149,9 @@ namespace Game.Client.UI
 
             // Other controls are drawn above this full-screen start button.
             var tapNode = layout.Place(root, "Button_enter_game", Vector2.zero, Vector2.one);
-            var tapTarget = tapNode.gameObject.AddComponent<Image>();
+            var tapTarget = ImportedUiLayout.BindImage(tapNode);
             tapTarget.color = Color.clear;
-            var tapArea = tapNode.gameObject.AddComponent<Button>();
+            var tapArea = tapNode.GetComponent<Button>() ?? tapNode.gameObject.AddComponent<Button>();
             tapArea.targetGraphic = tapTarget;
             tapArea.onClick.AddListener(OnPlay);
             UIFactory.Stretch((RectTransform)tapArea.transform);
@@ -244,7 +244,7 @@ namespace Game.Client.UI
             var image = ImportedUiLayout.BindImage(circle, icon ?? LoginArt.Circle);
 
             image.color = icon != null ? Color.white : new Color(0.1f, 0.14f, 0.24f, 0.92f);
-            var button = circle.gameObject.AddComponent<Button>();
+            var button = circle.GetComponent<Button>() ?? circle.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.onClick.AddListener(onClick);
 
@@ -273,7 +273,7 @@ namespace Game.Client.UI
             var bar = layout.Place(root, "Image_change_server", new Vector2(0.245f, 0.230f),
                 new Vector2(0.755f, 0.295f));
             var barImg = ImportedUiLayout.BindImage(bar, UIAssets.LoadSprite("Sprites/server_bar"));
-            var change = bar.gameObject.AddComponent<Button>();
+            var change = bar.GetComponent<Button>() ?? bar.gameObject.AddComponent<Button>();
             change.targetGraphic = barImg;
             change.transition = Selectable.Transition.None;
             change.onClick.AddListener(OpenServerPicker);
@@ -677,8 +677,7 @@ namespace Game.Client.UI
             string background = Backgrounds[Random.Range(0, Backgrounds.Length)];
             layout.BindBackground("Image_loading_Bg", background, UIAssets.LoadSprite("Bg/" + background));
 
-            var shade = layout.Place(root, "Image_bg", Vector2.zero, new Vector2(1f, 0.37f))
-                .gameObject.AddComponent<Image>();
+            var shade = ImportedUiLayout.BindImage(layout.Place(root, "Image_bg", Vector2.zero, new Vector2(1f, 0.37f)));
             shade.sprite = LoginArt.BottomFade;
             shade.color = new Color(0f, 0f, 0f, 0.87f);
             shade.raycastTarget = false;
@@ -699,7 +698,8 @@ namespace Game.Client.UI
 
             var rail = UIFactory.Rect(track, "Rail", new Vector2(0.01f, 0.26f), new Vector2(0.99f, 0.75f));
             _fill = layout.Place(rail, "LoadingBar_p", Vector2.zero, Vector2.up);
-            var fill = _fill.gameObject.AddComponent<Image>();
+            var fill = ImportedUiLayout.BindImage(_fill);
+            fill.sprite = null;
             fill.color = new Color(0.49f, 0.96f, 0.32f);
             fill.raycastTarget = false;
 
@@ -768,105 +768,192 @@ namespace Game.Client.UI
     /// <summary>05_Home: Main hub matching the One Piece city layout with real backgrounds, hero showcase, and full navigation.</summary>
     public sealed class MainHubScreen : UIScreen
     {
-        private Text _playerLine, _currencies, _clock, _questText, _stageSub, _teamPower;
+        private static readonly Color Glass = new Color(0.07f, 0.10f, 0.19f, 0.63f);
+        private Text _playerLine, _level, _gold, _gem, _clock, _stamina, _stageSub, _teamPower;
+        private GameObject _signInDot, _mailDot;
+        private RectTransform _expFill;
         private RawImage _showcase;
-        private Button _fightBtn;
-        private int _showcaseIdx;
+        private GameObject _luffy;
+        private int _showcaseIdx = -1;
         private float _nextTimerUpdate;
+
+        protected override Color Background => Color.clear;
 
         protected override void Build(RectTransform root)
         {
-            UIAssets.PlaceBg(root, "home_bg");
+            var world = root.gameObject.AddComponent<HubWorldVisibility>().Bind(App.HubPreviewWorld, App.transform);
+            _luffy = world != null ? world.transform.Find("Luffy")?.gameObject : null;
+            if (world == null) UIAssets.PlaceBg(root, "home_bg");
+            _showcase = UIAssets.PlaceTexture(root, "HeroShowcase", UIAssets.HeroSplash(1001),
+                new Vector2(0.24f, 0f), new Vector2(0.55f, 0.89f));
+            _showcase.enabled = _luffy == null;
+            ArtButton(root, "Đổi tướng", "cycle", CycleShowcase).At(.347f, .328f, .402f, .424f);
 
-            // Center hero showcase (clickable to cycle owned heroes).
-            _showcase = UIAssets.PlaceTexture(root, "HeroShowcase", UIAssets.HeroSplash(1002), new Vector2(0.06f, 0f), new Vector2(0.80f, 1f));
-            var cycleBtn = UIFactory.Button(root, "<>", CycleShowcase, new Color(0, 0, 0, 0.35f), 18).At(0.36f, 0.38f, 0.41f, 0.44f);
-            cycleBtn.GetComponentInChildren<Text>().color = Color.white;
+            var profile = UIFactory.Rect(root, "Profile", new Vector2(.042f, .875f), new Vector2(.257f, .974f));
+            var profileStrip = UIAssets.LoadSprite("Home/profile_strip");
+            if (profileStrip != null)
+                UIAssets.PlaceSprite(profile, "NameStrip", profileStrip, new Vector2(0f, .42f), Vector2.one, false);
+            var avatar = UIFactory.Button(root, "Hồ sơ", Route("Hồ sơ", () => App.UI.Push(new AvatarProfileScreen())), Color.clear, 14)
+                .At(.008f, .862f, .078f, .989f);
+            avatar.GetComponentInChildren<Text>().enabled = false;
+            Art(avatar.transform, "avatar", new Vector2(.08f, .08f), new Vector2(.92f, .92f));
+            Art(avatar.transform, "profile", Vector2.zero, Vector2.one);
+            var levelBadge = UIFactory.Rect(root, "LevelBadge", new Vector2(.009f, .946f), new Vector2(.030f, .989f));
+            Art(levelBadge, "level", Vector2.zero, Vector2.one);
+            _level = HubLabel(levelBadge, "17", 14, TextAnchor.MiddleCenter);
+            var defaultName = App.HubPreviewWorld != null ? "Thuyền trưởng  <color=#FFD95A>VIP 1</color>" : "Thuyền trưởng";
+            _playerLine = HubLabel(profile, defaultName, 20, TextAnchor.MiddleLeft).At(.18f, .54f, .98f, 1f);
+            var track = UIFactory.Panel(profile, "Experience", Glass, new Vector2(.19f, .46f), new Vector2(.90f, .54f));
+            _expFill = UIFactory.Panel(track, "Progress", UIFactory.Gold, Vector2.zero, new Vector2(.73f, 1f));
+            Art(profile, "power", new Vector2(.21f, .03f), new Vector2(.33f, .44f));
+            _teamPower = HubLabel(profile, "39,306", 19, TextAnchor.MiddleLeft, new Color(1f, .74f, .45f))
+                .At(.34f, 0f, .98f, .45f);
+            Shortcut(root, "Ưu đãi đầu", "first", .299f, .93f, () => App.UI.Push(new TopUpScreen()));
+            Shortcut(root, "Tiền đầu", "topup", .363f, .93f, () => App.UI.Push(new TopUpScreen()));
 
-            // Top-left player profile bar (click avatar to open Profile).
-            var profPanel = UIFactory.Panel(root, "ProfilePanel", UIAssets.NavyBar, new Vector2(0.01f, 0.85f), new Vector2(0.25f, 0.98f));
-            var avaBtn = UIFactory.Button(profPanel, "", () => App.UI.Push(new AvatarProfileScreen()), new Color(0.18f, 0.25f, 0.4f, 1f), 14).At(0.03f, 0.08f, 0.28f, 0.92f);
-            UIAssets.PlaceTexture(avaBtn.transform, "AvaTex", UIAssets.HeroPortrait(1001), new Vector2(0.06f, 0.06f), new Vector2(0.94f, 0.94f));
-            _playerLine = UIFactory.Label(profPanel, "", 19, TextAnchor.UpperLeft, Color.white).At(0.31f, 0.38f, 0.97f, 0.92f);
-            _teamPower = UIFactory.Label(profPanel, "", 18, TextAnchor.LowerLeft, new Color(1f, 0.48f, 0.3f)).At(0.31f, 0.08f, 0.97f, 0.42f);
+            _gold = Currency(root, "Beli", "beli", "2497.4K", .716f, .847f);
+            _gem = Currency(root, "Kim cương", "gem", "2903", .856f, .991f);
+            _clock = HubLabel(root, "", 16, TextAnchor.MiddleRight).At(.79f, .899f, .982f, .935f);
 
-            // Top-left quick promo icons: Tiền Đầu, Nạp Tiền.
-            TopIcon(root, "Tiền Đầu", new Vector2(0.26f, 0.87f), new Vector2(0.325f, 0.98f), new Color(0.75f, 0.35f, 0.7f), () => App.UI.Push(new TopUpScreen()));
-            TopIcon(root, "Nạp Tiền", new Vector2(0.33f, 0.87f), new Vector2(0.395f, 0.98f), new Color(0.9f, 0.55f, 0.2f), () => App.UI.Push(new TopUpScreen()));
+            _stamina = HubLabel(root, "", 14, TextAnchor.MiddleLeft).At(.72f, .899f, .84f, .935f);
 
-            // Top-right currencies & clock.
-            var curBar = UIFactory.Panel(root, "CurrencyBar", UIAssets.NavyBar, new Vector2(0.71f, 0.93f), new Vector2(0.99f, 0.985f));
-            _currencies = UIFactory.Label(curBar, "", 19, TextAnchor.MiddleRight, Color.white).At(0.02f, 0.05f, 0.98f, 0.95f);
-            _clock = UIFactory.Label(root, "", 15, TextAnchor.MiddleRight, new Color(0.88f, 0.92f, 1f)).At(0.78f, 0.855f, 0.985f, 0.895f);
+            var quest = UIFactory.Panel(root, "QuestCard", Glass, new Vector2(0f, .745f), new Vector2(.26f, .852f));
+            var expReward = UIFactory.Panel(quest, "ExperienceReward", new Color(.39f, .23f, .65f, .88f),
+                new Vector2(.104f, .055f), new Vector2(.302f, .94f));
+            HubLabel(expReward, "<i>EXP</i>", 24, TextAnchor.MiddleCenter, new Color(.91f, .58f, 1f)).At(0f, .23f, 1f, 1f);
+            HubLabel(expReward, "50.0K", 13, TextAnchor.MiddleCenter).At(0f, 0f, 1f, .25f);
+            HubLabel(quest, "Dùng thử người mới", 17, TextAnchor.MiddleLeft, UIFactory.Gold).At(.33f, .62f, .98f, .99f);
+            HubLabel(quest, "Vượt ải Chiến dịch\nđể nhận thưởng", 15, TextAnchor.MiddleLeft).At(.33f, .08f, .85f, .62f);
+            ArtButton(quest, "Go >>", "quest_go", Route("Chiến dịch", () => App.UI.Push(new CampaignMapScreen())))
+                .At(.79f, .05f, .98f, .39f);
 
-            // Left quest card + side icons + 3D2Y banner + chat bar.
-            var quest = UIFactory.Panel(root, "QuestCard", new Color(0.10f, 0.14f, 0.24f, 0.88f), new Vector2(0f, 0.745f), new Vector2(0.26f, 0.85f));
-            _questText = UIFactory.Label(quest, "<b>Dùng thử người mới</b>\n<size=15>Vượt ải Chiến dịch để nhận thưởng</size>", 16, TextAnchor.MiddleLeft, Color.white).At(0.05f, 0.1f, 0.75f, 0.9f);
-            ArtButton(quest, "Go >>", "quest_go", () => App.UI.Push(new CampaignMapScreen())).At(0.79f, 0.05f, 0.97f, 0.38f);
+            Shortcut(root, "Mua sắm", "market", .049f, .676f, () => App.UI.Push(new ShopScreen()));
+            Shortcut(root, "Thời gian", "time", .118f, .676f, () => App.UI.Push(new AvatarProfileScreen()));
+            Shortcut(root, "Câu cá", "fish", .049f, .566f);
+            Shortcut(root, "Vượt qua", "skip", .695f, .839f, () => App.UI.Push(new CampaignMapScreen()));
+            Shortcut(root, "Quỹ", "fund", .763f, .839f, () => App.UI.Push(new TopUpScreen()));
+            Shortcut(root, "Sự Kiện", "events", .831f, .839f, () => App.UI.Push(new TopUpScreen()), true);
+            Shortcut(root, "Thưởng", "rewards", .899f, .839f);
+            Shortcut(root, "Cửa Hàng", "shop", .967f, .839f, () => App.UI.Push(new ShopScreen()));
+            Shortcut(root, "Ước mơ", "wish", .627f, .713f);
+            Shortcut(root, "Nạp Tiền", "events", .695f, .713f, () => App.UI.Push(new TopUpScreen()));
+            Shortcut(root, "Đăng nhập", "signin", .763f, .713f, () => App.UI.Push(new SignInScreen()));
+            _signInDot = RedDot(root, .784f, .745f);
+            Shortcut(root, "Máy Chủ", "crew", .831f, .713f);
+            Shortcut(root, "1000 Vé", "thousand", .899f, .713f);
 
-            SideCircleBtn(root, "Mua sắm", new Vector2(0.015f, 0.62f), () => App.UI.Push(new ShopScreen()));
-            SideCircleBtn(root, "Hồ sơ", new Vector2(0.085f, 0.62f), () => App.UI.Push(new AvatarProfileScreen()));
-            SideCircleBtn(root, "Đăng xuất", new Vector2(0.015f, 0.51f), () => App.Logout());
+            ArtButton(root, "Arena", "arena", Route("Arena", () => App.UI.Push(new ArenaScreen())))
+                .At(.634f, .435f, .778f, .632f);
+            ArtButton(root, "Adventure", "adventure", Route("Adventure", () => App.UI.Push(new AdventureMapScreen())))
+                .At(.579f, .198f, .760f, .398f);
+            ArtButton(root, "Set Sail", "set_sail", Route("Set Sail", () => App.UI.Push(new CampaignMapScreen())))
+                .At(.747f, .251f, .941f, .546f);
+            _stageSub = HubLabel(root, "2-10", 19, TextAnchor.MiddleCenter).At(.787f, .207f, .850f, .252f);
+            HubLabel(root, "Summit\nWar", 16, TextAnchor.MiddleCenter).At(.857f, .205f, .934f, .257f);
+            var quickFight = UIFactory.Button(root, "Chiến đấu", Route("Chiến đấu", OnQuickFight), Glass, 16)
+                .At(.802f, .143f, .907f, .183f);
+            quickFight.GetComponentInChildren<Text>().color = UIFactory.Gold;
 
-            var banner = UIFactory.Panel(root, "Banner3D2Y", new Color(0.28f, 0.36f, 0.72f, 0.92f), new Vector2(0.027f, 0.10f), new Vector2(0.282f, 0.233f));
-            UIFactory.Label(banner, "<b>3D2Y</b>  <size=16>Sự kiện đặc biệt</size>", 22, TextAnchor.MiddleCenter, UIFactory.Gold);
-            var chat = UIFactory.Panel(root, "ChatBar", new Color(0.05f, 0.08f, 0.15f, 0.82f), new Vector2(0.025f, 0.03f), new Vector2(0.286f, 0.08f));
-            UIFactory.Label(chat, "<color=#7FD4FF>[Thế giới]</color> Chào mừng Thuyền trưởng ra khơi!", 15, TextAnchor.MiddleLeft, Color.white).At(0.03f, 0f, 0.97f, 1f);
+            ArtButton(root, "Thư", "mail", Route("Thư", () => App.UI.Push(new MailScreen()))).At(.022f, .266f, .065f, .334f);
+            _mailDot = RedDot(root, .060f, .325f);
+            ArtButton(root, "Bạn bè", "friends", Route("Bạn bè", null)).At(.075f, .266f, .118f, .334f);
+            var banner = ArtButton(root, "3D2Y", "banner", Route("3D2Y", () => App.UI.Push(new TopUpScreen())))
+                .At(.027f, .099f, .284f, .237f);
+            banner.image.preserveAspect = false;
+            if (App.HubPreviewWorld != null)
+            {
+                var bannerClock = UIFactory.Panel(root, "BannerCountdown", Glass, new Vector2(.135f, .105f), new Vector2(.283f, .135f));
+                Art(bannerClock, "banner_time", new Vector2(.16f, .08f), new Vector2(.28f, .92f));
+                HubLabel(bannerClock, "6d13h26m", 15, TextAnchor.MiddleLeft, new Color(.55f, .96f, .38f))
+                    .At(.29f, 0f, 1f, 1f);
+                Notice(root, .768f, .577f);
+                Notice(root, .922f, .460f);
+            }
+            var chat = UIFactory.Panel(root, "ChatBar", Glass, new Vector2(.025f, .032f), new Vector2(.287f, .078f));
+            Art(chat, "chat", new Vector2(0f, .05f), new Vector2(.24f, .95f));
+            HubLabel(chat, "Thế giới", 15, TextAnchor.MiddleCenter).At(0f, 0f, .24f, 1f);
+            HubLabel(chat, "Chào mừng Thuyền trưởng!", 15, TextAnchor.MiddleLeft).At(.25f, 0f, .99f, 1f);
 
-            // Right upper shortcut icons.
-            TopIcon(root, "Cửa Hàng", new Vector2(0.925f, 0.74f), new Vector2(0.99f, 0.85f), new Color(0.88f, 0.45f, 0.25f), () => App.UI.Push(new ShopScreen()));
-            TopIcon(root, "Sự Kiện", new Vector2(0.85f, 0.74f), new Vector2(0.915f, 0.85f), new Color(0.35f, 0.62f, 0.92f), () => App.UI.Push(new TopUpScreen()));
-            TopIcon(root, "Thưởng", new Vector2(0.775f, 0.74f), new Vector2(0.84f, 0.85f), new Color(0.65f, 0.42f, 0.88f), () => App.Toast("Đã nhận thưởng điểm danh hôm nay!"));
-            TopIcon(root, "Quỹ", new Vector2(0.70f, 0.74f), new Vector2(0.765f, 0.85f), new Color(0.92f, 0.72f, 0.22f), () => App.UI.Push(new TopUpScreen()));
+            var nav = UIFactory.Panel(root, "BottomNav", Glass, new Vector2(.389f, .032f), new Vector2(.994f, .116f));
+            NavButton(nav, "Guild", "guild", 0f, .152f, () => App.UI.Push(new GuildScreen()));
+            NavButton(nav, "Đội hình", "formation", .152f, .321f, () => App.UI.Push(new FormationScreen()));
+            NavButton(nav, "Cabin", "cabin", .321f, .487f, () => App.UI.Push(new CabinScreen()));
+            NavButton(nav, "Túi đồ", "inventory", .487f, .654f, () => App.UI.Push(new InventoryScreen()));
+            NavButton(nav, "Tướng", "hero", .654f, .816f, () => App.UI.Push(new HeroListScreen()));
+            NavButton(nav, "Triệu hồi", "summon", .816f, 1f, () => App.UI.Push(new GachaScreen()));
+            if (App.HubPreviewWorld != null)
+                foreach (float x in new[] { .574f, .777f, .875f, .979f })
+                    Notice(root, x, .113f);
 
-            ArtButton(root, "Arena", "arena", () => App.UI.Push(new ArenaScreen()))
-                .At(0.637f, 0.435f, 0.775f, 0.628f);
-            ArtButton(root, "Adventure", "adventure", () => App.UI.Push(new AdventureMapScreen()))
-                .At(0.581f, 0.199f, 0.752f, 0.393f);
-            ArtButton(root, "Set Sail", "set_sail", () => App.UI.Push(new CampaignMapScreen()))
-                .At(0.742f, 0.254f, 0.935f, 0.538f);
-            _stageSub = UIFactory.Label(root, "", 18, TextAnchor.MiddleCenter, Color.white)
-                .At(0.779f, 0.195f, 0.935f, 0.254f);
-            _stageSub.gameObject.AddComponent<Outline>().effectColor = UIAssets.NavyBar;
-
-            _fightBtn = UIAssets.SpriteButton(root, "Chiến đấu", OnQuickFight, "Sprites/btn_gold",
-                    new Vector4(12, 8, 12, 8), UIAssets.GoldBtn, 18, UIAssets.InkDark)
-                .At(0.804f, 0.139f, 0.91f, 0.181f);
-
-            var nav = UIFactory.Panel(root, "BottomNav", new Color(0.12f, 0.1f, 0.18f, 0.68f),
-                new Vector2(0.389f, 0.028f), new Vector2(1f, 0.116f));
-            ArtButton(nav, "Guild", "guild", () => App.UI.Push(new GuildScreen())).At(0f, 0.03f, 0.147f, 0.97f);
-            ArtButton(nav, "Đội hình", "formation", () => App.UI.Push(new FormationScreen())).At(0.147f, 0.03f, 0.319f, 0.97f);
-            ArtButton(nav, "Cabin", "cabin", () => App.UI.Push(new CabinScreen())).At(0.319f, 0.03f, 0.481f, 0.97f);
-            ArtButton(nav, "Túi đồ", "inventory", () => App.UI.Push(new InventoryScreen())).At(0.481f, 0.03f, 0.655f, 0.97f);
-            ArtButton(nav, "Tướng", "hero", () => App.UI.Push(new HeroListScreen())).At(0.655f, 0.03f, 0.807f, 0.97f);
-            ArtButton(nav, "Triệu hồi", "summon", () => App.UI.Push(new GachaScreen())).At(0.807f, 0f, 0.985f, 1.16f);
+            UpdateCurrencies();
         }
 
-        private static void TopIcon(Transform parent, string label, Vector2 min, Vector2 max, Color c, UnityEngine.Events.UnityAction onClick)
+        private UnityEngine.Events.UnityAction Route(string label, UnityEngine.Events.UnityAction action)
         {
-            var b = UIFactory.Button(parent, label, onClick, c, 14).At(min.x, min.y, max.x, max.y);
-            b.GetComponentInChildren<Text>().fontStyle = FontStyle.Bold;
+            if (App.HubPreviewWorld != null) return () => App.Toast(label);
+            return action ?? (() => App.Toast("Tính năng hiện chưa mở"));
         }
 
-        private static void SideCircleBtn(Transform parent, string label, Vector2 min, UnityEngine.Events.UnityAction onClick)
+        private Text Currency(Transform root, string label, string asset, string amount, float left, float right)
         {
-            UIFactory.Button(parent, label, onClick, UIAssets.NavyBar, 14).At(min.x, min.y, min.x + 0.065f, min.y + 0.095f);
+            var panel = UIFactory.Panel(root, label, Glass, new Vector2(left, .936f), new Vector2(right, .979f));
+            Art(panel, asset, new Vector2(0f, 0f), new Vector2(.23f, 1f));
+            ArtButton(panel, "+", "plus", Route(label, () => App.UI.Push(new TopUpScreen())))
+                .At(.80f, 0f, 1f, 1f);
+            return HubLabel(panel, amount, 20, TextAnchor.MiddleCenter).At(.22f, 0f, .81f, 1f);
+        }
+
+        private void Shortcut(Transform root, string label, string asset, float x, float y,
+            UnityEngine.Events.UnityAction action = null, bool notice = false)
+        {
+            var button = UIFactory.Button(root, label, Route(label, action), Color.clear, 15)
+                .At(x - .031f, y - .055f, x + .031f, y + .046f);
+            var text = button.GetComponentInChildren<Text>();
+            text.fontStyle = FontStyle.Bold;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.At(0f, -.02f, 1f, .26f);
+            text.gameObject.AddComponent<Outline>().effectColor = UIAssets.NavyBar;
+            Art(button.transform, asset, new Vector2(.06f, .21f), new Vector2(.94f, 1f));
+            text.transform.SetAsLastSibling();
+            if (notice && App.HubPreviewWorld != null) Art(button.transform, "notice", new Vector2(.72f, .73f), Vector2.one);
+        }
+
+        private void NavButton(Transform nav, string label, string asset, float left, float right,
+            UnityEngine.Events.UnityAction action)
+        {
+            ArtButton(nav, label, asset, Route(label, action)).At(left, -.12f, right, 1.12f);
+        }
+
+        private static Text HubLabel(Transform root, string value, int size, TextAnchor alignment, Color? color = null)
+        {
+            var text = UIFactory.Label(root, value, size, alignment, color);
+            text.fontStyle = FontStyle.Bold;
+            text.gameObject.AddComponent<Outline>().effectColor = UIAssets.NavyBar;
+            return text;
+        }
+
+        private static void Notice(Transform root, float x, float y)
+        {
+            Art(root, "notice", new Vector2(x - .009f, y - .016f), new Vector2(x + .009f, y + .016f));
+        }
+
+        private static void Art(Transform root, string asset, Vector2 min, Vector2 max)
+        {
+            var sprite = UIAssets.LoadSprite("Home/" + asset);
+            if (sprite != null) UIAssets.PlaceSprite(root, asset, sprite, min, max);
         }
 
         private static Button ArtButton(Transform parent, string label, string asset, UnityEngine.Events.UnityAction onClick)
         {
             var sprite = UIAssets.LoadSprite("Home/" + asset);
-            var button = UIFactory.Button(parent, label, onClick, sprite != null ? Color.white : UIAssets.NavyBar, 18);
+            var button = UIFactory.Button(parent, label, onClick, sprite != null ? Color.white : Glass, 18);
             if (sprite != null)
             {
                 var image = button.GetComponent<Image>();
                 image.sprite = sprite;
                 image.preserveAspect = true;
-                // The localized artwork includes the visible label.
                 button.GetComponentInChildren<Text>().enabled = false;
             }
-
             return button;
         }
 
@@ -874,40 +961,62 @@ namespace Game.Client.UI
         {
             var heroes = App.State.Heroes.All.ToList();
             if (heroes.Count == 0) return;
-            _showcaseIdx = (_showcaseIdx + 1) % heroes.Count;
-            _showcase.texture = UIAssets.HeroSplash(heroes[_showcaseIdx].HeroId);
+            _showcaseIdx++;
+            if (_showcaseIdx >= heroes.Count) _showcaseIdx = -1;
+            UpdateShowcase();
+        }
+
+        private void UpdateShowcase()
+        {
+            var heroes = App.State.Heroes.All.ToList();
+            var hasSelection = _showcaseIdx >= 0 && _showcaseIdx < heroes.Count;
+            if (_luffy != null) _luffy.SetActive(!hasSelection);
+            _showcase.enabled = hasSelection || _luffy == null;
+            _showcase.texture = UIAssets.HeroSplash(hasSelection ? heroes[_showcaseIdx].HeroId : 1001);
+        }
+
+        /// <summary>Small red badge; shown by <see cref="Refresh"/> when something is waiting (sign-in, mail).</summary>
+        private static GameObject RedDot(Transform root, float x, float y)
+        {
+            var dot = UIFactory.Panel(root, "RedDot", new Color(0.92f, 0.16f, 0.16f, 1f), new Vector2(x - .007f, y - .012f), new Vector2(x + .007f, y + .012f));
+            dot.GetComponent<Image>().raycastTarget = false;
+            dot.gameObject.SetActive(false);
+            return dot.gameObject;
         }
 
         public override void Refresh()
         {
             var p = App.State.Player.Info;
             if (p == null) return;
-            _playerLine.text = $"<b>{p.Name}</b>  <color=#FFD95A>Lv.{p.Level}</color>";
+            if (_signInDot != null) _signInDot.SetActive(App.State.SignIn != null && !App.State.SignIn.ClaimedToday);
+            if (_mailDot != null) _mailDot.SetActive(App.State.UnclaimedMails > 0);
+            _playerLine.text = p.Name;
+            _level.text = p.Level.ToString();
+            _expFill.anchorMax = new Vector2(p.ExpToNext > 0 ? Mathf.Clamp01((float)p.Exp / p.ExpToNext) : 1f, 1f);
             long power = App.State.Formation.Slots.Sum(s => App.State.Heroes.Get(s.HeroUid)?.Power ?? 0);
-            _teamPower.text = $"Lực chiến: {power:N0}";
-
-            var heroes = App.State.Heroes.All.ToList();
-            if (heroes.Count > 0)
-            {
-                var h = heroes[_showcaseIdx % heroes.Count];
-                _showcase.texture = UIAssets.HeroSplash(h.HeroId);
-            }
+            _teamPower.text = $"{power:N0}";
+            UpdateShowcase();
 
             var nextStage = App.Config.StageList.FirstOrDefault(s => App.State.Stages.IsUnlocked(App.Config, s.Id) && App.State.Stages.Stars(s.Id) == 0)
                             ?? App.Config.StageList.LastOrDefault();
-            if (nextStage != null) _stageSub.text = nextStage.Name;
-
+            // The badge under "Set Sail" only fits a short "chapter-stage" code such as "1-2".
+            _stageSub.text = nextStage == null ? "" :
+                $"{nextStage.Chapter}-{App.Config.StageList.Where(s => s.Chapter == nextStage.Chapter).ToList().IndexOf(nextStage) + 1}";
             UpdateCurrencies();
         }
 
         private void UpdateCurrencies()
         {
             var p = App.State.Player.Info;
-            if (p == null) return;
-            long wait = App.State.SecondsToNextStamina();
-            string regen = wait <= 0 ? "" : $" (+1 {UIFactory.Countdown(wait)})";
-            _currencies.text = $"Beli <color=#FFD95A>{p.Gold:N0}</color>   KC <color=#7FD4FF>{p.Gem:N0}</color>   TL {p.Stamina}/{p.StaminaMax}{regen}";
-            if (_clock != null) _clock.text = System.DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
+            if (p != null)
+            {
+                _gold.text = p.Gold >= 1000 ? $"{p.Gold / 1000.0:0.#}K" : p.Gold.ToString();
+                _gem.text = $"{p.Gem:N0}";
+                long wait = App.State.SecondsToNextStamina();
+                string regen = wait > 0 ? $" (+1 {UIFactory.Countdown(wait)})" : "";
+                _stamina.text = $"TL {p.Stamina}/{p.StaminaMax}{regen}";
+            }
+            _clock.text = System.DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
         }
 
         public override void Tick()

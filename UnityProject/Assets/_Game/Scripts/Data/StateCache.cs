@@ -128,6 +128,17 @@ namespace Game.Client.Data
         /// <summary>Player level before the last battle, to detect a level-up.</summary>
         public int LevelBeforeLastBattle { get; private set; }
 
+        // ---- daily activities, mail, shop, arena (CONTRACT §2: 1601–1902) ----
+        public SignInState SignIn { get; private set; }
+        public IdleState Idle { get; private set; }
+        public int UnclaimedMails { get; private set; }
+        public List<MailInfo> Mails { get; private set; } = new List<MailInfo>();
+        public List<ShopGoodState> ShopGoods { get; private set; } = new List<ShopGoodState>();
+        public long ShopResetAt { get; private set; }
+        /// <summary>Latest ladder view (updated by ARENA_INFO and after each ARENA_FIGHT).</summary>
+        public ArenaInfoResp Arena { get; private set; }
+        public ArenaFightResp LastArenaFight { get; private set; }
+
         /// <summary>Server clock minus local clock (seconds), measured when PlayerInfo arrives.</summary>
         public long ServerClockOffset { get; private set; }
 
@@ -162,6 +173,89 @@ namespace Game.Client.Data
             Equips.Replace(r.Equips);
             Formation.Replace(r.Formation);
             Stages.Replace(r.Stages);
+            SignIn = r.SignIn;
+            Idle = r.Idle;
+            UnclaimedMails = r.UnclaimedMails;
+            Changed?.Invoke();
+        }
+
+        public void ApplySignIn(SignInClaimResp r)
+        {
+            SetPlayer(r.Player);
+            Items.Merge(r.Items);
+            Equips.Upsert(r.NewEquips);
+            SignIn = r.SignIn;
+            Changed?.Invoke();
+        }
+
+        public void ApplyIdle(IdleClaimResp r)
+        {
+            SetPlayer(r.Player);
+            Idle = r.Idle;
+            Changed?.Invoke();
+        }
+
+        public void ApplyMailList(MailListResp r)
+        {
+            SetMails(r.Mails);
+            Changed?.Invoke();
+        }
+
+        public void ApplyMailClaim(MailClaimResp r)
+        {
+            SetPlayer(r.Player);
+            Items.Merge(r.Items);
+            Equips.Upsert(r.NewEquips);
+            SetMails(r.Mails);
+            Changed?.Invoke();
+        }
+
+        private void SetMails(List<MailInfo> mails)
+        {
+            Mails = mails ?? new List<MailInfo>();
+            UnclaimedMails = Mails.Count(m => !m.Claimed);
+        }
+
+        public void ApplyShopList(ShopListResp r)
+        {
+            ShopGoods = r.Goods ?? new List<ShopGoodState>();
+            ShopResetAt = r.ResetAt;
+            Changed?.Invoke();
+        }
+
+        public void ApplyShopBuy(ShopBuyResp r)
+        {
+            SetPlayer(r.Player);
+            Items.Merge(r.Items);
+            ShopGoods = r.Goods ?? new List<ShopGoodState>();
+            Changed?.Invoke();
+        }
+
+        /// <summary>Bought today for <paramref name="shopId"/> (0 when unknown).</summary>
+        public int ShopBought(int shopId) => ShopGoods.FirstOrDefault(g => g.ShopId == shopId)?.Bought ?? 0;
+
+        public void ApplyArenaInfo(ArenaInfoResp r)
+        {
+            Arena = r;
+            Changed?.Invoke();
+        }
+
+        public void ApplyArenaFight(ArenaFightResp r)
+        {
+            LevelBeforeLastBattle = Player.Info?.Level ?? 0;
+            SetPlayer(r.Player);
+            LastBattle = r.Report;
+            LastExpGained = 0;
+            LastArenaFight = r;
+            if (Arena != null)
+            {
+                Arena.Points = r.Points;
+                Arena.Rank = r.Rank;
+                Arena.Tickets = r.Tickets;
+                Arena.Wins = r.Wins;
+                Arena.Losses = r.Losses;
+                Arena.Opponents = r.Opponents;
+            }
             Changed?.Invoke();
         }
 
@@ -243,6 +337,13 @@ namespace Game.Client.Data
             Formation.Replace(null);
             Stages.Replace(null);
             LastBattle = null;
+            SignIn = null;
+            Idle = null;
+            UnclaimedMails = 0;
+            Mails = new List<MailInfo>();
+            ShopGoods = new List<ShopGoodState>();
+            Arena = null;
+            LastArenaFight = null;
             Changed?.Invoke();
         }
     }

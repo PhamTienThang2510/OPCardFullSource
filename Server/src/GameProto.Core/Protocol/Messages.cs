@@ -18,6 +18,14 @@ namespace GameProto.Core.Protocol
         public const int EquipList = 1501;
         public const int EquipPutOn = 1502;
         public const int EquipTakeOff = 1503;
+        public const int SignInClaim = 1601;
+        public const int IdleClaim = 1602;
+        public const int MailList = 1701;
+        public const int MailClaim = 1702;
+        public const int ShopList = 1801;
+        public const int ShopBuy = 1802;
+        public const int ArenaInfo = 1901;
+        public const int ArenaFight = 1902;
     }
 
     /// <summary>docs/CONTRACT.md §1.</summary>
@@ -32,7 +40,11 @@ namespace GameProto.Core.Protocol
         public const int MaxLevelReached = 2003;
         public const int BreakLevelRequired = 2004;
         public const int EquipNotFound = 2005;
+        public const int AlreadyClaimed = 2006;
+        public const int MailNotFound = 2007;
+        public const int LimitReached = 2008;
         public const int StageLocked = 3001;
+        public const int OpponentNotFound = 3002;
         public const int InternalError = 5000;
     }
 
@@ -122,6 +134,9 @@ namespace GameProto.Core.Protocol
         public List<EquipInfo> Equips { get; set; } = new List<EquipInfo>();
         public List<FormationSlot> Formation { get; set; } = new List<FormationSlot>();
         public List<StageProgress> Stages { get; set; } = new List<StageProgress>();
+        public SignInState SignIn { get; set; }
+        public IdleState Idle { get; set; }
+        public int UnclaimedMails { get; set; }
     }
 
     // ---- 1101 HERO_LIST ----

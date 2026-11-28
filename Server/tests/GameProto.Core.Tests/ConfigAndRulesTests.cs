@@ -10,10 +10,10 @@ public class ConfigTests
     public void RealConfigs_LoadAndValidate()
     {
         var cfg = TestConfigs.Real();
-        Assert.Equal(6, cfg.HeroList.Count);
-        Assert.Equal(15, cfg.SkillList.Count);
-        Assert.Equal(8, cfg.BuffList.Count);
-        Assert.Equal(5, cfg.StageList.Count);
+        Assert.Equal(97, cfg.HeroList.Count);
+        Assert.Equal(2410, cfg.SkillList.Count);
+        Assert.Equal(2008, cfg.BuffList.Count);
+        Assert.Equal(27, cfg.StageList.Count);
         Assert.Single(cfg.BannerList);
         Assert.Equal(15, cfg.Battle.MaxRounds);
         Assert.Equal(3000, cfg.Buffs[202].Value);
@@ -150,6 +150,20 @@ public class ProgressionRulesTests
 
     [Fact]
     public void ShardItemId_Is1000PlusHeroId() => Assert.Equal(2001, ItemIds.ShardOf(1001));
+
+    [Fact]
+    public void ShardAndEquipItemIds_NeverOverlap_ForEveryConfiguredHero()
+    {
+        var cfg = TestConfigs.Real();
+        foreach (var h in cfg.HeroList)
+        {
+            int shard = ItemIds.ShardOf(h.Id);
+            Assert.False(ItemIds.IsEquipItem(shard), $"shard {shard} of hero {h.Id} is read as equipment");
+            Assert.True(cfg.IsValidItem(shard));
+        }
+        Assert.Equal(1003001, ItemIds.EquipItem(3001));
+        Assert.True(ItemIds.IsEquipItem(ItemIds.EquipItem(3001)));
+    }
 }
 
 public class GachaRollerTests

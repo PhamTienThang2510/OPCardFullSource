@@ -1,0 +1,99 @@
+using System.Collections.Generic;
+
+namespace GameProto.Core.Config
+{
+    // progression.json sections for daily activities and the arena (CONTRACT §4,
+    // docs/CONTRACT.md).
+
+    public class SignInConfig
+    {
+        /// <summary>Rewards of each day in the cycle (day 1 first).</summary>
+        public List<List<ItemStack>> Rewards { get; set; } = new List<List<ItemStack>>();
+    }
+
+    public class IdleRate
+    {
+        /// <summary>Highest cleared stage this rate applies from; 0 = nothing cleared yet.</summary>
+        public int StageId { get; set; }
+        public int GoldPerHour { get; set; }
+        public int ExpPerHour { get; set; }
+    }
+
+    public class IdleConfig
+    {
+        public int MaxSeconds { get; set; }
+        public int MinClaimSeconds { get; set; }
+        public List<IdleRate> Rates { get; set; } = new List<IdleRate>();
+    }
+
+    public class MailTemplate
+    {
+        public string Title { get; set; }
+        public string Body { get; set; }
+        public List<ItemStack> Attachments { get; set; } = new List<ItemStack>();
+    }
+
+    public class MailConfig
+    {
+        public int KeepDays { get; set; }
+        public MailTemplate Welcome { get; set; }
+    }
+
+    public class ShopGood
+    {
+        public int Id { get; set; }
+        public int ItemId { get; set; }
+        public long Count { get; set; }
+        /// <summary>Currency the price is paid in: 1 = Gold, 2 = Gem.</summary>
+        public int CostItemId { get; set; }
+        public long Cost { get; set; }
+        public int DailyLimit { get; set; }
+    }
+
+    public class ShopConfig
+    {
+        public List<ShopGood> Goods { get; set; } = new List<ShopGood>();
+    }
+
+    public class ArenaRankReward
+    {
+        public int RankFrom { get; set; }
+        /// <summary>Last rank of the band; 0 = no upper bound.</summary>
+        public int RankTo { get; set; }
+        public List<ItemStack> Rewards { get; set; } = new List<ItemStack>();
+    }
+
+    public class ArenaBotHero
+    {
+        public int HeroId { get; set; }
+        public int Level { get; set; }
+        public int Star { get; set; }
+    }
+
+    public class ArenaBot
+    {
+        /// <summary>Negative, so it never collides with a player id.</summary>
+        public long Id { get; set; }
+        public string Name { get; set; }
+        public int Level { get; set; }
+        public int Points { get; set; }
+        public List<ArenaBotHero> Heroes { get; set; } = new List<ArenaBotHero>();
+    }
+
+    public class ArenaConfig
+    {
+        public int StartPoints { get; set; }
+        public int TicketsPerDay { get; set; }
+        public int OpponentCount { get; set; }
+        public int WinPoints { get; set; }
+        public int LosePoints { get; set; }
+        public int DefenderLosePoints { get; set; }
+        public List<ItemStack> WinRewards { get; set; } = new List<ItemStack>();
+        public List<ItemStack> LoseRewards { get; set; } = new List<ItemStack>();
+        public List<ArenaRankReward> DailyRankRewards { get; set; } = new List<ArenaRankReward>();
+        public string RankMailTitle { get; set; }
+        /// <summary>"{rank}" is replaced with the player's rank.</summary>
+        public string RankMailBody { get; set; }
+        public List<ArenaBot> Bots { get; set; } = new List<ArenaBot>();
+    }
+}

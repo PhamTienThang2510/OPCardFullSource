@@ -26,15 +26,21 @@ namespace Game.Client.Tests
         public static string RepoRoot => Path.GetFullPath(Path.Combine(Application.dataPath, "..", ".."));
         public static string ServerProject => Path.Combine(RepoRoot, "Server", "src", "GameProto.Server");
 
+        /// <summary>
+        /// Separate build output (git-ignored Server/bin/), so a dev server started with `dotnet run` — which locks
+        /// Server/src/*/bin — does not make these tests fail to build.
+        /// </summary>
+        public static string ArtifactsDir => Path.Combine(RepoRoot, "Server", "bin", "_unity_harness");
+
         /// <summary>Builds and starts the server. Returns false (with a reason) when dotnet or the build is unavailable.</summary>
         public bool TryStart(out string error)
         {
-            if (!RunDotnet($"build \"{ServerProject}\" -c Debug -nologo -v q", 300_000, out var buildOutput))
+            if (!RunDotnet($"build \"{ServerProject}\" -c Debug -nologo -v q --artifacts-path \"{ArtifactsDir}\"", 300_000, out var buildOutput))
             {
                 error = "dotnet build of GameProto.Server failed or dotnet is missing:\n" + buildOutput;
                 return false;
             }
-            var dll = Path.Combine(ServerProject, "bin", "Debug", "net10.0", "GameProto.Server.dll");
+            var dll = Path.Combine(ArtifactsDir, "bin", "GameProto.Server", "debug", "GameProto.Server.dll");
             if (!File.Exists(dll)) { error = "missing " + dll; return false; }
 
             Port = FreePort();

@@ -9,7 +9,8 @@ namespace GameProto.Core.Rules
         public const int Gem = 2;
         public const int Stamina = 3;
         public const int ShardBase = 1000;
-        public const int EquipBase = 10000;
+        /// <summary>Equipment reward ids start here, above every shard id (CONTRACT §4: heroId &lt; 999000).</summary>
+        public const int EquipBase = 1000000;
 
         /// <summary>Reward item id that stands for one piece of equipment.</summary>
         public static int EquipItem(int equipId) => EquipBase + equipId;

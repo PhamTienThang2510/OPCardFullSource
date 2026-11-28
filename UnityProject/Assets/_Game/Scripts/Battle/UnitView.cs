@@ -6,9 +6,10 @@ using UnityEngine;
 namespace Game.Client.Battle
 {
     /// <summary>
-    /// Placeholder unit: a Cube (Tank) or Capsule (others) coloured by element, a team-coloured
-    /// base, HP/Rage bars and a name label. Plays Animator triggers (idle, attack, skill1..3, hit,
-    /// die) when the body has a controller, otherwise simple tweens.
+    /// One battle unit: the hero's 3D model from AssetResources/Heros/ (heroes.json modelKey, see
+    /// <see cref="HeroModelLoader"/>) or, without one, a Cube (Tank) / Capsule (others) placeholder
+    /// coloured by element. Adds a team-coloured base, HP/Rage bars and a name label. Models play
+    /// their animator states by name; placeholders use simple tweens.
     /// </summary>
     public sealed class UnitView : MonoBehaviour
     {
@@ -18,16 +19,38 @@ namespace Game.Client.Battle
         public long MaxHp { get; private set; }
         public long Hp { get; private set; }
         public int Rage { get; private set; }
+        public bool HasModel => _model != null;
+
+        /// <summary>Playback speed (x1/x2); model clip lengths and dashes are divided by it.</summary>
+        public float AnimSpeed
+        {
+            get => _animSpeed;
+            set
+            {
+                _animSpeed = Mathf.Max(0.1f, value);
+                if (_model != null) _model.Speed = _animSpeed;
+            }
+        }
 
         private Transform _body;
         private Renderer _bodyRenderer;
         private Animator _animator;
+        private HeroModelRig _model;
         private Transform _hpFill, _rageFill;
         private Vector3 _home;
         private Color _bodyColor;
         private int _maxRage = 100;
+        private float _animSpeed = 1f;
+        private float _hitHeight = DefaultHitHeight;
+        private int _action;
 
         public const float BarWidth = 1.2f;
+        public const float DefaultBarHeight = 2.5f;
+        public const float DefaultHitHeight = 1.2f;
+        public const float HeadBarOffset = 0.5f;
+        public const float ModelDashSeconds = 0.15f;
+        public const float ModelHitFlash = 0.6f;
+        public const float ModelDeadBrightness = 0.45f;
 
         public static Color ElementColor(string element)
         {
@@ -42,7 +65,7 @@ namespace Game.Client.Battle
 
         public static string BodyPrefabFor(HeroConfig hero) => hero != null && hero.Role == "Tank" ? "Unit_Cube" : "Unit_Capsule";
 
-        public void Init(BattleUnitInfo info, HeroConfig hero, int maxRage, Vector3 position, Font font)
+        public void Init(BattleUnitInfo info, HeroConfig hero, int maxRage, Vector3 position, Font font, bool preview = false)
         {
             Uid = info.Uid;
             Team = info.Team;
@@ -56,34 +79,58 @@ namespace Game.Client.Battle
             transform.rotation = Quaternion.Euler(0f, Team == 1 ? 90f : -90f, 0f);
             name = $"Unit_{info.Uid}_{hero?.Name ?? info.HeroId.ToString()}";
 
-            if (_body == null) BuildParts(hero, font);
+            if (_body == null) BuildParts(hero, font, preview ? info.Level : 0);
             _bodyColor = ElementColor(hero?.Element);
-            Paint(_bodyRenderer, _bodyColor);
             _body.localScale = Vector3.one;
-            _body.localPosition = new Vector3(0f, 1f, 0f);
             _body.localRotation = Quaternion.identity;
+            if (_model != null)
+            {
+                _body.localPosition = Vector3.zero; // model pivot is at the feet
+                _model.Speed = _animSpeed;
+                _model.SetLook(0f, 1f);
+                _model.Play(HeroModelRig.Idle, 0f);
+            }
+            else
+            {
+                Paint(_bodyRenderer, _bodyColor);
+                _body.localPosition = new Vector3(0f, 1f, 0f);
+            }
             gameObject.SetActive(true);
             UpdateBars();
         }
 
-        private void BuildParts(HeroConfig hero, Font font)
+        private void BuildParts(HeroConfig hero, Font font, int previewLevel)
         {
-            var prefab = BodyPrefabFor(hero);
-            var body = PoolManager.Instantiate(prefab, () => Game.Client.Core.GameAssets.Primitive(hero != null && hero.Role == "Tank" ? PrimitiveType.Cube : PrimitiveType.Capsule));
+            _model = HeroModelLoader.Instantiate(hero?.ModelKey);
+            GameObject body;
+            if (_model != null)
+            {
+                body = _model.Root;
+                if (_model.Body != null) _hitHeight = _model.Body.localPosition.y;
+            }
+            else
+            {
+                var prefab = BodyPrefabFor(hero);
+                body = PoolManager.Instantiate(prefab, () => Game.Client.Core.GameAssets.Primitive(hero != null && hero.Role == "Tank" ? PrimitiveType.Cube : PrimitiveType.Capsule));
+                _bodyRenderer = body.GetComponentInChildren<Renderer>();
+                _animator = body.GetComponentInChildren<Animator>();
+            }
             _body = body.transform;
             _body.SetParent(transform, false);
-            _bodyRenderer = body.GetComponentInChildren<Renderer>();
-            _animator = body.GetComponentInChildren<Animator>();
 
-            var baseDisc = Game.Client.Core.GameAssets.Primitive(PrimitiveType.Cylinder);
-            baseDisc.name = "Base";
-            baseDisc.transform.SetParent(transform, false);
-            baseDisc.transform.localScale = new Vector3(1.3f, 0.03f, 1.3f);
-            Paint(baseDisc.GetComponent<Renderer>(), Team == 1 ? new Color(0.2f, 0.8f, 0.3f) : new Color(0.85f, 0.2f, 0.2f));
+            var groundRing = new GameObject("Base").AddComponent<SpriteRenderer>();
+            groundRing.sprite = Game.Client.UI.LoginArt.Ring;
+            groundRing.color = Team == 1 ? new Color(.42f, .84f, .96f, .72f) : new Color(.96f, .40f, .42f, .72f);
+            var ring = groundRing.transform;
+            ring.SetParent(transform, false);
+            ring.localPosition = Vector3.up * .025f;
+            ring.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            ring.localScale = Vector3.one * 1.17f;
 
             var bars = new GameObject("Bars").transform;
             bars.SetParent(transform, false);
-            bars.localPosition = new Vector3(0f, 2.5f, 0f);
+            float barHeight = _model != null && _model.Head != null ? _model.Head.localPosition.y + HeadBarOffset : DefaultBarHeight;
+            bars.localPosition = new Vector3(0f, barHeight, 0f);
             bars.gameObject.AddComponent<Billboard>();
             MakeBar(bars, "HpBg", 0f, new Color(0.15f, 0.15f, 0.15f), 0.16f);
             _hpFill = MakeBar(bars, "HpFill", -0.01f, Team == 1 ? new Color(0.3f, 0.9f, 0.35f) : new Color(0.95f, 0.3f, 0.3f), 0.12f);
@@ -91,12 +138,17 @@ namespace Game.Client.Battle
             rageBg.localPosition += new Vector3(0f, -0.16f, 0f);
             _rageFill = MakeBar(bars, "RageFill", -0.01f, new Color(1f, 0.8f, 0.2f), 0.05f);
             _rageFill.localPosition += new Vector3(0f, -0.16f, 0f);
+            if (previewLevel > 0)
+            {
+                rageBg.gameObject.SetActive(false);
+                _rageFill.gameObject.SetActive(false);
+            }
 
             var label = new GameObject("Label");
             label.transform.SetParent(bars, false);
             label.transform.localPosition = new Vector3(0f, 0.3f, 0f);
             var tm = label.AddComponent<TextMesh>();
-            tm.text = hero?.Name ?? "?";
+            tm.text = previewLevel > 0 ? $"Lv.{previewLevel}" : hero?.Name ?? "?";
             tm.anchor = TextAnchor.MiddleCenter;
             tm.characterSize = 0.055f;
             tm.fontSize = 48;
@@ -159,6 +211,11 @@ namespace Game.Client.Battle
         public IEnumerator PlayCast(string animKey, Vector3? target, float duration)
         {
             if (Dead) yield break;
+            if (_model != null)
+            {
+                yield return ModelCast(animKey, target);
+                yield break;
+            }
             Trigger(animKey);
             var to = target.HasValue ? Vector3.Lerp(_home, target.Value, 0.45f) : _home;
             float half = duration / 2f;
@@ -178,9 +235,60 @@ namespace Game.Client.Battle
             _body.localScale = Vector3.one;
         }
 
+        /// <summary>
+        /// Model cast: dash 45% toward a single enemy, play the skill's state phases one after another
+        /// (each for its clip length), dash back, idle. Times are divided by <see cref="AnimSpeed"/>.
+        /// </summary>
+        private IEnumerator ModelCast(string animKey, Vector3? target)
+        {
+            int action = ++_action;
+            float dash = ModelDashSeconds / _animSpeed;
+            Vector3 to = _home;
+            if (target.HasValue)
+            {
+                to = Vector3.Lerp(_home, target.Value, 0.45f);
+                to.y = _home.y;
+            }
+            var states = _model.Sequence(animKey);
+            for (int i = 0; i < states.Count; i++)
+            {
+                _model.Play(states[i]);
+                float len = _model.Length(states[i]) / _animSpeed;
+                for (float t = 0f; t < len; t += Time.deltaTime)
+                {
+                    if (i == 0 && target.HasValue) transform.position = Vector3.Lerp(_home, to, Mathf.Clamp01(t / dash));
+                    yield return null;
+                }
+            }
+            if (states.Count == 0 && target.HasValue)
+                for (float t = 0f; t < dash; t += Time.deltaTime) { transform.position = Vector3.Lerp(_home, to, t / dash); yield return null; }
+            for (float t = 0f; t < dash && target.HasValue; t += Time.deltaTime)
+            {
+                transform.position = Vector3.Lerp(to, _home, t / dash);
+                yield return null;
+            }
+            transform.position = _home;
+            if (action == _action && !Dead) _model.Play(HeroModelRig.Idle);
+        }
+
         public IEnumerator PlayHit(float duration)
         {
             if (Dead) yield break;
+            if (_model != null)
+            {
+                int action = ++_action;
+                _model.Play(HeroModelRig.Hit);
+                for (float t = 0f; t < duration; t += Time.deltaTime)
+                {
+                    _model.SetLook(ModelHitFlash * (1f - t / duration), 1f);
+                    yield return null;
+                }
+                _model.SetLook(0f, 1f);
+                float rest = _model.Length(HeroModelRig.Hit) / _animSpeed - duration;
+                for (float t = 0f; t < rest && action == _action; t += Time.deltaTime) yield return null;
+                if (action == _action && !Dead) _model.Play(HeroModelRig.Idle);
+                yield break;
+            }
             Trigger("hit");
             Paint(_bodyRenderer, Color.white);
             for (float t = 0f; t < duration; t += Time.deltaTime)
@@ -196,6 +304,16 @@ namespace Game.Client.Battle
         {
             Dead = true;
             SetHp(0);
+            if (_model != null)
+            {
+                // Playback continues after `duration`; the clip finishes on its own, then freezes.
+                ++_action;
+                _model.SetLook(0f, 1f);
+                _model.Play(HeroModelRig.Die);
+                for (float t = 0f; t < duration; t += Time.deltaTime) yield return null;
+                StartCoroutine(FreezeDeadAfter(_model.Length(HeroModelRig.Die) / _animSpeed - duration));
+                yield break;
+            }
             Trigger("die");
             for (float t = 0f; t < duration; t += Time.deltaTime)
             {
@@ -207,12 +325,25 @@ namespace Game.Client.Battle
             ShowDead();
         }
 
+        private IEnumerator FreezeDeadAfter(float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Time.deltaTime) yield return null;
+            ShowDead();
+        }
+
         /// <summary>Final dead pose without animation (used by Skip).</summary>
         public void ShowDead()
         {
             Dead = true;
             SetHp(0);
             transform.position = _home;
+            if (_model != null)
+            {
+                ++_action;
+                _model.FreezeDead();
+                _model.SetLook(0f, ModelDeadBrightness);
+                return;
+            }
             _body.localRotation = Quaternion.Euler(0f, 0f, 90f);
             _body.localScale = Vector3.one * 0.4f;
             Paint(_bodyRenderer, new Color(0.25f, 0.25f, 0.25f));
@@ -223,11 +354,21 @@ namespace Game.Client.Battle
             StopAllCoroutines();
             transform.position = _home;
             _body.localScale = Vector3.one;
+            if (_model != null)
+            {
+                ++_action;
+                if (!Dead)
+                {
+                    _model.SetLook(0f, 1f);
+                    _model.Play(HeroModelRig.Idle, 0.1f);
+                }
+                return;
+            }
             _body.localPosition = new Vector3(0f, 1f, 0f);
             if (!Dead) Paint(_bodyRenderer, _bodyColor);
         }
 
-        public Vector3 HitPoint => _home + Vector3.up * 1.2f;
+        public Vector3 HitPoint => _home + Vector3.up * _hitHeight;
 
         private static MaterialPropertyBlock _block;
 

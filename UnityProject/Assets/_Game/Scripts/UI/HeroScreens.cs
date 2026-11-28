@@ -1,3 +1,7 @@
+using System.Collections;
+using Game.Client.Battle;
+using GameProto.Core.Battle;
+using UnityEngine.SceneManagement;
 using System.Collections.Generic;
 using System.Linq;
 using GameProto.Core.Protocol;
@@ -401,54 +405,135 @@ namespace Game.Client.UI
     public sealed class FormationScreen : UIScreen
     {
         public const int Slots = 5;
+        private readonly GameProto.Core.Config.StageConfig _stage;
+        private CanvasGroup _controls;
+        internal bool IsCampaign => _stage != null;
+
+        public FormationScreen() { }
+
+        internal FormationScreen(GameProto.Core.Config.StageConfig stage) => _stage = stage;
+
+        protected override Color Background => Color.clear;
+
         private readonly Dictionary<int, long> _draft = new Dictionary<int, long>();
-        private readonly Text[] _slotLabels = new Text[Slots + 1];
-        private readonly RawImage[] _slotImgs = new RawImage[Slots + 1];
-        private RectTransform _heroStrip;
+        private readonly long[] _displayed = new long[Slots + 1];
+        private readonly UnitView[] _allies = new UnitView[Slots + 1];
+        private readonly Button[] _slotButtons = new Button[Slots + 1];
+        private readonly Dictionary<long, Text> _cardLevels = new Dictionary<long, Text>();
+        private readonly Dictionary<long, Text> _cardMarks = new Dictionary<long, Text>();
+        private readonly Dictionary<long, RawImage> _cardPortraits = new Dictionary<long, RawImage>();
+        private Transform _preview;
         private Text _status, _power;
         private int _activeSlot = 1;
 
+        public override void OnHide()
+        {
+            if (_preview != null) Object.Destroy(_preview.gameObject);
+            App.ReleaseFormationDeck();
+        }
+
         protected override void Build(RectTransform root)
         {
-            UIAssets.PlaceBg(root, "formation_bg");
-            UIAssets.TopBar(root, "Dàn trận", App);
+            if (IsCampaign) _controls = root.gameObject.AddComponent<CanvasGroup>();
             foreach (var s in App.State.Formation.Slots) _draft[s.Slot] = s.HeroUid;
 
-            var vsBar = UIFactory.Panel(root, "VsBar", new Color(0.08f, 0.12f, 0.22f, 0.85f), new Vector2(0.28f, 0.80f), new Vector2(0.72f, 0.88f));
-            _power = UIFactory.Label(vsBar, "", 22, TextAnchor.MiddleCenter, UIFactory.Gold);
-            _power.fontStyle = FontStyle.Bold;
-
-            // 5 deck slots arranged in 2 front + 3 back positions
-            Vector2[] pos =
+            var header = UIFactory.Panel(root, "FormationHeader", new Color(.09f, .08f, .07f, .78f),
+                new Vector2(0f, .90f), Vector2.one);
+            VoyageArt.Button(header, "< Quay lại", "title", () => App.UI.Pop(), 17).At(0f, .14f, .13f, .88f);
+            VoyageArt.Label(header, "Dàn trận", 28).At(.135f, 0f, .26f, 1f);
+            _power = VoyageArt.Label(header, "", 22, TextAnchor.MiddleLeft).At(.27f, 0f, .48f, 1f);
+            if (IsCampaign)
             {
-                Vector2.zero,
-                new Vector2(0.30f, 0.56f), // Slot 1 (Front-Top)
-                new Vector2(0.30f, 0.30f), // Slot 2 (Front-Bot)
-                new Vector2(0.04f, 0.58f), // Slot 3 (Back-Top)
-                new Vector2(0.04f, 0.32f), // Slot 4 (Back-Mid)
-                new Vector2(0.56f, 0.43f), // Slot 5 (Support/Flex)
-            };
-            for (int slot = 1; slot <= Slots; slot++)
-            {
-                int sl = slot;
-                var p = pos[slot];
-                var box = UIFactory.Panel(root, "Slot_" + slot, new Color(0.06f, 0.10f, 0.18f, 0.80f), p, new Vector2(p.x + 0.22f, p.y + 0.22f));
-                _slotImgs[slot] = UIAssets.PlaceTexture(box, "Port", null, new Vector2(0.04f, 0.26f), new Vector2(0.38f, 0.94f));
-                _slotLabels[slot] = UIFactory.Label(box, "", 16, TextAnchor.UpperLeft, Color.white).At(0.40f, 0.26f, 0.97f, 0.95f);
-                UIFactory.Button(box, "Đổi tướng", () => { _activeSlot = sl; Cycle(sl); }, UIAssets.BlueBtn, 14).At(0.04f, 0.04f, 0.62f, 0.24f);
-                UIFactory.Button(box, "Bỏ", () => { _draft.Remove(sl); Refresh(); }, UIFactory.DangerColor, 14).At(0.65f, 0.04f, 0.96f, 0.24f);
+                VoyageArt.Label(header, "VS", 38, color: UIFactory.Gold).At(.47f, 0f, .56f, 1f);
+                VoyageArt.Label(header, _stage.Name, 20).At(.57f, 0f, .97f, 1f);
             }
 
-            // Bottom hero strip
-            var stripPanel = UIFactory.Panel(root, "BottomStrip", UIAssets.NavyBar, new Vector2(0.015f, 0.02f), new Vector2(0.75f, 0.26f));
-            _heroStrip = UIFactory.ScrollList(stripPanel, new Vector2(0.01f, 0.02f), new Vector2(0.99f, 0.98f), 6f);
+            var tray = UIFactory.Panel(root, "Roster", new Color(.10f, .065f, .04f, .95f), Vector2.zero, new Vector2(1f, .235f));
+            var viewport = UIFactory.Rect(tray, "Hero Cards", new Vector2(.025f, .09f), new Vector2(.795f, .93f));
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var content = UIFactory.Rect(viewport, "Cards", Vector2.zero, new Vector2(0f, 1f));
+            content.pivot = new Vector2(0f, .5f);
+            var layout = content.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 5f;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = true;
+            var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.content = content;
+            scroll.vertical = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
 
-            var saveBtn = UIFactory.Button(root, "Lưu đội hình", Save, UIAssets.GoldBtn, 20).At(0.77f, 0.15f, 0.985f, 0.25f);
-            saveBtn.GetComponentInChildren<Text>().color = UIAssets.InkDark;
-            saveBtn.GetComponentInChildren<Text>().fontStyle = FontStyle.Bold;
+            foreach (var hero in App.State.Heroes.All.OrderByDescending(h => h.Power))
+            {
+                long uid = hero.Uid;
+                App.Config.Heroes.TryGetValue(hero.HeroId, out var spec);
+                int rarity = spec?.Rarity ?? 4;
+                var card = UIAssets.SpriteButton(content, "", () => ToggleHero(uid), UIAssets.CardFramePath(rarity),
+                    Vector4.zero, new Color(.74f, .53f, .24f));
+                card.name = App.HeroName(hero.HeroId);
+                card.gameObject.AddComponent<LayoutElement>().preferredWidth = 94f;
+                _cardPortraits[uid] = UIAssets.PlaceTexture(card.transform, "Portrait", UIAssets.HeroPortrait(hero.HeroId),
+                    new Vector2(.07f, .065f), new Vector2(.93f, .89f), preserveAspect: false);
+                _cardPortraits[uid].uvRect = new Rect(.14f, .28f, .72f, .72f);
+                UIAssets.PlaceSprite(card.transform, "Element", UIAssets.ElementSprite(spec?.Element),
+                    new Vector2(.08f, .75f), new Vector2(.33f, .97f));
+                UIAssets.PlaceSprite(card.transform, "Rarity", UIAssets.LoadSprite(UIAssets.RarityBadgePath(rarity)),
+                    new Vector2(.48f, .76f), new Vector2(.96f, .97f));
+                _cardMarks[uid] = VoyageArt.Label(card.transform, "✓", 42, color: new Color(.40f, 1f, .22f))
+                    .At(0f, .17f, 1f, .82f);
+                _cardLevels[uid] = VoyageArt.Label(card.transform, "", 16, TextAnchor.LowerRight).At(.05f, .06f, .96f, .30f);
+            }
 
-            UIFactory.Button(root, "Dàn xếp nhanh", QuickArrange, UIAssets.BlueBtn, 18).At(0.77f, 0.04f, 0.985f, 0.13f);
-            _status = UIFactory.Label(root, "", 18, TextAnchor.MiddleCenter, new Color(1f, 0.6f, 0.6f)).At(0.20f, 0.26f, 0.80f, 0.30f);
+            UIFactory.Button(tray, "Lưu đội hình", Save, UIAssets.GoldBtn, 16).At(.82f, .07f, .985f, .31f);
+            UIFactory.Button(tray, "Dàn xếp nhanh", QuickArrange, UIAssets.BlueBtn, 17).At(.82f, .34f, .985f, .61f);
+            if (IsCampaign)
+            {
+                var challenge = UIFactory.Button(tray, "Vào trận", EnterBattle, UIAssets.GoldBtn, 23).At(.82f, .65f, .985f, .94f);
+                challenge.GetComponentInChildren<Text>().color = UIAssets.InkDark;
+                challenge.GetComponentInChildren<Text>().fontStyle = FontStyle.Bold;
+            }
+            _status = VoyageArt.Label(root, "", 16, color: new Color(1f, .66f, .57f)).At(.24f, .235f, .76f, .286f);
+            App.StartCoroutine(LoadPreview());
+        }
+
+        private IEnumerator LoadPreview()
+        {
+            yield return App.LoadFormationDeck();
+            if (Root == null) yield break;
+            var deck = SceneManager.GetSceneByPath(GameApp.FormationScenePath);
+            if (!deck.isLoaded) yield break;
+            var camera = deck.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<Camera>()).FirstOrDefault();
+            if (camera == null) yield break;
+            _preview = new GameObject("Formation Models").transform;
+            _preview.SetParent(camera.transform.root, false);
+
+            foreach (var enemy in _stage == null ? Enumerable.Empty<GameProto.Core.Config.StageEnemy>() : _stage.Enemies)
+                SpawnPreview(2, enemy.Slot, enemy.MonsterId, enemy.Level);
+
+            for (int slot = 1; slot <= Slots; slot++)
+            {
+                int target = slot;
+                var foot = camera.WorldToViewportPoint(BattlePlaybackController.SlotPosition(1, slot));
+                var button = UIFactory.Button(Root, "", () => { _activeSlot = target; Refresh(); }, Color.clear);
+                button.At(foot.x - .044f, foot.y - .026f, foot.x + .044f, foot.y + .15f);
+                button.GetComponentInChildren<Text>().At(0f, 0f, 1f, .22f);
+                button.transform.SetAsFirstSibling();
+                _slotButtons[slot] = button;
+            }
+            Refresh();
+        }
+
+        private UnitView SpawnPreview(int team, int slot, int heroId, int level)
+        {
+            var actor = new GameObject("Formation Preview").AddComponent<UnitView>();
+            actor.transform.SetParent(_preview, false);
+            App.Config.Heroes.TryGetValue(heroId, out var spec);
+            actor.Init(new BattleUnitInfo { Uid = team * 10 + slot, Team = team, Slot = slot, HeroId = heroId, Level = level, MaxHp = 1 },
+                spec, 100, BattlePlaybackController.SlotPosition(team, slot) + Vector3.up * .08f,
+                UIFactory.Font, preview: true);
+            return actor;
         }
 
         public override void Refresh()
@@ -456,34 +541,50 @@ namespace Game.Client.UI
             long power = 0;
             for (int slot = 1; slot <= Slots; slot++)
             {
-                var h = _draft.TryGetValue(slot, out var uid) ? App.State.Heroes.Get(uid) : null;
-                power += h?.Power ?? 0;
-                string row = slot <= 2 ? "Hàng trước" : "Hàng sau";
-                _slotImgs[slot].texture = h != null ? UIAssets.HeroPortrait(h.HeroId) : null;
-                _slotImgs[slot].color = h != null ? Color.white : new Color(0.2f, 0.25f, 0.35f, 0.4f);
-                _slotLabels[slot].text = h == null
-                    ? $"Vị trí {slot} ({row})\n<color=#888888>Trống</color>"
-                    : $"<b>{App.HeroName(h.HeroId)}</b>\nLv.{h.Level} · LC {h.Power:N0}";
+                _draft.TryGetValue(slot, out var uid);
+                var hero = uid != 0 ? App.State.Heroes.Get(uid) : null;
+                power += hero?.Power ?? 0;
+                if (_preview == null) continue;
+                var button = _slotButtons[slot];
+                var label = button.GetComponentInChildren<Text>();
+                label.text = hero == null ? $"+ {slot}" : slot == _activeSlot ? "▼" : "";
+                label.fontStyle = FontStyle.Bold;
+                label.color = slot == _activeSlot ? UIFactory.Gold : Color.white;
+                if (_displayed[slot] == uid) continue;
+                _displayed[slot] = uid;
+                if (_allies[slot] != null)
+                {
+                    _allies[slot].gameObject.SetActive(false);
+                    Object.Destroy(_allies[slot].gameObject);
+                }
+                _allies[slot] = hero != null ? SpawnPreview(1, slot, hero.HeroId, hero.Level) : null;
             }
-            _power.text = $"Lực chiến đội hình: <color=#FFD95A>{power:N0}</color>";
+            _power.text = $"{App.State.Player.Info?.Name}   <color=#FFD95A>{power:N0}</color>";
 
-            UIFactory.ClearChildren(_heroStrip);
             var used = new HashSet<long>(_draft.Values);
-            foreach (var h in App.State.Heroes.All.OrderByDescending(x => x.Power))
+            foreach (var card in _cardPortraits)
             {
-                var row = UIFactory.Row(_heroStrip, 54, used.Contains(h.Uid) ? new Color(0.18f, 0.38f, 0.25f, 0.95f) : new Color(0.14f, 0.19f, 0.30f));
-                long uid = h.Uid;
-                string mark = used.Contains(uid) ? "<color=#7CFF8A>[Đang ra trận]</color> " : "";
-                UIFactory.Label(row, $"{mark}{App.HeroName(h.HeroId)}  Lv.{h.Level}  LC {h.Power:N0}", 18).At(0.03f, 0f, 0.72f, 1f);
-                UIFactory.Button(row, $"Đặt vào ô {_activeSlot}", () => AssignToActive(uid), UIAssets.BlueBtn, 15).At(0.74f, 0.1f, 0.98f, 0.9f);
+                var uid = card.Key;
+                bool selected = used.Contains(uid);
+                card.Value.color = selected ? new Color(.55f, .55f, .55f) : Color.white;
+                _cardMarks[uid].enabled = selected;
+                _cardLevels[uid].text = $"Lv.{App.State.Heroes.Get(uid)?.Level}";
             }
         }
 
-        private void AssignToActive(long uid)
+        private void ToggleHero(long uid)
         {
-            foreach (var k in _draft.Where(kv => kv.Value == uid).Select(kv => kv.Key).ToList()) _draft.Remove(k);
-            _draft[_activeSlot] = uid;
-            _activeSlot = (_activeSlot % Slots) + 1;
+            int assigned = _draft.FirstOrDefault(entry => entry.Value == uid).Key;
+            if (assigned != 0)
+            {
+                _draft.Remove(assigned);
+                _activeSlot = assigned;
+            }
+            else
+            {
+                _draft[_activeSlot] = uid;
+                _activeSlot = (_activeSlot % Slots) + 1;
+            }
             Refresh();
         }
 
@@ -495,28 +596,33 @@ namespace Game.Client.UI
             Refresh();
         }
 
-        private void Cycle(int slot)
-        {
-            var used = new HashSet<long>(_draft.Where(kv => kv.Key != slot).Select(kv => kv.Value));
-            var options = new List<long> { 0 };
-            options.AddRange(App.State.Heroes.All.Select(h => h.Uid).Where(u => !used.Contains(u)));
-            _draft.TryGetValue(slot, out var current);
-            int idx = options.IndexOf(current);
-            long next = options[(idx + 1) % options.Count];
-            if (next == 0) _draft.Remove(slot); else _draft[slot] = next;
-            Refresh();
-        }
+        private void Save() => SaveDraft(false);
+        private void EnterBattle() => SaveDraft(true);
 
-        private void Save()
+        private void SaveDraft(bool enterBattle)
         {
             _status.text = "";
             if (_draft.Count == 0) { _status.text = "Cần ít nhất 1 tướng"; return; }
             var slots = _draft.OrderBy(kv => kv.Key).Select(kv => new FormationSlot { Slot = kv.Key, HeroUid = kv.Value }).ToList();
+            if (enterBattle) _controls.interactable = false;
             App.Api.SetFormation(slots, r =>
             {
                 if (Root == null) return;
-                if (r.Ok) App.Toast("Đã lưu đội hình");
-                else _status.text = r.Message;
+                if (!r.Ok)
+                {
+                    _status.text = r.Message;
+                    if (enterBattle) _controls.interactable = true;
+                }
+                else if (enterBattle)
+                {
+                    App.StartBattle(_stage.Id, error =>
+                    {
+                        if (Root == null) return;
+                        _status.text = error;
+                        _controls.interactable = true;
+                    });
+                }
+                else App.Toast("Đã lưu đội hình");
             });
         }
     }

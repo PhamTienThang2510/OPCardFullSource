@@ -94,93 +94,6 @@ namespace Game.Client.UI
         }
     }
 
-    /// <summary>13_campaign: Night sea campaign map with stage nodes and Start button.</summary>
-    public sealed class CampaignMapScreen : UIScreen
-    {
-        private readonly Dictionary<int, Button> _nodeBtns = new Dictionary<int, Button>();
-        private Text _selectedLabel, _status;
-        private Button _startBtn;
-        private int _selectedStageId;
-
-        protected override void Build(RectTransform root)
-        {
-            UIAssets.PlaceBg(root, "campaign_bg");
-            UIAssets.TopBar(root, "Cất cánh", App);
-
-            // Top-left 10x Summoning milestone bar
-            var mile = UIFactory.Panel(root, "Milestone", UIAssets.NavyBar, new Vector2(0.02f, 0.76f), new Vector2(0.45f, 0.87f));
-            UIFactory.Label(mile, "<b>Guaranteed 5-star Hero · 10x Summoning</b>\n<size=15>Vượt các ải Chiến dịch để nhận thưởng</size>", 17, TextAnchor.MiddleLeft, UIFactory.Gold)
-                .At(0.04f, 0.08f, 0.96f, 0.92f);
-
-            // Right shortcut icons
-            UIFactory.Button(root, "Phân công", () => App.UI.Push(new FormationScreen()), UIAssets.NavyBar, 15).At(0.90f, 0.72f, 0.985f, 0.84f);
-            UIFactory.Button(root, "Nhiệm vụ", () => App.Toast("Hoàn thành các ải để mở khóa chương mới"), UIAssets.NavyBar, 15).At(0.90f, 0.56f, 0.985f, 0.68f);
-
-            // Stage nodes across the sea map
-            var stages = App.Config.StageList;
-            Vector2[] coords =
-            {
-                new Vector2(0.12f, 0.42f), new Vector2(0.28f, 0.50f), new Vector2(0.44f, 0.44f),
-                new Vector2(0.58f, 0.54f), new Vector2(0.72f, 0.46f), new Vector2(0.80f, 0.60f),
-            };
-            for (int i = 0; i < stages.Count; i++)
-            {
-                var st = stages[i];
-                int sid = st.Id;
-                var pt = coords[i % coords.Length];
-                float dy = (i / coords.Length) * 0.14f;
-                var b = UIFactory.Button(root, st.Name, () => { _selectedStageId = sid; Refresh(); }, UIAssets.NavyBar, 15)
-                    .At(pt.x, pt.y - dy, pt.x + 0.15f, pt.y - dy + 0.11f);
-                _nodeBtns[sid] = b;
-            }
-
-            // Bottom Sunny ship + selected stage + Start button
-            UIAssets.PlaceTexture(root, "Ship", UIAssets.HeroSplash(1001), new Vector2(0.03f, 0.04f), new Vector2(0.26f, 0.46f));
-            var selBox = UIFactory.Panel(root, "Selected", UIAssets.NavyBar, new Vector2(0.32f, 0.04f), new Vector2(0.72f, 0.16f));
-            _selectedLabel = UIFactory.Label(selBox, "", 19, TextAnchor.MiddleLeft, Color.white).At(0.04f, 0.05f, 0.96f, 0.95f);
-
-            _startBtn = UIFactory.Button(root, "Bắt đầu", OnStart, UIAssets.GoldBtn, 26).At(0.74f, 0.04f, 0.985f, 0.17f);
-            _startBtn.GetComponentInChildren<Text>().color = UIAssets.InkDark;
-            _startBtn.GetComponentInChildren<Text>().fontStyle = FontStyle.Bold;
-
-            _status = UIFactory.Label(root, "", 18, TextAnchor.MiddleCenter, new Color(1f, 0.55f, 0.55f)).At(0.30f, 0.17f, 0.74f, 0.23f);
-        }
-
-        public override void Refresh()
-        {
-            if (_selectedStageId == 0)
-            {
-                var first = App.Config.StageList.FirstOrDefault(s => App.State.Stages.IsUnlocked(App.Config, s.Id) && App.State.Stages.Stars(s.Id) == 0)
-                            ?? App.Config.StageList.FirstOrDefault();
-                _selectedStageId = first?.Id ?? 0;
-            }
-
-            foreach (var kv in _nodeBtns)
-            {
-                bool open = App.State.Stages.IsUnlocked(App.Config, kv.Key);
-                int stars = App.State.Stages.Stars(kv.Key);
-                var st = App.Config.Stages[kv.Key];
-                var c = kv.Key == _selectedStageId ? UIAssets.GoldBtn : open ? UIAssets.BlueBtn : UIFactory.DisabledColor;
-                kv.Value.GetComponent<Image>().color = c;
-                UIFactory.SetButton(kv.Value, $"{st.Name}\n{UIFactory.Stars(stars)}", open);
-            }
-
-            if (App.Config.Stages.TryGetValue(_selectedStageId, out var sel))
-            {
-                bool open = App.State.Stages.IsUnlocked(App.Config, sel.Id);
-                string enemies = string.Join(", ", sel.Enemies.Select(e => $"{App.HeroName(e.MonsterId)} Lv{e.Level}"));
-                _selectedLabel.text = $"<b>{sel.Name}</b>  ({UIFactory.Stars(App.State.Stages.Stars(sel.Id))})\n<size=16>Địch: {enemies}</size>";
-                UIFactory.SetButton(_startBtn, open ? "Bắt đầu" : "Khoá", open);
-            }
-        }
-
-        private void OnStart()
-        {
-            _status.text = "";
-            App.StartBattle(_selectedStageId, err => { if (Root != null) _status.text = err; });
-        }
-    }
-
     /// <summary>15_combat: Overlay during playback: round counter, x1/x2 speed, skip. Transparent so the 3D battle shows.</summary>
     public sealed class BattleHudScreen : UIScreen
     {
@@ -226,12 +139,14 @@ namespace Game.Client.UI
         private readonly BattleReport _report;
         private readonly StageConfig _stage;
 
+        private readonly string _backLabel;
         public event Action BackRequested;
 
-        public BattleResultScreen(BattleReport report, StageConfig stage)
+        public BattleResultScreen(BattleReport report, StageConfig stage, string backLabel = "Về sảnh")
         {
             _report = report;
             _stage = stage;
+            _backLabel = backLabel;
         }
 
         protected override Color Background => new Color(0, 0, 0, 0.65f);
@@ -256,7 +171,7 @@ namespace Game.Client.UI
                 ? "<color=#888888>Không có phần thưởng</color>"
                 : string.Join("\n", _report.Rewards.Select(r => $"{App.ItemName(r.ItemId)}  x{r.Count:N0}"));
             UIFactory.Label(card, "Phần thưởng:\n" + rewards, 24, TextAnchor.UpperCenter).At(0.05f, 0.20f, 0.95f, 0.50f);
-            var back = UIFactory.Button(card, "Về sảnh", () => BackRequested?.Invoke(), UIAssets.GoldBtn, 24).At(0.26f, 0.05f, 0.74f, 0.17f);
+            var back = UIFactory.Button(card, _backLabel, () => BackRequested?.Invoke(), UIAssets.GoldBtn, 24).At(0.26f, 0.05f, 0.74f, 0.17f);
             back.GetComponentInChildren<Text>().color = UIAssets.InkDark;
             back.GetComponentInChildren<Text>().fontStyle = FontStyle.Bold;
         }

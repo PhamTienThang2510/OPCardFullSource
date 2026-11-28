@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c48c5871d544ceb91824255e8bf5237, type: 3}
+  m_Name: HeroModelMap
+  m_EditorClassIdentifier: 
+  toonShader: {fileID: 4800000, guid: 87b48ee88f2e9a34ab5c9a8909a43ec9, type: 3}
+  entries:
+  - key: 10030
+    prefab: {fileID: 1709254077376921, guid: 78c5bfdd8e66e0f47bf244dc6a289b66, type: 3}
+  - key: 10070
+    prefab: {fileID: 1709254077376921, guid: 8962d14c3c41d3c4382afb1ec5ef6c12, type: 3}
+  - key: 10230
+    prefab: {fileID: 1709254077376921, guid: 2aad35d5eb7ffae41a83d985310a89de, type: 3}
+  - key: 10290
+    prefab: {fileID: 1709254077376921, guid: b50c246a0641c014a841e9674eefaf91, type: 3}
+  - key: 10470
+    prefab: {fileID: 1709254077376921, guid: 8ef35ad084f8eae4e85c3f266f739053, type: 3}
+  - key: 10580
+    prefab: {fileID: 1709254077376921, guid: a3f1bba9a8e52c5448ab4a3665ae54e5, type: 3}

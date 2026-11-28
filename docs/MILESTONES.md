@@ -10,6 +10,8 @@ Tài liệu chốt kế hoạch trước khi code. Căn cứ: `CLAUDE.md`, `docs
 | M2 — Battle Engine | ✅ Xong (2026-11-27) | 54 unit test Core pass (gồm 2 test vector parity + 2 test chống lệch bản copy trong Unity) (`Server/tests/vectors/battle_vectors.json`) |
 | M3 — Unity Core + Network + Playback | ✅ Xong (2026-11-27) | Batchmode compile 0 lỗi / 0 cảnh báo (`build_check.log`); EditMode 22/22 pass |
 | M4 — UI + Integration Client–Server | ✅ Xong (2026-11-27), trừ build WebGL | PlayMode test bấm UI thật đi hết vòng lặp với server thật: pass. Build WebGL chờ cài module WebGL Build Support |
+| M5–M8 — Giai đoạn 2 | ✅ Xong (2026-11-27/28) | Xem mục Giai đoạn 2 |
+| M9–M11 — Điểm danh, Treo máy, Thư, Cửa hàng, Sân đấu | ✅ Xong (2026-11-28) | `dotnet test` 198/198; EditMode 27/27; PlayMode 2/2 (xem cuối tài liệu) |
 
 ---
 
@@ -188,6 +190,18 @@ Nguồn: phần ARCHITECTURE đã mô tả nhưng chưa làm, cộng với các 
 - Test `SpecDocsTests` (Core): đối chiếu từng ô của 7 bảng markdown + các mục `progression.md` với `Configs/*.json`, bản copy StreamingAssets, các ví dụ số (Vanguard Knight Lv10 = 4820/424/250/113, lực chiến 4474; sát thương 304 → 380 → 570; chi phí cấp 1→4 = 600 vàng; tỷ lệ gacha 5%/22,5%, pity lượt 50) và bảng màu/cỡ/số hạt FX với `FxManager.cs`.
 - Kiểm tra: `dotnet test` 175/175 (Core 114, Server 61); Unity compile 0 lỗi / 0 cảnh báo; EditMode 27/27.
 
+## Chuyển nguồn đặc tả sang `markdown/` — (2026-11-28)
+- Xoá `docs/game-config-export/` và test `SpecDocsTests`; `docs/game-config-export/unity/` chuyển sang `markdown/unity/`.
+- Nguồn sự thật mới là `markdown/` (CLAUDE.md, mục "Thông số gameplay chuẩn").
+
+## Chạy với bộ Configs mới từ `markdown/` — ✅ (2026-11-28)
+- `Configs/` mới: 97 tướng (6 tướng cũ 1001–1006 + 91 tướng từ `heroes.md`, có `modelKey`), 2 410 chiêu, 2 008 buff, 54 thuộc tính, 27 ải (chương 1 cũ + chương 2–6 = ải 201–222 dựng từ 22 dòng `stages.md`, quái lấy từ tướng mới). Đã đồng bộ StreamingAssets bằng `node tools/sync-client.mjs`.
+- **Lỗi đã sửa:** mảnh tướng `1000 + heroId` của tướng id ≥ 9000 (vd `11010`) rơi vào dải trang bị cũ `10000 + equipId`. Dải trang bị thưởng đổi thành `1000000 + equipId` (CONTRACT §4); config bị từ chối khi `heroId ≥ 999000`; test `ShardAndEquipItemIds_NeverOverlap_ForEveryConfiguredHero`. Mảnh đã lưu trong DB không đổi.
+- Test hard-code số bản ghi cũ (`/health`, `ConfigLoaderTests`) nay đọc số bản ghi từ config.
+- Kiểm tra: `dotnet test` 182/182 (Core 106, Server 76); Unity compile 0 lỗi/0 cảnh báo; EditMode 27/27; PlayMode 2/2.
+- **Giả định của bộ config (cần chủ dự án xác nhận, `markdown/` không ghi):** `growthStats`, `rarity`, `role`, `element`, `dmgCoeff`/`targetRule` của chiêu mới, và quái/thưởng ải 201–222 (`stages.md` là bảng *hạng* PvP — `StageExp`/`WinExp`/`LoseExp`/`WinReward` — nhưng đang được dùng làm ải PvE). Chỉ 9 chiêu có `buffIds`, nên phần lớn 2 008 buff chưa được dùng trong trận (`mechanics.md`: ánh xạ tướng→chiêu và `s_Script` chưa xác nhận).
+- **Còn thiếu:** tướng mới chưa vào pool gacha / chưa có nguồn nhận (chỉ xuất hiện làm quái); chưa có test đối chiếu `Configs/` ↔ `markdown/`; `hero_exp.md` (EXP + nguyên liệu `8001`), `hero_liberation.md` (giải phóng) và hạng PvP theo `stages.md` chưa có trong code.
+
 ## M8 — Vận hành — ✅ Xong (2026-11-27; PostgreSQL 2026-11-28)
 - Cấu hình HTTPS/wss, tuỳ chọn PostgreSQL (ARCHITECTURE §3). (Không làm Docker — bỏ theo yêu cầu 2026-11-27.) → HTTPS qua reverse proxy (`Game:TrustForwardedHeaders`) hoặc Kestrel endpoint + `Game:HttpsRedirect`, hướng dẫn trong `docs/DEPLOY.md`. **PostgreSQL (2026-11-28):** `Game:Db:Provider = sqlite | postgres` (Npgsql); `Database` tách thành `SqliteDatabase` / `PostgresDatabase`, SQL trong `PlayerRepository` dùng chung cho cả hai (`@param`, `RETURNING`, upsert có tên bảng). PostgreSQL khoá dòng người chơi `FOR UPDATE` mỗi request + advisory lock khi đăng nhập lần đầu và khi migrate → chạy được nhiều instance. Toàn bộ integration test chạy được trên PostgreSQL qua `GAMEPROTO_TEST_POSTGRES` (job CI `server-postgres`, service `postgres:17`); test mới `DatabaseTests` (chọn provider, 40 request lên cấp song song cùng người chơi → đúng 13 lần thành công, đăng nhập lần đầu song song → 1 tài khoản). Kiểm tra: `dotnet test` 181/181 trên SQLite; integration 67/67 trên PostgreSQL 17.6 cục bộ (3 lần liên tiếp, schema tạm dọn sạch); server chạy thật với `Game:Db:Provider=postgres` → `/health` ok.
 - Rate limit / giới hạn kết nối mỗi IP, log có cấu trúc, `/health` kiểm tra DB. → `Game:Limits` (token bucket mỗi kết nối → lỗi `1003 RATE_LIMITED`; quá số kết nối mỗi IP → HTTP 429); log JSON ở Production kèm scope `ConnId`/`Ip`; `/health` ping DB, trả 503 khi hỏng.
@@ -195,3 +209,75 @@ Nguồn: phần ARCHITECTURE đã mô tả nhưng chưa làm, cộng với các 
 - Kiểm tra: `dotnet test` 158/158 (Core 97, Server 61, gồm 8 test `OpsTests` mới).
 
 **Thứ tự đề xuất:** M5 → M6 → M7 → M8 (M5 nhỏ, sửa ngay vấn đề người chơi mới thua trận đầu và có CI bảo vệ cho các bước sau).
+
+---
+
+# Giai đoạn 3 — đã duyệt và xong (2026-11-28)
+
+Nguồn: các màn hình đang là giao diện giả (Khoang tàu, Thư, Cửa hàng, Sân đấu, nút Điểm danh ở Hub). Chủ dự án chọn làm cả 4 (2026-11-28). Thứ tự M9 → M10 → M11. Quy tắc như cũ: cập nhật `CONTRACT.md` + `docs/game-config-export/` trước, test pass 100%, Unity compile sạch, PlayMode vòng lặp UI pass.
+
+**Chung cho cả 3 milestone**
+- **Mốc reset ngày:** 00:00 giờ Việt Nam (UTC+7), cấu hình `progression.dailyResetUtcOffsetMinutes = 420`. "Ngày" = `floor((unixGiây + offset×60) / 86400)`.
+- Số liệu mới đặt thành các mục mới trong `Configs/progression.json` (test `SpecDocsTests` tự đối chiếu với `progression.md`).
+- Mã lỗi mới: `2006 ALREADY_CLAIMED` (đã nhận / chưa có gì để nhận), `2007 MAIL_NOT_FOUND`, `2008 LIMIT_REACHED` (hết lượt mua / hết vé), `3002 OPPONENT_NOT_FOUND`.
+- `LOGIN_RESP` thêm trạng thái của từng tính năng để client hiện chấm đỏ ngay khi vào game.
+
+## M9 — Điểm danh 7 ngày + Treo máy (Khoang tàu) — ✅ Xong (2026-11-28)
+- `1601 SIGNIN_CLAIM {}` → `{ signIn, rewards[ItemStack], player, items }`. `SignInState = { day 1..7, claimedToday }`. Mỗi ngày (theo mốc reset) nhận 1 lần; mốc kế = `(số lần đã nhận % 7) + 1`; bỏ ngày không mất chuỗi.
+- `signInRewards` (vòng 7 ngày):
+
+  | Ngày | Thưởng |
+  |---|---|
+  | 1 | 5 000 Vàng |
+  | 2 | 50 Kim cương |
+  | 3 | 30 Thể lực |
+  | 4 | 10 000 Vàng |
+  | 5 | 10 mảnh Ember Striker (`2002`) |
+  | 6 | 100 Kim cương |
+  | 7 | 200 Kim cương + 20 mảnh Storm Corsair (`2005`) |
+
+- `1602 IDLE_CLAIM {}` → `{ idle, gold, expGained, seconds, player }`. `IdleState = { since, goldPerHour, expPerHour, maxSeconds }`. Thưởng = `tốcĐộ × min(now − since, idleMaxSeconds) / 3600` (chia nguyên), nhận xong `since = now`. Tốc độ theo ải cao nhất đã qua tại lúc nhận. Dưới `idleMinClaimSeconds` → `2006`.
+- `idleMaxSeconds = 43200` (12 giờ), `idleMinClaimSeconds = 60`, `idleRates`:
+
+  | Ải cao nhất đã qua | Vàng/giờ | EXP người chơi/giờ |
+  |---|---|---|
+  | chưa qua ải nào | 300 | 20 |
+  | 101 | 600 | 30 |
+  | 102 | 900 | 40 |
+  | 103 | 1 200 | 50 |
+  | 104 | 1 500 | 60 |
+  | 105 | 1 800 | 80 |
+
+- DB: bảng `player_activity (player_id PK, signin_count, signin_last_day, idle_since)`; tài khoản cũ khi migrate: `idle_since = lúc migrate`.
+- Client: popup Điểm danh (nút "Đăng nhập" ở Hub), Khoang tàu hiện số đang tích luỹ đếm theo giây + nút nhận thật.
+
+## M10 — Thư + Cửa hàng — ✅ Xong (2026-11-28)
+- `1701 MAIL_LIST {}` → `{ mails[MailInfo] }`; `1702 MAIL_CLAIM { mailId }` (`0` = nhận hết) → `{ mails, rewards, player, items }`. `MailInfo = { id, title, body, attachments[ItemStack], createdAt, claimed }`. Thư đã nhận vẫn giữ để đọc, xoá sau 30 ngày (`mailKeepDays = 30`).
+- Thư hệ thống đầu tiên: **thư chào mừng** gửi khi tạo tài khoản: 200 Kim cương + 10 000 Vàng (`welcomeMail`). Tài khoản cũ nhận khi migrate. (Thưởng xếp hạng Sân đấu ở M11 cũng gửi qua Thư.)
+- `1801 SHOP_LIST {}` → `{ goods[{ shopId, bought }], resetAt }`; `1802 SHOP_BUY { shopId, count }` → `{ goods, player, items }`. Hết lượt trong ngày → `2008`, thiếu tiền → `2001`.
+- `shopGoods` (lượt mua reset mỗi ngày):
+
+  | shopId | Hàng | Giá | Lượt/ngày |
+  |---|---|---|---|
+  | 1 | 30 Thể lực | 50 Kim cương | 3 |
+  | 2 | 20 000 Vàng | 100 Kim cương | 5 |
+  | 3 | 5 mảnh Vanguard Knight (`2001`) | 5 000 Vàng | 2 |
+  | 4 | 5 mảnh Frost Warden (`2004`) | 8 000 Vàng | 2 |
+  | 5 | 5 mảnh Ember Striker (`2002`) | 150 Kim cương | 1 |
+  | 6 | 5 mảnh Storm Corsair (`2005`) | 200 Kim cương | 1 |
+
+- DB: `player_mails (id, player_id, title, body, attachments JSON, created_at, claimed)`, `player_shop (player_id, shop_id, day, bought)`.
+- Client: màn Thư (nút Thư ở Hub, chấm đỏ khi có thư chưa nhận), Cửa hàng hiện hàng thật thay cho gói demo.
+
+## M11 — Sân đấu PvP bất đồng bộ — ✅ Xong (2026-11-28)
+- Mỗi người chơi có điểm Sân đấu, bắt đầu `arenaStartPoints = 1000`. Đội phòng thủ = đội hình hiện tại của đối thủ (chỉ số tính lúc đánh, gồm trang bị). Server mô phỏng bằng `BattleEngine` như đánh ải, `stageId = 0`.
+- `1901 ARENA_INFO {}` → `{ points, rank, tickets, wins, losses, opponents[ArenaOpponent] }`. 3 đối thủ có điểm gần nhất (trừ chính mình); thiếu người thật thì bù bằng **đội máy** cố định trong config (`arenaBots`, id âm). `ArenaOpponent = { id, name, level, points, power, heroes[{heroId, level, star}] }`.
+- `1902 ARENA_FIGHT { opponentId }` → `{ report, pointsDelta, points, rank, tickets, rewards, player }`. Tốn 1 vé; `arenaTicketsPerDay = 5`, reset mỗi ngày; hết vé → `2008`.
+- Điểm: thắng **+20**, thua **−10** (không dưới 0). Người phòng thủ (thật) thua −10, thắng không đổi. Thưởng mỗi trận: thắng 2 000 Vàng, thua 500 Vàng.
+- Hạng = số người có điểm cao hơn + 1. Thưởng hạng hằng ngày gửi qua Thư lúc reset ngày: hạng 1: 300 KC, 2–3: 200 KC, 4–10: 120 KC, 11–50: 60 KC, còn lại 20 KC (`arenaDailyRankRewards`) — tính lười: lần đầu có request sau mốc reset sẽ chốt bảng xếp hạng ngày trước (không cần tiến trình chạy nền, chạy đúng cả khi nhiều instance nhờ khoá PostgreSQL).
+- `arenaBots` (đề xuất): 3 đội, điểm 900 / 1 000 / 1 100, đội 3 tướng cấp 5 / 10 / 15.
+- DB: `player_arena (player_id PK, points, wins, losses, tickets_day, tickets_used)`, `arena_daily_rewards (day PK)`.
+- Client: màn Sân đấu hiện điểm/hạng/vé + 3 đối thủ, bấm "Khiêu chiến" → phát lại trận như đánh ải → màn kết quả có điểm +/−.
+
+**Kiểm tra Giai đoạn 3 (2026-11-28):** `dotnet test` 198/198 trên SQLite (Core 122 gồm 8 test `LiveOpsRulesTests` cho mốc reset, vòng điểm danh, ví dụ treo máy trong `hoat-dong.md`, điểm/vé/đối thủ/hạng Sân đấu và kiểm tra config; Server 76 gồm 9 test tích hợp mới qua WebSocket với đồng hồ giả: điểm danh qua ngày, treo máy theo ải + trần 12 giờ, thư chào mừng/nhận/hết hạn/tài khoản cũ, giới hạn lượt Cửa hàng, Sân đấu với đội máy + PvP + hết vé + thưởng hạng hằng ngày gửi đúng 1 lần). Unity compile 0 lỗi / 0 cảnh báo; EditMode 27/27 (gồm `MainLoop_AgainstRealServer`); PlayMode 2/2 (`UiLoopTests` + `LiveOpsUiTests` bấm UI thật qua Điểm danh → Thư → Cửa hàng → Khoang tàu → Sân đấu đánh bot, phát lại, về Sân đấu). Chưa chạy integration trên PostgreSQL cục bộ (máy không có PostgreSQL) — job CI `server-postgres` sẽ chạy.
+- `ServerHarness` (test Unity) build server vào `Server/bin/_unity_harness/` thay vì `Server/src/*/bin`, nên test client↔server không còn bị bỏ qua khi đang có server dev chạy bằng `dotnet run`.

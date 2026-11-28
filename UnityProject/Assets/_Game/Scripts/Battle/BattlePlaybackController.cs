@@ -41,8 +41,8 @@ namespace Game.Client.Battle
             // Two rows per side: slots 1-2 front, 3-5 back. Team 1 on the left (−x).
             float side = team == 1 ? -1f : 1f;
             bool front = slot <= 2;
-            float x = side * (front ? 2.4f : 4.8f);
-            float z = front ? (slot == 1 ? 1.6f : -1.6f) : (slot - 4) * -2.8f;
+            float x = side * (front ? 3.1f : 5.15f);
+            float z = front ? (slot == 1 ? 1.6f : -1.6f) : (slot - 4) * -2.2f;
             return new Vector3(x, 0f, z);
         }
 
@@ -186,6 +186,7 @@ namespace Game.Client.Battle
 
         private IEnumerator Show(BattleEvent e)
         {
+            foreach (var v in _views.Values) v.AnimSpeed = Speed;
             _views.TryGetValue(e.ActorUid, out var actor);
             switch (e.Type)
             {
@@ -260,7 +261,4 @@ namespace Game.Client.Battle
             yield return new WaitForSeconds(Step * 0.5f);
         }
     }
-
-    /// <summary>Put on the Battle scene root when it brings its own camera/ground.</summary>
-    public sealed class BattleArenaMarker : MonoBehaviour { }
 }

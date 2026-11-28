@@ -21,7 +21,7 @@ public sealed class Session
 }
 
 /// <summary>Handles every msgId in CONTRACT §2. Each request runs in one SQLite transaction.</summary>
-public sealed class GameService(GameConfig cfg, Database db, IGameRandom random, TimeProvider time)
+public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom random, TimeProvider time)
 {
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -50,6 +50,14 @@ public sealed class GameService(GameConfig cfg, Database db, IGameRandom random,
             MsgIds.FormationSet => Run(repo => FormationSet(pid, repo, Parse<FormationSetReq>(payload)), pid),
             MsgIds.GachaPull => Run(repo => GachaPull(pid, repo, Parse<GachaPullReq>(payload)), pid),
             MsgIds.BattleStart => Run(repo => BattleStart(pid, repo, Parse<BattleStartReq>(payload)), pid),
+            MsgIds.SignInClaim => Run(repo => SignInClaim(pid, repo), pid),
+            MsgIds.IdleClaim => Run(repo => IdleClaim(pid, repo), pid),
+            MsgIds.MailList => Run(repo => MailList(pid, repo), pid),
+            MsgIds.MailClaim => Run(repo => MailClaim(pid, repo, Parse<MailClaimReq>(payload)), pid),
+            MsgIds.ShopList => Run(repo => ShopList(pid, repo), pid),
+            MsgIds.ShopBuy => Run(repo => ShopBuy(pid, repo, Parse<ShopBuyReq>(payload)), pid),
+            MsgIds.ArenaInfo => Run(repo => ArenaInfo(pid, repo), pid),
+            MsgIds.ArenaFight => Run(repo => ArenaFight(pid, repo, Parse<ArenaFightReq>(payload)), pid),
             _ => throw new GameException(ErrorCodes.InvalidParams, $"Unknown msgId {msgId}"),
         };
     }
@@ -104,6 +112,8 @@ public sealed class GameService(GameConfig cfg, Database db, IGameRandom random,
         var token = RandomNumberGenerator.GetHexString(32, lowercase: true);
         repo.SetToken(player.Id, token);
         session.PlayerId = player.Id;
+        var activity = EnsureActivity(repo, player.Id);
+        SettleArenaDay(repo);
 
         return new LoginResp
         {
@@ -114,6 +124,9 @@ public sealed class GameService(GameConfig cfg, Database db, IGameRandom random,
             Equips = repo.GetEquips(player.Id).Select(e => e.ToInfo()).ToList(),
             Formation = repo.GetFormation(player.Id),
             Stages = repo.GetStages(player.Id),
+            SignIn = SignInStateOf(activity),
+            Idle = IdleStateOf(repo, activity),
+            UnclaimedMails = repo.CountUnclaimedMails(player.Id),
         };
     }
 

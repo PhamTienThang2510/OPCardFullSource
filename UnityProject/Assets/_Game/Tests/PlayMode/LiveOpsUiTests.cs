@@ -1,0 +1,155 @@
+using System;
+using System.Collections;
+using System.Linq;
+using Game.Client.UI;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace Game.Client.Tests
+{
+    /// <summary>
+    /// Giai đoạn 3 screens through the real UI against the real server: Hub → Sign-in → Mail → Shop → Cabin → Arena fight
+    /// (playback, skip, result) → back to the arena. Any LogError / exception during the run fails the test.
+    /// </summary>
+    [Category("Integration")]
+    public class LiveOpsUiTests
+    {
+        private ServerHarness _server;
+        private string _savedServerUrl, _savedName;
+
+        [OneTimeSetUp]
+        public void StartServer()
+        {
+            _server = new ServerHarness();
+            if (!_server.TryStart(out var error)) Assert.Ignore(error);
+            _savedServerUrl = PlayerPrefs.GetString("gp.serverUrl", "");
+            _savedName = PlayerPrefs.GetString("gp.name", "");
+        }
+
+        [OneTimeTearDown]
+        public void StopServer()
+        {
+            _server?.Dispose();
+            PlayerPrefs.SetString("gp.serverUrl", _savedServerUrl ?? "");
+            PlayerPrefs.SetString("gp.name", _savedName ?? "");
+            PlayerPrefs.Save();
+        }
+
+        private static IEnumerator WaitUntil(Func<bool> condition, float seconds, string what)
+        {
+            float until = Time.realtimeSinceStartup + seconds;
+            while (!condition())
+            {
+                if (Time.realtimeSinceStartup > until) Assert.Fail("Timed out waiting for " + what);
+                yield return null;
+            }
+        }
+
+        private static Button Find(GameApp app, string nameOrLabel)
+        {
+            var buttons = app.UI.Top.Root.GetComponentsInChildren<Button>();
+            var b = buttons.FirstOrDefault(x => x.name == nameOrLabel || x.name == "Button_" + nameOrLabel)
+                    ?? buttons.FirstOrDefault(x => x.GetComponentInChildren<Text>()?.text.StartsWith(nameOrLabel, StringComparison.Ordinal) == true);
+            Assert.IsNotNull(b, $"button '{nameOrLabel}' on {app.UI.Top.GetType().Name}");
+            return b;
+        }
+
+        private static void Click(GameApp app, string nameOrLabel)
+        {
+            var b = Find(app, nameOrLabel);
+            Assert.IsTrue(b.interactable, $"button '{nameOrLabel}' is disabled");
+            b.onClick.Invoke();
+        }
+
+        private IEnumerator Login(GameApp app)
+        {
+            Game.Client.Core.ClientSettings.PlayerName = "";
+            Click(app, "Chuyển Máy Chủ");
+            Click(app, "Nhân vật");
+            Click(app, "Alabasta");
+            Click(app, "Gợi ý");
+            Click(app, "Địa chỉ máy chủ");
+            app.UI.Top.Root.GetComponentsInChildren<InputField>().Single().text = _server.WsUrl;
+            Click(app, "Xác nhận");
+            Click(app, LoginScreen.TapLabel);
+            app.UI.Top.Root.GetComponentsInChildren<InputField>().Single().text = "LiveOpsTester";
+            Click(app, "Đăng nhập");
+            yield return WaitUntil(() => app.UI.Top is MainHubScreen, 20, "hub after login");
+        }
+
+        [UnityTest]
+        public IEnumerator DailyActivities_Mail_Shop_Arena_ThroughUiButtons()
+        {
+            SceneManager.LoadScene("Boot");
+            GameApp app = null;
+            yield return WaitUntil(() => (app = UnityEngine.Object.FindFirstObjectByType<GameApp>()) != null && app.UI?.Top is LoginScreen, 20, "login screen");
+            yield return WaitUntil(_server.IsListening, 60, "server");
+            yield return Login(app);
+            var state = app.State;
+            Assert.IsNotNull(state.SignIn, "LOGIN carries signIn");
+            Assert.IsFalse(state.SignIn.ClaimedToday);
+            Assert.AreEqual(1, state.UnclaimedMails, "welcome mail");
+
+            // Sign-in: day 1 = 5 000 gold.
+            Click(app, "Đăng nhập");
+            Assert.IsInstanceOf<SignInScreen>(app.UI.Top);
+            long gold = state.Player.Info.Gold;
+            Click(app, "SignInClaim");
+            yield return WaitUntil(() => state.SignIn.ClaimedToday, 10, "sign-in claim");
+            Assert.AreEqual(gold + 5000, state.Player.Info.Gold);
+            Assert.IsFalse(Find(app, "SignInClaim").interactable, "claim disabled after claiming");
+            Click(app, "< Quay lại");
+
+            // Mail: claim everything → +200 gem, +10 000 gold.
+            Click(app, "Thư");
+            Assert.IsInstanceOf<MailScreen>(app.UI.Top);
+            yield return WaitUntil(() => state.Mails.Count == 1, 10, "mail list");
+            long gem = state.Player.Info.Gem;
+            Click(app, "MailClaimAll");
+            yield return WaitUntil(() => state.UnclaimedMails == 0, 10, "mail claim");
+            Assert.AreEqual(gem + 200, state.Player.Info.Gem);
+            Click(app, "< Quay lại");
+
+            // Shop: buy 30 stamina for 50 gem.
+            Click(app, "Cửa Hàng");
+            Assert.IsInstanceOf<ShopScreen>(app.UI.Top);
+            yield return WaitUntil(() => state.ShopGoods.Count == 6, 10, "shop list");
+            long stamina = state.Player.Info.Stamina;
+            Click(app, "Buy_1");
+            yield return WaitUntil(() => state.ShopBought(1) == 1, 10, "shop buy");
+            Assert.AreEqual(stamina + 30, state.Player.Info.Stamina);
+            Click(app, "< Quay lại");
+
+            // Cabin: idle state is shown; claiming needs 60 s of real time, so the button is still disabled.
+            Click(app, "Cabin");
+            Assert.IsInstanceOf<CabinScreen>(app.UI.Top);
+            yield return null;
+            Assert.IsNotNull(state.Idle);
+            Assert.AreEqual(300, state.Idle.GoldPerHour);
+            Assert.IsFalse(Find(app, "Nhận thưởng treo máy").interactable);
+            Click(app, "< Quay lại");
+
+            // Arena: three bots, fight the weakest one (-1), skip, back to the arena with one ticket used.
+            Click(app, "Arena");
+            Assert.IsInstanceOf<ArenaScreen>(app.UI.Top);
+            yield return WaitUntil(() => state.Arena != null && state.Arena.Opponents.Count == 3, 10, "arena info");
+            Assert.AreEqual(5, state.Arena.Tickets);
+            Click(app, "Fight_-1");
+            yield return WaitUntil(() => app.UI.Top is BattleHudScreen, 10, "arena battle HUD");
+            Game.Client.Battle.BattlePlaybackController controller = null;
+            yield return WaitUntil(() => (controller = UnityEngine.Object.FindFirstObjectByType<Game.Client.Battle.BattlePlaybackController>()) != null && controller.IsPlaying,
+                20, "arena playback");
+            Assert.AreEqual(state.LastBattle.InitialUnits.Count, controller.Views.Count);
+            Click(app, "Bỏ qua");
+            yield return WaitUntil(() => app.UI.Top is BattleResultScreen, 20, "arena result");
+            Assert.AreEqual(0, state.LastBattle.StageId);
+            Click(app, "Về Sân Đấu");
+            yield return WaitUntil(() => app.UI.Top is ArenaScreen, 20, "back to arena");
+            Assert.AreEqual(4, state.Arena.Tickets);
+            Assert.AreEqual(1, state.Arena.Wins + state.Arena.Losses);
+        }
+    }
+}

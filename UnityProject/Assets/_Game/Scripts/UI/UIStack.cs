@@ -81,6 +81,19 @@ namespace Game.Client.UI
             Top.Refresh();
         }
 
+        public void PopTo<T>() where T : UIScreen
+        {
+            int index = _stack.FindLastIndex(screen => screen is T);
+            if (index < 0 || index == _stack.Count - 1) return;
+            for (int i = _stack.Count - 1; i > index; i--)
+            {
+                _stack[i].Destroy();
+                _stack.RemoveAt(i);
+            }
+            Top.Root.gameObject.SetActive(true);
+            Top.Refresh();
+        }
+
         public T Replace<T>(T screen) where T : UIScreen
         {
             foreach (var s in _stack) s.Destroy();

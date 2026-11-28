@@ -156,5 +156,32 @@ namespace Game.Client.Network
 
         public void StartBattle(int stageId, Action<Response> done) =>
             Call<BattleStartResp>(MsgIds.BattleStart, new BattleStartReq { StageId = stageId }, _state.ApplyBattle, done);
+
+        // ---- daily activities, mail, shop, arena (CONTRACT §2: 1601–1902) ----
+
+        public void SignInClaim(Action<Response> done) =>
+            Call<SignInClaimResp>(MsgIds.SignInClaim, new SignInClaimReq(), _state.ApplySignIn, done);
+
+        public void IdleClaim(Action<Response> done) =>
+            Call<IdleClaimResp>(MsgIds.IdleClaim, new IdleClaimReq(), _state.ApplyIdle, done);
+
+        public void MailList(Action<Response> done) =>
+            Call<MailListResp>(MsgIds.MailList, new MailListReq(), _state.ApplyMailList, done);
+
+        /// <param name="mailId">0 = every unclaimed mail.</param>
+        public void MailClaim(long mailId, Action<Response> done) =>
+            Call<MailClaimResp>(MsgIds.MailClaim, new MailClaimReq { MailId = mailId }, _state.ApplyMailClaim, done);
+
+        public void ShopList(Action<Response> done) =>
+            Call<ShopListResp>(MsgIds.ShopList, new ShopListReq(), _state.ApplyShopList, done);
+
+        public void ShopBuy(int shopId, int count, Action<Response> done) =>
+            Call<ShopBuyResp>(MsgIds.ShopBuy, new ShopBuyReq { ShopId = shopId, Count = count }, _state.ApplyShopBuy, done);
+
+        public void ArenaInfo(Action<Response> done) =>
+            Call<ArenaInfoResp>(MsgIds.ArenaInfo, new ArenaInfoReq(), _state.ApplyArenaInfo, done);
+
+        public void ArenaFight(long opponentId, Action<Response> done) =>
+            Call<ArenaFightResp>(MsgIds.ArenaFight, new ArenaFightReq { OpponentId = opponentId }, _state.ApplyArenaFight, done);
     }
 }

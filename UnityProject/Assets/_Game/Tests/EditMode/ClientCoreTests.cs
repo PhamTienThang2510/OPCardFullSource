@@ -24,13 +24,16 @@ namespace Game.Client.Tests
                 Assert.IsTrue(File.Exists(Path.Combine(ConfigLoader.StreamingDirectory, f)), f);
 
             var cfg = TestUtil.Config();
-            Assert.AreEqual(6, cfg.HeroList.Count);
-            Assert.AreEqual(15, cfg.SkillList.Count);
-            Assert.AreEqual(8, cfg.BuffList.Count);
-            Assert.AreEqual(5, cfg.StageList.Count);
-            Assert.AreEqual(1, cfg.BannerList.Count);
-            Assert.AreEqual(8, cfg.EquipList.Count);
-            Assert.AreEqual(7, cfg.Attributes.Count);
+            // Every row of each table is loaded (counts come from the files, so a new config drop does not break this).
+            int Rows(string file) => JArray.Parse(File.ReadAllText(Path.Combine(ConfigLoader.StreamingDirectory, file))).Count;
+            Assert.AreEqual(Rows("heroes.json"), cfg.HeroList.Count);
+            Assert.AreEqual(Rows("skills.json"), cfg.SkillList.Count);
+            Assert.AreEqual(Rows("buffs.json"), cfg.BuffList.Count);
+            Assert.AreEqual(Rows("stages.json"), cfg.StageList.Count);
+            Assert.AreEqual(Rows("gacha.json"), cfg.BannerList.Count);
+            Assert.AreEqual(Rows("equips.json"), cfg.EquipList.Count);
+            Assert.AreEqual(Rows("attributes.json"), cfg.Attributes.Count);
+            Assert.Greater(cfg.HeroList.Count, 6, "the markdown/ hero roster is loaded");
             Assert.AreEqual(6, cfg.Battle.ElementMultipliers.Count);
             Assert.AreEqual("hp_below", cfg.Skills[100403].Trigger);
             Assert.AreEqual(4000, cfg.Buffs[204].Chance);

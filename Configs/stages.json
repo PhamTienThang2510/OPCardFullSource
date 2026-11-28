@@ -5,12 +5,43 @@
     "chapter": 1,
     "playerExp": 60,
     "enemies": [
-      {"slot": 1, "monsterId": 1001, "level": 2},
-      {"slot": 2, "monsterId": 1002, "level": 2}
+      {
+        "slot": 1,
+        "monsterId": 1001,
+        "level": 2
+      },
+      {
+        "slot": 2,
+        "monsterId": 1002,
+        "level": 2
+      }
     ],
-    "firstRewards": [{ "itemId": 2, "count": 300 }],
-    "dropRewards": [{ "itemId": 1, "count": 500 }],
-    "equipDrops": [{ "equipId": 3001, "chance": 3000 }, { "equipId": 3101, "chance": 3000 }, { "equipId": 3201, "chance": 2000 }]
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 300
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 500
+      }
+    ],
+    "equipDrops": [
+      {
+        "equipId": 3001,
+        "chance": 3000
+      },
+      {
+        "equipId": 3101,
+        "chance": 3000
+      },
+      {
+        "equipId": 3201,
+        "chance": 2000
+      }
+    ]
   },
   {
     "id": 102,
@@ -18,13 +49,52 @@
     "chapter": 1,
     "playerExp": 80,
     "enemies": [
-      {"slot": 1, "monsterId": 1001, "level": 10},
-      {"slot": 2, "monsterId": 1003, "level": 10},
-      {"slot": 3, "monsterId": 1002, "level": 10}
+      {
+        "slot": 1,
+        "monsterId": 1001,
+        "level": 10
+      },
+      {
+        "slot": 2,
+        "monsterId": 1003,
+        "level": 10
+      },
+      {
+        "slot": 3,
+        "monsterId": 1002,
+        "level": 10
+      }
     ],
-    "firstRewards": [{ "itemId": 2, "count": 300 },{ "itemId": 2002, "count": 10 }],
-    "dropRewards": [{ "itemId": 1, "count": 800 }],
-    "equipDrops": [{ "equipId": 3002, "chance": 2500 }, { "equipId": 3102, "chance": 2500 }, { "equipId": 3202, "chance": 2000 }]
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 300
+      },
+      {
+        "itemId": 2002,
+        "count": 10
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 800
+      }
+    ],
+    "equipDrops": [
+      {
+        "equipId": 3002,
+        "chance": 2500
+      },
+      {
+        "equipId": 3102,
+        "chance": 2500
+      },
+      {
+        "equipId": 3202,
+        "chance": 2000
+      }
+    ]
   },
   {
     "id": 103,
@@ -32,13 +102,52 @@
     "chapter": 1,
     "playerExp": 100,
     "enemies": [
-      {"slot": 1, "monsterId": 1004, "level": 14},
-      {"slot": 2, "monsterId": 1003, "level": 14},
-      {"slot": 3, "monsterId": 1002, "level": 14}
+      {
+        "slot": 1,
+        "monsterId": 1004,
+        "level": 14
+      },
+      {
+        "slot": 2,
+        "monsterId": 1003,
+        "level": 14
+      },
+      {
+        "slot": 3,
+        "monsterId": 1002,
+        "level": 14
+      }
     ],
-    "firstRewards": [{ "itemId": 2, "count": 300 },{ "itemId": 2004, "count": 10 }],
-    "dropRewards": [{ "itemId": 1, "count": 1000 }],
-    "equipDrops": [{ "equipId": 3002, "chance": 2500 },{ "equipId": 3102, "chance": 2500 },{ "equipId": 3203, "chance": 1500 }]
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 300
+      },
+      {
+        "itemId": 2004,
+        "count": 10
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 1000
+      }
+    ],
+    "equipDrops": [
+      {
+        "equipId": 3002,
+        "chance": 2500
+      },
+      {
+        "equipId": 3102,
+        "chance": 2500
+      },
+      {
+        "equipId": 3203,
+        "chance": 1500
+      }
+    ]
   },
   {
     "id": 104,
@@ -46,13 +155,52 @@
     "chapter": 1,
     "playerExp": 120,
     "enemies": [
-      {"slot": 1, "monsterId": 1001, "level": 18},
-      {"slot": 2, "monsterId": 1005, "level": 18},
-      {"slot": 3, "monsterId": 1006, "level": 18}
+      {
+        "slot": 1,
+        "monsterId": 1001,
+        "level": 18
+      },
+      {
+        "slot": 2,
+        "monsterId": 1005,
+        "level": 18
+      },
+      {
+        "slot": 3,
+        "monsterId": 1006,
+        "level": 18
+      }
     ],
-    "firstRewards": [{ "itemId": 2, "count": 300 },{ "itemId": 2005, "count": 10 }],
-    "dropRewards": [{ "itemId": 1, "count": 1200 }],
-    "equipDrops": [{ "equipId": 3102, "chance": 2500 },{ "equipId": 3202, "chance": 2000 },{ "equipId": 3203, "chance": 2000 }]
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 300
+      },
+      {
+        "itemId": 2005,
+        "count": 10
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 1200
+      }
+    ],
+    "equipDrops": [
+      {
+        "equipId": 3102,
+        "chance": 2500
+      },
+      {
+        "equipId": 3202,
+        "chance": 2000
+      },
+      {
+        "equipId": 3203,
+        "chance": 2000
+      }
+    ]
   },
   {
     "id": 105,
@@ -60,13 +208,738 @@
     "chapter": 1,
     "playerExp": 150,
     "enemies": [
-      {"slot": 1, "monsterId": 1004, "level": 24},
-      {"slot": 2, "monsterId": 1001, "level": 24},
-      {"slot": 3, "monsterId": 1006, "level": 24},
-      {"slot": 4, "monsterId": 1005, "level": 24}
+      {
+        "slot": 1,
+        "monsterId": 1004,
+        "level": 24
+      },
+      {
+        "slot": 2,
+        "monsterId": 1001,
+        "level": 24
+      },
+      {
+        "slot": 3,
+        "monsterId": 1006,
+        "level": 24
+      },
+      {
+        "slot": 4,
+        "monsterId": 1005,
+        "level": 24
+      }
     ],
-    "firstRewards": [{ "itemId": 2, "count": 500 },{ "itemId": 2006, "count": 10 }],
-    "dropRewards": [{ "itemId": 1, "count": 1500 }],
-    "equipDrops": [{ "equipId": 3003, "chance": 1500 },{ "equipId": 3203, "chance": 2500 },{ "equipId": 3202, "chance": 2500 }]
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 500
+      },
+      {
+        "itemId": 2006,
+        "count": 10
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 1500
+      }
+    ],
+    "equipDrops": [
+      {
+        "equipId": 3003,
+        "chance": 1500
+      },
+      {
+        "equipId": 3203,
+        "chance": 2500
+      },
+      {
+        "equipId": 3202,
+        "chance": 2500
+      }
+    ]
+  },
+  {
+    "id": 201,
+    "name": "低级海贼Ⅰ",
+    "chapter": 2,
+    "playerExp": 30,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10010,
+        "level": 1
+      },
+      {
+        "slot": 2,
+        "monsterId": 10020,
+        "level": 1
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 202,
+    "name": "精英海贼Ⅰ",
+    "chapter": 2,
+    "playerExp": 60,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10030,
+        "level": 2
+      },
+      {
+        "slot": 2,
+        "monsterId": 10040,
+        "level": 2
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 203,
+    "name": "精英海贼Ⅱ",
+    "chapter": 2,
+    "playerExp": 90,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10050,
+        "level": 3
+      },
+      {
+        "slot": 2,
+        "monsterId": 10060,
+        "level": 3
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 204,
+    "name": "番队队长Ⅰ",
+    "chapter": 2,
+    "playerExp": 90,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10070,
+        "level": 4
+      },
+      {
+        "slot": 2,
+        "monsterId": 10080,
+        "level": 4
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 205,
+    "name": "番队队长Ⅱ",
+    "chapter": 2,
+    "playerExp": 120,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10090,
+        "level": 5
+      },
+      {
+        "slot": 2,
+        "monsterId": 10100,
+        "level": 5
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 206,
+    "name": "番队队长Ⅲ",
+    "chapter": 3,
+    "playerExp": 120,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10110,
+        "level": 6
+      },
+      {
+        "slot": 2,
+        "monsterId": 10120,
+        "level": 6
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 207,
+    "name": "传奇将星Ⅰ",
+    "chapter": 3,
+    "playerExp": 150,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10130,
+        "level": 7
+      },
+      {
+        "slot": 2,
+        "monsterId": 10140,
+        "level": 7
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 208,
+    "name": "传奇将星Ⅱ",
+    "chapter": 3,
+    "playerExp": 150,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10150,
+        "level": 8
+      },
+      {
+        "slot": 2,
+        "monsterId": 10160,
+        "level": 8
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 209,
+    "name": "传奇将星Ⅲ",
+    "chapter": 3,
+    "playerExp": 180,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10170,
+        "level": 9
+      },
+      {
+        "slot": 2,
+        "monsterId": 10180,
+        "level": 9
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 210,
+    "name": "荣耀皇副‌Ⅰ",
+    "chapter": 3,
+    "playerExp": 180,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10190,
+        "level": 10
+      },
+      {
+        "slot": 2,
+        "monsterId": 10200,
+        "level": 10
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 211,
+    "name": "荣耀皇副‌Ⅱ",
+    "chapter": 4,
+    "playerExp": 210,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10210,
+        "level": 11
+      },
+      {
+        "slot": 2,
+        "monsterId": 10220,
+        "level": 11
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 212,
+    "name": "荣耀皇副‌Ⅲ",
+    "chapter": 4,
+    "playerExp": 210,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10230,
+        "level": 12
+      },
+      {
+        "slot": 2,
+        "monsterId": 10240,
+        "level": 12
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 213,
+    "name": "荣耀皇副‌Ⅳ",
+    "chapter": 4,
+    "playerExp": 240,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10250,
+        "level": 13
+      },
+      {
+        "slot": 2,
+        "monsterId": 10260,
+        "level": 13
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 214,
+    "name": "四海帝皇Ⅰ",
+    "chapter": 4,
+    "playerExp": 240,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10270,
+        "level": 14
+      },
+      {
+        "slot": 2,
+        "monsterId": 10280,
+        "level": 14
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 215,
+    "name": "四海帝皇Ⅱ",
+    "chapter": 4,
+    "playerExp": 270,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10290,
+        "level": 15
+      },
+      {
+        "slot": 2,
+        "monsterId": 10300,
+        "level": 15
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 216,
+    "name": "四海帝皇Ⅲ",
+    "chapter": 5,
+    "playerExp": 270,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10310,
+        "level": 16
+      },
+      {
+        "slot": 2,
+        "monsterId": 10320,
+        "level": 16
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 217,
+    "name": "四海帝皇Ⅳ",
+    "chapter": 5,
+    "playerExp": 300,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10330,
+        "level": 17
+      },
+      {
+        "slot": 2,
+        "monsterId": 10340,
+        "level": 17
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 218,
+    "name": "海贼之王Ⅰ",
+    "chapter": 5,
+    "playerExp": 300,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10350,
+        "level": 18
+      },
+      {
+        "slot": 2,
+        "monsterId": 10360,
+        "level": 18
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 219,
+    "name": "海贼之王Ⅱ",
+    "chapter": 5,
+    "playerExp": 330,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10370,
+        "level": 19
+      },
+      {
+        "slot": 2,
+        "monsterId": 10380,
+        "level": 19
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 220,
+    "name": "海贼之王Ⅲ",
+    "chapter": 5,
+    "playerExp": 330,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10390,
+        "level": 20
+      },
+      {
+        "slot": 2,
+        "monsterId": 10400,
+        "level": 20
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 221,
+    "name": "海贼之王Ⅳ",
+    "chapter": 6,
+    "playerExp": 360,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10410,
+        "level": 21
+      },
+      {
+        "slot": 2,
+        "monsterId": 10420,
+        "level": 21
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
+  },
+  {
+    "id": 222,
+    "name": "海贼之王Ⅴ",
+    "chapter": 6,
+    "playerExp": 90000,
+    "enemies": [
+      {
+        "slot": 1,
+        "monsterId": 10430,
+        "level": 22
+      },
+      {
+        "slot": 2,
+        "monsterId": 10440,
+        "level": 22
+      }
+    ],
+    "firstRewards": [
+      {
+        "itemId": 2,
+        "count": 200
+      }
+    ],
+    "dropRewards": [
+      {
+        "itemId": 1,
+        "count": 400
+      }
+    ],
+    "equipDrops": []
   }
 ]
