@@ -1,0 +1,6382 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99945acfc4b94a7f825871059e18c996, type: 3}
+  m_Name: BattleFxMap
+  m_EditorClassIdentifier:
+  entries:
+  - id: 10010010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.15
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.2
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10010020
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.41
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.4
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 10010110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.25
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10010120
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.1
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: -6
+    hitAnchor: "body"
+  - id: 10010310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.45
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0.6
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10010320
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 4.9
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 10020010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.25
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 2
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10020110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.5
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10020310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.5
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10030010
+    cast: {fileID: 1709254077376921, guid: 5668255b1430ac242a60b9c5d1fdd93f, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.38
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10030110
+    cast: {fileID: 1709254077376921, guid: bd439c1f1c179374bb4dc72f529b1ba3, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.72
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10030111
+    cast: {fileID: 1709254077376921, guid: 1f56390aaf9d01b4a8d1f0c2a666b41a, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 5d714c7fcd4a7724ba4f04a775d10635, type: 3}
+    hitTime: 1.2
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 6
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10030310
+    cast: {fileID: 1709254077376921, guid: 1f56390aaf9d01b4a8d1f0c2a666b41a, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 5d714c7fcd4a7724ba4f04a775d10635, type: 3}
+    hitTime: 1.2
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 6
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10040010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.75
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10040020
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.75
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10040110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.08
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10040120
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.08
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10040310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.8
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10040320
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.8
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10050010
+    cast: {fileID: 1709254077376921, guid: f74283f689cc3604bb0bec65afdf1237, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 95c8e6f70f10a5243bf58ffb8a61a80d, type: 3}
+    hitTime: 1.15
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 2.3
+    melee: 1
+    approachOffset: 0.3
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10050110
+    cast: {fileID: 1709254077376921, guid: bb400870f78ad5c4faff429b06b89886, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 95c8e6f70f10a5243bf58ffb8a61a80d, type: 3}
+    hitTime: 1.2
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 2
+    melee: 0
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10050310
+    cast: {fileID: 1709254077376921, guid: da94b456f17886f40bcf7b1181413c64, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 95c8e6f70f10a5243bf58ffb8a61a80d, type: 3}
+    hitTime: 2.47
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 2
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10060010
+    cast: {fileID: 1709254077376921, guid: d4351ed3e3b939748b86f0aeaa4280b1, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.75
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.2
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10060110
+    cast: {fileID: 1709254077376921, guid: f366c56b5ed456e4da76c4eb30f52ede, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.15
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.5
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10060310
+    cast: {fileID: 1709254077376921, guid: 4e6b0437c596cc24c9dba5776fe72d55, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: a5217574a20850844a4ec06433a19791, type: 3}
+    hitTime: 0.9
+    castAtTarget: 0
+    castLifetime: 4.6
+    hitLifetime: 7
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10060410
+    cast: {fileID: 1709254077376921, guid: d4351ed3e3b939748b86f0aeaa4280b1, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10070010
+    cast: {fileID: 1709254077376921, guid: 409c5847c3cb00e4899767fff3ac826f, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.23
+    castAtTarget: 0
+    castLifetime: 2.5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.5
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10070110
+    cast: {fileID: 1709254077376921, guid: 91e1f87531a24214eaca71a64f20d565, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 9f7b572ab5f116340948de9c5de0a918, type: 3}
+    hitTime: 3.3
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 3
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10070310
+    cast: {fileID: 1709254077376921, guid: cd3d96b445234b941826bf37a5c77640, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: de66a9976e81a4a4294716dab099c152, type: 3}
+    hitTime: 1.7
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 3
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10080010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.35
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.5
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10080110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.95
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 3
+    facingOffset: 3
+    hitAnchor: "body"
+  - id: 10090010
+    cast: {fileID: 1709254077376921, guid: e46967d086a6b4a4ba20c14dd019cc43, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.82
+    castAtTarget: 0
+    castLifetime: 1.5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.2
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10090020
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.28
+    castAtTarget: 0
+    castLifetime: 2.5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.27
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 10090110
+    cast: {fileID: 1709254077376921, guid: dac452e88012446428e4ba94fa2c8015, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: fb34079e496145840bd1df0514edfa7a, type: 3}
+    hitTime: 0.95
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 4
+    melee: 1
+    approachOffset: 2
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10090120
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.06
+    castAtTarget: 1
+    castLifetime: 1.2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.27
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 10090310
+    cast: {fileID: 1709254077376921, guid: 5c20587a0dd5e19469f08a9ad1a89480, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: e70d24549026234498d5ca633ce5ce18, type: 3}
+    hitTime: 1.75
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 6
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10090320
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.87
+    castAtTarget: 0
+    castLifetime: 4.3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.27
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 10100010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.85
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10100110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.75
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10100310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.75
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 2
+    melee: 0
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10110010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.95
+    castAtTarget: 1
+    castLifetime: 1.6
+    hitLifetime: 4
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10110019
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1
+    castAtTarget: 1
+    castLifetime: 1.6
+    hitLifetime: 4
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10110110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.75
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 4
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10110119
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.8
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 4
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10110310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 4
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10110319
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 4
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10120010
+    cast: {fileID: 1709254077376921, guid: d6b718cb2ee1d0441a597ade537a0c35, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.7
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10120110
+    cast: {fileID: 1709254077376921, guid: d6b718cb2ee1d0441a597ade537a0c35, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.7
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10120910
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.4
+    castAtTarget: 0
+    castLifetime: 1.5
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10130010
+    cast: {fileID: 1709254077376921, guid: fb6d3afe9fd937247ad4f5b32cec60eb, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.63
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.3
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10130110
+    cast: {fileID: 1709254077376921, guid: 13d3d82de320e1741b10440307d5d9a3, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 790bba89b5883444c837e3b8f576a3d1, type: 3}
+    hitTime: 0.85
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 5
+    melee: 1
+    approachOffset: 0.3
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10140010
+    cast: {fileID: 1709254077376921, guid: 5d88d3fe600fb4e4ab984cb2522e8b36, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.6
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10140110
+    cast: {fileID: 1709254077376921, guid: c1db2062f98b8fb4cab3a7f4069e28aa, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.6
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10150010
+    cast: {fileID: 1709254077376921, guid: fcd71bc37bd2ca44b8f977892ed45ea9, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.5
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10150110
+    cast: {fileID: 1709254077376921, guid: 68facf53af4a93a4c81416d08d7345cd, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 1215b9d1edf360c4ebce67b48ce21806, type: 3}
+    hitTime: 0.85
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 2
+    melee: 1
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10150310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.1
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10160010
+    cast: {fileID: 1709254077376921, guid: 0dfa35566961c054e8774520f2e9316a, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.95
+    castAtTarget: 0
+    castLifetime: 1
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.4
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10160110
+    cast: {fileID: 1709254077376921, guid: 6469324525fd2ce4793f041603c438a6, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 7b22fa5b58c09924480243c20f9b0062, type: 3}
+    hitTime: 1.5
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 3
+    melee: 1
+    approachOffset: 1.1
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10160310
+    cast: {fileID: 1709254077376921, guid: 2a5192facc810f3449d1c5598b6ea556, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 6d0fc30f987670d42bf3d8ce1006cb94, type: 3}
+    hitTime: 0
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 4
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10170010
+    cast: {fileID: 1709254077376921, guid: 499afa93a1393df48828d398c8b75a41, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.55
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10170110
+    cast: {fileID: 1709254077376921, guid: 0a42faedc53b5a74c95a859439a7cc61, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.7
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 0
+    approachOffset: -1
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10170310
+    cast: {fileID: 1709254077376921, guid: ed939331d9080c64fa388e623cd477ef, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: fd44e28ee03b3a945ba18a9c81f02635, type: 3}
+    hitTime: 1.15
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10180010
+    cast: {fileID: 1709254077376921, guid: c4cd2b91709a6ce4eac16db9e4933fa7, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: aa9c27f715af504469e325fc443c8122, type: 3}
+    hitTime: 0.9
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 3
+    melee: 1
+    approachOffset: 3
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10180110
+    cast: {fileID: 1709254077376921, guid: 10149fb8f19b0b346ad222d7d803fd09, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: aa9c27f715af504469e325fc443c8122, type: 3}
+    hitTime: 2
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 3
+    melee: 0
+    approachOffset: 1.2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10180310
+    cast: {fileID: 1709254077376921, guid: a99ffa59e594d1e42a506a2be9286ac0, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: d3c8dadf2e97c284b8d018618e736530, type: 3}
+    hitTime: 2
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 6
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10190010
+    cast: {fileID: 1709254077376921, guid: cf41b623916e67542871abbdab83e3e0, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.5
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10190020
+    cast: {fileID: 1709254077376921, guid: cf41b623916e67542871abbdab83e3e0, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.19
+    castAtTarget: 0
+    castLifetime: 3.8
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 10190110
+    cast: {fileID: 1709254077376921, guid: 2d807695ba0ffa64d8f527c99f490778, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 8429d064c553d0348bc68b411ba2565b, type: 3}
+    hitTime: 0.4
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 2
+    melee: 0
+    approachOffset: 3
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10190120
+    cast: {fileID: 1709254077376921, guid: 6b07ad7542a84934dbf42f450e8b3d9d, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 8429d064c553d0348bc68b411ba2565b, type: 3}
+    hitTime: 0.21
+    castAtTarget: 0
+    castLifetime: 3.2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: -6
+    hitAnchor: "body"
+  - id: 10190310
+    cast: {fileID: 1709254077376921, guid: fbe882d456a456d44b91663c33d99d1f, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 066be31c3f9ca604e8508c0174517304, type: 3}
+    hitTime: 0.3
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 2
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10190320
+    cast: {fileID: 1709254077376921, guid: 066be31c3f9ca604e8508c0174517304, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.6
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: -6
+    hitAnchor: "body"
+  - id: 10200010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.55
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 3
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10200020
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.4
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 7
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10200110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 3.4
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 2
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10200120
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.7
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10200310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 3.2
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 4
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10200320
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 5
+    castAtTarget: 0
+    castLifetime: 10
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10210010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.7
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10210020
+    cast: {fileID: 1709254077376921, guid: d6b718cb2ee1d0441a597ade537a0c35, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.7
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10210030
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.35
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10220010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.8
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10220110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.8
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 1
+    approachOffset: 1.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10220310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.7
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10230010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.7
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10230110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.72
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 6
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10230310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.6
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 0.9
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10240010
+    cast: {fileID: 1709254077376921, guid: c1e6b47549eeda34abd777bfb247bf23, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.5
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.5
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10240110
+    cast: {fileID: 1709254077376921, guid: 38599a65856405248a03feaefb7d62bd, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 3544f9c98cafecd4ab67414d38ebb1f7, type: 3}
+    hitTime: 2.5
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 4
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10240310
+    cast: {fileID: 1709254077376921, guid: a3eece931a5d2574baca04ebe193f973, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 531cdba9b94f5bc47b79c3c6b0f967f1, type: 3}
+    hitTime: 2.65
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 3
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10250010
+    cast: {fileID: 1709254077376921, guid: d2a51bafb73659341a63f97778e9ef90, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10250019
+    cast: {fileID: 1709254077376921, guid: fabbeb972bac40244ae8156f51447ddc, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.3
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10250110
+    cast: {fileID: 1709254077376921, guid: 9447fbc6ed2d3d744a2c6c788d8d3fc7, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 1cc746e9ea57bbb47b624cca378c4ed2, type: 3}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1.5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10250119
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.95
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10250310
+    cast: {fileID: 1709254077376921, guid: 751381d7b8455c7489bdc7e902ad8f5b, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 1ea04fe45fb8abf4d8de0d2b73649193, type: 3}
+    hitTime: 1.5
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 4
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10250319
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.95
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10260010
+    cast: {fileID: 1709254077376921, guid: 93aa7729ee6152044a5f85f57ab34858, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.4
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10260110
+    cast: {fileID: 1709254077376921, guid: 5b587d4497961d34b8d0ae13d9896ae3, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 878dad82decea434da5bab56c3998447, type: 3}
+    hitTime: 2
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 1.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10260310
+    cast: {fileID: 1709254077376921, guid: 9b1c36e08aef5a649a7ab14ee2bb6e0c, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10270010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.6
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10270110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.9
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0.7
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10270310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.4
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 4
+    melee: 0
+    approachOffset: 2.3
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10280010
+    cast: {fileID: 1709254077376921, guid: 1d2273199d3cea94ab2d95a2913a6fb1, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.7
+    castAtTarget: 0
+    castLifetime: 1.5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.1
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10280110
+    cast: {fileID: 1709254077376921, guid: efeb00dcd7a0a8e448cb607d63dfc9e6, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 958e79b26681f9042b29675a9d5fc2fd, type: 3}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 1
+    approachOffset: 1.3
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10280310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 7b65de632fd8ff5438161861352014d7, type: 3}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 3
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10290010
+    cast: {fileID: 1709254077376921, guid: f4da3339a1b7e5246b44358043098b26, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.97
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.2
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10290030
+    cast: {fileID: 1709254077376921, guid: f4da3339a1b7e5246b44358043098b26, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.97
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.2
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10290110
+    cast: {fileID: 1709254077376921, guid: 1cd2e3bfde128fa43b15ab96b9253767, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 27796f3b0d2b92944a8be36265b19eb8, type: 3}
+    hitTime: 0.85
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10290130
+    cast: {fileID: 1709254077376921, guid: 1cd2e3bfde128fa43b15ab96b9253767, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 27796f3b0d2b92944a8be36265b19eb8, type: 3}
+    hitTime: 0.5
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10290310
+    cast: {fileID: 1709254077376921, guid: 32987cefeac84e24abe8f95c35c5595d, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 27796f3b0d2b92944a8be36265b19eb8, type: 3}
+    hitTime: 2.6
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 0.2
+    melee: 0
+    approachOffset: 2.3
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10290330
+    cast: {fileID: 1709254077376921, guid: 32987cefeac84e24abe8f95c35c5595d, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 27796f3b0d2b92944a8be36265b19eb8, type: 3}
+    hitTime: 2.6
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 0.2
+    melee: 0
+    approachOffset: 2.3
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10300010
+    cast: {fileID: 1709254077376921, guid: 75b81c61b5485b3408d724b415e267de, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.93
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10300020
+    cast: {fileID: 1709254077376921, guid: 4e6684e979d217e4cb770e13065e3118, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 4
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10300110
+    cast: {fileID: 1709254077376921, guid: ba9666699d8c3b9448650d250b63724d, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: e18054f95c2bb2345b661530968313ce, type: 3}
+    hitTime: 1.7
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10300120
+    cast: {fileID: 1709254077376921, guid: 6b3802483cb8efc4a84d3b56a138ee3a, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 6b8d2ff6782ffa242804eb2184d64404, type: 3}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 7
+    hitLifetime: 7
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10300310
+    cast: {fileID: 1709254077376921, guid: 7a0882d94c5a865469cb05abfd39231c, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 4de2766752ead8f458ea201b6ecaa50b, type: 3}
+    hitTime: 3.1
+    castAtTarget: 0
+    castLifetime: 7
+    hitLifetime: 2.5
+    melee: 0
+    approachOffset: 2.3
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10300320
+    cast: {fileID: 1709254077376921, guid: aa0c50b065cd02342892a422dfcf0a4f, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 569efadb2f97b7e49ad629e4c48d9aec, type: 3}
+    hitTime: 3.1
+    castAtTarget: 0
+    castLifetime: 7
+    hitLifetime: 7
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10310010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.5
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.5
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10310020
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.73
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10310110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.45
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10310120
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.3
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10310310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.5
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 3.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10310320
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 3
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10320010
+    cast: {fileID: 1709254077376921, guid: 0bedcc472439ed245811779d07ab2bac, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.9
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10320019
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.3
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10320110
+    cast: {fileID: 1709254077376921, guid: 0bedcc472439ed245811779d07ab2bac, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.9
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10320119
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.3
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10330010
+    cast: {fileID: 1709254077376921, guid: defc8943ca667da418173af743e06013, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.75
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10330110
+    cast: {fileID: 1709254077376921, guid: defc8943ca667da418173af743e06013, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.75
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10340010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.95
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 2
+    melee: 0
+    approachOffset: 2.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10340110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.05
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.5
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10350010
+    cast: {fileID: 1709254077376921, guid: 973eb5de91db54e419a59ad1562633a7, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.1
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10350110
+    cast: {fileID: 1709254077376921, guid: 276081abe7a1e2045a197608f2deb32a, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: c4d1204fb6a1d5142aafd73e2b0e4f6e, type: 3}
+    hitTime: 2
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 4
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10350310
+    cast: {fileID: 1709254077376921, guid: 33e4016afed5a664b9c3aff7c00ae253, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 5556cbee3e63b834ca6103a3e14b496f, type: 3}
+    hitTime: 1.1
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 4
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10360010
+    cast: {fileID: 1709254077376921, guid: 2a162626f9617054a8829f89df35398a, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.75
+    castAtTarget: 0
+    castLifetime: 2.5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.3
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10360110
+    cast: {fileID: 1709254077376921, guid: 7e594860693127647a36f24ac8a3db9d, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: fc1756071068f9b4ca1a0e2ef980ef0e, type: 3}
+    hitTime: 0.75
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10360310
+    cast: {fileID: 1709254077376921, guid: be9e941482aabdb4881f0d2b2d996c05, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: fc1756071068f9b4ca1a0e2ef980ef0e, type: 3}
+    hitTime: 1.45
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.3
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10370010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.65
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10370110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.55
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10370310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.6
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10380010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.83
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10380110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.3
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 2
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10380310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.35
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 2
+    melee: 0
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10390010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 3
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10390020
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.73
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10390110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.85
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 6
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10390120
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.85
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 2
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10390310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.85
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.5
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10390320
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.2
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10400010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.85
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.2
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10400020
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 2
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10400110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.6
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10400120
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.25
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 8
+    melee: 0
+    approachOffset: -1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10400310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.5
+    castAtTarget: 0
+    castLifetime: 2.4
+    hitLifetime: 2.4
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10400320
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.6
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10410010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10410110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.18
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 6
+    melee: 1
+    approachOffset: 1.2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10410310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.47
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 6
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10420010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.87
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10420110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.4
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 3
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10420310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.87
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 1
+    approachOffset: 1.2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10420311
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.85
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 2.1
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 10420312
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.62
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10430010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.42
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10430110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 4.8
+    castAtTarget: 0
+    castLifetime: 7
+    hitLifetime: 4
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10430310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.8
+    castAtTarget: 0
+    castLifetime: 7
+    hitLifetime: 7
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10440010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.45
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 3
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10440110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.45
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 3
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10450010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.635
+    castAtTarget: 0
+    castLifetime: 1
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.5
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10450110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.635
+    castAtTarget: 0
+    castLifetime: 1
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.5
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10460010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.72
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.2
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10460110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 3
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10470010
+    cast: {fileID: 1709254077376921, guid: 05a9c525b05d66e4b921abef1211b48f, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 41f3a882a4d6e134eaff6739cc5dffe6, type: 3}
+    hitTime: 0.75
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 2
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10470110
+    cast: {fileID: 1709254077376921, guid: feb90df269f88ab4cacf23311809293c, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 6ab5b43668c8db04cafa839d8f3be880, type: 3}
+    hitTime: 0.86
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 4
+    melee: 1
+    approachOffset: 1.2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10470310
+    cast: {fileID: 1709254077376921, guid: 510a7a418b2a6794a89513cb1fec899c, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 5629db7afceb94942a1a0c6da6831570, type: 3}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 4
+    melee: 0
+    approachOffset: -1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10480010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.1
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 3.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10480020
+    cast: {fileID: 1709254077376921, guid: 6cb0a9dd8cc8560409a5139cb515d70a, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 2335efc2b1ad7ea45afdec5f71f47b15, type: 3}
+    hitTime: 3.7
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 1
+    approachOffset: 4.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10480110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 4.9
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10480120
+    cast: {fileID: 1709254077376921, guid: f8eae9691adb35842ab8668aaa4f2c97, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 28a75eebc6d96b548a8a7452ed3a3462, type: 3}
+    hitTime: 2.4
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10480310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.8
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 4
+    melee: 0
+    approachOffset: 2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10480320
+    cast: {fileID: 1709254077376921, guid: fbbbe6ebef7dde54cb707cdca8c9fe3b, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 3.8
+    castAtTarget: 0
+    castLifetime: 10
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 3
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10490010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.7
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 2.5
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10490110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.3
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 3
+    melee: 0
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10490310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.05
+    castAtTarget: 0
+    castLifetime: 10
+    hitLifetime: 3
+    melee: 0
+    approachOffset: 0.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10500010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.9
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10500020
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.95
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 4
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10500110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10500120
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 3.35
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 3
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10500310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.95
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: -1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10500320
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.8
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 2.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10510010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.73
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10510020
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.65
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10510110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.85
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 1.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10510120
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.2
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 1.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10510310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10510320
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.6
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10510410
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.07
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10520010
+    cast: {fileID: 1709254077376921, guid: 9bca222d3b6ab584788f37bfc70f135f, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.75
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.2
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10520110
+    cast: {fileID: 1709254077376921, guid: 66c27a0951c7a3b4f8d5cb7395ddf8b8, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 2b9dce2f661340e428145c5cec51d503, type: 3}
+    hitTime: 1.25
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 2.2
+    melee: 1
+    approachOffset: 1.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10520310
+    cast: {fileID: 1709254077376921, guid: f15e095a62b868d44a93a60388b4ef1f, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 50a7554bd017572418d4b0f76875bd71, type: 3}
+    hitTime: 1.4
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 3
+    melee: 1
+    approachOffset: 1.2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10530010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.6
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10530110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.9
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10530310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.9
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 1.1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10540010
+    cast: {fileID: 1709254077376921, guid: 3bee7be6e40933f48a11e0ebe8964ca7, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.9
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.3
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10540110
+    cast: {fileID: 1709254077376921, guid: b3b1c7fc1f155104292d8562b1e65650, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 6542aae17ed49e24ca1329cfdf523d04, type: 3}
+    hitTime: 2.2
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10540310
+    cast: {fileID: 1709254077376921, guid: 5f7e0924a7c9ef54f95da69160d3b7b5, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 9f5d0503762211245afd27b64a518e06, type: 3}
+    hitTime: 1.35
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10550010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.36
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 3
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10550110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.75
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10550310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.9
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 2
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10560010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.6
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.7
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10560110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.6
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.6
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10570010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.85
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.5
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10570110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.75
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 3.5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10570310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.87
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 4
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10580010
+    cast: {fileID: 1709254077376921, guid: f3c1f3cca67ffb9468e8a4baa98a1d88, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.85
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.7
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10580110
+    cast: {fileID: 1709254077376921, guid: 154915b0fc29ae644bc1c8960d59f041, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 64cd8efefa79c7449b985555df00229a, type: 3}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 3
+    melee: 1
+    approachOffset: 1.6
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10580310
+    cast: {fileID: 1709254077376921, guid: 4320e42c7922b4a4cabf8345531f5ad9, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 64b2ce1021daed94294c609d83cea12a, type: 3}
+    hitTime: 2
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 2
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10590010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.9
+    castAtTarget: 0
+    castLifetime: 2.5
+    hitLifetime: 2.5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10590110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.95
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 7
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10590310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 3
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10600010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.74
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10600110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10600310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.2
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 1.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10610010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.9
+    castAtTarget: 0
+    castLifetime: 2.3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10610110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.65
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10610310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 1
+    approachOffset: 1.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10620010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.73
+    castAtTarget: 0
+    castLifetime: 2.1
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 2.5
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10620110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 3.8
+    hitLifetime: 3
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10620310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.35
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 4
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10630010
+    cast: {fileID: 1709254077376921, guid: 2723817149150594d925bc3a03627d4e, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.55
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10630020
+    cast: {fileID: 1709254077376921, guid: 2723817149150594d925bc3a03627d4e, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.55
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10630110
+    cast: {fileID: 1709254077376921, guid: 926784fe6c8de9940a7fd0e54e6869e0, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 45ef3068ccff9be459645c347b66ed7e, type: 3}
+    hitTime: 0.55
+    castAtTarget: 0
+    castLifetime: 6.8
+    hitLifetime: 5.8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10630120
+    cast: {fileID: 1709254077376921, guid: 926784fe6c8de9940a7fd0e54e6869e0, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 45ef3068ccff9be459645c347b66ed7e, type: 3}
+    hitTime: 0.55
+    castAtTarget: 0
+    castLifetime: 6.8
+    hitLifetime: 5.8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10630310
+    cast: {fileID: 1709254077376921, guid: 880ee883ac505024a983cd2296e6f184, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 714b0e0ba83dc93428b6e7766e39a053, type: 3}
+    hitTime: 1.2
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10630320
+    cast: {fileID: 1709254077376921, guid: 880ee883ac505024a983cd2296e6f184, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: 714b0e0ba83dc93428b6e7766e39a053, type: 3}
+    hitTime: 1.2
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10640010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.62
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.5
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10640020
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.95
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10640110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.45
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10640120
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.29
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10640310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.9
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 1.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10640320
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.8
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10650010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 1
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10650110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 1
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10660010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.7
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10660110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.5
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10670010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.9
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 6
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10670020
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.5
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10670110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 3
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 6
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10670120
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 8
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10670310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 3.8
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 6
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10670320
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 6.5
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10680010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.7
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.6
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10680110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.7
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10690010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.7
+    castAtTarget: 0
+    castLifetime: 1.5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 3.3
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10690110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 4
+    melee: 1
+    approachOffset: 2.6
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10690310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.2
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 1
+    approachOffset: 4.4
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10700010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.7
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10700110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.9
+    castAtTarget: 0
+    castLifetime: 4.5
+    hitLifetime: 4.5
+    melee: 1
+    approachOffset: 1.8
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10700310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 1
+    melee: 1
+    approachOffset: -2.2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10710010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.62
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 2
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10710110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.5
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 6
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10710310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.3
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 6
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10720010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.55
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.3
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10720110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.7
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 6
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10720310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.8
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 6
+    melee: 1
+    approachOffset: 1.5
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10730010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.35
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 0.3
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10730020
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.67
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 0.4
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10730110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.25
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 0.3
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10730120
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.85
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 0.3
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10730310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 4.75
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10730320
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 4.75
+    castAtTarget: 0
+    castLifetime: 10
+    hitLifetime: 10
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10740010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.65
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.8
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10740110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.8
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10740310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.64
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10740311
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.35
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10740312
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.4
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10750010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10750110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.25
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10750310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 4
+    melee: 1
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10760010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.63
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10760110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.76
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10770010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.6
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10770110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 1.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10780010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 1
+    approachOffset: 1.2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10780110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.4
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 1
+    approachOffset: 2.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10780310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 7
+    melee: 0
+    approachOffset: 2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10790010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.85
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10790110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 3
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10800010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10800110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.9
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10810010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.9
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10810110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.75
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10810310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.5
+    castAtTarget: 0
+    castLifetime: 12
+    hitLifetime: 12
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10820010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.4
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10820110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.65
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10820310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.2
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10820410
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10830010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.75
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 1.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10830110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10830111
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.25
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10830310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.15
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10830311
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.35
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10830312
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.4
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10830313
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.05
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10830314
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.35
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10840010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.7
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10840110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.5
+    castAtTarget: 0
+    castLifetime: 10
+    hitLifetime: 10
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10840310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.2
+    castAtTarget: 0
+    castLifetime: 10
+    hitLifetime: 10
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10850010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.1
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10850110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.6
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10850310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.75
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 5.5
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 10860010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.62
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 0.7
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10860111
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 4.1
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10860311
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 3.5
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10870010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.52
+    castAtTarget: 0
+    castLifetime: 1.3
+    hitLifetime: 1.6
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10870110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.57
+    castAtTarget: 0
+    castLifetime: 4.3
+    hitLifetime: 1.4
+    melee: 1
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10870310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.43
+    castAtTarget: 0
+    castLifetime: 3.5
+    hitLifetime: 3.6
+    melee: 0
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10870410
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.77
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1.2
+    melee: 1
+    approachOffset: 0.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10880010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.7
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10880110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 1.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10880310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.8
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 0.7
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10880311
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.1
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 0.7
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10880312
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.1
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 0.7
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10890010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.35
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 1.7
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10890110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.9
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10890310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.75
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 2
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10890311
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.4
+    castAtTarget: 1
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 0.7
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10890312
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.26
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 1
+    approachOffset: 0.7
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10900010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.83
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10900110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.7
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10900210
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.7
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 10900310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.55
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 3
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 10900410
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 8
+    hitLifetime: 8
+    melee: 0
+    approachOffset: 3
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 11405010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.25
+    castAtTarget: 0
+    castLifetime: 1
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.5
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 11405110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.45
+    castAtTarget: 0
+    castLifetime: 2.5
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 11405310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.44
+    castAtTarget: 0
+    castLifetime: 2.5
+    hitLifetime: 2
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 11407010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 11407110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.5
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 11407310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.6
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 5
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 12107100
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.15
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 4
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 12515010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.15
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.4
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 12515310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.6
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 12516010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.15
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.2
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 12516110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.35
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 12516310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 13405010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.45
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.5
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 13405110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 13405310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.4
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 13513010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.1
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.5
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 13513050
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.2
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.5
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 13513110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.4
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 13513310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.42
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 13513410
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.1
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.5
+    facingOffset: -8
+    hitAnchor: "hit"
+  - id: 14517010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 14517110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.6
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: -8
+    hitAnchor: "foot"
+  - id: 14517310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.5
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: -5
+    hitAnchor: "foot"
+  - id: 22303010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.9
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 22303110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.9
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 22404010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.1
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.3
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 22404110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.2
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 22509010
+    cast: {fileID: 1709254077376921, guid: d4351ed3e3b939748b86f0aeaa4280b1, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 22509110
+    cast: {fileID: 1709254077376921, guid: f366c56b5ed456e4da76c4eb30f52ede, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.8
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 22509310
+    cast: {fileID: 1709254077376921, guid: 4e6b0437c596cc24c9dba5776fe72d55, type: 3}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 1709254077376921, guid: a5217574a20850844a4ec06433a19791, type: 3}
+    hitTime: 0
+    castAtTarget: 0
+    castLifetime: 4.6
+    hitLifetime: 7
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 22513010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.1
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 22513110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.1
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 1
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 22513310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.75
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 23508010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.2
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.6
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 23508110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 1
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 23508310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.6
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 24407010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.2
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 24407110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.6
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 3.5
+    facingOffset: -14
+    hitAnchor: ""
+  - id: 24407310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.8
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 24510010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.9
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 24510110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.5
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: -8
+    hitAnchor: "foot"
+  - id: 24510310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: -8
+    hitAnchor: "foot"
+  - id: 24516010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.2
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.5
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 24516110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.1
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 24516310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.4
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 31202010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.62
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1.5
+    melee: 1
+    approachOffset: 1.69
+    facingOffset: -16
+    hitAnchor: "body"
+  - id: 31202110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.62
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1.5
+    melee: 1
+    approachOffset: 1.69
+    facingOffset: -16
+    hitAnchor: "body"
+  - id: 31202910
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.62
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 31303010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.25
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 31303110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.25
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 31407010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.15
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.7
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 31407110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.25
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 2
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 31407310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.25
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0.5
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 31511010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 31511110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.1
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 4.3
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 31511310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.2
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.5
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 31513010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.4
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.5
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 31513110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 31513310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.2
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 33107100
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.4
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 33404010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.5
+    facingOffset: -8
+    hitAnchor: "foot"
+  - id: 33404110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.22
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.5
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 33508110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.07
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 3
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 33515010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.2
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 33515310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.55
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 34509010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.5
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 34509110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.6
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 34509310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 41403010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.5
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 41403110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.4
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0.5
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 41403310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.2
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 41504010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.7
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 41504110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 1.2
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 41504310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.8
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.9
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 41512010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.1
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.3
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 41512110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.22
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0.2
+    facingOffset: -6
+    hitAnchor: "body"
+  - id: 41512310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.1
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.5
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 41520010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.35
+    castAtTarget: 0
+    castLifetime: 2.7
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.28
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 41520110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.62
+    castAtTarget: 0
+    castLifetime: 2.5
+    hitLifetime: 2.7
+    melee: 0
+    approachOffset: 0
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 41520310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.32
+    castAtTarget: 0
+    castLifetime: 3.75
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.42
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 42513010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 42513020
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 42513110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 1
+    facingOffset: -7
+    hitAnchor: "body"
+  - id: 42513120
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 2.7
+    facingOffset: -9
+    hitAnchor: ""
+  - id: 42513310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.2
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 42513320
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: -6
+    hitAnchor: ""
+  - id: 51301010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.22
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.6
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 51301110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.22
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.6
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 51510010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.2
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.8
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 51510020
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.15
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.3
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 51510110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.6
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0.5
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 51510120
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.7
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0.5
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 51510310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.6
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 1
+    facingOffset: -7
+    hitAnchor: ""
+  - id: 51510320
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 1
+    facingOffset: -7
+    hitAnchor: ""
+  - id: 51512010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.6
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 51512110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.2
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0.2
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 51512310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.2
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.6
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 51516010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.2
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 51516110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.4
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 51516310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.3
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 2
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 53107100
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.466
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1.3
+    melee: 1
+    approachOffset: 3
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 53401010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.4
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 53401110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.1
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 0.8
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 53515010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.23
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 3.6
+    melee: 0
+    approachOffset: 0
+    facingOffset: -8
+    hitAnchor: "foot"
+  - id: 53515020
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.73
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 3.32
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 53515120
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.563
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 53515310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.38
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 1.3
+    melee: 0
+    approachOffset: 0
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 53515320
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 5.5
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 0
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 54107100
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 2.7
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 0
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 54515010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.3
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 3
+    melee: 1
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 54515310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 3.2
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 6
+    melee: 0
+    approachOffset: -0.7
+    facingOffset: 0
+    hitAnchor: "foot"
+  - id: 63501010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.1
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 2
+    facingOffset: 0
+    hitAnchor: ""
+  - id: 63501110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.5
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 2
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 63501310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.8
+    castAtTarget: 0
+    castLifetime: 7
+    hitLifetime: 1
+    melee: 0
+    approachOffset: 1.6
+    facingOffset: -7
+    hitAnchor: ""
+  - id: 72502010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.2
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 2
+    melee: 1
+    approachOffset: 1
+    facingOffset: -6
+    hitAnchor: "body"
+  - id: 72502110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.2
+    castAtTarget: 0
+    castLifetime: 3
+    hitLifetime: 1
+    melee: 1
+    approachOffset: 1.5
+    facingOffset: -8
+    hitAnchor: ""
+  - id: 72502310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.08
+    castAtTarget: 0
+    castLifetime: 4
+    hitLifetime: 4
+    melee: 0
+    approachOffset: 0
+    facingOffset: -8
+    hitAnchor: "body"
+  - id: 73501010
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.2
+    castAtTarget: 0
+    castLifetime: 2
+    hitLifetime: 3
+    melee: 1
+    approachOffset: 0.7
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 73501110
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 0.55
+    castAtTarget: 0
+    castLifetime: 5
+    hitLifetime: 5
+    melee: 0
+    approachOffset: 1
+    facingOffset: 0
+    hitAnchor: "body"
+  - id: 73501310
+    cast: {fileID: 0}
+    castLeft: {fileID: 0}
+    castRight: {fileID: 0}
+    hit: {fileID: 0}
+    hitTime: 1.3
+    castAtTarget: 0
+    castLifetime: 6
+    hitLifetime: 1
+    melee: 0
+    approachOffset: -0.4
+    facingOffset: -4
+    hitAnchor: ""
+  links:
+  - sourceId: 1001011
+    performanceId: 10010110
+  - sourceId: 1001012
+    performanceId: 10010120
+  - sourceId: 1001031
+    performanceId: 10010310
+  - sourceId: 1001032
+    performanceId: 10010320
+  - sourceId: 1002011
+    performanceId: 10020110
+  - sourceId: 1002031
+    performanceId: 10020310
+  - sourceId: 1003011
+    performanceId: 10030110
+  - sourceId: 1003031
+    performanceId: 10030310
+  - sourceId: 1004011
+    performanceId: 10040110
+  - sourceId: 1004012
+    performanceId: 10040120
+  - sourceId: 1004031
+    performanceId: 10040310
+  - sourceId: 1004032
+    performanceId: 10040320
+  - sourceId: 1005031
+    performanceId: 10050310
+  - sourceId: 1006011
+    performanceId: 10060110
+  - sourceId: 1006012
+    performanceId: 10060110
+  - sourceId: 1006013
+    performanceId: 10060110
+  - sourceId: 1006014
+    performanceId: 10060110
+  - sourceId: 1006015
+    performanceId: 10060110
+  - sourceId: 1006016
+    performanceId: 10060110
+  - sourceId: 1006017
+    performanceId: 10060110
+  - sourceId: 1006018
+    performanceId: 10060110
+  - sourceId: 1007011
+    performanceId: 10070110
+  - sourceId: 1008011
+    performanceId: 10080110
+  - sourceId: 1009011
+    performanceId: 10090110
+  - sourceId: 1009012
+    performanceId: 10090120
+  - sourceId: 1010011
+    performanceId: 10100110
+  - sourceId: 1010031
+    performanceId: 10100310
+  - sourceId: 1011011
+    performanceId: 10110110
+  - sourceId: 1014011
+    performanceId: 10140110
+  - sourceId: 1015011
+    performanceId: 10150110
+  - sourceId: 1016011
+    performanceId: 10160110
+  - sourceId: 1017011
+    performanceId: 10170110
+  - sourceId: 1017031
+    performanceId: 10170310
+  - sourceId: 1017032
+    performanceId: 10170310
+  - sourceId: 1017033
+    performanceId: 10170310
+  - sourceId: 1017034
+    performanceId: 10170310
+  - sourceId: 1017035
+    performanceId: 10170310
+  - sourceId: 1017036
+    performanceId: 10170310
+  - sourceId: 1017037
+    performanceId: 10170310
+  - sourceId: 1017038
+    performanceId: 10170310
+  - sourceId: 1018011
+    performanceId: 10180110
+  - sourceId: 1018031
+    performanceId: 10180310
+  - sourceId: 1019012
+    performanceId: 10190120
+  - sourceId: 1020011
+    performanceId: 10200110
+  - sourceId: 1020012
+    performanceId: 10200120
+  - sourceId: 1021011
+    performanceId: 10210110
+  - sourceId: 1021012
+    performanceId: 10210120
+  - sourceId: 1021013
+    performanceId: 10210130
+  - sourceId: 1022011
+    performanceId: 10220110
+  - sourceId: 1022031
+    performanceId: 10220310
+  - sourceId: 1023011
+    performanceId: 10230110
+  - sourceId: 1024011
+    performanceId: 10240110
+  - sourceId: 1024031
+    performanceId: 10240310
+  - sourceId: 1025011
+    performanceId: 10250110
+  - sourceId: 1025031
+    performanceId: 10250310
+  - sourceId: 1026011
+    performanceId: 10260110
+  - sourceId: 1027031
+    performanceId: 10270310
+  - sourceId: 1027032
+    performanceId: 10270310
+  - sourceId: 1027033
+    performanceId: 10270310
+  - sourceId: 1027034
+    performanceId: 10270310
+  - sourceId: 1027035
+    performanceId: 10270310
+  - sourceId: 1027036
+    performanceId: 10270310
+  - sourceId: 1027037
+    performanceId: 10270310
+  - sourceId: 1027038
+    performanceId: 10270310
+  - sourceId: 1028011
+    performanceId: 10280110
+  - sourceId: 1029011
+    performanceId: 10290110
+  - sourceId: 1029013
+    performanceId: 10290130
+  - sourceId: 1029031
+    performanceId: 10290310
+  - sourceId: 1029033
+    performanceId: 10290330
+  - sourceId: 1030011
+    performanceId: 10300110
+  - sourceId: 1030012
+    performanceId: 10300120
+  - sourceId: 1030031
+    performanceId: 10300310
+  - sourceId: 1030032
+    performanceId: 10300320
+  - sourceId: 1031011
+    performanceId: 10310110
+  - sourceId: 1031012
+    performanceId: 10310120
+  - sourceId: 1031031
+    performanceId: 10310310
+  - sourceId: 1031032
+    performanceId: 10310320
+  - sourceId: 1034011
+    performanceId: 10340110
+  - sourceId: 1035031
+    performanceId: 10350310
+  - sourceId: 1036011
+    performanceId: 10360110
+  - sourceId: 1036031
+    performanceId: 10360310
+  - sourceId: 1037011
+    performanceId: 10370110
+  - sourceId: 1037031
+    performanceId: 10370310
+  - sourceId: 1038011
+    performanceId: 10380110
+  - sourceId: 1038031
+    performanceId: 10380310
+  - sourceId: 1039011
+    performanceId: 10390110
+  - sourceId: 1039012
+    performanceId: 10390120
+  - sourceId: 1039031
+    performanceId: 10390310
+  - sourceId: 1039032
+    performanceId: 10390320
+  - sourceId: 1040011
+    performanceId: 10400110
+  - sourceId: 1040012
+    performanceId: 10400110
+  - sourceId: 1040013
+    performanceId: 10400110
+  - sourceId: 1040014
+    performanceId: 10400110
+  - sourceId: 1040015
+    performanceId: 10400110
+  - sourceId: 1040016
+    performanceId: 10400110
+  - sourceId: 1040017
+    performanceId: 10400110
+  - sourceId: 1040018
+    performanceId: 10400110
+  - sourceId: 1041011
+    performanceId: 10410110
+  - sourceId: 1041031
+    performanceId: 10410310
+  - sourceId: 1042011
+    performanceId: 10420110
+  - sourceId: 1042031
+    performanceId: 10420310
+  - sourceId: 1046011
+    performanceId: 10460110
+  - sourceId: 1047011
+    performanceId: 10470110
+  - sourceId: 1047031
+    performanceId: 10470310
+  - sourceId: 1049011
+    performanceId: 10490110
+  - sourceId: 1049031
+    performanceId: 10490310
+  - sourceId: 1050011
+    performanceId: 10500110
+  - sourceId: 1050012
+    performanceId: 10500120
+  - sourceId: 1050031
+    performanceId: 10500310
+  - sourceId: 1050032
+    performanceId: 10500310
+  - sourceId: 1050033
+    performanceId: 10500310
+  - sourceId: 1050034
+    performanceId: 10500310
+  - sourceId: 1050035
+    performanceId: 10500310
+  - sourceId: 1050036
+    performanceId: 10500310
+  - sourceId: 1050037
+    performanceId: 10500310
+  - sourceId: 1050038
+    performanceId: 10500310
+  - sourceId: 1051011
+    performanceId: 10510110
+  - sourceId: 1051012
+    performanceId: 10510120
+  - sourceId: 1051031
+    performanceId: 10510310
+  - sourceId: 1051032
+    performanceId: 10510320
+  - sourceId: 1051433
+    performanceId: 10290330
+  - sourceId: 1052011
+    performanceId: 10520110
+  - sourceId: 1052031
+    performanceId: 10520310
+  - sourceId: 1053011
+    performanceId: 10530110
+  - sourceId: 1053031
+    performanceId: 10530310
+  - sourceId: 1054011
+    performanceId: 10540110
+  - sourceId: 1054031
+    performanceId: 10540310
+  - sourceId: 1055011
+    performanceId: 10550110
+  - sourceId: 1055031
+    performanceId: 10550310
+  - sourceId: 1056011
+    performanceId: 10560110
+  - sourceId: 1057011
+    performanceId: 10570110
+  - sourceId: 1057031
+    performanceId: 10570310
+  - sourceId: 1058011
+    performanceId: 10580310
+  - sourceId: 1058031
+    performanceId: 10580110
+  - sourceId: 1059011
+    performanceId: 10590110
+  - sourceId: 1059031
+    performanceId: 10590310
+  - sourceId: 1060011
+    performanceId: 10600110
+  - sourceId: 1060031
+    performanceId: 10600310
+  - sourceId: 1060032
+    performanceId: 10600310
+  - sourceId: 1060033
+    performanceId: 10600310
+  - sourceId: 1060034
+    performanceId: 10600310
+  - sourceId: 1060035
+    performanceId: 10600310
+  - sourceId: 1060036
+    performanceId: 10600310
+  - sourceId: 1060037
+    performanceId: 10600310
+  - sourceId: 1060038
+    performanceId: 10600310
+  - sourceId: 1061011
+    performanceId: 10610110
+  - sourceId: 1061031
+    performanceId: 10610310
+  - sourceId: 1061032
+    performanceId: 10610310
+  - sourceId: 1061033
+    performanceId: 10610310
+  - sourceId: 1061034
+    performanceId: 10610310
+  - sourceId: 1061035
+    performanceId: 10610310
+  - sourceId: 1061036
+    performanceId: 10610310
+  - sourceId: 1061037
+    performanceId: 10610310
+  - sourceId: 1061038
+    performanceId: 10610310
+  - sourceId: 1062011
+    performanceId: 10620110
+  - sourceId: 1062031
+    performanceId: 10620310
+  - sourceId: 1063011
+    performanceId: 10630110
+  - sourceId: 1063012
+    performanceId: 10630120
+  - sourceId: 1063031
+    performanceId: 10630310
+  - sourceId: 1063032
+    performanceId: 10630320
+  - sourceId: 1064011
+    performanceId: 10640110
+  - sourceId: 1064012
+    performanceId: 10640120
+  - sourceId: 1064031
+    performanceId: 10640310
+  - sourceId: 1064032
+    performanceId: 10640320
+  - sourceId: 1065011
+    performanceId: 10650110
+  - sourceId: 1066011
+    performanceId: 10660110
+  - sourceId: 1066012
+    performanceId: 10660110
+  - sourceId: 1066013
+    performanceId: 10660110
+  - sourceId: 1067031
+    performanceId: 10670310
+  - sourceId: 1067032
+    performanceId: 10670320
+  - sourceId: 1068011
+    performanceId: 10680110
+  - sourceId: 1068012
+    performanceId: 10680110
+  - sourceId: 1068013
+    performanceId: 10680110
+  - sourceId: 1069011
+    performanceId: 10690110
+  - sourceId: 1069031
+    performanceId: 10690310
+  - sourceId: 1070011
+    performanceId: 10700110
+  - sourceId: 1070031
+    performanceId: 10700310
+  - sourceId: 1071011
+    performanceId: 10710110
+  - sourceId: 1071031
+    performanceId: 10710310
+  - sourceId: 1072011
+    performanceId: 10720110
+  - sourceId: 1072031
+    performanceId: 10720310
+  - sourceId: 1073011
+    performanceId: 10730110
+  - sourceId: 1073012
+    performanceId: 10730120
+  - sourceId: 1074011
+    performanceId: 10740110
+  - sourceId: 1074031
+    performanceId: 10740310
+  - sourceId: 1076011
+    performanceId: 10760110
+  - sourceId: 1076031
+    performanceId: 10760310
+  - sourceId: 1076061
+    performanceId: 10760110
+  - sourceId: 1077011
+    performanceId: 10770110
+  - sourceId: 1077031
+    performanceId: 10770310
+  - sourceId: 1078011
+    performanceId: 10780110
+  - sourceId: 1078031
+    performanceId: 10780310
+  - sourceId: 1079011
+    performanceId: 10790110
+  - sourceId: 1079031
+    performanceId: 10790310
+  - sourceId: 1081011
+    performanceId: 10810110
+  - sourceId: 1081051
+    performanceId: 10810110
+  - sourceId: 1082011
+    performanceId: 10820110
+  - sourceId: 1082031
+    performanceId: 10820310
+  - sourceId: 1083011
+    performanceId: 10830110
+  - sourceId: 1083031
+    performanceId: 10830310
+  - sourceId: 1083051
+    performanceId: 10830110
+  - sourceId: 1083061
+    performanceId: 10830310
+  - sourceId: 1084011
+    performanceId: 10840110
+  - sourceId: 1087011
+    performanceId: 10870110
+  - sourceId: 1088011
+    performanceId: 10880110
+  - sourceId: 1088031
+    performanceId: 10880310
+  - sourceId: 1088032
+    performanceId: 10880311
+  - sourceId: 1088033
+    performanceId: 10880311
+  - sourceId: 1088034
+    performanceId: 10880311
+  - sourceId: 1088035
+    performanceId: 10880311
+  - sourceId: 1088036
+    performanceId: 10880311
+  - sourceId: 1088037
+    performanceId: 10880311
+  - sourceId: 1088038
+    performanceId: 10880311
+  - sourceId: 1088051
+    performanceId: 10880310
+  - sourceId: 1088052
+    performanceId: 10880311
+  - sourceId: 1088053
+    performanceId: 10880311
+  - sourceId: 1088054
+    performanceId: 10880311
+  - sourceId: 1088055
+    performanceId: 10880311
+  - sourceId: 1088056
+    performanceId: 10880311
+  - sourceId: 1088057
+    performanceId: 10880311
+  - sourceId: 1088058
+    performanceId: 10880311
+  - sourceId: 1089011
+    performanceId: 10890110
+  - sourceId: 1089012
+    performanceId: 10890110
+  - sourceId: 1089013
+    performanceId: 10890110
+  - sourceId: 1089014
+    performanceId: 10890110
+  - sourceId: 1089015
+    performanceId: 10890110
+  - sourceId: 1089016
+    performanceId: 10890110
+  - sourceId: 1089017
+    performanceId: 10890110
+  - sourceId: 1089018
+    performanceId: 10890110
+  - sourceId: 1089031
+    performanceId: 10890310
+  - sourceId: 1090011
+    performanceId: 10900110
+  - sourceId: 1090031
+    performanceId: 10900310
+  - sourceId: 1140511
+    performanceId: 11405110
+  - sourceId: 2250911
+    performanceId: 22509110
+  - sourceId: 3350811
+    performanceId: 33508110
+  - sourceId: 5310710
+    performanceId: 53107100
+  - sourceId: 5351512
+    performanceId: 53515120
+  - sourceId: 5351531
+    performanceId: 53515310
+  - sourceId: 5351532
+    performanceId: 53515310
+  - sourceId: 5351533
+    performanceId: 53515310
+  - sourceId: 5351534
+    performanceId: 53515310
+  - sourceId: 5351535
+    performanceId: 53515310
+  - sourceId: 5351536
+    performanceId: 53515310
+  - sourceId: 5351537
+    performanceId: 53515310
+  - sourceId: 5351538
+    performanceId: 53515310

@@ -50,10 +50,11 @@ Shader "Game/Main Hub Scenery"
             {
                 Varyings output;
                 output.world = mul(unity_ObjectToWorld, input.vertex).xyz;
-                // Bend the long shoreline around the bay and lift its far end.
-                float bend = min(abs(input.vertex.z) / 11.0, 1.3);
-                output.world.x -= _CliffCurve * bend * bend * 3.1;
-                output.world.y += _CliffCurve * (0.15 + bend * bend * 1.6 + clamp(input.vertex.z / 11.0, -1.3, 1.3) * 0.65);
+                // The rocky shelf wraps around the bay on a shallow arc.
+                float along = clamp(input.vertex.z / 11.0, -1.3, 1.3);
+                float bend = along * along;
+                output.world.x -= _CliffCurve * bend * 4.3;
+                output.world.y += _CliffCurve * (0.08 + bend * 0.44 - along * 0.30);
                 output.position = UnityWorldToClipPos(output.world);
                 output.uv = TRANSFORM_TEX(input.texcoord, _MainTex);
                 return output;

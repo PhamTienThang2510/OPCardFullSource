@@ -16,6 +16,7 @@ Shader "Game/Hero Toon"
         _OutlineColor ("Outline color", Color) = (0.08,0.06,0.08,1)
         _OutlineWidth ("Outline width", Range(0,0.02)) = 0.004
         _FlashColor ("Flash color", Color) = (1,1,1,1)
+        _BattleGrade ("Battle color grade", Range(0,1)) = 0
         _FlashAmount ("Flash amount", Range(0,1)) = 0
     }
 
@@ -37,7 +38,7 @@ Shader "Game/Hero Toon"
             sampler2D _MainTex;
             float4 _MainTex_ST;
             fixed4 _Color, _ShadowColor, _RimColor, _FlashColor, _LightColor0;
-            float _ShadowSize, _ShadowBlend, _RimSize, _RimStrength, _FlashAmount;
+            float _ShadowSize, _ShadowBlend, _RimSize, _RimStrength, _FlashAmount, _BattleGrade;
 
             struct Varyings
             {
@@ -70,6 +71,11 @@ Shader "Game/Hero Toon"
                 fixed3 color = albedo.rgb * lerp(_ShadowColor.rgb, light, lit);
                 float rim = 1 - saturate(dot(normalize(i.view), n));
                 color += _RimColor.rgb * smoothstep(1 - _RimSize, 1, rim) * _RimStrength * lit;
+                // Keep the character texture readable while giving its shaded side a cool violet cast.
+                float luminance = dot(color, float3(0.2126, 0.7152, 0.0722));
+                float3 battleColor = lerp(luminance.xxx, color, 0.88);
+                battleColor *= lerp(float3(0.86, 0.83, 0.98), float3(1.02, 0.98, 0.96), lit);
+                color = lerp(color, battleColor, _BattleGrade);
                 color = lerp(color, _FlashColor.rgb, _FlashAmount);
                 return fixed4(color, 1);
             }
@@ -95,11 +101,14 @@ Shader "Game/Hero Toon"
                 float4 clip = UnityObjectToClipPos(input.vertex);
                 float3 viewNormal = mul((float3x3)UNITY_MATRIX_IT_MV, input.normal);
                 float2 offset = normalize(TransformViewToProjection(viewNormal.xy));
-                clip.xy += offset * _OutlineWidth * clip.w;
+                clip.xy += offset * _OutlineWidth * 0.25 * clip.w;
                 return clip;
             }
 
-            fixed4 frag() : SV_Target { return _OutlineColor; }
+            fixed4 frag() : SV_Target
+            {
+                return lerp(_OutlineColor, fixed4(0.22, 0.20, 0.26, 1), 0.75);
+            }
             ENDCG
         }
     }

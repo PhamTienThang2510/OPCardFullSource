@@ -223,6 +223,12 @@ MonoBehaviour:
   - key: Home/wish
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: 7861e3b0a713fd54db205e109954f5c9, type: 2}
+  - key: Profile/copy
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: dc00c5a03418f25429df512879794730, type: 2}
+  - key: Profile/settings
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 70f9669ea31135944a98e5b5f4ce0c72, type: 2}
   - key: ServerPicker/avatar
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: 5ecd3173d89103b49946a583f6faeed0, type: 2}
@@ -346,6 +352,81 @@ MonoBehaviour:
   - key: Sprites/tap_spark
     texture: {fileID: 2800000, guid: f9e6a2d79c1d0f744b183794cb138787, type: 3}
     sprite: {fileID: 0}
+  - key: Summon/blue
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 45668af1f98be2546b2eaa41be36e39a, type: 2}
+  - key: Summon/chaos
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 9600ff44e39ad8442b2fa145eea9975d, type: 2}
+  - key: Summon/compass
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 3a4944d7f8c99784698018fac1378c34, type: 2}
+  - key: Summon/convert
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 191f44e917578d44383b40b1cf4aceec, type: 2}
+  - key: Summon/exchange
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: e262c112af84bc04c9d08f21fe82839b, type: 2}
+  - key: Summon/faction
+    texture: {fileID: 2800000, guid: f22c03dc6ee9f5b4ead115c6fcef2f7d, type: 3}
+    sprite: {fileID: 21300000, guid: f22c03dc6ee9f5b4ead115c6fcef2f7d, type: 3}
+  - key: Summon/faction_active
+    texture: {fileID: 2800000, guid: b87c7d32c755e0e4d8860a4d61dd93be, type: 3}
+    sprite: {fileID: 21300000, guid: b87c7d32c755e0e4d8860a4d61dd93be, type: 3}
+  - key: Summon/faction_mark
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 6ec89fd87cc22144a8c2110a80df5726, type: 2}
+  - key: Summon/far
+    texture: {fileID: 2800000, guid: 97ec38b22403264459e63a5ebe34091c, type: 3}
+    sprite: {fileID: 21300000, guid: 97ec38b22403264459e63a5ebe34091c, type: 3}
+  - key: Summon/far_active
+    texture: {fileID: 2800000, guid: 8f63b67a819fbd94798d94b7a7ed2982, type: 3}
+    sprite: {fileID: 21300000, guid: 8f63b67a819fbd94798d94b7a7ed2982, type: 3}
+  - key: Summon/far_mark
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 69f08801eb07e9a449a67f4305903155, type: 2}
+  - key: Summon/formation
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 1bf3a6101199c554ea5b1aea7f26d39f, type: 2}
+  - key: Summon/freedom
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 31a4ce6cafb890541a34235aa5a09f4f, type: 2}
+  - key: Summon/friendship
+    texture: {fileID: 2800000, guid: a4b2084604bf2ae47af8d5f2aee04151, type: 3}
+    sprite: {fileID: 21300000, guid: a4b2084604bf2ae47af8d5f2aee04151, type: 3}
+  - key: Summon/friendship_active
+    texture: {fileID: 2800000, guid: d2a546532612eaa4d94f765880cd8c7a, type: 3}
+    sprite: {fileID: 21300000, guid: d2a546532612eaa4d94f765880cd8c7a, type: 3}
+  - key: Summon/friendship_mark
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 49682fd4f10ed1844a2bd11c1e4c4857, type: 2}
+  - key: Summon/gold
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 9635f65a655662a408b7f54aea26957d, type: 2}
+  - key: Summon/near
+    texture: {fileID: 2800000, guid: 2cd2b4e827905eb448821f28aa123b39, type: 3}
+    sprite: {fileID: 21300000, guid: 2cd2b4e827905eb448821f28aa123b39, type: 3}
+  - key: Summon/near_active
+    texture: {fileID: 2800000, guid: b8cf8ecaa6bbe784bbb15cbad0822930, type: 3}
+    sprite: {fileID: 21300000, guid: b8cf8ecaa6bbe784bbb15cbad0822930, type: 3}
+  - key: Summon/near_mark
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: ace04f39c03ffee4a8f25671e2e167c2, type: 2}
+  - key: Summon/order
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: be9c89b65f3ec3a41841572293611500, type: 2}
+  - key: Summon/passion
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 245ae8e5b0e942f45abfee663ada1c42, type: 2}
+  - key: Summon/pity
+    texture: {fileID: 2800000, guid: d1733f5114b69b5449c7dbf58b7c6540, type: 3}
+    sprite: {fileID: 21300000, guid: d1733f5114b69b5449c7dbf58b7c6540, type: 3}
+  - key: Summon/rope
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: bae3f1346afbd6149bfd66a0bd7a8369, type: 2}
+  - key: Summon/shop
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: e23dc9b793ac34e44b5d578bc1684ca5, type: 2}
   - key: Voyage/assignment
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: cdf23320e5f6e35489d4820f983afc0c, type: 2}

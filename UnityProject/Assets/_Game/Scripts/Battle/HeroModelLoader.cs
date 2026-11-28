@@ -88,6 +88,7 @@ namespace Game.Client.Battle
         private readonly Renderer[] _renderers;
         private readonly Dictionary<string, float> _clipLengths = new Dictionary<string, float>();
         private static MaterialPropertyBlock _block;
+        public bool UseBattleColorGrade { private get; set; }
 
         public HeroModelRig(GameObject root)
         {
@@ -176,6 +177,7 @@ namespace Game.Client.Battle
                 r.GetPropertyBlock(_block);
                 _block.SetFloat("_FlashAmount", flash);
                 _block.SetColor("_Color", tint);
+                _block.SetFloat("_BattleGrade", UseBattleColorGrade ? 1f : 0f);
                 r.SetPropertyBlock(_block);
             }
         }

@@ -1,3 +1,4 @@
+using Action = System.Action;
 using System.Collections;
 using GameProto.Core.Battle;
 using GameProto.Core.Config;
@@ -14,6 +15,7 @@ namespace Game.Client.Battle
     public sealed class UnitView : MonoBehaviour
     {
         public int Uid { get; private set; }
+        public HeroConfig Hero { get; private set; }
         public int Team { get; private set; }
         public bool Dead { get; private set; }
         public long MaxHp { get; private set; }
@@ -37,6 +39,8 @@ namespace Game.Client.Battle
         private Animator _animator;
         private HeroModelRig _model;
         private Transform _hpFill, _rageFill;
+        private TextMesh _levelLabel;
+        private SpriteRenderer _elementBadge;
         private Vector3 _home;
         private Color _bodyColor;
         private int _maxRage = 100;
@@ -77,9 +81,15 @@ namespace Game.Client.Battle
             _home = position;
             transform.position = position;
             transform.rotation = Quaternion.Euler(0f, Team == 1 ? 90f : -90f, 0f);
+            Hero = hero;
             name = $"Unit_{info.Uid}_{hero?.Name ?? info.HeroId.ToString()}";
 
-            if (_body == null) BuildParts(hero, font, preview ? info.Level : 0);
+            if (_body == null) BuildParts(hero, font, preview);
+            _levelLabel.text = Mathf.Max(1, info.Level).ToString();
+            var badge = Game.Client.UI.UIAssets.ElementSprite(hero?.Element);
+            _elementBadge.sprite = badge;
+            if (badge != null)
+                _elementBadge.transform.localScale = Vector3.one * (0.29f / Mathf.Max(badge.bounds.size.x, badge.bounds.size.y));
             _bodyColor = ElementColor(hero?.Element);
             _body.localScale = Vector3.one;
             _body.localRotation = Quaternion.identity;
@@ -87,6 +97,7 @@ namespace Game.Client.Battle
             {
                 _body.localPosition = Vector3.zero; // model pivot is at the feet
                 _model.Speed = _animSpeed;
+                _model.UseBattleColorGrade = !preview;
                 _model.SetLook(0f, 1f);
                 _model.Play(HeroModelRig.Idle, 0f);
             }
@@ -99,7 +110,7 @@ namespace Game.Client.Battle
             UpdateBars();
         }
 
-        private void BuildParts(HeroConfig hero, Font font, int previewLevel)
+        private void BuildParts(HeroConfig hero, Font font, bool preview)
         {
             _model = HeroModelLoader.Instantiate(hero?.ModelKey);
             GameObject body;
@@ -132,30 +143,33 @@ namespace Game.Client.Battle
             float barHeight = _model != null && _model.Head != null ? _model.Head.localPosition.y + HeadBarOffset : DefaultBarHeight;
             bars.localPosition = new Vector3(0f, barHeight, 0f);
             bars.gameObject.AddComponent<Billboard>();
-            MakeBar(bars, "HpBg", 0f, new Color(0.15f, 0.15f, 0.15f), 0.16f);
-            _hpFill = MakeBar(bars, "HpFill", -0.01f, Team == 1 ? new Color(0.3f, 0.9f, 0.35f) : new Color(0.95f, 0.3f, 0.3f), 0.12f);
+            MakeBar(bars, "HpBg", 0f, new Color(0.07f, 0.06f, 0.09f), 0.105f);
+            _hpFill = MakeBar(bars, "HpFill", -0.01f, Team == 1 ? new Color(0.3f, 0.9f, 0.35f) : new Color(0.95f, 0.3f, 0.3f), 0.075f);
             var rageBg = MakeBar(bars, "RageBg", 0f, new Color(0.15f, 0.15f, 0.15f), 0.07f);
             rageBg.localPosition += new Vector3(0f, -0.16f, 0f);
             _rageFill = MakeBar(bars, "RageFill", -0.01f, new Color(1f, 0.8f, 0.2f), 0.05f);
             _rageFill.localPosition += new Vector3(0f, -0.16f, 0f);
-            if (previewLevel > 0)
+            if (preview)
             {
                 rageBg.gameObject.SetActive(false);
                 _rageFill.gameObject.SetActive(false);
             }
 
-            var label = new GameObject("Label");
+            _elementBadge = new GameObject("Element badge").AddComponent<SpriteRenderer>();
+            _elementBadge.transform.SetParent(bars, false);
+            _elementBadge.transform.localPosition = new Vector3(-0.79f, 0f, -0.015f);
+
+            var label = new GameObject("Level");
             label.transform.SetParent(bars, false);
-            label.transform.localPosition = new Vector3(0f, 0.3f, 0f);
-            var tm = label.AddComponent<TextMesh>();
-            tm.text = previewLevel > 0 ? $"Lv.{previewLevel}" : hero?.Name ?? "?";
-            tm.anchor = TextAnchor.MiddleCenter;
-            tm.characterSize = 0.055f;
-            tm.fontSize = 48;
-            tm.color = Color.white;
+            label.transform.localPosition = new Vector3(-0.96f, 0f, -0.015f);
+            _levelLabel = label.AddComponent<TextMesh>();
+            _levelLabel.anchor = TextAnchor.MiddleRight;
+            _levelLabel.characterSize = 0.048f;
+            _levelLabel.fontSize = 48;
+            _levelLabel.color = Color.white;
             if (font != null)
             {
-                tm.font = font;
+                _levelLabel.font = font;
                 label.GetComponent<MeshRenderer>().sharedMaterial = font.material;
             }
         }
@@ -208,16 +222,17 @@ namespace Game.Client.Battle
         }
 
         /// <summary>Step toward <paramref name="target"/> and back (or a pulse in place when null).</summary>
-        public IEnumerator PlayCast(string animKey, Vector3? target, float duration)
+        public IEnumerator PlayCast(string animKey, Vector3? target, float duration, Action onCast, Action onImpact, float impactTime = 0f)
         {
-            if (Dead) yield break;
+            if (Dead) { onImpact?.Invoke(); yield break; }
             if (_model != null)
             {
-                yield return ModelCast(animKey, target);
+                yield return ModelCast(animKey, target, onCast, onImpact, impactTime);
                 yield break;
             }
             Trigger(animKey);
-            var to = target.HasValue ? Vector3.Lerp(_home, target.Value, 0.45f) : _home;
+            var to = target ?? _home;
+            if (!target.HasValue) onCast?.Invoke();
             float half = duration / 2f;
             for (float t = 0f; t < half; t += Time.deltaTime)
             {
@@ -226,6 +241,9 @@ namespace Game.Client.Battle
                 if (!target.HasValue) _body.localScale = Vector3.one * (1f + 0.25f * Mathf.Sin(k * Mathf.PI));
                 yield return null;
             }
+            transform.position = to;
+            if (target.HasValue) onCast?.Invoke();
+            onImpact?.Invoke();
             for (float t = 0f; t < half; t += Time.deltaTime)
             {
                 transform.position = Vector3.Lerp(to, _home, t / half);
@@ -236,32 +254,46 @@ namespace Game.Client.Battle
         }
 
         /// <summary>
-        /// Model cast: dash 45% toward a single enemy, play the skill's state phases one after another
+        /// Model cast: approach the attack position, then play the skill's state phases one after another
         /// (each for its clip length), dash back, idle. Times are divided by <see cref="AnimSpeed"/>.
         /// </summary>
-        private IEnumerator ModelCast(string animKey, Vector3? target)
+        private IEnumerator ModelCast(string animKey, Vector3? target, Action onCast, Action onImpact, float impactTime)
         {
             int action = ++_action;
             float dash = ModelDashSeconds / _animSpeed;
-            Vector3 to = _home;
+            Vector3 to = target ?? _home;
+            to.y = _home.y;
             if (target.HasValue)
             {
-                to = Vector3.Lerp(_home, target.Value, 0.45f);
-                to.y = _home.y;
+                for (float t = 0f; t < dash; t += Time.deltaTime)
+                {
+                    transform.position = Vector3.Lerp(_home, to, t / dash);
+                    yield return null;
+                }
+                transform.position = to;
             }
             var states = _model.Sequence(animKey);
+            float elapsed = 0f;
+            float total = 0f;
+            foreach (var state in states) total += _model.Length(state) / _animSpeed;
+            float impact = impactTime > 0f ? Mathf.Min(impactTime / _animSpeed, total * 0.85f) : total * 0.42f;
+            onCast?.Invoke();
             for (int i = 0; i < states.Count; i++)
             {
                 _model.Play(states[i]);
                 float len = _model.Length(states[i]) / _animSpeed;
                 for (float t = 0f; t < len; t += Time.deltaTime)
                 {
-                    if (i == 0 && target.HasValue) transform.position = Vector3.Lerp(_home, to, Mathf.Clamp01(t / dash));
+                    if (onImpact != null && elapsed + t >= impact)
+                    {
+                        onImpact();
+                        onImpact = null;
+                    }
                     yield return null;
                 }
+                elapsed += len;
             }
-            if (states.Count == 0 && target.HasValue)
-                for (float t = 0f; t < dash; t += Time.deltaTime) { transform.position = Vector3.Lerp(_home, to, t / dash); yield return null; }
+            onImpact?.Invoke();
             for (float t = 0f; t < dash && target.HasValue; t += Time.deltaTime)
             {
                 transform.position = Vector3.Lerp(to, _home, t / dash);
@@ -368,7 +400,17 @@ namespace Game.Client.Battle
             if (!Dead) Paint(_bodyRenderer, _bodyColor);
         }
 
-        public Vector3 HitPoint => _home + Vector3.up * _hitHeight;
+        public Vector3 EffectPoint(string anchor)
+        {
+            if (!string.IsNullOrEmpty(anchor))
+            {
+                foreach (var child in GetComponentsInChildren<Transform>(true))
+                    if (child.name == anchor) return child.position;
+            }
+            return anchor == "foot" ? transform.position : HitPoint;
+        }
+
+        public Vector3 HitPoint => transform.position + Vector3.up * _hitHeight;
 
         private static MaterialPropertyBlock _block;
 

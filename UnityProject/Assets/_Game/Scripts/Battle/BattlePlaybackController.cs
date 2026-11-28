@@ -30,6 +30,7 @@ namespace Game.Client.Battle
         private GameConfig _cfg;
         private PoolManager _pool;
         private FxManager _fx;
+        private BattleFxMap _fxMap;
         private FloatingTextPool _popups;
         private Font _font;
         private Coroutine _routine;
@@ -54,6 +55,7 @@ namespace Game.Client.Battle
             poolRoot.SetParent(transform, false);
             _pool = new PoolManager(poolRoot);
             _fx = new FxManager(_pool, this);
+            _fxMap = Resources.Load<BattleFxMap>("Battle/BattleFxMap");
             _popups = new FloatingTextPool(_pool, this, _font);
             EnsureArena();
         }
@@ -232,32 +234,71 @@ namespace Game.Client.Battle
 
             var targets = e.Targets.Select(t => _views.TryGetValue(t.TargetUid, out var v) ? (t, v) : (t, null)).Where(x => x.Item2 != null).ToList();
             bool onEnemies = targets.Any(x => x.Item2.Team != actor.Team);
-            Vector3? lungeTo = onEnemies && targets.Count == 1 ? targets[0].Item2.HitPoint : (Vector3?)null;
+            string animKey = skill?.AnimKey ?? "attack";
+            var visual = _fxMap != null && e.Type != BattleEventTypes.Passive
+                ? _fxMap.Find(skill?.SourceId, actor.Hero?.ModelKey, animKey) : null;
+            bool strong = skill?.Type == SkillTypes.Active;
+            bool melee = visual?.melee ?? true;
+            Vector3? lungeTo = null;
+            if (melee && onEnemies && (visual != null || targets.Count == 1))
+            {
+                Vector3 targetGround = targets.First(x => x.Item2.Team != actor.Team).Item2.transform.position;
+                lungeTo = visual != null
+                    ? targetGround - actor.transform.forward * (1f + visual.approachOffset)
+                    : Vector3.Lerp(actor.transform.position, targetGround, 0.45f);
+            }
 
             if (e.Type == BattleEventTypes.Passive && skill != null)
                 _popups.Show("Nội tại: " + skill.Name, actor.HitPoint + Vector3.up * 1.2f, new Color(0.55f, 0.85f, 1f), 0.85f);
             else if (skill != null && skill.Type == SkillTypes.Active)
                 _popups.Show(skill.Name, actor.HitPoint + Vector3.up * 1.2f, new Color(1f, 0.9f, 0.4f), 0.9f);
 
-            yield return actor.PlayCast(skill?.AnimKey ?? "attack", lungeTo, Step * 0.6f);
-
-            foreach (var (t, view) in targets)
+            var facingOffset = Quaternion.Euler(0f, visual?.facingOffset ?? 0f, 0f);
+            var facing = actor.transform.rotation * facingOffset;
+            void CastFx()
             {
-                _fx.Play(skill?.FxKey, view.HitPoint);
-                if (t.IsDodge)
-                    _popups.Show("Né!", view.HitPoint + Vector3.up * 0.6f, new Color(0.7f, 0.9f, 1f), 1f);
-                else if (t.Damage > 0)
+                var prefab = visual?.CastFor(actor.Team);
+                if (prefab != null)
                 {
-                    _popups.Show((t.IsCrit ? "CRIT " : "") + t.Damage, view.HitPoint + Vector3.up * 0.6f,
-                        t.IsCrit ? new Color(1f, 0.85f, 0.1f) : Color.white, t.IsCrit ? 1.3f : 1f);
-                    StartCoroutine(view.PlayHit(Step * 0.3f));
+                    var anchor = visual.castAtTarget && targets.Count > 0 ? targets[0].Item2 : actor;
+                    if (_fx.PlayPrefab(prefab, anchor.transform.position, facing, visual.castLifetime, Speed)) return;
                 }
-                if (t.Heal > 0) _popups.Show("+" + t.Heal, view.HitPoint + Vector3.up * 0.6f, new Color(0.4f, 1f, 0.5f));
-                view.SetHp(t.HpAfter);
-                view.SetRage(t.RageAfter);
+                if (strong)
+                {
+                    _fx.Play(skill?.FxKey, actor.HitPoint, actor.Hero, true, cast: true);
+                }
             }
-            actor.SetRage(e.ActorRageAfter ?? actor.Rage);
-            if (e.SelfBuffs != null && e.SelfBuffs.Count > 0) _fx.Play(skill?.FxKey, actor.HitPoint);
+
+            void Impact()
+            {
+                foreach (var (t, view) in targets)
+                {
+                    if (!t.IsDodge)
+                    {
+                        bool played = visual?.hit != null &&
+                            _fx.PlayPrefab(visual.hit, view.EffectPoint(visual.hitAnchor),
+                                view.transform.rotation * facingOffset, visual.hitLifetime, Speed);
+                        if (!played || t.IsCrit || t.Heal > 0)
+                            _fx.Play(t.Heal > 0 ? "fx_heal_wave" : skill?.FxKey, view.HitPoint, actor.Hero, strong || t.IsCrit);
+                    }
+                    if (t.IsDodge)
+                        _popups.Show("Né!", view.HitPoint + Vector3.up * 0.6f, new Color(0.7f, 0.9f, 1f), 1f);
+                    else if (t.Damage > 0)
+                    {
+                        _popups.Show((t.IsCrit ? "CRIT " : "") + t.Damage, view.HitPoint + Vector3.up * 0.6f,
+                            t.IsCrit ? new Color(1f, 0.85f, 0.1f) : Color.white, t.IsCrit ? 1.3f : 1f);
+                        StartCoroutine(view.PlayHit(Step * 0.3f));
+                    }
+                    if (t.Heal > 0) _popups.Show("+" + t.Heal, view.HitPoint + Vector3.up * 0.6f, new Color(0.4f, 1f, 0.5f));
+                    view.SetHp(t.HpAfter);
+                    view.SetRage(t.RageAfter);
+                }
+                actor.SetRage(e.ActorRageAfter ?? actor.Rage);
+                if (e.SelfBuffs != null && e.SelfBuffs.Count > 0 && !targets.Any(x => x.Item2 == actor))
+                    _fx.Play(skill?.FxKey, actor.HitPoint, actor.Hero, strong);
+            }
+
+            yield return actor.PlayCast(animKey, lungeTo, Step * 0.6f, CastFx, Impact, visual?.hitTime ?? 0f);
             yield return new WaitForSeconds(Step * 0.5f);
         }
     }

@@ -94,6 +94,19 @@ namespace Game.Client.Tests
             Assert.AreEqual("UiTester", app.State.Player.Info.Name);
 
             // Heroes → detail → level up 10
+            var harborCamera = UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)
+                .Single(camera => camera.name == "Harbor Camera");
+            var hubPosition = harborCamera.transform.position;
+            int sceneCount = SceneManager.sceneCount;
+            Click(app, "Hồ sơ");
+            Assert.IsInstanceOf<AvatarProfileScreen>(app.UI.Top);
+            yield return WaitUntil(() => Vector3.Distance(hubPosition, harborCamera.transform.position) > .15f, 5, "profile camera moved");
+            Assert.IsTrue(harborCamera.isActiveAndEnabled, "profile shares the hub camera");
+            Assert.AreEqual(sceneCount, SceneManager.sceneCount);
+            Click(app, "‹  Thông tin cá nhân");
+            Assert.IsInstanceOf<MainHubScreen>(app.UI.Top);
+            yield return WaitUntil(() => Vector3.Distance(hubPosition, harborCamera.transform.position) < .005f, 5, "hub camera returned");
+
             Click(app, "Tướng");
             Assert.IsInstanceOf<HeroListScreen>(app.UI.Top);
             Assert.AreEqual(3, app.UI.Top.Root.GetComponentsInChildren<Button>().Count(b => b.GetComponentInChildren<Text>().text == "Chi tiết"));
@@ -118,10 +131,19 @@ namespace Game.Client.Tests
             // Gacha x1
             Click(app, "Triệu hồi");
             Assert.IsInstanceOf<GachaScreen>(app.UI.Top);
+            int summonScenes = SceneManager.sceneCount;
+            var summonCamera = UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)
+                .Single(camera => camera.name == "Camera");
+            var far = summonCamera.transform.localPosition;
+            app.UI.Top.Root.GetComponentsInChildren<Button>().Single(button => button.GetComponentInChildren<Text>().text == "near").onClick.Invoke();
+            yield return WaitUntil(() => Vector3.Distance(far, summonCamera.transform.localPosition) > .25f, 5, "summon camera moved");
+            Assert.AreEqual(summonScenes, SceneManager.sceneCount, "summon tabs share one scene");
+            Assert.IsTrue(summonCamera.isActiveAndEnabled);
+            app.UI.Top.Root.GetComponentsInChildren<Button>().Single(button => button.GetComponentInChildren<Text>().text == "far").onClick.Invoke();
             Click(app, "Triệu hồi x1");
             yield return WaitUntil(() => app.State.Player.Info.Gem == 900, 10, "gacha");
-            yield return null;
-            Assert.IsTrue(app.UI.Top.Root.GetComponentsInChildren<Text>().Any(t => t.text.Contains("Mảnh") || t.text.Contains("MỚI")), "gacha result row");
+            yield return WaitUntil(() => app.UI.Top.Root.GetComponentsInChildren<Text>()
+                .Any(t => t.text.Contains("Mảnh") || t.text.Contains("MỚI")), 5, "gacha result row");
             Click(app, "< Quay lại");
 
             // Formation: save the current team

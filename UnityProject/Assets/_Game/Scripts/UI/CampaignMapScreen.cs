@@ -62,8 +62,9 @@ namespace Game.Client.UI
             Shortcut(root, "Trận xung đột", "skirmish", .066f, .577f, SelectNext);
             Shortcut(root, "Nông trại", "farm", .723f, .105f, () => App.Toast("Nông trại hiện chưa mở"));
 
-            VoyageArt.Art(root, "clock", .135f, .057f, .280f, .109f, false);
+            var clock = VoyageArt.Art(root, "clock", .135f, .057f, .280f, .109f, false);
             _voyageProgress = VoyageArt.Label(root, "", 18).At(.144f, .055f, .28f, .111f);
+            if (world != null) world.AddComponent<VoyageMotion>().Bind(clock.rectTransform, _voyageProgress.rectTransform);
 
             _stage = VoyageArt.Label(root, "", 20, TextAnchor.MiddleRight).At(.75f, .125f, .98f, .191f);
             _start = VoyageArt.Button(root, "Bắt đầu", "start", OpenPreparation, 34)
