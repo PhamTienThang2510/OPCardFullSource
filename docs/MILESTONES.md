@@ -16,7 +16,7 @@ Tài liệu chốt kế hoạch trước khi code. Căn cứ: `CLAUDE.md`, `docs
 | M13 — Giải phóng tướng | ✅ Xong (2026-11-28) | `dotnet test` 195/195; EditMode 28/28; PlayMode 2/2 |
 | M14 — Ánh xạ chiêu cho 91 tướng | ✅ Xong (2026-11-28) | `dotnet test` 208/208; EditMode 28/28; PlayMode 2/2 |
 | M15 — Hiệu ứng phụ của chiêu (choáng, ngủ, làm chậm, khiên) | ✅ Xong (2026-11-28) | `dotnet test` 214/214; EditMode 28/28; PlayMode 5/5 |
-| M16 — Vòng quay may mắn (Câu cá) + Treo máy offline | ✅ Xong (2026-11-28) | `dotnet test` 223/223; Unity scripts compile 0 lỗi (dotnet, Editor đang mở) |
+| M16 — Vòng quay may mắn (Câu cá) + Treo máy offline | ✅ Xong (2026-11-28) | `dotnet test` 223/223; EditMode 28/28; PlayMode 6/6 |
 
 ---
 
@@ -254,7 +254,7 @@ Nguồn: phần ARCHITECTURE đã mô tả nhưng chưa làm, cộng với các 
   - Popup thưởng offline (client) hiện 1 lần sau đăng nhập khi đã tích luỹ ≥ `idle.offlinePopupSeconds = 600`.
 - **Chưa làm:** làm mới danh sách ô theo thời gian (`Refresh = 10800`, `TURNTABLE_RESET`), cửa hàng điểm câu cá (`u_LuckyShop`), bảng tỉ lệ hiển thị `s_ShowPro`, yêu cầu VIP cho quay nhiều lần (`TAB_LuckyTurnTimes.VIP`), "treo máy nhanh" trả Kim cương.
 - **Client:** nút "Câu cá" ở Hub mở `WheelScreen` (2 tab Biển Thường / Biển Đặc Biệt bằng ảnh gốc, 8 bong bóng phẩm chất, đèn chạy chậm dần dừng đúng ô server trả, rương vỏ sò theo điểm, popup kết quả); Khoang tàu thêm bảng mốc thời gian treo máy + nút nhận; `OfflineRewardScreen` sau đăng nhập. Ảnh từ `UI/uilucky`, `UI/uihook*` đăng ký trong `tools/gen-ui-asset-map.py`.
-- Kiểm tra: `dotnet test` 223/223 (Core 143 gồm 6 test `WheelAndIdleTimeRulesTests`; Server 80 gồm 3 test tích hợp `WheelAndIdleTimeTests`). Unity: Editor đang mở project nên không chạy được batchmode; đã biên dịch `Assets/_Game/Scripts` (Shared + Runtime) bằng `dotnet build` với DLL của Unity 6000.3.12f1 → 0 lỗi. Chưa chạy EditMode/PlayMode.
+- Kiểm tra: `dotnet test` 223/223 (Core 143 gồm 6 test `WheelAndIdleTimeRulesTests`; Server 80 gồm 3 test tích hợp `WheelAndIdleTimeTests`). Unity (qua MCP for Unity, Editor đang mở): compile 0 lỗi; EditMode 28/28; PlayMode 6/6 — `LiveOpsUiTests` thêm bước bấm UI thật: Câu cá → quay miễn phí → quay bằng mồi (−1 `1004`, +10 điểm) → popup thưởng; Khoang tàu hiện bảng mốc thời gian (nút khoá khi chưa đạt). Đã chụp màn hình kiểm tra Vòng quay (2 tab), popup thưởng, Khoang tàu, popup offline.
 
 ## M8 — Vận hành — ✅ Xong (2026-11-27; PostgreSQL 2026-11-28)
 - Cấu hình HTTPS/wss, tuỳ chọn PostgreSQL (ARCHITECTURE §3). (Không làm Docker — bỏ theo yêu cầu 2026-11-27.) → HTTPS qua reverse proxy (`Game:TrustForwardedHeaders`) hoặc Kestrel endpoint + `Game:HttpsRedirect`, hướng dẫn trong `docs/DEPLOY.md`. **PostgreSQL (2026-11-28):** `Game:Db:Provider = sqlite | postgres` (Npgsql); `Database` tách thành `SqliteDatabase` / `PostgresDatabase`, SQL trong `PlayerRepository` dùng chung cho cả hai (`@param`, `RETURNING`, upsert có tên bảng). PostgreSQL khoá dòng người chơi `FOR UPDATE` mỗi request + advisory lock khi đăng nhập lần đầu và khi migrate → chạy được nhiều instance. Toàn bộ integration test chạy được trên PostgreSQL qua `GAMEPROTO_TEST_POSTGRES` (job CI `server-postgres`, service `postgres:17`); test mới `DatabaseTests` (chọn provider, 40 request lên cấp song song cùng người chơi → đúng 13 lần thành công, đăng nhập lần đầu song song → 1 tài khoản). Kiểm tra: `dotnet test` 181/181 trên SQLite; integration 67/67 trên PostgreSQL 17.6 cục bộ (3 lần liên tiếp, schema tạm dọn sạch); server chạy thật với `Game:Db:Provider=postgres` → `/health` ok.

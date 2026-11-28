@@ -116,11 +116,31 @@ namespace Game.Client.Tests
             // Shop: buy 30 stamina for 50 gem.
             Click(app, "Cửa Hàng");
             Assert.IsInstanceOf<ShopScreen>(app.UI.Top);
-            yield return WaitUntil(() => state.ShopGoods.Count == 6, 10, "shop list");
+            int goods = app.Config.Progression.Shop.Goods.Count;
+            yield return WaitUntil(() => state.ShopGoods.Count == goods, 10, "shop list");
             long stamina = state.Player.Info.Stamina;
             Click(app, "Buy_1");
             yield return WaitUntil(() => state.ShopBought(1) == 1, 10, "shop buy");
             Assert.AreEqual(stamina + 30, state.Player.Info.Stamina);
+            Click(app, "< Quay lại");
+
+            // Lucky wheel ("Câu cá"): free spin, then a paid spin with bait 1004; the light lands and shows the reward card.
+            Click(app, "Câu cá");
+            Assert.IsInstanceOf<WheelScreen>(app.UI.Top);
+            yield return WaitUntil(() => state.Wheels.Count == 2, 10, "wheel info");
+            Assert.AreEqual(1, state.Wheels[1].FreeLeft);
+            Assert.AreEqual(10, state.Items.Count(1004), "starter bait");
+            Click(app, "Quay x1 (Miễn phí)");
+            yield return WaitUntil(() => state.Wheels[1].Points == 10, 10, "free spin");
+            yield return WaitUntil(() => app.UI.Top.Root.GetComponentsInChildren<Button>().Any(b => b.GetComponentInChildren<Text>()?.text == "Nhận"), 15, "spin reward card");
+            Click(app, "Nhận");
+            Assert.AreEqual(10, state.Items.Count(1004), "free spin costs no bait");
+            yield return WaitUntil(() => Find(app, "Quay x1").interactable, 5, "spin button enabled");
+            Click(app, "Quay x1");
+            yield return WaitUntil(() => state.Wheels[1].Points == 20, 10, "paid spin");
+            Assert.AreEqual(9, state.Items.Count(1004));
+            yield return WaitUntil(() => app.UI.Top.Root.GetComponentsInChildren<Button>().Any(b => b.GetComponentInChildren<Text>()?.text == "Nhận"), 15, "paid spin reward card");
+            Click(app, "Nhận");
             Click(app, "< Quay lại");
 
             // Cabin: idle state is shown; claiming needs 60 s of real time, so the button is still disabled.
@@ -130,6 +150,8 @@ namespace Game.Client.Tests
             Assert.IsNotNull(state.Idle);
             Assert.AreEqual(300, state.Idle.GoldPerHour);
             Assert.IsFalse(Find(app, "Nhận thưởng treo máy").interactable);
+            Assert.AreEqual(0, state.Idle.TotalSeconds);
+            Assert.IsFalse(Find(app, "Chưa đạt mốc mới").interactable, "no idle time milestone yet");
             Click(app, "< Quay lại");
 
             // Arena: three bots, fight the weakest one (-1), skip, back to the arena with one ticket used.
