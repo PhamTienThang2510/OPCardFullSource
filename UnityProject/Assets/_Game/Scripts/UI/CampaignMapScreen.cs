@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using GameProto.Core.Config;
+using GameProto.Core.Protocol;
+using GameProto.Core.Rules;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -19,7 +21,9 @@ namespace Game.Client.UI
         private readonly Dictionary<int, Button> _nodes = new Dictionary<int, Button>();
         private GameObject _marker;
         private Button _start;
-        private Text _stage, _progress, _gold, _gem, _stamina, _voyageProgress;
+        private Text _stage, _progress, _gold, _gem, _stamina, _voyageProgress, _idleStatus;
+        private GameObject _idleMax;
+        private bool _claiming;
         private RectTransform _progressFill;
         private int _selectedStageId, _page;
         private List<StageConfig> _stages;
@@ -62,9 +66,44 @@ namespace Game.Client.UI
             Shortcut(root, "Trận xung đột", "skirmish", .066f, .577f, SelectNext);
             Shortcut(root, "Nông trại", "farm", .723f, .105f, () => App.Toast("Nông trại hiện chưa mở"));
 
+            // Offline idle timer under the ship (original UIHang "Image_hooktime_bg"): time accumulated toward the idle cap,
+            // "Max" when full, "Sẵn sàng Nhận" once claimable; tapping it claims the idle rewards (IDLE_CLAIM).
             var clock = VoyageArt.Art(root, "clock", .135f, .057f, .280f, .109f, false);
-            _voyageProgress = VoyageArt.Label(root, "", 18).At(.144f, .055f, .28f, .111f);
-            if (world != null) world.AddComponent<VoyageMotion>().Bind(clock.rectTransform, _voyageProgress.rectTransform);
+            clock.raycastTarget = true;
+            var claim = clock.gameObject.AddComponent<Button>();
+            claim.name = "IdleClaim";
+            claim.onClick.AddListener(ClaimIdle);
+            _voyageProgress = VoyageArt.Label(root, "", 20).At(.144f, .055f, .28f, .111f);
+            _voyageProgress.raycastTarget = false;
+            _idleStatus = VoyageArt.Label(clock.rectTransform, "", 22, TextAnchor.MiddleCenter, new Color(.49f, 1f, .45f));
+            _idleStatus.rectTransform.anchorMin = new Vector2(0f, -1.15f);
+            _idleStatus.rectTransform.anchorMax = new Vector2(1f, -0.05f);
+            _idleStatus.rectTransform.offsetMin = _idleStatus.rectTransform.offsetMax = Vector2.zero;
+            _idleStatus.raycastTarget = false;
+            var max = UIAssets.PlaceSprite(clock.rectTransform, "IdleMax", UIAssets.LoadSprite("Lucky/ring_6"), new Vector2(.86f, -.25f), new Vector2(1.14f, 1.25f));
+            VoyageArt.Label(max.rectTransform, "<i>Max</i>", 15, TextAnchor.MiddleCenter, new Color(1f, .62f, .25f)).raycastTarget = false;
+            _idleMax = max.gameObject;
+            _idleMax.SetActive(false);
+            if (world != null)
+            {
+                var motion = world.AddComponent<VoyageMotion>();
+                motion.Bind(clock.rectTransform, _voyageProgress.rectTransform);
+                // Deck cargo grows with the idle rewards waiting in the cabin (full cap = treasure piled on deck).
+                motion.CargoFill = () =>
+                {
+                    var idle = App.State.Idle;
+                    return idle == null || idle.MaxSeconds <= 0 ? 0f
+                        : Mathf.Clamp01((float)(App.State.ServerNow - idle.Since) / idle.MaxSeconds);
+                };
+                // A crew member shouts from the ship just before the chest hits it.
+                var bubble = VoyageCrewBubble.Create(root);
+                motion.ChestNear += () =>
+                {
+                    if (bubble == null) return;
+                    var top = motion.ShipViewportTop();
+                    bubble.Show(new Vector2(top.x + 0.03f, top.y - 0.06f));
+                };
+            }
 
             _stage = VoyageArt.Label(root, "", 20, TextAnchor.MiddleRight).At(.75f, .125f, .98f, .191f);
             _start = VoyageArt.Button(root, "Bắt đầu", "start", OpenPreparation, 34)
@@ -120,6 +159,44 @@ namespace Game.Client.UI
             Select(_stages[next].Id);
         }
 
+        /// <summary>Idle seconds accumulated now (capped), and whether they can be claimed (CONTRACT IDLE_CLAIM).</summary>
+        private (long Seconds, long Max, bool Claimable) IdleNow()
+        {
+            var idle = App.State.Idle;
+            if (idle == null) return (0, 0, false);
+            long now = App.State.ServerNow;
+            long seconds = System.Math.Max(0, System.Math.Min(now - idle.Since, idle.MaxSeconds));
+            return (seconds, idle.MaxSeconds, LiveOpsRules.CanClaimIdle(App.Config.Progression, idle.Since, now));
+        }
+
+        public override void Tick()
+        {
+            if (_voyageProgress == null) return;
+            var (seconds, max, claimable) = IdleNow();
+            _voyageProgress.text = $"{seconds / 3600:00}:{seconds / 60 % 60:00}:{seconds % 60:00}";
+            _idleStatus.text = _claiming ? "Đang nhận..." : claimable ? "Sẵn sàng Nhận" : "Đang treo máy";
+            bool full = max > 0 && seconds >= max;
+            if (_idleMax.activeSelf != full) _idleMax.SetActive(full);
+        }
+
+        private void ClaimIdle()
+        {
+            if (_claiming) return;
+            if (!IdleNow().Claimable)
+            {
+                App.Toast($"Cần treo máy ít nhất {App.Config.Progression.Idle.MinClaimSeconds} giây để nhận thưởng");
+                return;
+            }
+            _claiming = true;
+            App.Api.IdleClaim(r =>
+            {
+                _claiming = false;
+                if (!r.Ok) { App.Toast(r.Message); return; }
+                var resp = r.As<IdleClaimResp>();
+                App.Toast($"Thưởng treo máy ({UIFactory.Countdown(resp.Seconds)}): {resp.Gold:N0} Vàng, {resp.ExpGained:N0} EXP, {resp.HeroExp:N0} EXP tướng");
+            });
+        }
+
         private void ChangePage(int direction)
         {
             int page = Mathf.Clamp(_page + direction, 0, (_stages.Count - 1) / Passage.Length);
@@ -142,7 +219,6 @@ namespace Game.Client.UI
 
             int cleared = _stages.Count(s => App.State.Stages.Stars(s.Id) > 0);
             _progress.text = $"{cleared}/{_stages.Count}";
-            _voyageProgress.text = $"Đã qua {cleared} ải";
             float fraction = _stages.Count == 0 ? 0f : (float)cleared / _stages.Count;
             _progressFill.anchorMax = new Vector2(Mathf.Lerp(.126f, .430f, fraction), .711f);
 

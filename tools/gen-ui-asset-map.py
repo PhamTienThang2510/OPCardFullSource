@@ -183,6 +183,8 @@ MAP = {
     "Hook/compass": "UI/uihookpassreward/ui_hookpassreward_2.asset",
     "Hook/robin": "UI/uihookpassreward/ui_hookpassreward_1.asset",
 }
+# Crew shout bubbles (Luffy, Chopper) popping up when a chest is about to hit the voyage ship (original OP_guaji_tex018).
+MAP["Voyage/crew_bubbles"] = "Texture/OP_guaji_tex018.png"
 for q in range(1, 8):
     MAP[f"Lucky/bubble_{q}"] = f"UI/uilucky/ui_lucky_quality_{q}.asset"
     MAP[f"Lucky/ring_{q}"] = f"UI/uilucky/ui_lucky_quality_{q * 10}.asset"

@@ -93,10 +93,11 @@ namespace Game.Client.Tests
 
                 Assert.That(playback.IsPlaying, Is.True);
                 Assert.That(playback.Views[2].Hp, Is.EqualTo(77));
-                var attackerHome = BattlePlaybackController.SlotPosition(1, 1);
+                // Every skill on enemies steps in to just in front of the target (FrontGap away) before it lands.
+                var attacker = playback.Views[1].transform;
                 var targetHome = BattlePlaybackController.SlotPosition(2, 1);
-                Assert.That(Vector3.Distance(playback.Views[1].transform.position,
-                    Vector3.Lerp(attackerHome, targetHome, 0.45f)), Is.LessThan(0.001f));
+                Assert.That(Vector3.Distance(attacker.position, targetHome - attacker.forward * BattlePlaybackController.FrontGap),
+                    Is.LessThan(0.001f));
                 var sparks = root.GetComponentInChildren<ParticleSystem>();
                 Assert.That(sparks, Is.Not.Null);
                 Assert.That(sparks.particleCount, Is.GreaterThan(0));

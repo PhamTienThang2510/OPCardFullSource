@@ -148,6 +148,9 @@ namespace Game.Client.Battle
 
         private float Step => baseStepSeconds / Mathf.Max(0.1f, Speed);
 
+        /// <summary>Gap (world units) left between a ranged / non-authored caster and its target when it steps in to cast.</summary>
+        public const float FrontGap = 1.2f;
+
         private IEnumerator Run()
         {
             yield return new WaitForSeconds(0.4f / Mathf.Max(0.1f, Speed));
@@ -238,14 +241,18 @@ namespace Game.Client.Battle
             var visual = _fxMap != null && e.Type != BattleEventTypes.Passive
                 ? _fxMap.Find(skill?.SourceId, actor.Hero?.ModelKey, animKey) : null;
             bool strong = skill?.Type == SkillTypes.Active;
-            bool melee = visual?.melee ?? true;
+            // Cut skill_1 of model 10360 while it is still in the punching loop: from ~2.07 s the clip stands up and winds
+            // up for a finishing punch (skill_1_3 ≈ 1.85–2.10 s), which would otherwise flash before the cut to idle.
+            const float gatlingBurstSeconds = 2.0f;
+            bool gatling = skill?.SourceId == 1036011 && actor.Hero?.ModelKey == "10360";
+            // Every skill on enemies — melee or ranged, single or multi-target — moves the caster to just in front of
+            // its (first) target, a small gap away, then casts. Melee skills keep the original SkillOffset gap.
             Vector3? lungeTo = null;
-            if (melee && onEnemies && (visual != null || targets.Count == 1))
+            if (onEnemies)
             {
                 Vector3 targetGround = targets.First(x => x.Item2.Team != actor.Team).Item2.transform.position;
-                lungeTo = visual != null
-                    ? targetGround - actor.transform.forward * (1f + visual.approachOffset)
-                    : Vector3.Lerp(actor.transform.position, targetGround, 0.45f);
+                float gap = visual != null && visual.melee ? 1f + visual.approachOffset : FrontGap;
+                lungeTo = targetGround - actor.transform.forward * gap;
             }
 
             if (e.Type == BattleEventTypes.Passive && skill != null)
@@ -261,7 +268,8 @@ namespace Game.Client.Battle
                 if (prefab != null)
                 {
                     var anchor = visual.castAtTarget && targets.Count > 0 ? targets[0].Item2 : actor;
-                    if (_fx.PlayPrefab(prefab, anchor.transform.position, facing, visual.castLifetime, Speed)) return;
+                    float lifetime = gatling ? Mathf.Min(visual.castLifetime, gatlingBurstSeconds) : visual.castLifetime;
+                    if (_fx.PlayPrefab(prefab, anchor.transform.position, facing, lifetime, Speed)) return;
                 }
                 if (strong)
                 {
@@ -298,7 +306,8 @@ namespace Game.Client.Battle
                     _fx.Play(skill?.FxKey, actor.HitPoint, actor.Hero, strong);
             }
 
-            yield return actor.PlayCast(animKey, lungeTo, Step * 0.6f, CastFx, Impact, visual?.hitTime ?? 0f);
+            yield return actor.PlayCast(animKey, lungeTo, Step * 0.6f, CastFx, Impact,
+                visual?.hitTime ?? 0f, gatling ? gatlingBurstSeconds : float.PositiveInfinity);
             yield return new WaitForSeconds(Step * 0.5f);
         }
     }

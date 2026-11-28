@@ -158,6 +158,19 @@ namespace Game.Client.Tests
             Assert.IsFalse(Find(app, "Chưa đạt mốc mới").interactable, "no idle time milestone yet");
             Click(app, "< Quay lại");
 
+            // Voyage: the timer under the ship is the offline idle counter (HH:MM:SS, not claimable before 60 s).
+            Click(app, "Set Sail");
+            Assert.IsInstanceOf<CampaignMapScreen>(app.UI.Top);
+            yield return null;
+            var texts = app.UI.Top.Root.GetComponentsInChildren<Text>().Select(t => t.text).ToList();
+            Assert.IsTrue(texts.Any(t => System.Text.RegularExpressions.Regex.IsMatch(t, @"^\d\d:\d\d:\d\d$")), "idle timer under the ship");
+            Assert.Contains("Đang treo máy", texts);
+            long voyageGold = state.Player.Info.Gold;
+            Click(app, "IdleClaim");
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.AreEqual(voyageGold, state.Player.Info.Gold, "nothing to claim yet");
+            app.UI.Pop();
+
             // Arena: three bots, fight the weakest one (-1), skip, back to the arena with one ticket used.
             Click(app, "Arena");
             Assert.IsInstanceOf<ArenaScreen>(app.UI.Top);

@@ -222,12 +222,13 @@ namespace Game.Client.Battle
         }
 
         /// <summary>Step toward <paramref name="target"/> and back (or a pulse in place when null).</summary>
-        public IEnumerator PlayCast(string animKey, Vector3? target, float duration, Action onCast, Action onImpact, float impactTime = 0f)
+        public IEnumerator PlayCast(string animKey, Vector3? target, float duration, Action onCast, Action onImpact,
+            float impactTime = 0f, float maxAnimationSeconds = float.PositiveInfinity)
         {
             if (Dead) { onImpact?.Invoke(); yield break; }
             if (_model != null)
             {
-                yield return ModelCast(animKey, target, onCast, onImpact, impactTime);
+                yield return ModelCast(animKey, target, onCast, onImpact, impactTime, maxAnimationSeconds);
                 yield break;
             }
             Trigger(animKey);
@@ -257,7 +258,8 @@ namespace Game.Client.Battle
         /// Model cast: approach the attack position, then play the skill's state phases one after another
         /// (each for its clip length), dash back, idle. Times are divided by <see cref="AnimSpeed"/>.
         /// </summary>
-        private IEnumerator ModelCast(string animKey, Vector3? target, Action onCast, Action onImpact, float impactTime)
+        private IEnumerator ModelCast(string animKey, Vector3? target, Action onCast, Action onImpact,
+            float impactTime, float maxAnimationSeconds)
         {
             int action = ++_action;
             float dash = ModelDashSeconds / _animSpeed;
@@ -276,12 +278,13 @@ namespace Game.Client.Battle
             float elapsed = 0f;
             float total = 0f;
             foreach (var state in states) total += _model.Length(state) / _animSpeed;
-            float impact = impactTime > 0f ? Mathf.Min(impactTime / _animSpeed, total * 0.85f) : total * 0.42f;
+            float playTime = Mathf.Min(total, maxAnimationSeconds / _animSpeed);
+            float impact = impactTime > 0f ? Mathf.Min(impactTime / _animSpeed, playTime * 0.85f) : playTime * 0.42f;
             onCast?.Invoke();
-            for (int i = 0; i < states.Count; i++)
+            for (int i = 0; i < states.Count && elapsed < playTime; i++)
             {
                 _model.Play(states[i]);
-                float len = _model.Length(states[i]) / _animSpeed;
+                float len = Mathf.Min(_model.Length(states[i]) / _animSpeed, playTime - elapsed);
                 for (float t = 0f; t < len; t += Time.deltaTime)
                 {
                     if (onImpact != null && elapsed + t >= impact)
@@ -300,7 +303,7 @@ namespace Game.Client.Battle
                 yield return null;
             }
             transform.position = _home;
-            if (action == _action && !Dead) _model.Play(HeroModelRig.Idle);
+            if (action == _action && !Dead) _model.Play(HeroModelRig.Idle, playTime < total ? 0f : 0.06f);
         }
 
         public IEnumerator PlayHit(float duration)

@@ -30,7 +30,12 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _CliffArch: 0.48
     - _CliffCurve: 1
+    - _CliffLift: 0.12
+    - _CliffSlope: -0.22
+    - _CliffWidth: 8
+    - _CliffWrap: -3.2
     - _Cull: 0
     - _Cutoff: 0.045
     - _DstBlend: 0
@@ -164,6 +169,7 @@ Material:
     - _ZWrite: 1
     m_Colors:
     - _Color: {r: 0.18, g: 0.18, b: 0.51, a: 1}
+    - _WaterFlow: {r: 0.79, g: -1.05, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-5811331862021253666
