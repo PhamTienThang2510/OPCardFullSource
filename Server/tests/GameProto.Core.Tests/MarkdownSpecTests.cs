@@ -24,6 +24,8 @@ public class MarkdownSpecTests
         return JsonDocument.Parse(m.Groups[1].Value).RootElement.Clone();
     }
 
+    private static readonly JsonElement HeroSkills = SpecJson("hero_skills.md");
+
     private static Dictionary<int, int> Pairs(JsonElement arr) =>
         arr.EnumerateArray().ToDictionary(p => p[0].GetInt32(), p => p[1].GetInt32());
 
@@ -41,10 +43,14 @@ public class MarkdownSpecTests
             Assert.Equal(v.GetProperty("InitialStar").GetInt32(), h.Rarity);
             Assert.Equal(row.Name, h.ModelKey);
 
-            // NormalAttID first, then u_SkillID in order.
-            var skills = new List<int> { v.GetProperty("NormalAttID").GetInt32() };
-            skills.AddRange(v.GetProperty("u_SkillID").EnumerateArray().Select(s => s.GetInt32()));
-            Assert.Equal(skills, h.SkillIds);
+            // NormalAttID first, then u_SkillID in order; each GroupID maps to its Level-1 TAB_Skill row (hero_skills.md).
+            var groups = new List<int> { v.GetProperty("NormalAttID").GetInt32() };
+            groups.AddRange(v.GetProperty("u_SkillID").EnumerateArray().Select(s => s.GetInt32()));
+            var rows = HeroSkills.GetProperty(row.Name).EnumerateArray().ToList();
+            Assert.Equal(groups, rows.Select(r => r.GetProperty("GroupID").GetInt32()));
+            Assert.Equal(rows.Select(r => r.GetProperty("rowId").GetInt32()), h.SkillIds);
+            Assert.All(rows, r => Assert.Contains(r.GetProperty("rowId").GetInt32(),
+                new[] { r.GetProperty("GroupID").GetInt32() * 10 + 1, r.GetProperty("GroupID").GetInt32() }));
 
             // u_InitialAttribute: 2 = HP, 3 = ATK, 4 = DEF, 5 = SPD (attributes.md).
             var init = Pairs(v.GetProperty("u_InitialAttribute"));

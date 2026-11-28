@@ -57,7 +57,13 @@ namespace GameProto.Core.Rules
                 CritDmg = cfg.StartValue(AttrIds.CritDmg),
                 Dodge = cfg.StartValue(AttrIds.Dodge),
             };
-            if (equipIds == null) return s;
+            if (equipIds != null) AddEquipment(cfg, s, equipIds);
+            ApplyAlwaysPassives(cfg, hero, s);
+            return s;
+        }
+
+        private static void AddEquipment(GameConfig cfg, HeroStats s, IEnumerable<int> equipIds)
+        {
             foreach (var id in equipIds)
             {
                 if (!cfg.Equips.TryGetValue(id, out var eq)) continue;
@@ -75,7 +81,35 @@ namespace GameProto.Core.Rules
                     }
                 }
             }
-            return s;
+        }
+
+        /// <summary>CONTRACT §4.1: passive "always" statBonuses of the hero, percent ones taken from the value before any of them.</summary>
+        private static void ApplyAlwaysPassives(GameConfig cfg, HeroConfig hero, HeroStats stats)
+        {
+            var calc = new HeroStats
+            {
+                Hp = stats.Hp, Atk = stats.Atk, Def = stats.Def, Spd = stats.Spd,
+                CritRate = stats.CritRate, CritDmg = stats.CritDmg, Dodge = stats.Dodge,
+            };
+            foreach (var sid in hero.SkillIds)
+            {
+                if (!cfg.Skills.TryGetValue(sid, out var sk)) continue;
+                if (sk.Type != SkillTypes.Passive || sk.Trigger != SkillTriggers.Always) continue;
+                foreach (var b in sk.StatBonuses)
+                {
+                    long add = b.Percent ? calc.Get(b.AttrId) * b.Value / 10000 : b.Value;
+                    switch (b.AttrId)
+                    {
+                        case AttrIds.Hp: stats.Hp += add; break;
+                        case AttrIds.Atk: stats.Atk += (int)add; break;
+                        case AttrIds.Def: stats.Def += (int)add; break;
+                        case AttrIds.Spd: stats.Spd += (int)add; break;
+                        case AttrIds.CritRate: stats.CritRate += (int)add; break;
+                        case AttrIds.CritDmg: stats.CritDmg += (int)add; break;
+                        case AttrIds.Dodge: stats.Dodge += (int)add; break;
+                    }
+                }
+            }
         }
 
         /// <summary>Power = floor(Σ flat × weight + Σ (percent / 100) × weight); weights taken to 2 decimals.</summary>

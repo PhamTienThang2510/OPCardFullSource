@@ -61,8 +61,10 @@ namespace GameProto.Core.Config
     {
         public const string BattleStart = "battle_start";
         public const string HpBelow = "hp_below";
+        /// <summary>Permanent statBonuses added when the unit is created; no event.</summary>
+        public const string Always = "always";
 
-        public static bool IsValid(string t) => t == BattleStart || t == HpBelow;
+        public static bool IsValid(string t) => t == BattleStart || t == HpBelow || t == Always;
     }
 
     public static class TargetRules
@@ -71,11 +73,29 @@ namespace GameProto.Core.Config
         public const string AllEnemies = "all_enemies";
         public const string AllAllies = "all_allies";
         public const string Self = "self";
+        public const string FrontRow = "front_row";
+        public const string BackRow = "back_row";
+        public const string LargestRow = "largest_row";
+        public const string RandomEnemies = "random_enemies";
+        public const string HighestAtk = "highest_atk";
+        public const string LowestHp = "lowest_hp";
+        public const string LowestDef = "lowest_def";
+        public const string AllyLowestHp = "ally_lowest_hp";
+        public const string AllyHighestAtk = "ally_highest_atk";
+
+        /// <summary>Slots 1..FrontRowMaxSlot are the front row (same as the client battle layout).</summary>
+        public const int FrontRowMaxSlot = 2;
 
         public static bool IsValid(string rule) =>
-            rule == FrontSingle || rule == AllEnemies || rule == AllAllies || rule == Self;
+            rule == FrontSingle || rule == AllEnemies || rule == AllAllies || rule == Self ||
+            rule == FrontRow || rule == BackRow || rule == LargestRow || rule == RandomEnemies ||
+            rule == HighestAtk || rule == LowestHp || rule == LowestDef || rule == AllyLowestHp || rule == AllyHighestAtk;
 
-        public static bool TargetsAllies(string rule) => rule == AllAllies || rule == Self;
+        public static bool TargetsAllies(string rule) => rule == AllAllies || rule == Self || rule == AllyLowestHp || rule == AllyHighestAtk;
+
+        /// <summary>Rules that pick targetCount units (0 = 1).</summary>
+        public static bool UsesCount(string rule) =>
+            rule == RandomEnemies || rule == HighestAtk || rule == LowestHp || rule == LowestDef || rule == AllyLowestHp || rule == AllyHighestAtk;
     }
 
     public class SkillConfig
@@ -94,6 +114,28 @@ namespace GameProto.Core.Config
         public string Trigger { get; set; }
         /// <summary>hp_below: fires when HP drops under this share of MaxHP (bp).</summary>
         public int TriggerValue { get; set; }
+        /// <summary>Number of targets for random_enemies / highest_atk / lowest_hp / ... (0 = 1).</summary>
+        public int TargetCount { get; set; }
+        /// <summary>Heal on ally targets: ATK × healCoeff.</summary>
+        public double HealCoeff { get; set; }
+        /// <summary>Active skills: first round the skill may be used (0 = any).</summary>
+        public int StartRound { get; set; }
+        /// <summary>Active skills: the ready skill with the highest priority is used (ties: skillIds order).</summary>
+        public int Priority { get; set; }
+        /// <summary>trigger "always": permanent stat bonuses (engine attrIds).</summary>
+        public List<StatBonus> StatBonuses { get; set; } = new List<StatBonus>();
+        /// <summary>Client display text (s_Describe).</summary>
+        public string Desc { get; set; }
+        /// <summary>TAB_Skill row this skill was generated from (markdown/hero_skills.md).</summary>
+        public int SourceId { get; set; }
+    }
+
+    public class StatBonus
+    {
+        public int AttrId { get; set; }
+        public int Value { get; set; }
+        /// <summary>true: value is bp of the stat; false: flat (bp for crit/critDmg/dodge).</summary>
+        public bool Percent { get; set; }
     }
 
     public static class BuffTypes

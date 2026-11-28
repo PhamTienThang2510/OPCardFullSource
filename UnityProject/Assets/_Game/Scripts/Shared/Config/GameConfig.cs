@@ -126,11 +126,18 @@ namespace GameProto.Core.Config
                     e.Add($"skills {s.Id}: bad type '{s.Type}'");
                 if (!TargetRules.IsValid(s.TargetRule)) e.Add($"skills {s.Id}: bad targetRule '{s.TargetRule}'");
                 if (s.Cooldown < 0 || s.RageCost < 0 || s.DmgCoeff < 0) e.Add($"skills {s.Id}: negative cooldown/rageCost/dmgCoeff");
+                if (s.TargetCount < 0 || s.HealCoeff < 0 || s.StartRound < 0) e.Add($"skills {s.Id}: negative targetCount/healCoeff/startRound");
+                if (s.TargetCount > 0 && !TargetRules.UsesCount(s.TargetRule)) e.Add($"skills {s.Id}: targetCount needs a counted targetRule");
+                foreach (var b in s.StatBonuses ?? new List<StatBonus>())
+                    if (b.AttrId != AttrIds.Hp && b.AttrId != AttrIds.Atk && b.AttrId != AttrIds.Def && b.AttrId != AttrIds.Spd &&
+                        b.AttrId != AttrIds.CritRate && b.AttrId != AttrIds.CritDmg && b.AttrId != AttrIds.Dodge)
+                        e.Add($"skills {s.Id}: statBonuses attrId {b.AttrId} is not an engine attribute");
+                if ((s.StatBonuses?.Count ?? 0) > 0 && s.Trigger != SkillTriggers.Always) e.Add($"skills {s.Id}: statBonuses need trigger 'always'");
                 foreach (var bid in s.BuffIds ?? new List<int>())
                     if (!Buffs.ContainsKey(bid)) e.Add($"skills {s.Id}: unknown buff {bid}");
                 if (s.Type == SkillTypes.Passive)
                 {
-                    if (!SkillTriggers.IsValid(s.Trigger)) e.Add($"skills {s.Id}: passive needs trigger battle_start|hp_below, got '{s.Trigger}'");
+                    if (!SkillTriggers.IsValid(s.Trigger)) e.Add($"skills {s.Id}: passive needs trigger battle_start|hp_below|always, got '{s.Trigger}'");
                     else if (s.Trigger == SkillTriggers.HpBelow && (s.TriggerValue < 1 || s.TriggerValue > 9999))
                         e.Add($"skills {s.Id}: hp_below triggerValue must be 1..9999");
                 }

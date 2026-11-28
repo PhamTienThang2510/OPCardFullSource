@@ -15,6 +15,7 @@ Các bảng tra nhanh giữ tên trường gốc. Khối JSON và Lua giữ nộ
 | [Quái và đối thủ PvE](monsters.md) | 2001 |
 | [Hạng và phần thưởng](stages.md) | 22 |
 
+- [Chiêu của tướng (ánh xạ tướng → chiêu, giải mã từ Lua)](hero_skills.md)
 - [Hiệu ứng chiến đấu](effects.md)
 - [Cơ chế tính toán](mechanics.md)
 - [Danh mục 3016 tệp cấu hình Lua](config-index.md)

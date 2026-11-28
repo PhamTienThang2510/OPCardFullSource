@@ -261,18 +261,51 @@ namespace Game.Client.UI
             if (k.Type == GameProto.Core.Config.SkillTypes.Passive)
             {
                 string when = k.Trigger == GameProto.Core.Config.SkillTriggers.HpBelow ? $"HP < {k.TriggerValue / 100f:0.#}%"
-                    : k.Trigger == GameProto.Core.Config.SkillTriggers.BattleStart ? "đầu trận" : k.Trigger;
+                    : k.Trigger == GameProto.Core.Config.SkillTriggers.BattleStart ? "đầu trận"
+                    : k.Trigger == GameProto.Core.Config.SkillTriggers.Always ? "luôn có" : k.Trigger;
                 tag = $"<color=#C59BFF>[Nội tại · {when}]</color>";
             }
             else if (k.Type == GameProto.Core.Config.SkillTypes.Active) tag = "<color=#FFB347>[Chủ động]</color>";
             else tag = "<color=#AAAAAA>[Thường]</color>";
 
             var parts = new List<string>();
-            if (k.DmgCoeff > 0) parts.Add($"x{k.DmgCoeff:0.##} ATK");
-            if (k.Type == GameProto.Core.Config.SkillTypes.Active) parts.Add($"{k.RageCost} nộ · CD {k.Cooldown}");
+            if (k.DmgCoeff > 0) parts.Add($"x{k.DmgCoeff:0.##} ATK → {TargetText(k)}");
+            if (k.HealCoeff > 0) parts.Add($"hồi x{k.HealCoeff:0.##} ATK → {TargetText(k)}");
+            if (k.Type == GameProto.Core.Config.SkillTypes.Active)
+                parts.Add((k.RageCost > 0 ? $"{k.RageCost} nộ · " : "") + $"CD {k.Cooldown}" + (k.StartRound > 1 ? $" · từ lượt {k.StartRound}" : ""));
+            foreach (var b in k.StatBonuses)
+            {
+                string stat = b.AttrId switch { 1 => "HP", 2 => "ATK", 3 => "DEF", 4 => "SPD", 101 => "Crit", 102 => "CritDMG", 103 => "Né", _ => b.AttrId.ToString() };
+                bool bp = b.Percent || b.AttrId >= 101;
+                parts.Add(bp ? $"{stat} +{b.Value / 100f:0.#}%" : $"{stat} +{b.Value}");
+            }
             var buffs = k.BuffIds.Where(App.Config.Buffs.ContainsKey).Select(b => App.Config.Buffs[b].Name).ToList();
             if (buffs.Count > 0) parts.Add(string.Join(", ", buffs));
-            return $"• <b>{k.Name}</b> {tag} " + string.Join(" · ", parts);
+            string line = $"• <b>{k.Name}</b> {tag} " + string.Join(" · ", parts);
+            if (!string.IsNullOrEmpty(k.Desc)) line += $"\n   <size=15><color=#BBBBBB>{k.Desc}</color></size>";
+            return line;
+        }
+
+        private static string TargetText(GameProto.Core.Config.SkillConfig k)
+        {
+            int n = System.Math.Max(1, k.TargetCount);
+            switch (k.TargetRule)
+            {
+                case GameProto.Core.Config.TargetRules.FrontSingle: return "địch phía trước";
+                case GameProto.Core.Config.TargetRules.AllEnemies: return "toàn bộ địch";
+                case GameProto.Core.Config.TargetRules.AllAllies: return "toàn đội";
+                case GameProto.Core.Config.TargetRules.Self: return "bản thân";
+                case GameProto.Core.Config.TargetRules.FrontRow: return "hàng trước địch";
+                case GameProto.Core.Config.TargetRules.BackRow: return "hàng sau địch";
+                case GameProto.Core.Config.TargetRules.LargestRow: return "hàng địch đông nhất";
+                case GameProto.Core.Config.TargetRules.RandomEnemies: return $"{n} địch ngẫu nhiên";
+                case GameProto.Core.Config.TargetRules.HighestAtk: return $"{n} địch ATK cao nhất";
+                case GameProto.Core.Config.TargetRules.LowestHp: return $"{n} địch HP thấp nhất";
+                case GameProto.Core.Config.TargetRules.LowestDef: return $"{n} địch DEF thấp nhất";
+                case GameProto.Core.Config.TargetRules.AllyLowestHp: return $"{n} đồng minh HP thấp nhất";
+                case GameProto.Core.Config.TargetRules.AllyHighestAtk: return $"{n} đồng minh ATK cao nhất";
+                default: return k.TargetRule;
+            }
         }
 
         private void LevelUp(int times)

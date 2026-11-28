@@ -77,6 +77,6 @@ Luồng dữ liệu là **cấu hình + trạng thái tướng → chỉ số v�
 
 ## Phần còn thiếu để tính đủ mọi trận
 
-- **Ánh xạ tướng đến chiêu.** Trong 91 bản ghi tướng có 415 ID chiêu dương khác nhau. Tra trực tiếp theo khóa JSON khớp 0/415, còn tra theo khóa các bảng TAB_Skill Lua khớp 3/415. Chưa xác nhận được lớp ánh xạ cần dùng để gán đủ chiêu và hiệu ứng cho từng tướng.
+- **Ánh xạ tướng đến chiêu.** Trong 91 bản ghi tướng có 415 ID chiêu dương khác nhau. Tra trực tiếp theo khóa JSON khớp 0/415, còn tra theo khóa các bảng TAB_Skill Lua khớp 3/415. Chưa xác nhận được lớp ánh xạ cần dùng để gán đủ chiêu và hiệu ứng cho từng tướng. → **Đã tìm ra (2026-11-28):** ID chiêu của tướng là `GroupID` của `TAB_Skill` đầy đủ, dòng chiêu = `GroupID × 10 + Level` (409/415 khớp; 6 ID còn lại của tướng 108801 là khoá dòng). Xem [chiêu của tướng](hero_skills.md).
 - **Chỉ số cuối và sát thương.** Cần xác nhận cách kết hợp các nhóm thuộc tính trùng tên, đơn vị tỷ lệ theo từng trường, thứ tự DEF, chí mạng, kháng, khiên và quy tắc làm tròn. Các công thức giao diện đã xác minh chỉ áp dụng cho bối cảnh được ghi ở trên.
 - **Quy tắc máy chủ.** Lịch mở mode, ghép trận, phân thưởng và các biến thể theo mùa cần dữ liệu hoặc kiểm chứng thêm.

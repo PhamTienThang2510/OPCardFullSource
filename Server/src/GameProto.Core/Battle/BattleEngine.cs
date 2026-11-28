@@ -172,7 +172,7 @@ namespace GameProto.Core.Battle
         /// </summary>
         private void Resolve(BattleUnit u, SkillConfig skill, bool passive)
         {
-            var targets = SelectTargets(u, skill.TargetRule);
+            var targets = SelectTargets(u, skill);
             bool targetsAllies = TargetRules.TargetsAllies(skill.TargetRule);
 
             // CalcDamage
@@ -209,6 +209,18 @@ namespace GameProto.Core.Battle
                 }
                 entries.Add(entry);
             }
+
+            // Heal (ally targets only)
+            long healBp = (long)Math.Round(skill.HealCoeff * 10000, MidpointRounding.AwayFromZero);
+            if (healBp > 0)
+                for (int i = 0; i < targets.Count; i++)
+                {
+                    var t = targets[i];
+                    if (t.Team != u.Team || !t.Alive) continue;
+                    long heal = Math.Min((long)u.Atk * healBp / 10000, t.MaxHp - t.Hp);
+                    t.Hp += heal;
+                    entries[i].Heal = heal;
+                }
 
             // ApplyBuffs
             var selfBuffs = new List<int>();
@@ -303,34 +315,68 @@ namespace GameProto.Core.Battle
 
         private SkillConfig SelectSkill(BattleUnit u)
         {
-            SkillConfig normal = null;
+            SkillConfig normal = null, best = null;
             foreach (var sid in u.Hero.SkillIds)
             {
                 var s = _cfg.Skills[sid];
                 if (s.Type == SkillTypes.Active)
                 {
                     u.Cooldowns.TryGetValue(s.Id, out int cd);
-                    if (cd == 0 && u.Rage >= s.RageCost) return s;
+                    if (cd == 0 && u.Rage >= s.RageCost && _round >= s.StartRound && (best == null || s.Priority > best.Priority)) best = s;
                 }
                 else if (s.Type == SkillTypes.Normal && normal == null)
                 {
                     normal = s;
                 }
             }
-            return normal;
+            return best ?? normal;
         }
 
-        private List<BattleUnit> SelectTargets(BattleUnit u, string rule)
+        /// <summary>CONTRACT §3.1 rule 5.</summary>
+        private List<BattleUnit> SelectTargets(BattleUnit u, SkillConfig skill)
         {
-            var enemies = _units.Where(x => x.Team != u.Team && x.Alive).OrderBy(x => x.Slot);
-            switch (rule)
+            var enemies = _units.Where(x => x.Team != u.Team && x.Alive).OrderBy(x => x.Slot).ToList();
+            var allies = _units.Where(x => x.Team == u.Team && x.Alive).OrderBy(x => x.Slot).ToList();
+            int n = Math.Max(1, skill.TargetCount);
+            switch (skill.TargetRule)
             {
                 case TargetRules.FrontSingle: return enemies.Take(1).ToList();
-                case TargetRules.AllEnemies: return enemies.ToList();
-                case TargetRules.AllAllies: return _units.Where(x => x.Team == u.Team && x.Alive).OrderBy(x => x.Slot).ToList();
+                case TargetRules.AllEnemies: return enemies;
+                case TargetRules.AllAllies: return allies;
                 case TargetRules.Self: return new List<BattleUnit> { u };
-                default: throw new InvalidOperationException($"Unknown targetRule {rule}");
+                case TargetRules.FrontRow: return Row(enemies, front: true);
+                case TargetRules.BackRow: return Row(enemies, front: false);
+                case TargetRules.LargestRow:
+                {
+                    int front = enemies.Count(x => x.Slot <= TargetRules.FrontRowMaxSlot);
+                    return Row(enemies, front: front >= enemies.Count - front);
+                }
+                case TargetRules.RandomEnemies:
+                {
+                    var pool = new List<BattleUnit>(enemies);
+                    var picked = new List<BattleUnit>();
+                    while (picked.Count < n && pool.Count > 0)
+                    {
+                        int i = _rng.Next(pool.Count);
+                        picked.Add(pool[i]);
+                        pool.RemoveAt(i);
+                    }
+                    return picked;
+                }
+                case TargetRules.HighestAtk: return enemies.OrderByDescending(x => x.Atk).ThenBy(x => x.Slot).Take(n).ToList();
+                case TargetRules.LowestHp: return enemies.OrderBy(x => x.Hp).ThenBy(x => x.Slot).Take(n).ToList();
+                case TargetRules.LowestDef: return enemies.OrderBy(x => x.Def).ThenBy(x => x.Slot).Take(n).ToList();
+                case TargetRules.AllyLowestHp: return allies.OrderBy(x => x.Hp).ThenBy(x => x.Slot).Take(n).ToList();
+                case TargetRules.AllyHighestAtk: return allies.OrderByDescending(x => x.Atk).ThenBy(x => x.Slot).Take(n).ToList();
+                default: throw new InvalidOperationException($"Unknown targetRule {skill.TargetRule}");
             }
+        }
+
+        /// <summary>Alive units of the front (slots 1..2) or back row; an empty row falls back to the other one.</summary>
+        private static List<BattleUnit> Row(List<BattleUnit> units, bool front)
+        {
+            var row = units.Where(x => (x.Slot <= TargetRules.FrontRowMaxSlot) == front).ToList();
+            return row.Count > 0 ? row : units.Where(x => (x.Slot <= TargetRules.FrontRowMaxSlot) != front).ToList();
         }
 
         private void ApplyBuff(BattleUnit target, BuffConfig bc, BattleUnit source)

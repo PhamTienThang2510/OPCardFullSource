@@ -11,7 +11,7 @@ public class ConfigTests
     {
         var cfg = TestConfigs.Real();
         Assert.Equal(97, cfg.HeroList.Count);
-        Assert.Equal(2410, cfg.SkillList.Count);
+        Assert.Equal(2425, cfg.SkillList.Count);
         Assert.Equal(2008, cfg.BuffList.Count);
         Assert.Equal(27, cfg.StageList.Count);
         Assert.Single(cfg.BannerList);

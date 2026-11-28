@@ -14,6 +14,7 @@ Tài liệu chốt kế hoạch trước khi code. Căn cứ: `CLAUDE.md`, `docs
 | M9–M11 — Điểm danh, Treo máy, Thư, Cửa hàng, Sân đấu | ✅ Xong (2026-11-28) | `dotnet test` 198/198; EditMode 27/27; PlayMode 2/2 (xem cuối tài liệu) |
 | M12 — Nội dung markdown/ (đối chiếu, gacha, EXP tướng, hạng PvP) | ✅ Xong (2026-11-28) | `dotnet test` 189/189; EditMode 27/27; PlayMode 2/2 |
 | M13 — Giải phóng tướng | ✅ Xong (2026-11-28) | `dotnet test` 195/195; EditMode 28/28; PlayMode 2/2 |
+| M14 — Ánh xạ chiêu cho 91 tướng | ✅ Xong (2026-11-28) | `dotnet test` 208/208; EditMode 28/28; PlayMode 2/2 |
 
 ---
 
@@ -208,7 +209,7 @@ Nguồn: phần ARCHITECTURE đã mô tả nhưng chưa làm, cộng với các 
 - **EXP tướng:** `progression.heroExp` = 400 dòng `hero_exp.md` nguyên văn; lên `L → L+1` tốn `u_Consume` dòng `Level = L` (nguyên liệu `8001`), không tốn Vàng; bỏ `levelUpGoldPerLevel`. Cột `Exp` chưa dùng. **Giả định nguồn 8001** (chỉnh trong config): tài khoản mới 5 000; mỗi ải rơi 8001 bằng số Vàng rơi; treo máy `heroExpPerHour = goldPerHour`.
 - **Hạng PvP:** `progression.arena.tiers` = 22 dòng `stages.md` nguyên văn; thắng `+WinExp`, thua `+LoseExp`, lên bậc khi đạt `StageExp` (lược đồ DB v4: `player_arena.tier`, `tier_exp`). **Giả định:** thua vẫn cộng `LoseExp` (`CushionExp` có thể ngụ ý thua bị trừ — cần xác nhận); người phòng thủ không đổi bậc; `WinReward`/`FirstReward`/`StageReward` (mã `3110xx`…) chưa có bảng thưởng nên thưởng trận vẫn theo `arena.winRewards`/`loseRewards`; `InheritStage`/`InheritScore` (reset mùa) chưa làm. Ải PvE 201–222 dựng từ `stages.md` vẫn giữ nguyên, chờ chủ dự án quyết định bỏ hay giữ.
 - Kiểm tra: `dotnet test` 189/189 (Core 113, Server 76); Unity compile 0 lỗi/0 cảnh báo; EditMode 27/27; PlayMode 2/2.
-- **Còn thiếu:** ánh xạ chiêu/buff thật cho 91 tướng (`mechanics.md`: chưa xác nhận).
+- **Còn thiếu:** ~~ánh xạ chiêu cho 91 tướng~~ → M14.
 
 ## M13 — Giải phóng tướng (`hero_liberation.md`) — ✅ (2026-11-28)
 - Quyết định của chủ dự án (2026-11-28): thang riêng StarLevel/StarStep 13/1 → 15/1 (8 bước trả phí), sao 1–6 giữ nguyên; điều kiện vào `u_NeedStar` (sao 13 gốc) = tướng ở `maxStar`; mỗi bước áp **cả** `u_Attribute` (cộng phẳng, mã theo `attributes.md`) **và** +10% tăng trưởng (`s_Explain`) cho HP khi `RacialLifeMultiple > 0`, ATK khi `RacialAttMultiple > 0`; chi phí `u_Consume2`: `1001` → Vàng, `1032` → mảnh của chính tướng.
@@ -217,6 +218,17 @@ Nguồn: phần ARCHITECTURE đã mô tả nhưng chưa làm, cộng với các 
 - Chưa dùng: tướng làm nguyên liệu (`u_Consume1`, `SelfStar`, `SelfNum`, `HeroNumber`), `u_ItemReturn`, `u_CostReturn`, `u_CostExchange`, `u_Rune`, `MaxBreakLv`, `MaxLevel` (340).
 - Client: nút "Giải phóng 13-1 (7.500 · 10 mảnh)" ở Chi tiết tướng, tiêu đề hiện `Giải phóng k/8`.
 - Kiểm tra: `dotnet test` 195/195 (Core 118, Server 77); Unity compile 0 lỗi/0 cảnh báo; EditMode 28/28; PlayMode 2/2.
+
+## M14 — Ánh xạ chiêu cho 91 tướng — ✅ (2026-11-28)
+- **Nguồn:** `markdown/skills.md`/`buffs.md`/`monsters.md` chỉ là ~2000 dòng đầu của các bảng gốc. Bảng đầy đủ nằm trong `UnityProject/Assets/AssetResources/_Config/Lua/lua/src/dataen/TAB_*.lua.bytes` (Lua 5.3 bytecode, header `ENCIR` + XOR `0x49`). `tools/lua-config-dump.py` giải mã (khớp 100% 2001 dòng `skills.md` và 2000 dòng `buffs.md`): `TAB_Skill` 6 762 dòng, `TAB_Effect` 8 093, `TAB_Buffer` 7 286.
+- **Ánh xạ:** ID chiêu của tướng = `GroupID`; dòng chiêu = `GroupID × 10 + Level` (409/415; 6 ID của tướng 108801 là khoá dòng). `tools/gen-hero-skills.py` sinh `markdown/hero_skills.md` (dữ liệu thô + quy ước + trường suy ra), rồi `--configs` ghi `Configs/skills.json` + `skillIds` trong `heroes.json`.
+- **Quyết định của chủ dự án:** mở rộng engine; chủ động theo `CoolDown`/`StartRound`/`Priority` của game gốc (không Nộ); dùng chiêu **cấp 1**.
+- **Sửa lỗi:** id chiêu của Luffy/Nami/Sanji/Zoro/Perona/Kid (`1001xx`…`1006xx`) trùng id chiêu của 6 tướng cũ — bộ config trước gán nhầm chiêu của tướng cũ cho các tướng này. Chiêu tướng mới nay dùng khoá dòng `TAB_Skill` (7 chữ số) làm id; 394 dòng chiêu giữ chỗ bị bỏ.
+- **Engine (CONTRACT §3.1, §4.1):** luật mục tiêu mới `front_row`, `back_row`, `largest_row`, `random_enemies`, `highest_atk`, `lowest_hp`, `lowest_def`, `ally_lowest_hp`, `ally_highest_atk` (+ `targetCount`); hồi máu `healCoeff`; chọn chiêu theo `startRound` + `priority`; bị động `always` cộng `statBonuses` vào chỉ số (hiển thị, lực chiến, trận). Mặc định giữ luật cũ → 6 tướng cũ và test vector không đổi.
+- **Số liệu:** 91 đánh thường, 161 chủ động (hệ số sát thương lệch mô tả game ở 3/409 — dùng số trong `TAB_Effect`), 157 bị động (88 cộng chỉ số).
+- **Giả định ghi trong `hero_skills.md`:** bảng mã mục tiêu `$mã` suy ra từ `s_Describe`; hàng trước = ô 1–2; kịch bản nhiều đoạn chỉ lấy đoạn đầu có sát thương (`&` = cộng các nhịp); "HP thấp nhất" theo HP hiện tại tuyệt đối.
+- **Chưa ánh xạ:** hiệu ứng phụ (choáng, làm chậm, giảm giáp, dấu ấn, khiên…), điều kiện trong mô tả, 101 bị động dạng kịch bản, phân biệt P.DMG/M.DMG, thuộc tính 103/110/111/127, cấp chiêu 2–8. Ải chương 2–6 khó/dễ hơn trước vì quái dùng chiêu thật.
+- Kiểm tra: `dotnet test` 208/208 (Core 131 gồm `HeroSkillsTests` — config khớp `hero_skills.md`, luật mục tiêu/hồi máu/ưu tiên, mô phỏng mọi ải với mọi tướng; Server 77); Unity compile 0 lỗi/0 cảnh báo; EditMode 28/28; PlayMode 2/2.
 
 ## M8 — Vận hành — ✅ Xong (2026-11-27; PostgreSQL 2026-11-28)
 - Cấu hình HTTPS/wss, tuỳ chọn PostgreSQL (ARCHITECTURE §3). (Không làm Docker — bỏ theo yêu cầu 2026-11-27.) → HTTPS qua reverse proxy (`Game:TrustForwardedHeaders`) hoặc Kestrel endpoint + `Game:HttpsRedirect`, hướng dẫn trong `docs/DEPLOY.md`. **PostgreSQL (2026-11-28):** `Game:Db:Provider = sqlite | postgres` (Npgsql); `Database` tách thành `SqliteDatabase` / `PostgresDatabase`, SQL trong `PlayerRepository` dùng chung cho cả hai (`@param`, `RETURNING`, upsert có tên bảng). PostgreSQL khoá dòng người chơi `FOR UPDATE` mỗi request + advisory lock khi đăng nhập lần đầu và khi migrate → chạy được nhiều instance. Toàn bộ integration test chạy được trên PostgreSQL qua `GAMEPROTO_TEST_POSTGRES` (job CI `server-postgres`, service `postgres:17`); test mới `DatabaseTests` (chọn provider, 40 request lên cấp song song cùng người chơi → đúng 13 lần thành công, đăng nhập lần đầu song song → 1 tài khoản). Kiểm tra: `dotnet test` 181/181 trên SQLite; integration 67/67 trên PostgreSQL 17.6 cục bộ (3 lần liên tiếp, schema tạm dọn sạch); server chạy thật với `Game:Db:Provider=postgres` → `/health` ok.
