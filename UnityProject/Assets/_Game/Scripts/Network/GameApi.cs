@@ -186,5 +186,17 @@ namespace Game.Client.Network
 
         public void ArenaFight(long opponentId, Action<Response> done) =>
             Call<ArenaFightResp>(MsgIds.ArenaFight, new ArenaFightReq { OpponentId = opponentId }, _state.ApplyArenaFight, done);
+
+        public void IdleTimeClaim(Action<Response> done) =>
+            Call<IdleTimeClaimResp>(MsgIds.IdleTimeClaim, new IdleTimeClaimReq(), _state.ApplyIdleTime, done);
+
+        public void WheelInfo(Action<Response> done) =>
+            Call<WheelInfoResp>(MsgIds.WheelInfo, new WheelInfoReq(), _state.ApplyWheelInfo, done);
+
+        public void WheelSpin(int type, bool multi, Action<Response> done) =>
+            Call<WheelSpinResp>(MsgIds.WheelSpin, new WheelSpinReq { Type = type, Multi = multi }, _state.ApplyWheelSpin, done);
+
+        public void WheelBoxClaim(int type, int index, Action<Response> done) =>
+            Call<WheelBoxClaimResp>(MsgIds.WheelBoxClaim, new WheelBoxClaimReq { Type = type, Index = index }, _state.ApplyWheelBox, done);
     }
 }

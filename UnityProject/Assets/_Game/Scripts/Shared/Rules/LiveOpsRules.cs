@@ -78,6 +78,59 @@ namespace GameProto.Core.Rules
 
         public static bool CanClaimIdle(ProgressionConfig p, long since, long now) => now - since >= p.Idle.MinClaimSeconds;
 
+        /// <summary>Number of idle.timeRewards rows reached by <paramref name="totalSeconds"/> (rows are claimed in order).</summary>
+        public static int IdleTimeReached(ProgressionConfig p, long totalSeconds)
+        {
+            int n = 0;
+            foreach (var t in p.Idle.TimeRewards ?? new List<IdleTimeReward>())
+            {
+                if ((long)t.Time * 60 > totalSeconds) break;
+                n++;
+            }
+            return n;
+        }
+
+        // ---- lucky wheel ----
+
+        public static WheelDef Wheel(ProgressionConfig p, int type) =>
+            p.Wheel?.Wheels?.FirstOrDefault(w => w.Type == type);
+
+        /// <summary>Picks a slot by weight; <paramref name="nextInt"/>(n) returns a uniform int in [0, n).</summary>
+        public static WheelSlot PickSlot(WheelDef w, Func<int, int> nextInt)
+        {
+            int total = w.Slots.Sum(s => s.Weight);
+            int roll = nextInt(total);
+            foreach (var s in w.Slots)
+            {
+                if (roll < s.Weight) return s;
+                roll -= s.Weight;
+            }
+            return w.Slots[w.Slots.Count - 1];
+        }
+
+        /// <summary>Free spins left today given the stored day/usage.</summary>
+        public static int WheelFreeLeft(WheelDef w, long storedDay, int used, long today) =>
+            storedDay == today ? Math.Max(0, w.FreePerDay - used) : w.FreePerDay;
+
+        /// <summary>[spins, itemId, cost] of the single (multi = false) or multi spin entry.</summary>
+        public static (int Spins, int ItemId, long Cost) WheelCost(WheelDef w, bool multi)
+        {
+            var c = w.U_ItemNum[multi ? 1 : 0];
+            return ((int)c[0], (int)c[1], c[2]);
+        }
+
+        /// <summary>
+        /// Opens box <paramref name="index"/>: returns the new points and claimed list. Claiming the box with the highest score
+        /// starts a new point round (points − that score, claimed list cleared). Caller checks index, claimed and points first.
+        /// </summary>
+        public static (int Points, List<int> Claimed) ClaimWheelBox(WheelDef w, int points, IEnumerable<int> claimed, int index)
+        {
+            var list = new List<int>(claimed ?? Enumerable.Empty<int>()) { index };
+            list.Sort();
+            if (index == w.Boxes.Count - 1) return (points - w.Boxes[index].Score, new List<int>());
+            return (points, list);
+        }
+
         // ---- arena ----
 
         /// <summary>Tier row for <paramref name="tier"/> (1-based), clamped to the table.</summary>

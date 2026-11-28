@@ -9,6 +9,18 @@ public sealed class ActivityRow
     /// <summary>Day number of the last sign-in claim, -1 before the first.</summary>
     public long SignInLastDay;
     public long IdleSince;
+    /// <summary>Total idle seconds claimed so far, and idle.timeRewards rows claimed.</summary>
+    public long IdleTotalSeconds;
+    public int IdleTimeClaimed;
+}
+
+public sealed class WheelRow
+{
+    public long PlayerId;
+    public int Type, Points, FreeUsed;
+    public List<int> BoxesClaimed = new();
+    /// <summary>Day number of the free spins counted in FreeUsed, -1 before the first.</summary>
+    public long FreeDay = -1;
 }
 
 public sealed class MailRow
@@ -37,9 +49,11 @@ public sealed partial class PlayerRepository
 
     public ActivityRow? GetActivity(long playerId)
     {
-        using var cmd = Cmd("SELECT player_id, signin_count, signin_last_day, idle_since FROM player_activity WHERE player_id = @p", ("@p", playerId));
+        using var cmd = Cmd("SELECT player_id, signin_count, signin_last_day, idle_since, idle_total_seconds, idle_time_claimed FROM player_activity WHERE player_id = @p", ("@p", playerId));
         using var r = cmd.ExecuteReader();
-        return r.Read() ? new ActivityRow { PlayerId = L(r, 0), SignInCount = I(r, 1), SignInLastDay = L(r, 2), IdleSince = L(r, 3) } : null;
+        return r.Read()
+            ? new ActivityRow { PlayerId = L(r, 0), SignInCount = I(r, 1), SignInLastDay = L(r, 2), IdleSince = L(r, 3), IdleTotalSeconds = L(r, 4), IdleTimeClaimed = I(r, 5) }
+            : null;
     }
 
     public void InsertActivity(long playerId, long idleSince)
@@ -51,8 +65,36 @@ public sealed partial class PlayerRepository
 
     public void SaveActivity(ActivityRow a)
     {
-        using var cmd = Cmd("UPDATE player_activity SET signin_count = @c, signin_last_day = @d, idle_since = @i WHERE player_id = @p",
-            ("@c", a.SignInCount), ("@d", a.SignInLastDay), ("@i", a.IdleSince), ("@p", a.PlayerId));
+        using var cmd = Cmd("""
+            UPDATE player_activity SET signin_count = @c, signin_last_day = @d, idle_since = @i, idle_total_seconds = @t, idle_time_claimed = @k
+            WHERE player_id = @p
+            """, ("@c", a.SignInCount), ("@d", a.SignInLastDay), ("@i", a.IdleSince), ("@t", a.IdleTotalSeconds), ("@k", a.IdleTimeClaimed), ("@p", a.PlayerId));
+        cmd.ExecuteNonQuery();
+    }
+
+    // ---- lucky wheel ----
+
+    public WheelRow GetWheel(long playerId, int type)
+    {
+        using var cmd = Cmd("SELECT points, boxes_claimed, free_day, free_used FROM player_wheel WHERE player_id = @p AND wheel_type = @t",
+            ("@p", playerId), ("@t", type));
+        using var r = cmd.ExecuteReader();
+        var row = new WheelRow { PlayerId = playerId, Type = type };
+        if (!r.Read()) return row;
+        row.Points = I(r, 0);
+        row.BoxesClaimed = System.Text.Json.JsonSerializer.Deserialize<List<int>>(r.GetString(1)) ?? new List<int>();
+        row.FreeDay = L(r, 2);
+        row.FreeUsed = I(r, 3);
+        return row;
+    }
+
+    public void SaveWheel(WheelRow w)
+    {
+        using var cmd = Cmd("""
+            INSERT INTO player_wheel (player_id, wheel_type, points, boxes_claimed, free_day, free_used) VALUES (@p, @t, @pt, @b, @d, @u)
+            ON CONFLICT (player_id, wheel_type) DO UPDATE SET points = @pt, boxes_claimed = @b, free_day = @d, free_used = @u
+            """, ("@p", w.PlayerId), ("@t", w.Type), ("@pt", w.Points), ("@b", System.Text.Json.JsonSerializer.Serialize(w.BoxesClaimed)),
+            ("@d", w.FreeDay), ("@u", w.FreeUsed));
         cmd.ExecuteNonQuery();
     }
 

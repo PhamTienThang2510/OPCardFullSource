@@ -53,12 +53,16 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
             MsgIds.BattleStart => Run(repo => BattleStart(pid, repo, Parse<BattleStartReq>(payload)), pid),
             MsgIds.SignInClaim => Run(repo => SignInClaim(pid, repo), pid),
             MsgIds.IdleClaim => Run(repo => IdleClaim(pid, repo), pid),
+            MsgIds.IdleTimeClaim => Run(repo => IdleTimeClaim(pid, repo), pid),
             MsgIds.MailList => Run(repo => MailList(pid, repo), pid),
             MsgIds.MailClaim => Run(repo => MailClaim(pid, repo, Parse<MailClaimReq>(payload)), pid),
             MsgIds.ShopList => Run(repo => ShopList(pid, repo), pid),
             MsgIds.ShopBuy => Run(repo => ShopBuy(pid, repo, Parse<ShopBuyReq>(payload)), pid),
             MsgIds.ArenaInfo => Run(repo => ArenaInfo(pid, repo), pid),
             MsgIds.ArenaFight => Run(repo => ArenaFight(pid, repo, Parse<ArenaFightReq>(payload)), pid),
+            MsgIds.WheelInfo => Run(repo => WheelInfo(pid, repo), pid),
+            MsgIds.WheelSpin => Run(repo => WheelSpin(pid, repo, Parse<WheelSpinReq>(payload)), pid),
+            MsgIds.WheelBoxClaim => Run(repo => WheelBoxClaim(pid, repo, Parse<WheelBoxClaimReq>(payload)), pid),
             _ => throw new GameException(ErrorCodes.InvalidParams, $"Unknown msgId {msgId}"),
         };
     }

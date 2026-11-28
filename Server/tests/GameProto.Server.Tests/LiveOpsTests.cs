@@ -171,7 +171,7 @@ public class ShopTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         var (c, login) = await f.LoginAsync();
         using var _c = c;
         var list = await c.CallOkAsync(MsgIds.ShopList);
-        Assert.Equal(6, list.GetProperty("goods").GetArrayLength());
+        Assert.Equal(8, list.GetProperty("goods").GetArrayLength());
         Assert.All(list.GetProperty("goods").EnumerateArray(), g => Assert.Equal(0, g.GetProperty("bought").GetInt32()));
         Assert.Equal(login.GetProperty("signIn").L("nextResetAt"), list.L("resetAt"));
 

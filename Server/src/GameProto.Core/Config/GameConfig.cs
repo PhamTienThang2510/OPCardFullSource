@@ -250,6 +250,15 @@ namespace GameProto.Core.Config
         }
 
         /// <summary>Item ids spent by hero level-up (progression.heroExp u_Consume), e.g. 8001.</summary>
+        /// <summary>Items spent by a lucky wheel (wheel.wheels[].u_ItemNum), e.g. bait 1004/1005.</summary>
+        public bool IsWheelTicket(int itemId)
+        {
+            foreach (var w in Progression?.Wheel?.Wheels ?? new List<WheelDef>())
+                foreach (var c in w.U_ItemNum ?? new List<List<long>>())
+                    if (c != null && c.Count == 3 && c[1] == itemId) return true;
+            return false;
+        }
+
         public bool IsMaterial(int itemId)
         {
             foreach (var r in Progression?.HeroExp ?? new List<HeroExpRow>())
@@ -261,7 +270,8 @@ namespace GameProto.Core.Config
         /// <summary>True for Gold/Gem/Stamina, a level-up material, a shard of a known hero or one piece of a known equipment.</summary>
         public bool IsValidItem(int itemId)
         {
-            if (Rules.ItemIds.IsCurrency(itemId) || IsMaterial(itemId)) return true;
+            if (Rules.ItemIds.IsCurrency(itemId) || IsMaterial(itemId) || IsWheelTicket(itemId)) return true;
+            if (Rules.ItemIds.IsHeroItem(itemId)) return Heroes.ContainsKey(itemId - Rules.ItemIds.HeroBase);
             if (Rules.ItemIds.IsEquipItem(itemId)) return Equips.ContainsKey(itemId - Rules.ItemIds.EquipBase);
             return itemId > Rules.ItemIds.ShardBase && Heroes.ContainsKey(itemId - Rules.ItemIds.ShardBase);
         }
@@ -316,6 +326,43 @@ namespace GameProto.Core.Config
                 if (!levels.Contains(l)) { e.Add($"progression.heroExp: no row for Level {l} (needed up to maxLevel - 1)"); break; }
         }
 
+        private void ValidateWheel(ProgressionConfig p, List<string> e)
+        {
+            if (p.Wheel == null || p.Wheel.Wheels == null || p.Wheel.Wheels.Count == 0) { e.Add("progression.wheel: wheels missing"); return; }
+            var types = new HashSet<int>();
+            foreach (var w in p.Wheel.Wheels)
+            {
+                string at = $"progression.wheel type {w.Type}";
+                if (!types.Add(w.Type)) e.Add($"{at}: duplicate type");
+                if (w.FreePerDay < 0 || w.GetPoint < 0) e.Add($"{at}: freePerDay and GetPoint must be >= 0");
+                var cost = w.U_ItemNum ?? new List<List<long>>();
+                if (cost.Count != 2) e.Add($"{at}: u_ItemNum needs 2 entries (single, multi)");
+                foreach (var c in cost)
+                {
+                    if (c == null || c.Count != 3 || c[0] < 1 || c[2] < 1) { e.Add($"{at}: u_ItemNum entries must be [spins >= 1, itemId, cost >= 1]"); continue; }
+                    int id = (int)c[1];
+                    if (Rules.ItemIds.IsCurrency(id) || Rules.ItemIds.IsEquipItem(id) || Rules.ItemIds.IsHeroItem(id) || Heroes.ContainsKey(id - Rules.ItemIds.ShardBase))
+                        e.Add($"{at}: ticket {id} clashes with a currency, shard, hero or equipment id");
+                }
+                var slots = w.Slots ?? new List<WheelSlot>();
+                if (slots.Count < 1) e.Add($"{at}: slots missing");
+                var places = new HashSet<int>();
+                foreach (var sl in slots)
+                {
+                    if (!places.Add(sl.Place)) e.Add($"{at}: duplicate place {sl.Place}");
+                    if (sl.Weight < 1) e.Add($"{at} place {sl.Place}: weight must be >= 1");
+                    ValidateRewards(new[] { new ItemStack(sl.ItemId, sl.Count) }, $"{at} place {sl.Place}", e);
+                }
+                int lastScore = 0;
+                foreach (var b in w.Boxes ?? new List<WheelBox>())
+                {
+                    if (b.Score <= lastScore) e.Add($"{at}: box score {b.Score} must be > 0 and ascending");
+                    lastScore = b.Score;
+                    ValidateRewards(b.Rewards, $"{at} box {b.Score}", e);
+                }
+            }
+        }
+
         private void ValidateLiveOps(ProgressionConfig p, List<string> e)
         {
             if (p.DailyResetUtcOffsetMinutes <= -1440 || p.DailyResetUtcOffsetMinutes >= 1440)
@@ -339,7 +386,18 @@ namespace GameProto.Core.Config
                     if (r.GoldPerHour < 0 || r.ExpPerHour < 0 || r.HeroExpPerHour < 0) e.Add($"progression.idle: negative rate for stage {r.StageId}");
                 }
                 if (!stageIds.Contains(0)) e.Add("progression.idle: rates need a stageId 0 row");
+                if (idle.OfflinePopupSeconds < 0) e.Add("progression.idle: offlinePopupSeconds must be >= 0");
+                int lastTime = 0;
+                foreach (var t in idle.TimeRewards ?? new List<IdleTimeReward>())
+                {
+                    if (t.Time <= lastTime) e.Add($"progression.idle.timeRewards: Time {t.Time} must be > 0 and ascending");
+                    lastTime = t.Time;
+                    ValidateRewards(t.Rewards, $"progression.idle.timeRewards Time {t.Time}", e);
+                }
             }
+
+            if (p.HeroDuplicateShards < 0) e.Add("progression: heroDuplicateShards must be >= 0");
+            ValidateWheel(p, e);
 
             var mail = p.Mail;
             if (mail == null || mail.Welcome == null) e.Add("progression.mail: welcome mail missing");

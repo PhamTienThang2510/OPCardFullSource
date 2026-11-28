@@ -147,7 +147,7 @@ public class LoginTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         var formation = r.A("formation");
         Assert.Equal([1, 2, 3], formation.Select(s => s.I("slot")));
         Assert.Equal(heroes.Select(h => h.L("uid")), formation.Select(s => s.L("heroUid")));
-        Assert.Equal([(8001, 5000L)], r.A("items").Select(x => (x.I("itemId"), x.L("count")))); // newAccount.items
+        Assert.Equal([(1004, 10L), (1005, 2L), (8001, 5000L)], r.A("items").Select(x => (x.I("itemId"), x.L("count")))); // newAccount.items
         Assert.Empty(r.A("stages"));
     }
 

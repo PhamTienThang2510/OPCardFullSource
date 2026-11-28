@@ -16,6 +16,7 @@ Tài liệu chốt kế hoạch trước khi code. Căn cứ: `CLAUDE.md`, `docs
 | M13 — Giải phóng tướng | ✅ Xong (2026-11-28) | `dotnet test` 195/195; EditMode 28/28; PlayMode 2/2 |
 | M14 — Ánh xạ chiêu cho 91 tướng | ✅ Xong (2026-11-28) | `dotnet test` 208/208; EditMode 28/28; PlayMode 2/2 |
 | M15 — Hiệu ứng phụ của chiêu (choáng, ngủ, làm chậm, khiên) | ✅ Xong (2026-11-28) | `dotnet test` 214/214; EditMode 28/28; PlayMode 5/5 |
+| M16 — Vòng quay may mắn (Câu cá) + Treo máy offline | ✅ Xong (2026-11-28) | `dotnet test` 223/223; Unity scripts compile 0 lỗi (dotnet, Editor đang mở) |
 
 ---
 
@@ -238,6 +239,22 @@ Nguồn: phần ARCHITECTURE đã mô tả nhưng chưa làm, cộng với các 
 - **Giả định (ghi trong `hero_skills.md`):** buff tự thân dùng `LastTime − 1` vì game gốc trừ lượt ngay cuối lượt áp còn engine thì không (khớp mô tả "tự choáng 1 lượt"); nhiều trigger cùng buff = mức có điều kiện → lấy tỉ lệ thấp nhất; Ngủ xử lý như choáng (chưa tỉnh khi bị đánh); khiên theo % Max HP tính theo người tạo khiên.
 - **Chưa làm:** khiên/buff cho đồng minh khác qua trigger có bộ chọn riêng (`$52?`, `$38?`, `$37?` — 3 chiêu), buff cộng dồn theo điều kiện (`LastTime 99`), các hiệu ứng phụ khác (giảm ATK/giáp, chảy máu, nguyền, khiêu khích, im lặng, giam cầm…).
 - Kiểm tra: `dotnet test` 214/214 (Core 137, Server 77); Unity compile 0 lỗi; EditMode 28/28; PlayMode 5/5.
+
+## M16 — Vòng quay may mắn (Câu cá) + Treo máy offline — ✅ (2026-11-28)
+- **Nguồn gốc:** giao diện gốc `UILucky` (vòng quay câu cá, đọc `TAB_Turnbox`, gói `TURNTABLE_RURN` / `TURNTABLE_GETBOXREWARD`), `UIHookReward` (popup thưởng treo máy), bảng `TAB_HangupTime`, `TAB_LuckyTurntable` (trọng số), giải mã bằng `tools/lua-config-dump.py`.
+- **Server/Contract:** `1603 IDLE_TIME_CLAIM`, `2101 WHEEL_INFO`, `2102 WHEEL_SPIN { type, multi }`, `2103 WHEEL_BOX_CLAIM { type, index }`, lỗi mới `2010 POINTS_REQUIRED`. `IdleState` thêm `totalSeconds`, `timeClaimed`. Phần thưởng `2000000 + heroId` = tặng tướng (đã có → `heroDuplicateShards = 10` mảnh). Lược đồ DB 6 (`player_wheel`, 2 cột mới ở `player_activity`).
+- **Giữ nguyên số gốc:** chi phí `u_ItemNum` (`[1,1004,1]`, `[15,1004,12]` / `[1,1005,1]`, `[10,1005,10]`), `GetPoint = 10`, mốc rương 100/300/500/700/1000, trọng số 8 ô = `Weight1` / `Weight2` của `TAB_LuckyTurntable`, mốc thời gian `TAB_HangupTime` (`Time` 30 … 14 290 phút), vé = mồi câu `1004` / `1005` (id gốc).
+- **Giả định (đề xuất, chỉnh trong `Configs/progression.json`):**
+  - Danh sách ô thưởng của game gốc do server gốc cấp (không có trong config client) và id vật phẩm của `TAB_LuckyTurnreward` không tồn tại trong `TAB_Item` → **phần thưởng từng ô do dự án tự đặt** theo hệ vật phẩm hiện có (Vàng, Kim cương, Thể lực, EXP tướng `8001`, mảnh, mồi câu); ô hiếm nhất của Biển Đặc Biệt (trọng số 500) = tướng Whitebeard (10630).
+  - Rương mốc điểm: quy đổi drop gốc (`13001`…`13105`): Biển Thường 50 KC / 60 Thể lực / 100 KC / 1 mồi cao cấp (`1005`, như gốc) / 10 mảnh Ember Striker; Biển Đặc Biệt 10 mồi thường (`1004` ×10, như gốc) / 100 / 200 / 300 KC (thay "Rare pointer" ×1/2/3) / tướng Jinbe (thay "rương tướng ngẫu nhiên").
+  - Nhận rương mốc cuối → sang vòng điểm mới (điểm − 1000, các rương mở lại).
+  - Lượt miễn phí: Biển Thường 1 lượt quay đơn/ngày, Biển Đặc Biệt 0.
+  - Nguồn vé: tài khoản mới 10 mồi + 2 mồi cao cấp; Cửa hàng `shopId 7` mồi 20 KC (10/ngày), `shopId 8` mồi cao cấp 100 KC (3/ngày).
+  - `TAB_HangupTime`: `Time` hiểu là **phút** tổng thời gian treo máy đã nhận (cộng `seconds` của mỗi IDLE_CLAIM). Quy đổi vật phẩm: `8002` Kim cương → `2`, `8001` Beli → Vàng `1`, `8005` EXP bạn đồng hành → EXP tướng `8001`, tướng `10150`/`10570` → tặng tướng, `1003` ×5 (Golden pointer) → 500 Kim cương.
+  - Popup thưởng offline (client) hiện 1 lần sau đăng nhập khi đã tích luỹ ≥ `idle.offlinePopupSeconds = 600`.
+- **Chưa làm:** làm mới danh sách ô theo thời gian (`Refresh = 10800`, `TURNTABLE_RESET`), cửa hàng điểm câu cá (`u_LuckyShop`), bảng tỉ lệ hiển thị `s_ShowPro`, yêu cầu VIP cho quay nhiều lần (`TAB_LuckyTurnTimes.VIP`), "treo máy nhanh" trả Kim cương.
+- **Client:** nút "Câu cá" ở Hub mở `WheelScreen` (2 tab Biển Thường / Biển Đặc Biệt bằng ảnh gốc, 8 bong bóng phẩm chất, đèn chạy chậm dần dừng đúng ô server trả, rương vỏ sò theo điểm, popup kết quả); Khoang tàu thêm bảng mốc thời gian treo máy + nút nhận; `OfflineRewardScreen` sau đăng nhập. Ảnh từ `UI/uilucky`, `UI/uihook*` đăng ký trong `tools/gen-ui-asset-map.py`.
+- Kiểm tra: `dotnet test` 223/223 (Core 143 gồm 6 test `WheelAndIdleTimeRulesTests`; Server 80 gồm 3 test tích hợp `WheelAndIdleTimeTests`). Unity: Editor đang mở project nên không chạy được batchmode; đã biên dịch `Assets/_Game/Scripts` (Shared + Runtime) bằng `dotnet build` với DLL của Unity 6000.3.12f1 → 0 lỗi. Chưa chạy EditMode/PlayMode.
 
 ## M8 — Vận hành — ✅ Xong (2026-11-27; PostgreSQL 2026-11-28)
 - Cấu hình HTTPS/wss, tuỳ chọn PostgreSQL (ARCHITECTURE §3). (Không làm Docker — bỏ theo yêu cầu 2026-11-27.) → HTTPS qua reverse proxy (`Game:TrustForwardedHeaders`) hoặc Kestrel endpoint + `Game:HttpsRedirect`, hướng dẫn trong `docs/DEPLOY.md`. **PostgreSQL (2026-11-28):** `Game:Db:Provider = sqlite | postgres` (Npgsql); `Database` tách thành `SqliteDatabase` / `PostgresDatabase`, SQL trong `PlayerRepository` dùng chung cho cả hai (`@param`, `RETURNING`, upsert có tên bảng). PostgreSQL khoá dòng người chơi `FOR UPDATE` mỗi request + advisory lock khi đăng nhập lần đầu và khi migrate → chạy được nhiều instance. Toàn bộ integration test chạy được trên PostgreSQL qua `GAMEPROTO_TEST_POSTGRES` (job CI `server-postgres`, service `postgres:17`); test mới `DatabaseTests` (chọn provider, 40 request lên cấp song song cùng người chơi → đúng 13 lần thành công, đăng nhập lần đầu song song → 1 tài khoản). Kiểm tra: `dotnet test` 181/181 trên SQLite; integration 67/67 trên PostgreSQL 17.6 cục bộ (3 lần liên tiếp, schema tạm dọn sạch); server chạy thật với `Game:Db:Provider=postgres` → `/health` ok.

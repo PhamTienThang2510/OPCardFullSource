@@ -351,6 +351,9 @@ namespace GameProto.Core.Config
         public MailConfig Mail { get; set; }
         public ShopConfig Shop { get; set; }
         public ArenaConfig Arena { get; set; }
+        /// <summary>Shards (1000 + heroId) given instead of a hero reward the player already owns.</summary>
+        public int HeroDuplicateShards { get; set; }
+        public WheelConfig Wheel { get; set; }
     }
 
     public class RarityRate

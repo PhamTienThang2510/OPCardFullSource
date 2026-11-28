@@ -21,11 +21,63 @@ namespace GameProto.Core.Config
         public int HeroExpPerHour { get; set; }
     }
 
+    /// <summary>One TAB_HangupTime row: reward once total idle time reaches <see cref="Time"/> minutes.</summary>
+    public class IdleTimeReward
+    {
+        /// <summary>Minutes of total idle time (original field name).</summary>
+        public int Time { get; set; }
+        public List<ItemStack> Rewards { get; set; } = new List<ItemStack>();
+    }
+
     public class IdleConfig
     {
         public int MaxSeconds { get; set; }
         public int MinClaimSeconds { get; set; }
+        /// <summary>Client only: show the offline-rewards popup after login once this many seconds have accumulated.</summary>
+        public int OfflinePopupSeconds { get; set; }
         public List<IdleRate> Rates { get; set; } = new List<IdleRate>();
+        /// <summary>TAB_HangupTime milestones, ascending Time.</summary>
+        public List<IdleTimeReward> TimeRewards { get; set; } = new List<IdleTimeReward>();
+    }
+
+    // ---- lucky wheel (TAB_Turnbox) ----
+
+    public class WheelSlot
+    {
+        /// <summary>1..8, position on the wheel.</summary>
+        public int Place { get; set; }
+        public int ItemId { get; set; }
+        public long Count { get; set; }
+        public int Weight { get; set; }
+    }
+
+    public class WheelBox
+    {
+        /// <summary>Points needed to open this box.</summary>
+        public int Score { get; set; }
+        public List<ItemStack> Rewards { get; set; } = new List<ItemStack>();
+    }
+
+    public class WheelDef
+    {
+        public int Type { get; set; }
+        public string Name { get; set; }
+        /// <summary>Free single spins per day (reset with the daily reset).</summary>
+        public int FreePerDay { get; set; }
+        /// <summary>Points per spin (original field name).</summary>
+        public int GetPoint { get; set; }
+        /// <summary>Original slot refresh period in seconds. Not used yet.</summary>
+        public int Refresh { get; set; }
+        /// <summary>[[spins, itemId, cost]] — [0] single spin, [1] multi spin (original field name).</summary>
+        public List<List<long>> U_ItemNum { get; set; } = new List<List<long>>();
+        public List<WheelSlot> Slots { get; set; } = new List<WheelSlot>();
+        /// <summary>Point boxes, ascending Score.</summary>
+        public List<WheelBox> Boxes { get; set; } = new List<WheelBox>();
+    }
+
+    public class WheelConfig
+    {
+        public List<WheelDef> Wheels { get; set; } = new List<WheelDef>();
     }
 
     public class MailTemplate

@@ -15,7 +15,12 @@ namespace GameProto.Core.Rules
 
         /// <summary>Reward item id that stands for one piece of equipment.</summary>
         public static int EquipItem(int equipId) => EquipBase + equipId;
-        public static bool IsEquipItem(int itemId) => itemId > EquipBase;
+        public static bool IsEquipItem(int itemId) => itemId > EquipBase && itemId < HeroBase;
+
+        /// <summary>Reward item id that stands for one hero (CONTRACT §2.4).</summary>
+        public const int HeroBase = 2000000;
+        public static int HeroItem(int heroId) => HeroBase + heroId;
+        public static bool IsHeroItem(int itemId) => itemId > HeroBase;
 
         /// <summary>Hero EXP material (markdown/hero_exp.md u_Consume).</summary>
         public const int HeroExpMaterial = 8001;

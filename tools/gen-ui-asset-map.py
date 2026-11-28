@@ -167,7 +167,25 @@ MAP = {
     "Sprites/island_egghead": "UI/uiadventuremap/ui_adventuremap_7.asset",
     "Sprites/icon_arena": "UI/uiadventuremap/ui_adventuremap_10.asset",
     "Sprites/island_plate": "UI/uiadventuremap/ui_adventuremap_floor.asset",
+    # Lucky wheel (fishing, original UILucky) and idle rewards (UIHookReward)
+    "Bg/wheel_bg": "UI/images/uiactivitytitlehang/activitytitlehang_bg.png",
+    "Lucky/btn_normal": "UI/uilucky/ui_lucky_35.asset",
+    "Lucky/btn_special": "UI/uilucky/ui_lucky_36.asset",
+    "Lucky/tab_normal": "Texture/ui_lucky_38_en.png",
+    "Lucky/tab_special": "Texture/ui_lucky_44_en.png",
+    "Lucky/sea": "UI/uilucky/ui_lucky_34.asset",
+    "Lucky/board": "UI/uilucky/ui_lucky_43.asset",
+    "Lucky/shell_normal": "UI/uilucky/ui_lucky_41.asset",
+    "Lucky/shell_special": "UI/uilucky/ui_lucky_42.asset",
+    "Lucky/highlight": "UI/uilucky/ui_lucky_1.asset",
+    "Hook/chest": "UI/uihookreward/ui_hookreward_002.asset",
+    "Hook/hourglass": "UI/uihook/ui_hook_23.asset",
+    "Hook/compass": "UI/uihookpassreward/ui_hookpassreward_2.asset",
+    "Hook/robin": "UI/uihookpassreward/ui_hookpassreward_1.asset",
 }
+for q in range(1, 8):
+    MAP[f"Lucky/bubble_{q}"] = f"UI/uilucky/ui_lucky_quality_{q}.asset"
+    MAP[f"Lucky/ring_{q}"] = f"UI/uilucky/ui_lucky_quality_{q * 10}.asset"
 for h in HEROES:
     MAP[f"Heroes/portrait_{h}"] = f"UI/heroportrait/HeroPortrait_{h}0.png"
     MAP[f"Heroes/splash_{h}"] = f"UI/images/herobigmove/herobigmove_{h}0.png"

@@ -12,7 +12,7 @@ namespace GameProto.Server.Infrastructure;
 public abstract class Database
 {
     /// <summary>Current schema version (SQLite: PRAGMA user_version, PostgreSQL: schema_info.version).</summary>
-    public const int SchemaVersion = 5;
+    public const int SchemaVersion = 6;
 
     public const string SqliteProvider = "sqlite";
     public const string PostgresProvider = "postgres";
@@ -120,6 +120,24 @@ public sealed class SqliteDatabase : Database
         // Version 5: hero liberation (markdown/hero_liberation.md).
         if (version < 5 && !HasColumn(conn, "player_heroes", "lib_step"))
             Exec(conn, "ALTER TABLE player_heroes ADD COLUMN lib_step INTEGER NOT NULL DEFAULT 0;");
+        // Version 6: idle time milestones + lucky wheel.
+        if (version < 6 && !HasColumn(conn, "player_activity", "idle_total_seconds"))
+            Exec(conn, """
+                ALTER TABLE player_activity ADD COLUMN idle_total_seconds INTEGER NOT NULL DEFAULT 0;
+                ALTER TABLE player_activity ADD COLUMN idle_time_claimed INTEGER NOT NULL DEFAULT 0;
+                """);
+        if (version < 6)
+            Exec(conn, """
+                CREATE TABLE IF NOT EXISTS player_wheel (
+                    player_id     INTEGER NOT NULL REFERENCES players(id),
+                    wheel_type    INTEGER NOT NULL,
+                    points        INTEGER NOT NULL DEFAULT 0,
+                    boxes_claimed TEXT    NOT NULL DEFAULT '[]',
+                    free_day      INTEGER NOT NULL DEFAULT -1,
+                    free_used     INTEGER NOT NULL DEFAULT 0,
+                    PRIMARY KEY (player_id, wheel_type)
+                );
+                """);
         Exec(conn, $"PRAGMA user_version = {SchemaVersion};");
     }
 
@@ -283,6 +301,20 @@ public sealed class PostgresDatabase : Database
                 Exec(conn, "ALTER TABLE player_arena ADD COLUMN IF NOT EXISTS tier INTEGER NOT NULL DEFAULT 1; ALTER TABLE player_arena ADD COLUMN IF NOT EXISTS tier_exp INTEGER NOT NULL DEFAULT 0;", tx);
             if (version < 5)
                 Exec(conn, "ALTER TABLE player_heroes ADD COLUMN IF NOT EXISTS lib_step INTEGER NOT NULL DEFAULT 0;", tx);
+            if (version < 6)
+                Exec(conn, """
+                    ALTER TABLE player_activity ADD COLUMN IF NOT EXISTS idle_total_seconds BIGINT NOT NULL DEFAULT 0;
+                    ALTER TABLE player_activity ADD COLUMN IF NOT EXISTS idle_time_claimed INTEGER NOT NULL DEFAULT 0;
+                    CREATE TABLE IF NOT EXISTS player_wheel (
+                        player_id     BIGINT  NOT NULL REFERENCES players(id),
+                        wheel_type    INTEGER NOT NULL,
+                        points        INTEGER NOT NULL DEFAULT 0,
+                        boxes_claimed TEXT    NOT NULL DEFAULT '[]',
+                        free_day      BIGINT  NOT NULL DEFAULT -1,
+                        free_used     INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY (player_id, wheel_type)
+                    );
+                    """, tx);
             Exec(conn, "DELETE FROM schema_info", tx);
             Exec(conn, $"INSERT INTO schema_info (version) VALUES ({SchemaVersion})", tx);
             tx.Commit();

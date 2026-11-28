@@ -21,6 +21,10 @@ namespace GameProto.Core.Protocol
         public int ExpPerHour { get; set; }
         public int HeroExpPerHour { get; set; }
         public int MaxSeconds { get; set; }
+        /// <summary>Total idle seconds claimed so far.</summary>
+        public long TotalSeconds { get; set; }
+        /// <summary>idle.timeRewards rows claimed (in order).</summary>
+        public int TimeClaimed { get; set; }
     }
 
     // ---- 1601 SIGNIN_CLAIM ----
@@ -48,6 +52,79 @@ namespace GameProto.Core.Protocol
         public long Seconds { get; set; }
         public PlayerInfo Player { get; set; }
         public List<ItemStack> Items { get; set; } = new List<ItemStack>();
+    }
+
+    // ---- 1603 IDLE_TIME_CLAIM ----
+    public class IdleTimeClaimReq { }
+
+    public class IdleTimeClaimResp
+    {
+        public IdleState Idle { get; set; }
+        public List<ItemStack> Rewards { get; set; } = new List<ItemStack>();
+        public PlayerInfo Player { get; set; }
+        public List<ItemStack> Items { get; set; } = new List<ItemStack>();
+        public List<EquipInfo> NewEquips { get; set; } = new List<EquipInfo>();
+        public List<HeroInfo> NewHeroes { get; set; } = new List<HeroInfo>();
+    }
+
+    // ---- 2101 WHEEL_INFO / 2102 WHEEL_SPIN / 2103 WHEEL_BOX_CLAIM ----
+    public class WheelState
+    {
+        public int Type { get; set; }
+        public int Points { get; set; }
+        /// <summary>0-based indexes of the boxes claimed in the current point round.</summary>
+        public List<int> BoxesClaimed { get; set; } = new List<int>();
+        public int FreeLeft { get; set; }
+        public long NextFreeAt { get; set; }
+    }
+
+    public class WheelResult
+    {
+        public int Place { get; set; }
+        public int ItemId { get; set; }
+        public long Count { get; set; }
+    }
+
+    public class WheelInfoReq { }
+
+    public class WheelInfoResp
+    {
+        public List<WheelState> Wheels { get; set; } = new List<WheelState>();
+    }
+
+    public class WheelSpinReq
+    {
+        public int Type { get; set; }
+        public bool Multi { get; set; }
+    }
+
+    public class WheelSpinResp
+    {
+        public List<WheelResult> Results { get; set; } = new List<WheelResult>();
+        /// <summary>Results merged by itemId.</summary>
+        public List<ItemStack> Rewards { get; set; } = new List<ItemStack>();
+        public bool Free { get; set; }
+        public WheelState Wheel { get; set; }
+        public PlayerInfo Player { get; set; }
+        public List<ItemStack> Items { get; set; } = new List<ItemStack>();
+        public List<EquipInfo> NewEquips { get; set; } = new List<EquipInfo>();
+        public List<HeroInfo> NewHeroes { get; set; } = new List<HeroInfo>();
+    }
+
+    public class WheelBoxClaimReq
+    {
+        public int Type { get; set; }
+        public int Index { get; set; }
+    }
+
+    public class WheelBoxClaimResp
+    {
+        public WheelState Wheel { get; set; }
+        public List<ItemStack> Rewards { get; set; } = new List<ItemStack>();
+        public PlayerInfo Player { get; set; }
+        public List<ItemStack> Items { get; set; } = new List<ItemStack>();
+        public List<EquipInfo> NewEquips { get; set; } = new List<EquipInfo>();
+        public List<HeroInfo> NewHeroes { get; set; } = new List<HeroInfo>();
     }
 
     // ---- 1701 MAIL_LIST / 1702 MAIL_CLAIM ----

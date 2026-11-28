@@ -23,8 +23,9 @@ public sealed partial class GameService
     /// as new equipment, anything else into player_items. Changed stacks/new equipment are collected for the response.
     /// </summary>
     private void Grant(PlayerRepository repo, PlayerRow player, IEnumerable<ItemStack> rewards,
-        SortedDictionary<int, long> changedItems, List<EquipInfo>? newEquips = null)
+        SortedDictionary<int, long> changedItems, List<EquipInfo>? newEquips = null, List<HeroInfo>? newHeroes = null)
     {
+        HashSet<int>? owned = null;
         foreach (var r in rewards)
         {
             switch (r.ItemId)
@@ -33,7 +34,25 @@ public sealed partial class GameService
                 case ItemIds.Gem: player.Gem += r.Count; break;
                 case ItemIds.Stamina: player.Stamina += r.Count; break;
                 default:
-                    if (ItemIds.IsEquipItem(r.ItemId))
+                    if (ItemIds.IsHeroItem(r.ItemId))
+                    {
+                        int heroId = r.ItemId - ItemIds.HeroBase;
+                        owned ??= repo.GetHeroes(player.Id).Select(h => h.HeroId).ToHashSet();
+                        for (long i = 0; i < r.Count; i++)
+                        {
+                            if (owned.Add(heroId))
+                            {
+                                var uid = repo.InsertHero(player.Id, heroId, 1, 1, PowerOf(heroId, 1, 1, 0));
+                                newHeroes?.Add(ToInfo(repo, repo.GetHero(player.Id, uid)!));
+                            }
+                            else if (P.HeroDuplicateShards > 0)
+                            {
+                                int shard = ItemIds.ShardOf(heroId);
+                                changedItems[shard] = repo.AddItem(player.Id, shard, P.HeroDuplicateShards);
+                            }
+                        }
+                    }
+                    else if (ItemIds.IsEquipItem(r.ItemId))
                     {
                         int equipId = r.ItemId - ItemIds.EquipBase;
                         for (long i = 0; i < r.Count; i++)
@@ -88,7 +107,11 @@ public sealed partial class GameService
     private IdleState IdleStateOf(PlayerRepository repo, ActivityRow a)
     {
         var rate = IdleRateOf(repo, a.PlayerId);
-        return new IdleState { Since = a.IdleSince, GoldPerHour = rate?.GoldPerHour ?? 0, ExpPerHour = rate?.ExpPerHour ?? 0, HeroExpPerHour = rate?.HeroExpPerHour ?? 0, MaxSeconds = P.Idle.MaxSeconds };
+        return new IdleState
+        {
+            Since = a.IdleSince, GoldPerHour = rate?.GoldPerHour ?? 0, ExpPerHour = rate?.ExpPerHour ?? 0, HeroExpPerHour = rate?.HeroExpPerHour ?? 0,
+            MaxSeconds = P.Idle.MaxSeconds, TotalSeconds = a.IdleTotalSeconds, TimeClaimed = a.IdleTimeClaimed,
+        };
     }
 
     // ---------------------------------------------------------------- 1601 SIGNIN_CLAIM
@@ -138,11 +161,123 @@ public sealed partial class GameService
         if (y.HeroExp > 0) items.Add(new ItemStack(ItemIds.HeroExpMaterial, repo.AddItem(pid, ItemIds.HeroExpMaterial, y.HeroExp)));
 
         a.IdleSince = now;
+        a.IdleTotalSeconds += y.Seconds;
         repo.SaveActivity(a);
         return new IdleClaimResp
         {
             Idle = IdleStateOf(repo, a), Gold = y.Gold, ExpGained = y.Exp, HeroExp = y.HeroExp, Seconds = y.Seconds,
             Player = Info(player), Items = items,
+        };
+    }
+
+    // ---------------------------------------------------------------- 1603 IDLE_TIME_CLAIM
+
+    private object IdleTimeClaim(long pid, PlayerRepository repo)
+    {
+        var a = EnsureActivity(repo, pid);
+        int reached = LiveOpsRules.IdleTimeReached(P, a.IdleTotalSeconds);
+        if (reached <= a.IdleTimeClaimed) throw new GameException(ErrorCodes.AlreadyClaimed, "No idle time milestone reached");
+
+        var rewards = P.Idle.TimeRewards.Skip(a.IdleTimeClaimed).Take(reached - a.IdleTimeClaimed).SelectMany(t => t.Rewards).ToList();
+        var player = LoadPlayer(repo, pid);
+        var changed = new SortedDictionary<int, long>();
+        var newEquips = new List<EquipInfo>();
+        var newHeroes = new List<HeroInfo>();
+        Grant(repo, player, rewards, changed, newEquips, newHeroes);
+        repo.SavePlayer(player);
+        a.IdleTimeClaimed = reached;
+        repo.SaveActivity(a);
+        return new IdleTimeClaimResp
+        {
+            Idle = IdleStateOf(repo, a), Rewards = Merge(rewards), Player = Info(player), Items = Stacks(changed),
+            NewEquips = newEquips, NewHeroes = newHeroes,
+        };
+    }
+
+    // ---------------------------------------------------------------- 2101 WHEEL_INFO / 2102 WHEEL_SPIN / 2103 WHEEL_BOX_CLAIM
+
+    private WheelDef WheelOf(int type) =>
+        LiveOpsRules.Wheel(P, type) ?? throw new GameException(ErrorCodes.InvalidParams, $"Unknown wheel type {type}");
+
+    private WheelState WheelStateOf(WheelDef def, WheelRow row) => new()
+    {
+        Type = def.Type,
+        Points = row.Points,
+        BoxesClaimed = row.BoxesClaimed.ToList(),
+        FreeLeft = LiveOpsRules.WheelFreeLeft(def, row.FreeDay, row.FreeUsed, Today),
+        NextFreeAt = LiveOpsRules.NextResetAt(P, NowUnix),
+    };
+
+    private object WheelInfo(long pid, PlayerRepository repo) => new WheelInfoResp
+    {
+        Wheels = P.Wheel.Wheels.Select(w => WheelStateOf(w, repo.GetWheel(pid, w.Type))).ToList(),
+    };
+
+    private object WheelSpin(long pid, PlayerRepository repo, WheelSpinReq req)
+    {
+        var def = WheelOf(req.Type);
+        var row = repo.GetWheel(pid, def.Type);
+        var cost = LiveOpsRules.WheelCost(def, req.Multi);
+        int freeLeft = LiveOpsRules.WheelFreeLeft(def, row.FreeDay, row.FreeUsed, Today);
+        bool free = !req.Multi && freeLeft > 0;
+
+        var player = LoadPlayer(repo, pid);
+        var changed = new SortedDictionary<int, long>();
+        if (free)
+        {
+            if (row.FreeDay != Today) (row.FreeDay, row.FreeUsed) = (Today, 0);
+            row.FreeUsed++;
+        }
+        else
+        {
+            if (repo.GetItemCount(pid, cost.ItemId) < cost.Cost)
+                throw new GameException(ErrorCodes.InsufficientCurrency, $"Need {cost.Cost} x item {cost.ItemId}");
+            changed[cost.ItemId] = repo.AddItem(pid, cost.ItemId, -cost.Cost);
+        }
+
+        var results = new List<WheelResult>();
+        for (int i = 0; i < cost.Spins; i++)
+        {
+            var slot = LiveOpsRules.PickSlot(def, random.NextInt);
+            results.Add(new WheelResult { Place = slot.Place, ItemId = slot.ItemId, Count = slot.Count });
+        }
+        var rewards = results.Select(x => new ItemStack(x.ItemId, x.Count)).ToList();
+        var newEquips = new List<EquipInfo>();
+        var newHeroes = new List<HeroInfo>();
+        Grant(repo, player, rewards, changed, newEquips, newHeroes);
+        repo.SavePlayer(player);
+
+        row.Points += def.GetPoint * cost.Spins;
+        repo.SaveWheel(row);
+        return new WheelSpinResp
+        {
+            Results = results, Rewards = Merge(rewards), Free = free, Wheel = WheelStateOf(def, row), Player = Info(player),
+            Items = Stacks(changed), NewEquips = newEquips, NewHeroes = newHeroes,
+        };
+    }
+
+    private object WheelBoxClaim(long pid, PlayerRepository repo, WheelBoxClaimReq req)
+    {
+        var def = WheelOf(req.Type);
+        if (req.Index < 0 || req.Index >= def.Boxes.Count) throw new GameException(ErrorCodes.InvalidParams, $"Unknown box {req.Index}");
+        var row = repo.GetWheel(pid, def.Type);
+        if (row.BoxesClaimed.Contains(req.Index)) throw new GameException(ErrorCodes.AlreadyClaimed, $"Box {req.Index} already claimed");
+        var box = def.Boxes[req.Index];
+        if (row.Points < box.Score) throw new GameException(ErrorCodes.PointsRequired, $"Need {box.Score} points");
+
+        var player = LoadPlayer(repo, pid);
+        var changed = new SortedDictionary<int, long>();
+        var newEquips = new List<EquipInfo>();
+        var newHeroes = new List<HeroInfo>();
+        Grant(repo, player, box.Rewards, changed, newEquips, newHeroes);
+        repo.SavePlayer(player);
+
+        (row.Points, row.BoxesClaimed) = LiveOpsRules.ClaimWheelBox(def, row.Points, row.BoxesClaimed, req.Index);
+        repo.SaveWheel(row);
+        return new WheelBoxClaimResp
+        {
+            Wheel = WheelStateOf(def, row), Rewards = Merge(box.Rewards), Player = Info(player), Items = Stacks(changed),
+            NewEquips = newEquips, NewHeroes = newHeroes,
         };
     }
 

@@ -70,6 +70,9 @@ MonoBehaviour:
   - key: Bg/victory_bg
     texture: {fileID: 2800000, guid: 3c4406cc9a8b7ac4abcfb88337799f65, type: 3}
     sprite: {fileID: 21300000, guid: 3c4406cc9a8b7ac4abcfb88337799f65, type: 3}
+  - key: Bg/wheel_bg
+    texture: {fileID: 2800000, guid: 50e7046cf4c710048b011acf1e9e6cb4, type: 3}
+    sprite: {fileID: 21300000, guid: 50e7046cf4c710048b011acf1e9e6cb4, type: 3}
   - key: Heroes/portrait_1001
     texture: {fileID: 2800000, guid: c6bec783578cd4f429457c62074d4e3b, type: 3}
     sprite: {fileID: 21300000, guid: c6bec783578cd4f429457c62074d4e3b, type: 3}
@@ -223,6 +226,87 @@ MonoBehaviour:
   - key: Home/wish
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: 7861e3b0a713fd54db205e109954f5c9, type: 2}
+  - key: Hook/chest
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 6d263cad66f8abf40b044dca365bb713, type: 2}
+  - key: Hook/compass
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 7456dfa8add3e2a4e8ecc9e591525e79, type: 2}
+  - key: Hook/hourglass
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: c135ee21423e54e4fbfee43bcfe6aeae, type: 2}
+  - key: Hook/robin
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: b3b1fc008d2f79345b47aef307a6ec88, type: 2}
+  - key: Lucky/board
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: cf9b6110b36da454388567c95e6af50e, type: 2}
+  - key: Lucky/btn_normal
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 4c54a48aceb96cf449c7870ed8e4dd55, type: 2}
+  - key: Lucky/btn_special
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: ecd7f86f2aa042b4d84cb752b4cb5d8b, type: 2}
+  - key: Lucky/bubble_1
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 28c04bc042c37fc448810b66464e6540, type: 2}
+  - key: Lucky/bubble_2
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 615ecf6ca7827d54abaadec6ebd2b762, type: 2}
+  - key: Lucky/bubble_3
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: f8735966b674bef4eb20e230cabea2f9, type: 2}
+  - key: Lucky/bubble_4
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 572603fb0105da3459f185e43e283a05, type: 2}
+  - key: Lucky/bubble_5
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 52d6d52bddc547b408f1677fd9058071, type: 2}
+  - key: Lucky/bubble_6
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 781138f7f3c6cc34fa1087f4bb437a9e, type: 2}
+  - key: Lucky/bubble_7
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 16f4815d034cdaa48b4143a5cec6e7f0, type: 2}
+  - key: Lucky/highlight
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: b974139b4fb8b7f489d041203ee5f6cc, type: 2}
+  - key: Lucky/ring_1
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 54007aad1389c8b4c94cbc2bad0cde31, type: 2}
+  - key: Lucky/ring_2
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 688cbd7984103214399a7ea1d8f1b0b7, type: 2}
+  - key: Lucky/ring_3
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: ed8eb79d3a6df2747b779f7d55f89a70, type: 2}
+  - key: Lucky/ring_4
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 7c07098f345585f4492c85057ca2670c, type: 2}
+  - key: Lucky/ring_5
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 7de78dfd1d25d664585083b5430f74ad, type: 2}
+  - key: Lucky/ring_6
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 167d90620d1787a40a5422f8dd93b199, type: 2}
+  - key: Lucky/ring_7
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 22869a4c90b55344d9595f7b8c2b2de8, type: 2}
+  - key: Lucky/sea
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: b35b9cdfbaa371c409584f6b4c9cb8f8, type: 2}
+  - key: Lucky/shell_normal
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: f19fa24c02834eb43acc5002aa2e42fc, type: 2}
+  - key: Lucky/shell_special
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 8b11818c685db4b4c94c710e68c7f318, type: 2}
+  - key: Lucky/tab_normal
+    texture: {fileID: 2800000, guid: 3f307abb16a82564ab65b8388f3a08ef, type: 3}
+    sprite: {fileID: 21300000, guid: 3f307abb16a82564ab65b8388f3a08ef, type: 3}
+  - key: Lucky/tab_special
+    texture: {fileID: 2800000, guid: 19484f95977dd3a4c9bba19f36606ad2, type: 3}
+    sprite: {fileID: 21300000, guid: 19484f95977dd3a4c9bba19f36606ad2, type: 3}
   - key: Profile/copy
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: dc00c5a03418f25429df512879794730, type: 2}

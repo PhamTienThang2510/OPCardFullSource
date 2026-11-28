@@ -131,6 +131,10 @@ namespace Game.Client.Data
         // ---- daily activities, mail, shop, arena (CONTRACT §2: 1601–1902) ----
         public SignInState SignIn { get; private set; }
         public IdleState Idle { get; private set; }
+        /// <summary>Set on login; the hub shows the offline-rewards popup once and clears it.</summary>
+        public bool OfflinePopupPending { get; set; }
+        /// <summary>Lucky wheel state by type (WHEEL_INFO / SPIN / BOX_CLAIM).</summary>
+        public Dictionary<int, WheelState> Wheels { get; } = new Dictionary<int, WheelState>();
         public int UnclaimedMails { get; private set; }
         public List<MailInfo> Mails { get; private set; } = new List<MailInfo>();
         public List<ShopGoodState> ShopGoods { get; private set; } = new List<ShopGoodState>();
@@ -175,6 +179,8 @@ namespace Game.Client.Data
             Stages.Replace(r.Stages);
             SignIn = r.SignIn;
             Idle = r.Idle;
+            OfflinePopupPending = true;
+            Wheels.Clear();
             UnclaimedMails = r.UnclaimedMails;
             Changed?.Invoke();
         }
@@ -193,6 +199,42 @@ namespace Game.Client.Data
             SetPlayer(r.Player);
             Idle = r.Idle;
             Items.Merge(r.Items);
+            Changed?.Invoke();
+        }
+
+        public void ApplyIdleTime(IdleTimeClaimResp r)
+        {
+            SetPlayer(r.Player);
+            Idle = r.Idle;
+            Items.Merge(r.Items);
+            Equips.Upsert(r.NewEquips);
+            foreach (var h in r.NewHeroes ?? new List<HeroInfo>()) Heroes.Upsert(h);
+            Changed?.Invoke();
+        }
+
+        public void ApplyWheelInfo(WheelInfoResp r)
+        {
+            foreach (var w in r.Wheels ?? new List<WheelState>()) Wheels[w.Type] = w;
+            Changed?.Invoke();
+        }
+
+        public void ApplyWheelSpin(WheelSpinResp r)
+        {
+            SetPlayer(r.Player);
+            Items.Merge(r.Items);
+            Equips.Upsert(r.NewEquips);
+            foreach (var h in r.NewHeroes ?? new List<HeroInfo>()) Heroes.Upsert(h);
+            if (r.Wheel != null) Wheels[r.Wheel.Type] = r.Wheel;
+            Changed?.Invoke();
+        }
+
+        public void ApplyWheelBox(WheelBoxClaimResp r)
+        {
+            SetPlayer(r.Player);
+            Items.Merge(r.Items);
+            Equips.Upsert(r.NewEquips);
+            foreach (var h in r.NewHeroes ?? new List<HeroInfo>()) Heroes.Upsert(h);
+            if (r.Wheel != null) Wheels[r.Wheel.Type] = r.Wheel;
             Changed?.Invoke();
         }
 
@@ -351,6 +393,8 @@ namespace Game.Client.Data
             LastBattle = null;
             SignIn = null;
             Idle = null;
+            OfflinePopupPending = false;
+            Wheels.Clear();
             UnclaimedMails = 0;
             Mails = new List<MailInfo>();
             ShopGoods = new List<ShopGoodState>();

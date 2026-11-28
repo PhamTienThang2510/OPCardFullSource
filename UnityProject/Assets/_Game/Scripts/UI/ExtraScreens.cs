@@ -170,12 +170,16 @@ namespace Game.Client.UI
         }
     }
 
-    /// <summary>17_cabin: idle rewards (IDLE_CLAIM) accumulating from the highest cleared stage, capped at idle.maxSeconds.</summary>
+    /// <summary>
+    /// 17_cabin: idle rewards (IDLE_CLAIM) accumulating from the highest cleared stage, capped at idle.maxSeconds,
+    /// plus total-idle-time milestones (IDLE_TIME_CLAIM, TAB_HangupTime).
+    /// </summary>
     public sealed class CabinScreen : UIScreen
     {
-        private Text _rate, _pending;
-        private RectTransform _fill;
-        private Button _claim;
+        private Text _rate, _pending, _total, _next;
+        private RectTransform _fill, _timeFill, _list;
+        private Button _claim, _timeClaim;
+        private int _shownKey = -1;
 
         protected override void Build(RectTransform root)
         {
@@ -183,6 +187,7 @@ namespace Game.Client.UI
             UIAssets.TopBar(root, "Cabin Tàu", App);
 
             var panel = UIFactory.Panel(root, "CabinInfo", UIAssets.NavyBar, new Vector2(0.03f, 0.06f), new Vector2(0.45f, 0.86f));
+            UIAssets.PlaceSprite(panel, "Hourglass", UIAssets.LoadSprite("Hook/hourglass"), new Vector2(0.03f, 0.86f), new Vector2(0.14f, 0.98f));
             UIFactory.Label(panel, "<b>Khoang Tàu Chính</b>", 24, TextAnchor.UpperCenter, UIFactory.Gold).At(0.05f, 0.86f, 0.95f, 0.97f);
             _rate = UIFactory.Label(panel, "", 19, TextAnchor.UpperLeft, Color.white).At(0.06f, 0.62f, 0.94f, 0.84f);
             _pending = UIFactory.Label(panel, "", 22, TextAnchor.UpperLeft, Color.white).At(0.06f, 0.33f, 0.94f, 0.60f);
@@ -191,7 +196,15 @@ namespace Game.Client.UI
             _claim = UIFactory.Button(panel, "Nhận thưởng treo máy", Claim, UIAssets.GoldBtn, 20).At(0.15f, 0.05f, 0.85f, 0.17f);
             _claim.GetComponentInChildren<Text>().color = UIAssets.InkDark;
 
-            UIAssets.PlaceTexture(root, "CrewSplash", UIAssets.HeroSplash(1002), new Vector2(0.48f, 0.05f), new Vector2(0.95f, 0.88f));
+            var time = UIFactory.Panel(root, "IdleTime", UIAssets.NavyBar, new Vector2(0.47f, 0.06f), new Vector2(0.97f, 0.86f));
+            UIAssets.PlaceSprite(time, "Compass", UIAssets.LoadSprite("Hook/compass"), new Vector2(0.02f, 0.85f), new Vector2(0.11f, 0.99f));
+            UIFactory.Label(time, "<b>Mốc thời gian treo máy</b>", 24, TextAnchor.UpperCenter, UIFactory.Gold).At(0.10f, 0.88f, 0.90f, 0.98f);
+            _total = UIFactory.Label(time, "", 18, TextAnchor.MiddleLeft, Color.white).At(0.04f, 0.80f, 0.96f, 0.88f);
+            var tTrack = UIFactory.Panel(time, "Track", new Color(0f, 0f, 0f, 0.45f), new Vector2(0.04f, 0.765f), new Vector2(0.96f, 0.79f));
+            _timeFill = UIFactory.Panel(tTrack, "Fill", new Color(0.45f, 0.85f, 1f), Vector2.zero, new Vector2(0f, 1f));
+            _next = UIFactory.Label(time, "", 17, TextAnchor.MiddleLeft, new Color(0.8f, 0.9f, 1f)).At(0.04f, 0.69f, 0.96f, 0.765f);
+            _list = UIFactory.ScrollList(time, new Vector2(0.03f, 0.17f), new Vector2(0.97f, 0.69f), 4f);
+            _timeClaim = UIFactory.Button(time, "Nhận mốc thưởng", ClaimTime, UIAssets.BlueBtn, 20).At(0.25f, 0.03f, 0.75f, 0.15f);
         }
 
         private void Claim()
@@ -202,6 +215,58 @@ namespace Game.Client.UI
                 var resp = r.As<IdleClaimResp>();
                 App.Toast($"Nhận {resp.Gold:N0} Vàng, {resp.ExpGained:N0} EXP, {resp.HeroExp:N0} EXP tướng ({UIFactory.Countdown(resp.Seconds)} treo máy)");
             });
+        }
+
+        private void ClaimTime()
+        {
+            App.Api.IdleTimeClaim(r =>
+            {
+                if (!r.Ok) { App.Toast(r.Message); return; }
+                var resp = r.As<IdleTimeClaimResp>();
+                var parts = resp.Rewards.Select(x => $"{App.ItemName(x.ItemId)} x{x.Count:N0}").ToList();
+                parts.AddRange(resp.NewHeroes.Select(h => $"tướng mới {App.HeroName(h.HeroId)}"));
+                App.Toast("Mốc treo máy: " + string.Join(", ", parts));
+            });
+        }
+
+        public override void Refresh()
+        {
+            var idle = App.State.Idle;
+            if (_list == null || idle == null) return;
+            var rows = App.Config.Progression.Idle.TimeRewards;
+            int reached = LiveOpsRules.IdleTimeReached(App.Config.Progression, idle.TotalSeconds);
+            _timeClaim.interactable = reached > idle.TimeClaimed;
+            _timeClaim.GetComponentInChildren<Text>().text = reached > idle.TimeClaimed ? $"Nhận {reached - idle.TimeClaimed} mốc thưởng" : "Chưa đạt mốc mới";
+
+            long minutes = idle.TotalSeconds / 60;
+            _total.text = $"Tổng thời gian đã treo: <color=#FFD95A>{minutes / 60} giờ {minutes % 60} phút</color>";
+            if (reached < rows.Count)
+            {
+                var nextRow = rows[reached];
+                int prevTime = reached > 0 ? rows[reached - 1].Time : 0;
+                _timeFill.anchorMax = new Vector2(Mathf.Clamp01((float)(minutes - prevTime) / Mathf.Max(1, nextRow.Time - prevTime)), 1f);
+                _next.text = $"Mốc kế: {nextRow.Time / 60} giờ {nextRow.Time % 60} phút — còn {UIFactory.Countdown(nextRow.Time * 60L - idle.TotalSeconds)} (tính khi nhận thưởng treo máy)";
+            }
+            else
+            {
+                _timeFill.anchorMax = Vector2.one;
+                _next.text = "Đã đạt mọi mốc thời gian treo máy";
+            }
+
+            int key = idle.TimeClaimed + reached * 1000;
+            if (_shownKey == key) return;
+            _shownKey = key;
+            UIFactory.ClearChildren(_list);
+            for (int i = 0; i < rows.Count; i++)
+            {
+                bool claimed = i < idle.TimeClaimed, ready = !claimed && i < reached;
+                var row = UIFactory.Row(_list, 40, claimed ? new Color(0.2f, 0.22f, 0.26f, 0.9f) : ready ? new Color(0.25f, 0.45f, 0.3f, 0.95f) : UIFactory.CardColor);
+                string what = string.Join(", ", rows[i].Rewards.Select(x => $"{App.ItemName(x.ItemId)} x{x.Count:N0}"));
+                UIFactory.Label(row, $"{rows[i].Time / 60}h{rows[i].Time % 60:00}", 17, TextAnchor.MiddleLeft, UIFactory.Gold).At(0.02f, 0f, 0.18f, 1f);
+                UIFactory.Label(row, what, 17, TextAnchor.MiddleLeft, Color.white).At(0.18f, 0f, 0.78f, 1f);
+                UIFactory.Label(row, claimed ? "Đã nhận" : ready ? "Có thể nhận" : "Chưa đạt", 16, TextAnchor.MiddleRight,
+                    claimed ? Color.gray : ready ? new Color(0.5f, 1f, 0.5f) : new Color(0.8f, 0.8f, 0.8f)).At(0.78f, 0f, 0.98f, 1f);
+            }
         }
 
         public override void Tick()
@@ -217,6 +282,65 @@ namespace Game.Client.UI
             _fill.anchorMax = new Vector2(idle.MaxSeconds > 0 ? Mathf.Clamp01((float)y.Seconds / idle.MaxSeconds) : 0f, 1f);
             bool can = LiveOpsRules.CanClaimIdle(p, idle.Since, now);
             if (_claim.interactable != can) _claim.interactable = can;
+        }
+    }
+
+    /// <summary>
+    /// Offline rewards popup (original UIHookReward): shown once after login when idle rewards have accumulated
+    /// for at least idle.offlinePopupSeconds. "Nhận thưởng" calls IDLE_CLAIM.
+    /// </summary>
+    public sealed class OfflineRewardScreen : UIScreen
+    {
+        private Text _body;
+        private Button _claim;
+
+        protected override Color Background => new Color(0.02f, 0.04f, 0.10f, 0.86f);
+
+        /// <summary>True when the login's idle state is worth a popup.</summary>
+        public static bool ShouldShow(GameApp app)
+        {
+            var idle = app.State.Idle;
+            var p = app.Config?.Progression;
+            if (idle == null || p?.Idle == null || p.Idle.OfflinePopupSeconds <= 0) return false;
+            long now = app.State.ServerNow;
+            return now - idle.Since >= p.Idle.OfflinePopupSeconds && LiveOpsRules.CanClaimIdle(p, idle.Since, now);
+        }
+
+        protected override void Build(RectTransform root)
+        {
+            UIAssets.PlaceSprite(root, "Robin", UIAssets.LoadSprite("Hook/robin"), new Vector2(0.02f, 0.02f), new Vector2(0.34f, 0.96f));
+            var card = UIFactory.Panel(root, "Card", UIAssets.NavyBar, new Vector2(0.32f, 0.14f), new Vector2(0.82f, 0.86f));
+            UIAssets.PlaceSprite(card, "Chest", UIAssets.LoadSprite("Hook/chest"), new Vector2(0.36f, 0.66f), new Vector2(0.64f, 0.97f));
+            UIFactory.Label(card, "<b>Thưởng treo máy khi vắng mặt</b>", 28, TextAnchor.MiddleCenter, UIFactory.Gold).At(0.04f, 0.55f, 0.96f, 0.66f);
+            _body = UIFactory.Label(card, "", 22, TextAnchor.UpperCenter, Color.white).At(0.06f, 0.20f, 0.94f, 0.54f);
+            UIFactory.Button(card, "Để sau", () => App.UI.Pop(), new Color(0.3f, 0.34f, 0.42f), 20).At(0.10f, 0.04f, 0.45f, 0.16f);
+            _claim = UIFactory.Button(card, "Nhận thưởng", Claim, UIAssets.GoldBtn, 22).At(0.55f, 0.04f, 0.90f, 0.16f);
+            _claim.GetComponentInChildren<Text>().color = UIAssets.InkDark;
+        }
+
+        private void Claim()
+        {
+            _claim.interactable = false;
+            App.Api.IdleClaim(r =>
+            {
+                if (!r.Ok) { App.Toast(r.Message); _claim.interactable = true; return; }
+                var resp = r.As<IdleClaimResp>();
+                App.Toast($"Nhận {resp.Gold:N0} Vàng, {resp.ExpGained:N0} EXP, {resp.HeroExp:N0} EXP tướng");
+                App.UI.Pop();
+            });
+        }
+
+        public override void Tick()
+        {
+            var idle = App.State.Idle;
+            if (_body == null || idle == null) return;
+            long now = App.State.ServerNow;
+            var rate = new IdleRate { GoldPerHour = idle.GoldPerHour, ExpPerHour = idle.ExpPerHour, HeroExpPerHour = idle.HeroExpPerHour };
+            var y = LiveOpsRules.IdleYield(App.Config.Progression, rate, idle.Since, now);
+            long away = now - idle.Since;
+            string capped = away > idle.MaxSeconds ? $"\n<size=17><color=#FF9C7A>Đã đầy (tối đa {idle.MaxSeconds / 3600} giờ) — hãy nhận thường xuyên!</color></size>" : "";
+            _body.text = $"Thuyền viên đã làm việc {UIFactory.Countdown(away)} khi bạn vắng mặt.\n\n" +
+                         $"<color=#FFD95A>{y.Gold:N0} Vàng</color>    <color=#9FE7FF>{y.Exp:N0} EXP</color>    <color=#C9A7FF>{y.HeroExp:N0} EXP tướng</color>" + capped;
         }
     }
 

@@ -21,12 +21,16 @@ namespace GameProto.Core.Protocol
         public const int EquipTakeOff = 1503;
         public const int SignInClaim = 1601;
         public const int IdleClaim = 1602;
+        public const int IdleTimeClaim = 1603;
         public const int MailList = 1701;
         public const int MailClaim = 1702;
         public const int ShopList = 1801;
         public const int ShopBuy = 1802;
         public const int ArenaInfo = 1901;
         public const int ArenaFight = 1902;
+        public const int WheelInfo = 2101;
+        public const int WheelSpin = 2102;
+        public const int WheelBoxClaim = 2103;
     }
 
     /// <summary>docs/CONTRACT.md §1.</summary>
@@ -45,6 +49,7 @@ namespace GameProto.Core.Protocol
         public const int MailNotFound = 2007;
         public const int LimitReached = 2008;
         public const int StarRequired = 2009;
+        public const int PointsRequired = 2010;
         public const int StageLocked = 3001;
         public const int OpponentNotFound = 3002;
         public const int InternalError = 5000;

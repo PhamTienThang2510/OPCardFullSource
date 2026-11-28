@@ -436,8 +436,9 @@
     "heroIds": [1001, 1002, 1003],
     "formation": [1001, 1002, 1003],
     "equipIds": [3001],
-    "items": [{ "itemId": 8001, "count": 5000 }]
+    "items": [{ "itemId": 8001, "count": 5000 }, { "itemId": 1004, "count": 10 }, { "itemId": 1005, "count": 2 }]
   },
+  "heroDuplicateShards": 10,
   "battle": {
     "maxRounds": 15,
     "maxRage": 100,
@@ -509,6 +510,7 @@
   "idle": {
     "maxSeconds": 43200,
     "minClaimSeconds": 60,
+    "offlinePopupSeconds": 600,
     "rates": [
       {
         "stageId": 0,
@@ -546,6 +548,20 @@
         "expPerHour": 80,
         "heroExpPerHour": 1800
       }
+    ],
+    "timeRewards": [
+      { "Time": 30, "rewards": [{ "itemId": 2, "count": 50 }] },
+      { "Time": 120, "rewards": [{ "itemId": 1, "count": 50000 }] },
+      { "Time": 240, "rewards": [{ "itemId": 8001, "count": 50000 }] },
+      { "Time": 790, "rewards": [{ "itemId": 2010150, "count": 1 }] },
+      { "Time": 1090, "rewards": [{ "itemId": 2, "count": 100 }] },
+      { "Time": 1690, "rewards": [{ "itemId": 1, "count": 150000 }] },
+      { "Time": 2590, "rewards": [{ "itemId": 8001, "count": 150000 }] },
+      { "Time": 3490, "rewards": [{ "itemId": 2010570, "count": 1 }] },
+      { "Time": 5290, "rewards": [{ "itemId": 2, "count": 200 }] },
+      { "Time": 7090, "rewards": [{ "itemId": 1, "count": 300000 }] },
+      { "Time": 10690, "rewards": [{ "itemId": 8001, "count": 300000 }] },
+      { "Time": 14290, "rewards": [{ "itemId": 2, "count": 500 }] }
     ]
   },
   "mail": {
@@ -614,6 +630,54 @@
         "costItemId": 2,
         "cost": 200,
         "dailyLimit": 1
+      },
+      { "id": 7, "itemId": 1004, "count": 1, "costItemId": 2, "cost": 20, "dailyLimit": 10 },
+      { "id": 8, "itemId": 1005, "count": 1, "costItemId": 2, "cost": 100, "dailyLimit": 3 }
+    ]
+  },
+  "wheel": {
+    "wheels": [
+      {
+        "type": 1, "name": "Biển Thường", "freePerDay": 1, "GetPoint": 10, "Refresh": 10800,
+        "u_ItemNum": [[1, 1004, 1], [15, 1004, 12]],
+        "slots": [
+          { "place": 1, "itemId": 1, "count": 5000, "weight": 2000 },
+          { "place": 2, "itemId": 8001, "count": 3000, "weight": 3000 },
+          { "place": 3, "itemId": 3, "count": 20, "weight": 3000 },
+          { "place": 4, "itemId": 2, "count": 50, "weight": 1000 },
+          { "place": 5, "itemId": 1005, "count": 1, "weight": 1000 },
+          { "place": 6, "itemId": 1, "count": 2000, "weight": 5000 },
+          { "place": 7, "itemId": 8001, "count": 1000, "weight": 2000 },
+          { "place": 8, "itemId": 2001, "count": 3, "weight": 2000 }
+        ],
+        "boxes": [
+          { "score": 100, "rewards": [{ "itemId": 2, "count": 50 }] },
+          { "score": 300, "rewards": [{ "itemId": 3, "count": 60 }] },
+          { "score": 500, "rewards": [{ "itemId": 2, "count": 100 }] },
+          { "score": 700, "rewards": [{ "itemId": 1005, "count": 1 }] },
+          { "score": 1000, "rewards": [{ "itemId": 2002, "count": 10 }] }
+        ]
+      },
+      {
+        "type": 2, "name": "Biển Đặc Biệt", "freePerDay": 0, "GetPoint": 10, "Refresh": 10800,
+        "u_ItemNum": [[1, 1005, 1], [10, 1005, 10]],
+        "slots": [
+          { "place": 1, "itemId": 1, "count": 20000, "weight": 10000 },
+          { "place": 2, "itemId": 8001, "count": 10000, "weight": 10000 },
+          { "place": 3, "itemId": 2, "count": 100, "weight": 5000 },
+          { "place": 4, "itemId": 2005, "count": 5, "weight": 5000 },
+          { "place": 5, "itemId": 3, "count": 50, "weight": 10000 },
+          { "place": 6, "itemId": 2010630, "count": 1, "weight": 500 },
+          { "place": 7, "itemId": 2002, "count": 5, "weight": 5000 },
+          { "place": 8, "itemId": 8001, "count": 5000, "weight": 10000 }
+        ],
+        "boxes": [
+          { "score": 100, "rewards": [{ "itemId": 1004, "count": 10 }] },
+          { "score": 300, "rewards": [{ "itemId": 2, "count": 100 }] },
+          { "score": 500, "rewards": [{ "itemId": 2, "count": 200 }] },
+          { "score": 700, "rewards": [{ "itemId": 2, "count": 300 }] },
+          { "score": 1000, "rewards": [{ "itemId": 2010090, "count": 1 }] }
+        ]
       }
     ]
   },

@@ -831,7 +831,7 @@ namespace Game.Client.UI
 
             Shortcut(root, "Mua sắm", "market", .049f, .676f, () => App.UI.Push(new ShopScreen()));
             Shortcut(root, "Thời gian", "time", .118f, .676f, OpenProfile);
-            Shortcut(root, "Câu cá", "fish", .049f, .566f);
+            Shortcut(root, "Câu cá", "fish", .049f, .566f, () => App.UI.Push(new WheelScreen()));
             Shortcut(root, "Vượt qua", "skip", .695f, .839f, () => App.UI.Push(new CampaignMapScreen()));
             Shortcut(root, "Quỹ", "fund", .763f, .839f, () => App.UI.Push(new TopUpScreen()));
             Shortcut(root, "Sự Kiện", "events", .831f, .839f, () => App.UI.Push(new TopUpScreen()), true);
@@ -996,6 +996,11 @@ namespace Game.Client.UI
         {
             var p = App.State.Player.Info;
             if (p == null) return;
+            if (App.State.OfflinePopupPending && App.HubPreviewWorld == null && App.UI.Top == this)
+            {
+                App.State.OfflinePopupPending = false;
+                if (OfflineRewardScreen.ShouldShow(App)) App.UI.Push(new OfflineRewardScreen());
+            }
             if (_signInDot != null) _signInDot.SetActive(App.State.SignIn != null && !App.State.SignIn.ClaimedToday);
             if (_mailDot != null) _mailDot.SetActive(App.State.UnclaimedMails > 0);
             _playerLine.text = p.Name;
