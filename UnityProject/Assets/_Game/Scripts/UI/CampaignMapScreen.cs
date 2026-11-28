@@ -22,8 +22,8 @@ namespace Game.Client.UI
         private GameObject _marker;
         private Button _start;
         private Text _stage, _progress, _gold, _gem, _stamina, _voyageProgress, _idleStatus;
-        private GameObject _idleMax;
-        private bool _claiming;
+        private GameObject _idleMax, _idleAura;
+        private bool _claimingIdle;
         private RectTransform _progressFill;
         private int _selectedStageId, _page;
         private List<StageConfig> _stages;
@@ -66,13 +66,9 @@ namespace Game.Client.UI
             Shortcut(root, "Trận xung đột", "skirmish", .066f, .577f, SelectNext);
             Shortcut(root, "Nông trại", "farm", .723f, .105f, () => App.Toast("Nông trại hiện chưa mở"));
 
-            // Offline idle timer under the ship (original UIHang "Image_hooktime_bg"): time accumulated toward the idle cap,
-            // "Max" when full, "Sẵn sàng Nhận" once claimable; tapping it claims the idle rewards (IDLE_CLAIM).
+            // The timer displays the idle rewards status below the ship.
             var clock = VoyageArt.Art(root, "clock", .135f, .057f, .280f, .109f, false);
-            clock.raycastTarget = true;
-            var claim = clock.gameObject.AddComponent<Button>();
-            claim.name = "IdleClaim";
-            claim.onClick.AddListener(ClaimIdle);
+            clock.raycastTarget = false;
             _voyageProgress = VoyageArt.Label(root, "", 20).At(.144f, .055f, .28f, .111f);
             _voyageProgress.raycastTarget = false;
             _idleStatus = VoyageArt.Label(clock.rectTransform, "", 22, TextAnchor.MiddleCenter, new Color(.49f, 1f, .45f));
@@ -86,6 +82,19 @@ namespace Game.Client.UI
             _idleMax.SetActive(false);
             if (world != null)
             {
+                var aura = VoyageArt.RewardEffect(clock.rectTransform, "Max rewards aura",
+                    new Vector2(-1.1f, -.55f), new Vector2(2.52f, 10.2f), false);
+                _idleAura = aura.gameObject;
+                _idleAura.SetActive(false);
+                // Parent the hit area to the clock so it follows the ship's movement.
+                var shipHitArea = UIFactory.Panel(clock.rectTransform, "IdleClaim", Color.clear,
+                    new Vector2(-.14f, .85f), new Vector2(1.66f, 9.1f));
+                var hitImage = shipHitArea.GetComponent<Image>();
+                hitImage.raycastTarget = true;
+                var claim = shipHitArea.gameObject.AddComponent<Button>();
+                claim.transition = Selectable.Transition.None;
+                claim.targetGraphic = hitImage;
+                claim.onClick.AddListener(() => ClaimIdle(world));
                 var motion = world.AddComponent<VoyageMotion>();
                 motion.Bind(clock.rectTransform, _voyageProgress.rectTransform);
                 // Deck cargo grows with the idle rewards waiting in the cabin (full cap = treasure piled on deck).
@@ -96,13 +105,10 @@ namespace Game.Client.UI
                         : Mathf.Clamp01((float)(App.State.ServerNow - idle.Since) / idle.MaxSeconds);
                 };
                 // A crew member shouts from the ship just before the chest hits it.
-                var bubble = VoyageCrewBubble.Create(root);
-                motion.ChestNear += () =>
-                {
-                    if (bubble == null) return;
-                    var top = motion.ShipViewportTop();
-                    bubble.Show(new Vector2(top.x + 0.03f, top.y - 0.06f));
-                };
+                var bubble = VoyageCrewBubble.Create(root,
+                    () => motion.ShipViewportTop() + new Vector2(.03f, -.06f));
+                motion.ChestNear += bubble.Show;
+                motion.ChestHit += bubble.Hide;
             }
 
             _stage = VoyageArt.Label(root, "", 20, TextAnchor.MiddleRight).At(.75f, .125f, .98f, .191f);
@@ -174,26 +180,28 @@ namespace Game.Client.UI
             if (_voyageProgress == null) return;
             var (seconds, max, claimable) = IdleNow();
             _voyageProgress.text = $"{seconds / 3600:00}:{seconds / 60 % 60:00}:{seconds % 60:00}";
-            _idleStatus.text = _claiming ? "Đang nhận..." : claimable ? "Sẵn sàng Nhận" : "Đang treo máy";
+            _idleStatus.text = _claimingIdle ? "Đang nhận..." : claimable ? "Sẵn sàng Nhận" : "Đang treo máy";
             bool full = max > 0 && seconds >= max;
             if (_idleMax.activeSelf != full) _idleMax.SetActive(full);
+            if (_idleAura != null && _idleAura.activeSelf != full) _idleAura.SetActive(full);
         }
 
-        private void ClaimIdle()
+        private void ClaimIdle(GameObject world)
         {
-            if (_claiming) return;
+            if (_claimingIdle) return;
             if (!IdleNow().Claimable)
             {
                 App.Toast($"Cần treo máy ít nhất {App.Config.Progression.Idle.MinClaimSeconds} giây để nhận thưởng");
                 return;
             }
-            _claiming = true;
-            App.Api.IdleClaim(r =>
+
+            _claimingIdle = true;
+            App.Api.IdleClaim(response =>
             {
-                _claiming = false;
-                if (!r.Ok) { App.Toast(r.Message); return; }
-                var resp = r.As<IdleClaimResp>();
-                App.Toast($"Thưởng treo máy ({UIFactory.Countdown(resp.Seconds)}): {resp.Gold:N0} Vàng, {resp.ExpGained:N0} EXP, {resp.HeroExp:N0} EXP tướng");
+                _claimingIdle = false;
+                if (!response.Ok) { App.Toast(response.Message); return; }
+                if (App.UI.Top == this)
+                    App.UI.Push(new OfflineRewardScreen(world, response.As<IdleClaimResp>()));
             });
         }
 
@@ -272,6 +280,21 @@ namespace Game.Client.UI
 
     internal static class VoyageArt
     {
+        private static Material _rewardEffects;
+
+        internal static RawImage RewardEffect(Transform root, string name, Vector2 min, Vector2 max, bool water)
+        {
+            var effect = UIAssets.PlaceTexture(root, name, Texture2D.whiteTexture, min, max, false);
+            if (_rewardEffects == null)
+            {
+                var shader = Resources.Load<Shader>("UI/VoyageRewardEffects");
+                if (shader != null && shader.isSupported) _rewardEffects = new Material(shader);
+            }
+            effect.material = _rewardEffects;
+            effect.color = _rewardEffects != null ? (water ? Color.white : new Color(0f, 1f, 1f)) : Color.clear;
+            return effect;
+        }
+
         internal static Sprite Sprite(string key) => UIAssets.LoadSprite("Voyage/" + key);
 
         internal static Image Art(Transform root, string key, float left, float bottom, float right, float top, bool preserveAspect = true)

@@ -286,61 +286,146 @@ namespace Game.Client.UI
     }
 
     /// <summary>
-    /// Offline rewards popup (original UIHookReward): shown once after login when idle rewards have accumulated
-    /// for at least idle.offlinePopupSeconds. "Nhận thưởng" calls IDLE_CLAIM.
+    /// Offline rewards popup opened from the ship in VoyageWorld.
     /// </summary>
     public sealed class OfflineRewardScreen : UIScreen
     {
-        private Text _body;
-        private Button _claim;
+        private readonly GameObject _voyageWorld;
+        private readonly IdleClaimResp _reward;
+        private Text _awayTime, _level, _expAmount, _expGain;
+        private readonly Text[] _rates = new Text[3];
+        private readonly Text[] _amounts = new Text[3];
+        private readonly RectTransform[] _rewardCards = new RectTransform[3];
+        private Image _expFill;
+        private float _revealTime;
 
-        protected override Color Background => new Color(0.02f, 0.04f, 0.10f, 0.86f);
+        private const float RewardPopDelay = .10f;
+        private const float RewardPopIn = .17f;
+        private const float RewardPopSettle = .10f;
 
-        /// <summary>True when the login's idle state is worth a popup.</summary>
-        public static bool ShouldShow(GameApp app)
+        public OfflineRewardScreen(GameObject voyageWorld, IdleClaimResp reward)
         {
-            var idle = app.State.Idle;
-            var p = app.Config?.Progression;
-            if (idle == null || p?.Idle == null || p.Idle.OfflinePopupSeconds <= 0) return false;
-            long now = app.State.ServerNow;
-            return now - idle.Since >= p.Idle.OfflinePopupSeconds && LiveOpsRules.CanClaimIdle(p, idle.Since, now);
+            _voyageWorld = voyageWorld;
+            _reward = reward;
+        }
+
+        protected override Color Background => new Color(.025f, .045f, .12f, .84f);
+
+        public override void Refresh()
+        {
+            if (_voyageWorld != null) _voyageWorld.SetActive(true);
+            ShowReward();
+        }
+
+        public override void OnHide()
+        {
+            if (_voyageWorld != null) _voyageWorld.SetActive(false);
         }
 
         protected override void Build(RectTransform root)
         {
-            UIAssets.PlaceSprite(root, "Robin", UIAssets.LoadSprite("Hook/robin"), new Vector2(0.02f, 0.02f), new Vector2(0.34f, 0.96f));
-            var card = UIFactory.Panel(root, "Card", UIAssets.NavyBar, new Vector2(0.32f, 0.14f), new Vector2(0.82f, 0.86f));
-            UIAssets.PlaceSprite(card, "Chest", UIAssets.LoadSprite("Hook/chest"), new Vector2(0.36f, 0.66f), new Vector2(0.64f, 0.97f));
-            UIFactory.Label(card, "<b>Thưởng treo máy khi vắng mặt</b>", 28, TextAnchor.MiddleCenter, UIFactory.Gold).At(0.04f, 0.55f, 0.96f, 0.66f);
-            _body = UIFactory.Label(card, "", 22, TextAnchor.UpperCenter, Color.white).At(0.06f, 0.20f, 0.94f, 0.54f);
-            UIFactory.Button(card, "Để sau", () => App.UI.Pop(), new Color(0.3f, 0.34f, 0.42f), 20).At(0.10f, 0.04f, 0.45f, 0.16f);
-            _claim = UIFactory.Button(card, "Nhận thưởng", Claim, UIAssets.GoldBtn, 22).At(0.55f, 0.04f, 0.90f, 0.16f);
-            _claim.GetComponentInChildren<Text>().color = UIAssets.InkDark;
-        }
+            var dismiss = root.gameObject.AddComponent<Button>();
+            dismiss.targetGraphic = root.GetComponent<Image>();
+            dismiss.transition = Selectable.Transition.None;
+            dismiss.onClick.AddListener(() => App.UI.Pop());
+            VoyageArt.RewardEffect(root, "Animated water", new Vector2(-.025f, -.035f), new Vector2(1.025f, 1.035f), true);
+            UIAssets.PlaceSprite(root, "AFK Earnings", UIAssets.LoadSprite("Hook/earnings_title"),
+                new Vector2(.335f, .863f), new Vector2(.745f, .981f));
+            var portrait = UIAssets.PlaceSprite(root, "Player portrait frame", UIAssets.LoadSprite("Hook/earnings_portrait_frame"),
+                new Vector2(.228f, .765f), new Vector2(.328f, .951f));
+            UIAssets.PlaceSprite(portrait.rectTransform, "Player portrait", UIAssets.LoadSprite("Hook/earnings_portrait"),
+                new Vector2(.13f, .13f), new Vector2(.87f, .87f));
+            _level = VoyageArt.Label(root, "", 21, TextAnchor.MiddleLeft).At(.356f, .789f, .54f, .842f);
+            _expGain = VoyageArt.Label(root, "", 21, TextAnchor.MiddleRight, new Color(.48f, 1f, .61f))
+                .At(.60f, .789f, .81f, .842f);
+            var meter = UIAssets.PlaceSprite(root, "EXP meter", UIAssets.LoadSprite("Hook/earnings_exp_background"),
+                new Vector2(.356f, .755f), new Vector2(.812f, .788f), false);
+            _expFill = UIAssets.PlaceSprite(meter.rectTransform, "EXP fill", UIAssets.LoadSprite("Hook/earnings_exp_fill"),
+                Vector2.zero, Vector2.one, false);
+            _expFill.type = Image.Type.Filled;
+            _expFill.fillMethod = Image.FillMethod.Horizontal;
+            _expAmount = VoyageArt.Label(meter.rectTransform, "", 17).At(0f, 0f, 1f, 1f);
+            var time = UIAssets.PlaceSprite(root, "Idle time", UIAssets.LoadSprite("Hook/earnings_time"),
+                new Vector2(.19f, .60f), new Vector2(.875f, .662f), false);
+            time.color = new Color(.37f, .79f, .93f, .92f);
+            _awayTime = UIFactory.Label(time.rectTransform, "", 22, TextAnchor.MiddleCenter).At(0f, 0f, 1f, 1f);
 
-        private void Claim()
-        {
-            _claim.interactable = false;
-            App.Api.IdleClaim(r =>
-            {
-                if (!r.Ok) { App.Toast(r.Message); _claim.interactable = true; return; }
-                var resp = r.As<IdleClaimResp>();
-                App.Toast($"Nhận {resp.Gold:N0} Vàng, {resp.ExpGained:N0} EXP, {resp.HeroExp:N0} EXP tướng");
-                App.UI.Pop();
-            });
+            BuildReward(root, 0, "Vàng", "gold");
+            BuildReward(root, 1, "EXP", "exp");
+            BuildReward(root, 2, "EXP tướng", "hero_exp");
         }
 
         public override void Tick()
         {
-            var idle = App.State.Idle;
-            if (_body == null || idle == null) return;
-            long now = App.State.ServerNow;
-            var rate = new IdleRate { GoldPerHour = idle.GoldPerHour, ExpPerHour = idle.ExpPerHour, HeroExpPerHour = idle.HeroExpPerHour };
-            var y = LiveOpsRules.IdleYield(App.Config.Progression, rate, idle.Since, now);
-            long away = now - idle.Since;
-            string capped = away > idle.MaxSeconds ? $"\n<size=17><color=#FF9C7A>Đã đầy (tối đa {idle.MaxSeconds / 3600} giờ) — hãy nhận thường xuyên!</color></size>" : "";
-            _body.text = $"Thuyền viên đã làm việc {UIFactory.Countdown(away)} khi bạn vắng mặt.\n\n" +
-                         $"<color=#FFD95A>{y.Gold:N0} Vàng</color>    <color=#9FE7FF>{y.Exp:N0} EXP</color>    <color=#C9A7FF>{y.HeroExp:N0} EXP tướng</color>" + capped;
+            float duration = RewardPopIn + RewardPopSettle + (_rewardCards.Length - 1) * RewardPopDelay;
+            if (_revealTime >= duration) return;
+            _revealTime += Time.unscaledDeltaTime;
+            for (int i = 0; i < _rewardCards.Length; i++)
+            {
+                float time = _revealTime - i * RewardPopDelay;
+                float scale = time <= RewardPopIn
+                    ? Mathf.SmoothStep(0f, 1.09f, Mathf.Clamp01(time / RewardPopIn))
+                    : Mathf.SmoothStep(1.09f, 1f, Mathf.Clamp01((time - RewardPopIn) / RewardPopSettle));
+                _rewardCards[i].localScale = Vector3.one * scale;
+            }
+        }
+
+        private void BuildReward(Transform root, int index, string name, string iconKey)
+        {
+            var icon = UIAssets.LoadSprite("Hook/earnings_" + iconKey);
+            float rateLeft = .245f + index * .154f;
+            var rate = UIFactory.Panel(root, name + " rate", new Color(.04f, .32f, .51f, .7f),
+                new Vector2(rateLeft, .674f), new Vector2(rateLeft + .123f, .728f));
+            UIAssets.PlaceSprite(rate, "Icon", icon, new Vector2(-.06f, -.12f), new Vector2(.25f, 1.12f));
+            _rates[index] = UIFactory.Label(rate, "", 20, TextAnchor.MiddleCenter).At(.23f, 0f, 1f, 1f);
+
+            float left = .184f + index * .119f;
+            var slot = UIFactory.Rect(root, name + " slot", new Vector2(left, .365f), new Vector2(left + .109f, .583f));
+            var card = UIFactory.Panel(slot, name + " card", new Color(.83f, .73f, 1f), Vector2.zero, Vector2.one);
+            card.GetComponent<Image>().raycastTarget = false;
+            var fit = card.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            fit.aspectRatio = 1f;
+            var artwork = UIAssets.LoadSprite("Hook/earnings_card");
+            if (artwork != null)
+            {
+                var inner = UIAssets.PlaceTexture(card, "Card artwork", artwork.texture,
+                    new Vector2(.012f, .012f), new Vector2(.988f, .988f), false);
+                var uv = UnityEngine.Sprites.DataUtility.GetOuterUV(artwork);
+                const float trim = .055f;
+                inner.uvRect = new Rect(
+                    Mathf.Lerp(uv.x, uv.z, trim), Mathf.Lerp(uv.y, uv.w, trim),
+                    (uv.z - uv.x) * (1f - 2f * trim), (uv.w - uv.y) * (1f - 2f * trim));
+            }
+            UIAssets.PlaceSprite(card, "Icon", icon, new Vector2(.16f, .19f), new Vector2(.84f, .86f));
+            var strip = UIFactory.Panel(card, "Quantity", new Color(.09f, .07f, .17f, .68f),
+                new Vector2(.012f, .012f), new Vector2(.988f, .25f));
+            _amounts[index] = UIFactory.Label(strip, "", 23, TextAnchor.MiddleCenter).At(0f, 0f, 1f, 1f);
+            _rewardCards[index] = card;
+            card.localScale = Vector3.zero;
+        }
+
+        private void ShowReward()
+        {
+            var idle = _reward.Idle;
+            long seconds = _reward.Seconds;
+            _awayTime.text = $"Thời gian vắng mặt: {seconds / 3600:00}:{seconds / 60 % 60:00}:{seconds % 60:00}";
+            if (idle != null)
+            {
+                if (idle.MaxSeconds > 0 && seconds >= idle.MaxSeconds) _awayTime.text += "   •   Max";
+                _rates[0].text = $"{idle.GoldPerHour / 60d:0.##}/m";
+                _rates[1].text = $"{idle.ExpPerHour / 60d:0.##}/m";
+                _rates[2].text = $"{idle.HeroExpPerHour / 60d:0.##}/m";
+            }
+            _amounts[0].text = _reward.Gold.ToString("N0");
+            _amounts[1].text = _reward.ExpGained.ToString("N0");
+            _amounts[2].text = _reward.HeroExp.ToString("N0");
+            _expGain.text = $"EXP +{_reward.ExpGained:N0}";
+            var player = _reward.Player ?? App.State.Player.Info;
+            if (player == null) return;
+            _level.text = $"Cấp độ: {player.Level}";
+            _expAmount.text = player.ExpToNext > 0 ? $"{player.Exp:N0}/{player.ExpToNext:N0}" : "Max";
+            _expFill.fillAmount = player.ExpToNext > 0 ? Mathf.Clamp01((float)player.Exp / player.ExpToNext) : 1f;
         }
     }
 

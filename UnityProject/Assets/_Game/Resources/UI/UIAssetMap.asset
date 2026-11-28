@@ -73,6 +73,21 @@ MonoBehaviour:
   - key: Bg/wheel_bg
     texture: {fileID: 2800000, guid: 50e7046cf4c710048b011acf1e9e6cb4, type: 3}
     sprite: {fileID: 21300000, guid: 50e7046cf4c710048b011acf1e9e6cb4, type: 3}
+  - key: Formation/arrange
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 683b1d2f2f153e24294522b43b80167c, type: 2}
+  - key: Formation/challenge
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: b1316257fbc4c2a41b121718ad502aac, type: 2}
+  - key: Formation/filter
+    texture: {fileID: 2800000, guid: 802546f984fd72e4eaa7c16cb13c8554, type: 3}
+    sprite: {fileID: 21300000, guid: 802546f984fd72e4eaa7c16cb13c8554, type: 3}
+  - key: Formation/header
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 7dacecbb3d2cd4d4e8b363f2e4f272ce, type: 2}
+  - key: Formation/versus
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 4df487f8002c84b479ba5a511096b9cf, type: 2}
   - key: Heroes/portrait_1001
     texture: {fileID: 2800000, guid: c6bec783578cd4f429457c62074d4e3b, type: 3}
     sprite: {fileID: 21300000, guid: c6bec783578cd4f429457c62074d4e3b, type: 3}
@@ -232,6 +247,36 @@ MonoBehaviour:
   - key: Hook/compass
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: 7456dfa8add3e2a4e8ecc9e591525e79, type: 2}
+  - key: Hook/earnings_card
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: e23faa2ed43c2964d9aeeb5852b0ae3c, type: 2}
+  - key: Hook/earnings_exp
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: a8d13a15a61decd42997ec6a2bbf5c4a, type: 2}
+  - key: Hook/earnings_exp_background
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 333c0a31c1bab1245aa7a91919c8f371, type: 2}
+  - key: Hook/earnings_exp_fill
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 0811767418521b9409f93bcea42f65e8, type: 2}
+  - key: Hook/earnings_gold
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 8152b9e81dc0f824cab309c1b3c12db4, type: 2}
+  - key: Hook/earnings_hero_exp
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 1c024948fa1a4de47ace2f926980ad6a, type: 2}
+  - key: Hook/earnings_portrait
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 5ecd3173d89103b49946a583f6faeed0, type: 2}
+  - key: Hook/earnings_portrait_frame
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 4a04995f14da56545b10f44e5f4812f4, type: 2}
+  - key: Hook/earnings_time
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 3214b0097f96f0c469acf176dfe42ee7, type: 2}
+  - key: Hook/earnings_title
+    texture: {fileID: 2800000, guid: 02fb3b226f441a24b931d8fed4984af5, type: 3}
+    sprite: {fileID: 21300000, guid: 02fb3b226f441a24b931d8fed4984af5, type: 3}
   - key: Hook/hourglass
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: c135ee21423e54e4fbfee43bcfe6aeae, type: 2}

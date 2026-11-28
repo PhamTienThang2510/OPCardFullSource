@@ -16,12 +16,10 @@ namespace Game.Client.UI
         private const float CrossingDuration = 7.6f;
         /// <summary>Water speed toward the left of the screen (world units / s).</summary>
         private const float FlowSpeed = 1.1f;
-        /// <summary>Foam on the open sea; the wake meshes carry the strong foam around the hull.</summary>
-        private const float SeaFoam = 0.3f;
         /// <summary>How far the stream runs away from the camera (0 = straight across the screen).</summary>
         private const float StreamDepth = 0.35f;
         /// <summary>Seconds before the hit when the crew's face pops up (<see cref="ChestNear"/>).</summary>
-        private const float NearSeconds = 1.1f;
+        private const float NearSeconds = 0.42f;
         /// <summary>Gold flash on the ship and golden arcs around the bow after a hit.</summary>
         private const float GlowSeconds = 1.1f;
         private static readonly Color Gold = new Color(2.3f, 1.75f, 0.55f, 1f);
@@ -35,10 +33,9 @@ namespace Game.Client.UI
         private const float SplashSeconds = 0.9f;
         private const float ChestSpeed = 1.2f, ChestScale = 1.0f, ChestGrowSeconds = 0.4f, ChestHitSeconds = 0.15f;
         /// <summary>Forward/back drift of the ship over the original 8 s loop (OP_guaji_AllNodeMove0: ±0.25 → our scale).</summary>
-        private const float DriftAmplitude = 0.2f, DriftPeriod = 8f;
+        private const float DriftAmplitude = 0.38f, DriftPeriod = 8f;
 
         private static readonly int WaterFlowId = Shader.PropertyToID("_WaterFlow");
-        private static readonly int WaveFoamId = Shader.PropertyToID("_WaveFoam");
 
         /// <summary>0..1 share of the idle reward cap that has accumulated; drives the cargo level on deck.</summary>
         public Func<float> CargoFill;
@@ -52,7 +49,7 @@ namespace Game.Client.UI
         private Camera _camera;
         private RectTransform _clock, _caption;
         private Vector2 _clockMin, _clockMax, _captionMin, _captionMax;
-        private Vector3 _home, _forward, _stream;
+        private Vector3 _home, _across, _forward, _stream;
         private Quaternion _heading, _boxRest;
         private float _time, _arrival = 2.2f, _impactAge = 2f, _hitAge = -1f, _kick, _cargoCheck;
         private bool _collected, _nearRaised;
@@ -85,6 +82,9 @@ namespace Game.Client.UI
             _captionMin = caption.anchorMin;
             _captionMax = caption.anchorMax;
             _home = _ship.localPosition;
+            _across = transform.InverseTransformDirection(_camera.transform.right);
+            _across.y = 0f;
+            _across.Normalize();
 
             // Side-on and level like the original: the bow points to the right of the screen, turned only slightly
             // toward the camera so the skull sail still shows.
@@ -290,7 +290,6 @@ namespace Game.Client.UI
                 if (material == null || !material.HasProperty(WaterFlowId) || !material.HasProperty("_Water") || material.GetFloat("_Water") < 0.5f) continue;
                 renderer.GetPropertyBlock(block);
                 block.SetVector(WaterFlowId, new Vector4(flow.x, flow.y, 0f, 0f));
-                block.SetFloat(WaveFoamId, SeaFoam);
                 renderer.SetPropertyBlock(block);
             }
         }
@@ -406,7 +405,7 @@ namespace Game.Client.UI
 
             // Ship: drifts forward and back on the original 8 s loop, bobs, and rocks back when the chest hits.
             float drift = Mathf.Sin(_time * 2f * Mathf.PI / DriftPeriod) * DriftAmplitude - _kick * 0.12f;
-            _ship.localPosition = _home + _forward * drift + Vector3.up * (Mathf.Sin(_time * 2.4f) * 0.025f);
+            _ship.localPosition = _home + _across * drift + Vector3.up * (Mathf.Sin(_time * 2.4f) * 0.025f);
             _ship.localRotation = _heading * Quaternion.Euler(Mathf.Sin(_time * 2.4f + 0.6f) * 0.5f - _kick * 5f,
                 0f, Mathf.Sin(_time * 1.9f) * 0.6f + _kick * 2f);
             Vector2 shift = _camera.WorldToViewportPoint(_ship.position) -
@@ -422,13 +421,16 @@ namespace Game.Client.UI
             if (!_collected && age >= 0f)
             {
                 float distance = Mathf.Max(0f, ChestStart - age * ChestSpeed);
-                if (!_nearRaised && distance <= NearSeconds * ChestSpeed)
+                if (!_nearRaised && distance > 0f && distance <= NearSeconds * ChestSpeed)
                 {
                     _nearRaised = true;
                     ChestNear?.Invoke();
                 }
-                var point = bow + _stream * distance;
-                point.y = 0.10f + Mathf.Sin(_time * 4.2f) * 0.03f;
+                // Begin on the current's fixed line, then converge on the moving bow.
+                var restingBow = _home + _forward * BowOffset;
+                float approach = 1f - distance / ChestStart;
+                var point = Vector3.Lerp(restingBow, bow, Mathf.SmoothStep(0f, 1f, approach)) + _stream * distance;
+                point.y = bow.y + Mathf.Sin(_time * 4.2f) * 0.03f * (1f - approach);
                 _chest.localPosition = point;
                 _chest.localRotation = Quaternion.LookRotation(-_stream) * Quaternion.Euler(0f, 0f, Mathf.Sin(_time * 3.1f) * 6f);
                 _chest.localScale = Vector3.one * ChestScale * Mathf.SmoothStep(0f, 1f, age / ChestGrowSeconds);

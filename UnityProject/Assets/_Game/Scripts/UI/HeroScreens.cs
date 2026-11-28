@@ -460,6 +460,14 @@ namespace Game.Client.UI
     public sealed class FormationScreen : UIScreen
     {
         public const int Slots = 5;
+        private const int VisibleRosterCards = 9;
+        private const float RosterCardSpacing = 5f;
+        private const float DeckForegroundOffset = .2f;
+        private static readonly Vector2[] DeckSlots =
+        {
+            new Vector2(3.1f, 2.2f), new Vector2(3f, -1.05f),
+            new Vector2(4.75f, 3.25f), new Vector2(5.3f, .2f), new Vector2(4.8f, -2.6f)
+        };
         private readonly GameProto.Core.Config.StageConfig _stage;
         private CanvasGroup _controls;
         internal bool IsCampaign => _stage != null;
@@ -477,13 +485,22 @@ namespace Game.Client.UI
         private readonly Dictionary<long, Text> _cardLevels = new Dictionary<long, Text>();
         private readonly Dictionary<long, Text> _cardMarks = new Dictionary<long, Text>();
         private readonly Dictionary<long, RawImage> _cardPortraits = new Dictionary<long, RawImage>();
+        private readonly Dictionary<long, LayoutElement> _cardLayouts = new Dictionary<long, LayoutElement>();
+        private readonly Dictionary<Material, Material> _ruinsMaterials = new Dictionary<Material, Material>();
         private Transform _preview;
-        private Text _status, _power;
+        private GameObject _deckScenery;
+        private Camera _deckCamera;
+        private RectTransform _rosterViewport, _filterMenu;
+        private ScrollRect _rosterScroll;
+        private Text _status, _playerName, _power, _filterLabel;
+        private float _rosterWidth;
         private int _activeSlot = 1;
 
         public override void OnHide()
         {
             if (_preview != null) Object.Destroy(_preview.gameObject);
+            if (_deckScenery != null) _deckScenery.SetActive(true);
+            foreach (var material in _ruinsMaterials.Values) Object.Destroy(material);
             App.ReleaseFormationDeck();
         }
 
@@ -492,29 +509,40 @@ namespace Game.Client.UI
             if (IsCampaign) _controls = root.gameObject.AddComponent<CanvasGroup>();
             foreach (var s in App.State.Formation.Slots) _draft[s.Slot] = s.HeroUid;
 
-            var header = UIFactory.Panel(root, "FormationHeader", new Color(.09f, .08f, .07f, .78f),
+            var header = UIFactory.Panel(root, "FormationHeader", Color.clear,
                 new Vector2(0f, .90f), Vector2.one);
-            VoyageArt.Button(header, "< Quay lại", "title", () => App.UI.Pop(), 17).At(0f, .14f, .13f, .88f);
-            VoyageArt.Label(header, "Dàn trận", 28).At(.135f, 0f, .26f, 1f);
-            _power = VoyageArt.Label(header, "", 22, TextAnchor.MiddleLeft).At(.27f, 0f, .48f, 1f);
+            var matchup = UIAssets.PlaceSprite(header, "Matchup", UIAssets.LoadSprite("Formation/header"),
+                new Vector2(.179f, .08f), new Vector2(.835f, .89f), false).rectTransform;
+            var back = VoyageArt.Button(header, "< Quay lại", "title", () => App.UI.Pop(), 17).At(.008f, .09f, .19f, .91f);
+            var backLabel = back.GetComponentInChildren<Text>();
+            backLabel.color = Color.clear;
+            backLabel.GetComponent<Outline>().enabled = false;
+            VoyageArt.Label(header, "Dàn trận", 30).At(.068f, 0f, .181f, 1f);
+            _playerName = VoyageArt.Label(matchup, "", 21, TextAnchor.MiddleLeft).At(.055f, 0f, .255f, 1f);
+            UIAssets.PlaceSprite(matchup, "Power icon", UIAssets.LoadSprite("Home/power"),
+                new Vector2(.252f, .10f), new Vector2(.295f, .90f));
+            _power = VoyageArt.Label(matchup, "", 22, TextAnchor.MiddleLeft, UIFactory.Gold).At(.30f, 0f, .44f, 1f);
             if (IsCampaign)
             {
-                VoyageArt.Label(header, "VS", 38, color: UIFactory.Gold).At(.47f, 0f, .56f, 1f);
-                VoyageArt.Label(header, _stage.Name, 20).At(.57f, 0f, .97f, 1f);
+                UIAssets.PlaceSprite(header, "VS", UIAssets.LoadSprite("Formation/versus"),
+                    new Vector2(.453f, -.11f), new Vector2(.547f, 1.04f));
+                VoyageArt.Label(matchup, _stage.Name, 20, TextAnchor.MiddleRight).At(.58f, 0f, .96f, 1f);
             }
 
-            var tray = UIFactory.Panel(root, "Roster", new Color(.10f, .065f, .04f, .95f), Vector2.zero, new Vector2(1f, .235f));
-            var viewport = UIFactory.Rect(tray, "Hero Cards", new Vector2(.025f, .09f), new Vector2(.795f, .93f));
+            var tray = UIFactory.Panel(root, "Roster", new Color(.04f, .045f, .065f, .95f), Vector2.zero, new Vector2(1f, .215f));
+            var viewport = UIFactory.Rect(tray, "Hero Cards", new Vector2(.095f, .06f), new Vector2(.81f, .95f));
+            _rosterViewport = viewport;
             viewport.gameObject.AddComponent<RectMask2D>();
             var content = UIFactory.Rect(viewport, "Cards", Vector2.zero, new Vector2(0f, 1f));
             content.pivot = new Vector2(0f, .5f);
             var layout = content.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 5f;
+            layout.spacing = RosterCardSpacing;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = true;
             var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
             fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            _rosterScroll = scroll;
             scroll.viewport = viewport;
             scroll.content = content;
             scroll.vertical = false;
@@ -528,7 +556,7 @@ namespace Game.Client.UI
                 var card = UIAssets.SpriteButton(content, "", () => ToggleHero(uid), UIAssets.CardFramePath(rarity),
                     Vector4.zero, new Color(.74f, .53f, .24f));
                 card.name = App.HeroName(hero.HeroId);
-                card.gameObject.AddComponent<LayoutElement>().preferredWidth = 94f;
+                _cardLayouts[uid] = card.gameObject.AddComponent<LayoutElement>();
                 _cardPortraits[uid] = UIAssets.PlaceTexture(card.transform, "Portrait", UIAssets.HeroPortrait(hero.HeroId),
                     new Vector2(.07f, .065f), new Vector2(.93f, .89f), preserveAspect: false);
                 _cardPortraits[uid].uvRect = new Rect(.14f, .28f, .72f, .72f);
@@ -541,16 +569,62 @@ namespace Game.Client.UI
                 _cardLevels[uid] = VoyageArt.Label(card.transform, "", 16, TextAnchor.LowerRight).At(.05f, .06f, .96f, .30f);
             }
 
-            UIFactory.Button(tray, "Lưu đội hình", Save, UIAssets.GoldBtn, 16).At(.82f, .07f, .985f, .31f);
-            UIFactory.Button(tray, "Dàn xếp nhanh", QuickArrange, UIAssets.BlueBtn, 17).At(.82f, .34f, .985f, .61f);
-            if (IsCampaign)
-            {
-                var challenge = UIFactory.Button(tray, "Vào trận", EnterBattle, UIAssets.GoldBtn, 23).At(.82f, .65f, .985f, .94f);
-                challenge.GetComponentInChildren<Text>().color = UIAssets.InkDark;
-                challenge.GetComponentInChildren<Text>().fontStyle = FontStyle.Bold;
-            }
+            var primary = UIAssets.SpriteButton(tray, IsCampaign ? "Vào trận" : "Lưu đội hình",
+                () => SaveDraft(IsCampaign), "Formation/challenge", Vector4.zero, UIAssets.GoldBtn, 23, UIAssets.InkDark)
+                .At(.835f, .53f, .987f, .93f);
+            primary.GetComponentInChildren<Text>().fontStyle = FontStyle.Bold;
+            var arrange = UIAssets.SpriteButton(tray, "Dàn xếp nhanh", QuickArrange, "Formation/arrange",
+                Vector4.zero, UIAssets.BlueBtn, 21, UIAssets.InkDark).At(.835f, .07f, .987f, .48f);
+            arrange.GetComponentInChildren<Text>().fontStyle = FontStyle.Bold;
+            BuildRosterFilter(root, tray);
             _status = VoyageArt.Label(root, "", 16, color: new Color(1f, .66f, .57f)).At(.24f, .235f, .76f, .286f);
             App.StartCoroutine(LoadPreview());
+        }
+
+        private void BuildRosterFilter(RectTransform root, RectTransform tray)
+        {
+            var filter = UIAssets.SpriteButton(tray, "Filter", () => _filterMenu.gameObject.SetActive(!_filterMenu.gameObject.activeSelf),
+                "Formation/filter", Vector4.zero, new Color(.20f, .29f, .47f), 18).At(.017f, .24f, .081f, .76f);
+            filter.image.preserveAspect = true;
+            _filterLabel = filter.GetComponentInChildren<Text>();
+            _filterLabel.enabled = filter.image.sprite == null;
+            _filterMenu = UIFactory.Panel(root, "Roster Filter", new Color(.07f, .10f, .19f, .96f),
+                new Vector2(.017f, .221f), new Vector2(.22f, .49f));
+            var options = new[] { ("Tất cả", ""), ("Lửa", "Flame"), ("Nước", "Water"), ("Sắt", "Iron") };
+            for (int i = 0; i < options.Length; i++)
+            {
+                var (label, element) = options[i];
+                float top = .965f - i * .235f;
+                UIFactory.Button(_filterMenu, label, () => FilterRoster(label, element), UIAssets.BlueBtn, 17)
+                    .At(.045f, top - .20f, .955f, top);
+            }
+            _filterMenu.gameObject.SetActive(false);
+        }
+
+        private void FilterRoster(string label, string element)
+        {
+            foreach (var card in _cardLayouts)
+            {
+                var hero = App.State.Heroes.Get(card.Key);
+                bool show = string.IsNullOrEmpty(element) || (hero != null
+                    && App.Config.Heroes.TryGetValue(hero.HeroId, out var spec) && spec.Element == element);
+                card.Value.gameObject.SetActive(show);
+            }
+            _filterLabel.text = string.IsNullOrEmpty(element) ? "Filter" : label;
+            _filterLabel.enabled = !string.IsNullOrEmpty(element) || _filterLabel.GetComponentInParent<Button>().image.sprite == null;
+            _filterMenu.gameObject.SetActive(false);
+            _rosterScroll.StopMovement();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_rosterScroll.content);
+            _rosterScroll.horizontalNormalizedPosition = 0f;
+        }
+
+        public override void Tick()
+        {
+            float width = _rosterViewport.rect.width;
+            if (width <= 0f || Mathf.Approximately(width, _rosterWidth)) return;
+            _rosterWidth = width;
+            float cardWidth = (width - RosterCardSpacing * (VisibleRosterCards - 1)) / VisibleRosterCards;
+            foreach (var card in _cardLayouts.Values) card.preferredWidth = Mathf.Max(1f, cardWidth);
         }
 
         private IEnumerator LoadPreview()
@@ -561,8 +635,11 @@ namespace Game.Client.UI
             if (!deck.isLoaded) yield break;
             var camera = deck.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<Camera>()).FirstOrDefault();
             if (camera == null) yield break;
+            _deckCamera = camera;
+            camera.transform.localRotation = Quaternion.Euler(19.5f, 0f, 0f);
             _preview = new GameObject("Formation Models").transform;
             _preview.SetParent(camera.transform.root, false);
+            SetRuinsStage(camera);
 
             foreach (var enemy in _stage == null ? Enumerable.Empty<GameProto.Core.Config.StageEnemy>() : _stage.Enemies)
                 SpawnPreview(2, enemy.Slot, enemy.MonsterId, enemy.Level);
@@ -570,14 +647,60 @@ namespace Game.Client.UI
             for (int slot = 1; slot <= Slots; slot++)
             {
                 int target = slot;
-                var foot = camera.WorldToViewportPoint(BattlePlaybackController.SlotPosition(1, slot));
+                var foot = camera.WorldToViewportPoint(PreviewSlotPosition(1, slot));
                 var button = UIFactory.Button(Root, "", () => { _activeSlot = target; Refresh(); }, Color.clear);
-                button.At(foot.x - .044f, foot.y - .026f, foot.x + .044f, foot.y + .15f);
+                button.At(foot.x - .036f, foot.y - .026f, foot.x + .036f, foot.y + .135f);
                 button.GetComponentInChildren<Text>().At(0f, 0f, 1f, .22f);
                 button.transform.SetAsFirstSibling();
                 _slotButtons[slot] = button;
             }
             Refresh();
+        }
+
+        private void SetRuinsStage(Camera camera)
+        {
+            var prefab = Resources.Load<GameObject>("UI/FormationRuins");
+            var shader = Shader.Find("Game/Main Hub Scenery");
+            if (prefab == null || shader == null) return;
+
+            var ruins = Object.Instantiate(prefab, _preview, false);
+            ruins.transform.localPosition = new Vector3(0f, -.045f, 1.6f);
+            ruins.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            foreach (var renderer in ruins.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var materials = renderer.sharedMaterials;
+                for (int i = 0; i < materials.Length; i++)
+                {
+                    var source = materials[i];
+                    if (source == null) continue;
+                    if (!_ruinsMaterials.TryGetValue(source, out var display))
+                    {
+                        display = new Material(shader);
+                        display.mainTexture = source.HasProperty("_BaseMap") ? source.GetTexture("_BaseMap") : source.mainTexture;
+                        display.color = new Color(.78f, .75f, .94f);
+                        display.SetFloat("_Cull", 0f);
+                        display.SetFloat("_Cutoff", .35f);
+                        _ruinsMaterials.Add(source, display);
+                    }
+                    materials[i] = display;
+                }
+                renderer.sharedMaterials = materials;
+            }
+
+            var scenery = camera.transform.root.Find("Scenery");
+            if (scenery != null)
+            {
+                _deckScenery = scenery.gameObject;
+                _deckScenery.SetActive(false);
+            }
+            camera.backgroundColor = new Color(.23f, .18f, .33f);
+        }
+
+        private Vector3 PreviewSlotPosition(int team, int slot)
+        {
+            var position = DeckSlots[slot - 1];
+            float width = position.x * Mathf.Min(1f, _deckCamera.aspect / (16f / 9f));
+            return new Vector3(team == 1 ? -width : width, .08f, position.y - DeckForegroundOffset);
         }
 
         private UnitView SpawnPreview(int team, int slot, int heroId, int level)
@@ -586,8 +709,9 @@ namespace Game.Client.UI
             actor.transform.SetParent(_preview, false);
             App.Config.Heroes.TryGetValue(heroId, out var spec);
             actor.Init(new BattleUnitInfo { Uid = team * 10 + slot, Team = team, Slot = slot, HeroId = heroId, Level = level, MaxHp = 1 },
-                spec, 100, BattlePlaybackController.SlotPosition(team, slot) + Vector3.up * .08f,
+                spec, 100, PreviewSlotPosition(team, slot),
                 UIFactory.Font, preview: true);
+            actor.transform.rotation = Quaternion.Euler(0f, team == 1 ? 112f : -112f, 0f);
             return actor;
         }
 
@@ -614,7 +738,8 @@ namespace Game.Client.UI
                 }
                 _allies[slot] = hero != null ? SpawnPreview(1, slot, hero.HeroId, hero.Level) : null;
             }
-            _power.text = $"{App.State.Player.Info?.Name}   <color=#FFD95A>{power:N0}</color>";
+            _playerName.text = App.State.Player.Info?.Name ?? "";
+            _power.text = $"{power:N0}";
 
             var used = new HashSet<long>(_draft.Values);
             foreach (var card in _cardPortraits)
@@ -650,9 +775,6 @@ namespace Game.Client.UI
             for (int i = 0; i < top.Count; i++) _draft[i + 1] = top[i].Uid;
             Refresh();
         }
-
-        private void Save() => SaveDraft(false);
-        private void EnterBattle() => SaveDraft(true);
 
         private void SaveDraft(bool enterBattle)
         {

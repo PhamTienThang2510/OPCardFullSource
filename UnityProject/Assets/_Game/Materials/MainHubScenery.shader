@@ -72,6 +72,25 @@ Shader "Game/Main Hub Scenery"
                 return output;
             }
 
+            float WaterLatticeValue(float2 corner)
+            {
+                float3 hash = frac(corner.xyx * .1031);
+                hash += dot(hash, hash.yzx + 33.33);
+                return frac((hash.x + hash.y) * hash.z);
+            }
+
+            float WaterNoise(float2 position)
+            {
+                float2 cell = floor(position);
+                float2 blend = frac(position);
+                blend = blend * blend * (3 - 2 * blend);
+                // Neighboring cells must evaluate their shared corners from identical coordinates.
+                float bottom = lerp(WaterLatticeValue(cell), WaterLatticeValue(cell + float2(1, 0)), blend.x);
+                float top = lerp(WaterLatticeValue(cell + float2(0, 1)),
+                    WaterLatticeValue(cell + float2(1, 1)), blend.x);
+                return lerp(bottom, top, blend.y);
+            }
+
             fixed4 frag(Varyings input) : SV_Target
             {
                 float2 uv = input.uv;
@@ -86,30 +105,25 @@ Shader "Game/Main Hub Scenery"
                 clip(color.a - _Cutoff);
                 if (_Water > 0.5 && dot(_WaterFlow.xy, _WaterFlow.xy) > 1e-6)
                 {
-                    // Rapids: _WaterFlow = downstream direction (world XZ) × speed. Streaks run along the current and
-                    // white cascade bands lie across it; both travel downstream, so the water visibly pours past the ship.
                     float speed = length(_WaterFlow.xy);
                     float2 dir = _WaterFlow.xy / speed;
                     float2 across = float2(-dir.y, dir.x);
                     float2 offset = input.world.xz - _WorldSpaceCameraPos.xz;
                     float along = dot(input.world.xz, dir) - speed * _Time.y;
                     float side = dot(input.world.xz, across);
-                    float lane = sin(side * 23 + sin(along * 1.3) * 1.5);
-                    float dash = sin(along * 4.5 + side * 2.0);
-                    float streak = pow(saturate(lane * 0.5 + 0.5), 10) * saturate(dash);
+                    float warp = WaterNoise(float2(along * .75, side * 2.4));
+                    float2 streamUV = float2(along, side + (warp - .5) * .18);
+                    float ribbons = WaterNoise(streamUV * float2(1.5, 12));
+                    float threads = WaterNoise(streamUV * float2(2.8, 33) + 17);
+                    float swells = WaterNoise(streamUV * float2(.85, 4.8) + 31);
                     float depth = saturate(length(offset) / 35);
-                    color.rgb = lerp(_Color.rgb, _WaterHorizon.rgb, depth) + streak * 0.18;
-                    if (_WaveFoam > 0.0)
-                    {
-                        float phase = along * 2.4 + sin(side * 1.7 + _Time.y * 0.6) * 0.9;
-                        float crest = smoothstep(0.93, 0.995, sin(phase));
-                        // Break each cascade line into short foam tufts that shimmer along the crest.
-                        float tufts = sin(side * 7.3 + sin(along * 3.1) * 1.4 + _Time.y * 1.7);
-                        float breaks = smoothstep(0.15, 0.85, tufts) * smoothstep(-0.4, 0.5, sin(side * 2.1 - along * 0.6));
-                        // A softer spray trail just downstream of each crest.
-                        float trail = smoothstep(0.55, 0.93, sin(phase - 0.35)) * (1 - crest) * 0.35 * saturate(lane * 0.5 + 0.5);
-                        color.rgb = lerp(color.rgb, fixed3(0.81, 0.89, 1), saturate(crest * breaks + trail) * _WaveFoam);
-                    }
+                    float glints = smoothstep(.45, .85, ribbons) * (.035 + .08 * threads);
+                    color.rgb = lerp(_Color.rgb, _WaterHorizon.rgb, depth) * lerp(.87, 1.17, swells);
+                    color.rgb += fixed3(.58, .67, 1) * glints;
+                    float foamBodies = smoothstep(.67, .85, ribbons * .72 + swells * .28);
+                    float foamThreads = smoothstep(.76, .91, threads) * smoothstep(.47, .7, ribbons);
+                    float foam = saturate(foamBodies + foamThreads * .78);
+                    color.rgb = lerp(color.rgb, fixed3(.92, .95, 1), foam * _WaveFoam);
                 }
                 else if (_Water > 0.5)
                 {

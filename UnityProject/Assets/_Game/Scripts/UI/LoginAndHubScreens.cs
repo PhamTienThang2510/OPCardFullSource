@@ -996,11 +996,6 @@ namespace Game.Client.UI
         {
             var p = App.State.Player.Info;
             if (p == null) return;
-            if (App.State.OfflinePopupPending && App.HubPreviewWorld == null && App.UI.Top == this)
-            {
-                App.State.OfflinePopupPending = false;
-                if (OfflineRewardScreen.ShouldShow(App)) App.UI.Push(new OfflineRewardScreen());
-            }
             if (_signInDot != null) _signInDot.SetActive(App.State.SignIn != null && !App.State.SignIn.ClaimedToday);
             if (_mailDot != null) _mailDot.SetActive(App.State.UnclaimedMails > 0);
             _playerLine.text = p.Name;

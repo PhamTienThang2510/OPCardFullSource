@@ -169,6 +169,7 @@ namespace Game.Client.Tests
             Click(app, "IdleClaim");
             yield return new WaitForSecondsRealtime(0.3f);
             Assert.AreEqual(voyageGold, state.Player.Info.Gold, "nothing to claim yet");
+            Assert.IsInstanceOf<CampaignMapScreen>(app.UI.Top);
             app.UI.Pop();
 
             // Arena: three bots, fight the weakest one (-1), skip, back to the arena with one ticket used.
