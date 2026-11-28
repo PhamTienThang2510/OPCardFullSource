@@ -53,61 +53,61 @@
     "name": "SPD",
     "valueType": "flat",
     "startValue": 0,
-    "powerWeight": 12.61
+    "powerWeight": 0.0
   },
   {
     "id": 6,
     "name": "HP",
     "valueType": "flat",
     "startValue": 0,
-    "powerWeight": 0.04
+    "powerWeight": 0.0
   },
   {
     "id": 7,
     "name": "ATK",
     "valueType": "flat",
     "startValue": 0,
-    "powerWeight": 0.4
+    "powerWeight": 0.0
   },
   {
     "id": 8,
     "name": "DEF",
     "valueType": "flat",
     "startValue": 0,
-    "powerWeight": 2.655
+    "powerWeight": 0.0
   },
   {
     "id": 9,
     "name": "SPD",
     "valueType": "flat",
     "startValue": 0,
-    "powerWeight": 12.61
+    "powerWeight": 0.0
   },
   {
     "id": 10,
     "name": "HP",
-    "valueType": "flat",
+    "valueType": "percent",
     "startValue": 0,
     "powerWeight": 0.0
   },
   {
     "id": 11,
     "name": "ATK",
-    "valueType": "flat",
+    "valueType": "percent",
     "startValue": 0,
     "powerWeight": 0.0
   },
   {
     "id": 12,
     "name": "DEF",
-    "valueType": "flat",
+    "valueType": "percent",
     "startValue": 0,
     "powerWeight": 0.0
   },
   {
     "id": 13,
     "name": "SPD",
-    "valueType": "flat",
+    "valueType": "percent",
     "startValue": 0,
     "powerWeight": 0.0
   },
@@ -116,28 +116,28 @@
     "name": "HP",
     "valueType": "flat",
     "startValue": 0,
-    "powerWeight": 0.04
+    "powerWeight": 0.4
   },
   {
     "id": 19,
     "name": "ATK",
     "valueType": "flat",
     "startValue": 0,
-    "powerWeight": 0.4
+    "powerWeight": 2.0
   },
   {
     "id": 20,
     "name": "DEF",
     "valueType": "flat",
     "startValue": 0,
-    "powerWeight": 2.655
+    "powerWeight": 2.666
   },
   {
     "id": 21,
     "name": "SPD",
     "valueType": "flat",
     "startValue": 0,
-    "powerWeight": 12.61
+    "powerWeight": 6.4
   },
   {
     "id": 22,
@@ -205,28 +205,28 @@
   {
     "id": 14,
     "name": "P.DMG",
-    "valueType": "flat",
+    "valueType": "percent",
     "startValue": 0,
     "powerWeight": 2.7
   },
   {
     "id": 15,
     "name": "M.DMG",
-    "valueType": "flat",
+    "valueType": "percent",
     "startValue": 0,
     "powerWeight": 2.7
   },
   {
     "id": 16,
     "name": "P.DMG RED",
-    "valueType": "flat",
+    "valueType": "percent",
     "startValue": 0,
     "powerWeight": 1.8
   },
   {
     "id": 17,
     "name": "M.DMG RED",
-    "valueType": "flat",
+    "valueType": "percent",
     "startValue": 0,
     "powerWeight": 1.8
   },
@@ -366,7 +366,7 @@
   {
     "id": 127,
     "name": "Debuff DMG DEF",
-    "valueType": "percent",
+    "valueType": "flat",
     "startValue": 0,
     "powerWeight": 1.333
   },

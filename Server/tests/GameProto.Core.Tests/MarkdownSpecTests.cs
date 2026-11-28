@@ -1,0 +1,98 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using GameProto.Core.Config;
+
+namespace GameProto.Core.Tests;
+
+/// <summary>
+/// Configs/*.json against the gameplay spec in markdown/ (CLAUDE.md, "Thông số gameplay chuẩn").
+/// Each markdown table file ends with a "JSON đầy đủ" block that holds the raw rows; the tests read that block.
+/// </summary>
+public class MarkdownSpecTests
+{
+    private readonly GameConfig _cfg = TestConfigs.Real();
+
+    /// <summary>Attribute ids the battle engine owns (HP/ATK/DEF/SPD = 1..4, CritRate/CritDmg/Dodge = 101..103).
+    /// They predate markdown/ and keep the engine meaning; see docs/MILESTONES.md.</summary>
+    private static readonly HashSet<int> EngineAttrIds = new() { 1, 2, 3, 4, 101, 102, 103 };
+
+    internal static JsonElement SpecJson(string file)
+    {
+        var text = File.ReadAllText(Path.Combine(TestConfigs.RepoRoot, "markdown", file));
+        var m = Regex.Match(text, @"~~~json\r?\n(.*?)\r?\n~~~", RegexOptions.Singleline);
+        Assert.True(m.Success, $"markdown/{file} has no ~~~json block");
+        return JsonDocument.Parse(m.Groups[1].Value).RootElement.Clone();
+    }
+
+    private static Dictionary<int, int> Pairs(JsonElement arr) =>
+        arr.EnumerateArray().ToDictionary(p => p[0].GetInt32(), p => p[1].GetInt32());
+
+    [Fact]
+    public void EverySpecHero_IsInConfig_WithItsNameStarsSkillsAndStats()
+    {
+        var spec = SpecJson("heroes.md");
+        Assert.Equal(91, spec.EnumerateObject().Count());
+        foreach (var row in spec.EnumerateObject())
+        {
+            int id = int.Parse(row.Name);
+            var v = row.Value;
+            Assert.True(_cfg.Heroes.TryGetValue(id, out var h), $"hero {id} missing from Configs/heroes.json");
+            Assert.Equal(v.GetProperty("s_Name").GetString(), h!.Name);
+            Assert.Equal(v.GetProperty("InitialStar").GetInt32(), h.Rarity);
+            Assert.Equal(row.Name, h.ModelKey);
+
+            // NormalAttID first, then u_SkillID in order.
+            var skills = new List<int> { v.GetProperty("NormalAttID").GetInt32() };
+            skills.AddRange(v.GetProperty("u_SkillID").EnumerateArray().Select(s => s.GetInt32()));
+            Assert.Equal(skills, h.SkillIds);
+
+            // u_InitialAttribute: 2 = HP, 3 = ATK, 4 = DEF, 5 = SPD (attributes.md).
+            var init = Pairs(v.GetProperty("u_InitialAttribute"));
+            Assert.Equal(init[2], h.BaseStats.Hp);
+            Assert.Equal(init[3], h.BaseStats.Atk);
+            Assert.Equal(init[4], h.BaseStats.Def);
+            Assert.Equal(init[5], h.BaseStats.Spd);
+
+            // Per-level growth = Racial* / 10000, rounded to the nearest integer.
+            static int G(JsonElement e, string f) => (int)Math.Round(e.GetProperty(f).GetInt64() / 10000.0, MidpointRounding.ToEven);
+            Assert.Equal(G(v, "RacialLife"), h.GrowthStats.Hp);
+            Assert.Equal(G(v, "RacialAtt"), h.GrowthStats.Atk);
+            Assert.Equal(G(v, "RacialDef"), h.GrowthStats.Def);
+            Assert.Equal(G(v, "RacialSpeed"), h.GrowthStats.Spd);
+        }
+    }
+
+    [Fact]
+    public void EverySpecAttribute_IsInConfig_WithNameStartValueAndFightValue()
+    {
+        var spec = SpecJson("attributes.md");
+        Assert.Equal(52, spec.EnumerateObject().Count());
+        var byId = _cfg.Attributes.ToDictionary(a => a.Id);
+        foreach (var row in spec.EnumerateObject())
+        {
+            int id = int.Parse(row.Name);
+            Assert.True(byId.TryGetValue(id, out var a), $"attribute {id} missing from Configs/attributes.json");
+            if (EngineAttrIds.Contains(id)) continue;
+            var v = row.Value;
+            Assert.Equal(v.GetProperty("s_Describe").GetString(), a!.Name);
+            Assert.Equal(v.GetProperty("StartValue").GetInt32(), a.StartValue);
+            // mechanics.md: lực chiến = floor(Σ(giá trị × f_FightValue)).
+            Assert.Equal(v.GetProperty("f_FightValue").GetDouble(), a.PowerWeight, 6);
+            Assert.Equal(v.GetProperty("Percent").GetInt32() == 1 ? "flat" : "percent", a.ValueType);
+        }
+    }
+
+    [Fact]
+    public void SpecTables_HaveTheRowCountsListedInTheReadme()
+    {
+        var readme = File.ReadAllText(Path.Combine(TestConfigs.RepoRoot, "markdown", "README.md"));
+        var rows = Regex.Matches(readme, @"\]\((\w+\.md)\) \| (\d+) \|");
+        Assert.Equal(8, rows.Count);
+        foreach (Match m in rows)
+        {
+            var file = m.Groups[1].Value;
+            int expected = int.Parse(m.Groups[2].Value);
+            Assert.Equal(expected, SpecJson(file).EnumerateObject().Count());
+        }
+    }
+}
