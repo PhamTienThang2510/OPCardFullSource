@@ -24,6 +24,8 @@ public sealed class ArenaRow
 {
     public long PlayerId;
     public int Points, Wins, Losses, TicketsUsed;
+    /// <summary>Arena tier 1..N and EXP inside it (markdown/stages.md).</summary>
+    public int Tier = 1, TierExp;
     /// <summary>Day number <see cref="TicketsUsed"/> counts for, -1 before the first fight.</summary>
     public long TicketsDay;
 }
@@ -124,11 +126,12 @@ public sealed partial class PlayerRepository
 
     // ---- arena ----
 
-    private const string ArenaCols = "player_id, points, wins, losses, tickets_day, tickets_used";
+    private const string ArenaCols = "player_id, points, wins, losses, tickets_day, tickets_used, tier, tier_exp";
 
     private static ArenaRow ReadArena(DbDataReader r) => new()
     {
         PlayerId = L(r, 0), Points = I(r, 1), Wins = I(r, 2), Losses = I(r, 3), TicketsDay = L(r, 4), TicketsUsed = I(r, 5),
+        Tier = I(r, 6), TierExp = I(r, 7),
     };
 
     public ArenaRow? GetArena(long playerId)
@@ -148,9 +151,10 @@ public sealed partial class PlayerRepository
     public void SaveArena(ArenaRow a)
     {
         using var cmd = Cmd("""
-            UPDATE player_arena SET points = @pt, wins = @w, losses = @l, tickets_day = @td, tickets_used = @tu
+            UPDATE player_arena SET points = @pt, wins = @w, losses = @l, tickets_day = @td, tickets_used = @tu, tier = @t, tier_exp = @te
             WHERE player_id = @p;
-            """, ("@pt", a.Points), ("@w", a.Wins), ("@l", a.Losses), ("@td", a.TicketsDay), ("@tu", a.TicketsUsed), ("@p", a.PlayerId));
+            """, ("@pt", a.Points), ("@w", a.Wins), ("@l", a.Losses), ("@td", a.TicketsDay), ("@tu", a.TicketsUsed),
+            ("@t", a.Tier), ("@te", a.TierExp), ("@p", a.PlayerId));
         cmd.ExecuteNonQuery();
     }
 

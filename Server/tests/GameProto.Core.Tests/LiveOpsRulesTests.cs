@@ -115,4 +115,17 @@ public class LiveOpsRulesTests
         Assert.Contains(ex.Errors, e => e.Contains("must be negative"));
         Assert.Contains(ex.Errors, e => e.Contains("unknown itemId 999999"));
     }
+
+    [Fact]
+    public void ArenaTierExp_FollowsStagesMd()
+    {
+        var a = P.Arena;
+        Assert.Equal(22, a.Tiers.Count);
+        Assert.Equal((2, 10, 40), LiveOpsRules.AddTierExp(a, 1, 0, win: true));   // 0 + 40 ≥ 30 → tier 2, 10 left
+        Assert.Equal((1, 15, 15), LiveOpsRules.AddTierExp(a, 1, 0, win: false));  // a loss still earns LoseExp
+        Assert.Equal((2, 25, 40), LiveOpsRules.AddTierExp(a, 1, 15, win: true));
+        Assert.Equal((3, 20, 40), LiveOpsRules.AddTierExp(a, 2, 40, win: true));   // tier 2 needs 60
+        Assert.Equal((22, 89990, 40), LiveOpsRules.AddTierExp(a, 22, 89950, win: true)); // last tier: EXP keeps adding
+        Assert.Equal((22, 90040, 40), LiveOpsRules.AddTierExp(a, 22, 90000, win: true));
+    }
 }

@@ -107,8 +107,8 @@ ArenaOpponent = { id, name, level, points, power, heroes: ArenaHero[] }   // id 
 | 1702 | `{ mailId }` (`0` = tất cả thư chưa nhận) | `{ mails: MailInfo[], rewards: ItemStack[], player: PlayerInfo, items: ItemStack[], newEquips: EquipInfo[] }` | `1001`, `2006`, `2007` |
 | 1801 | `{}` | `{ goods: ShopGoodState[], resetAt }` | `1001` |
 | 1802 | `{ shopId, count }` (`count` ≥ 1) | `{ goods: ShopGoodState[], player: PlayerInfo, items: ItemStack[] }` | `1001`, `1002`, `2001`, `2008` |
-| 1901 | `{}` | `{ points, rank, tickets, wins, losses, resetAt, opponents: ArenaOpponent[] }` | `1001` |
-| 1902 | `{ opponentId }` | `{ report: BattleReport, pointsDelta, points, rank, tickets, wins, losses, rewards: ItemStack[], player: PlayerInfo, opponents: ArenaOpponent[] }` | `1001`, `1002`, `2008`, `3002` |
+| 1901 | `{}` | `{ points, rank, tickets, wins, losses, resetAt, tier, tierExp, opponents: ArenaOpponent[] }` | `1001` |
+| 1902 | `{ opponentId }` | `{ report: BattleReport, pointsDelta, points, rank, tickets, wins, losses, tier, tierExp, tierExpGained, tierUp, rewards: ItemStack[], player: PlayerInfo, opponents: ArenaOpponent[] }` | `1001`, `1002`, `2008`, `3002` |
 
 `GachaReward = { heroId, rarity, isNew, heroUid, shardItemId, shardCount }` — tướng mới: `isNew = true`, `heroUid` là uid mới, `shardCount = 0`; tướng trùng: `isNew = false`, `heroUid = 0`, nhận `shardCount` mảnh `shardItemId`. `items` trong Resp 1301/1401/1601/1702/1802 là các stack vật phẩm trong `player_items` có thay đổi (số lượng sau cập nhật). `unclaimedMails` trong LOGIN = số thư chưa nhận. `resetAt` = unix giây của mốc reset ngày kế tiếp.
 
@@ -134,6 +134,7 @@ ArenaOpponent = { id, name, level, points, power, heroes: ArenaHero[] }   // id 
 - **Thư:** thư hệ thống do server tạo — thư chào mừng `mail.welcome` cùng lúc tạo dữ liệu hoạt động của người chơi, và thư thưởng hạng Sân đấu. MAIL_CLAIM nhận quà đính kèm và đánh dấu `claimed` (thư không có quà cũng được đánh dấu đã đọc). Thư đã nhận quá `mail.keepDays` ngày bị xoá khi đọc danh sách. Thư không thuộc người chơi → `2007`; thư đã nhận, hoặc `mailId = 0` mà không còn thư chưa nhận → `2006`.
 - **SHOP_BUY:** mua `count` lượt mặt hàng `shopId` (không có → `1002`); tổng lượt trong ngày vượt `dailyLimit` → `2008`; giá `cost × count` trả bằng `costItemId` (Vàng/Kim cương, thiếu → `2001`); nhận `itemId` × (`count` × `số lượng` của mặt hàng).
 - **Sân đấu:** người chơi có điểm `arena.startPoints` từ lần đầu vào Sân đấu (ARENA_INFO/ARENA_FIGHT). Đối thủ = `arena.opponentCount` ứng viên có `|điểm − điểm mình|` nhỏ nhất (hoà → id nhỏ trước), lấy trong số người chơi khác đã vào Sân đấu và có đội hình, cộng các đội máy `arena.bots` (id âm). ARENA_FIGHT chỉ nhận đối thủ trong danh sách tính tại lúc gọi (ngoài danh sách → `3002`), tốn 1 vé (`arena.ticketsPerDay` mỗi ngày, hết → `2008`). Server mô phỏng bằng Battle Engine: đồng minh = đội hình của mình, địch = đội hình hiện tại của đối thủ (cấp, sao, đột phá, trang bị) hoặc đội máy (sao/cấp theo config, đột phá 0, không trang bị); `report.stageId = 0`, không tốn Thể lực, `report.stars` không dùng. Thắng: `+arena.winPoints`, thưởng `arena.winRewards`; thua: `−arena.losePoints` (không dưới 0), thưởng `arena.loseRewards`. Đối thủ thật thua mất `arena.defenderLosePoints` (không dưới 0); đội máy không đổi điểm. Hạng = số người chơi thật có điểm cao hơn + 1.
+- **Hạng Sân đấu (`markdown/stages.md`):** `arena.tiers` = 22 dòng của `stages.md` (giữ tên trường gốc, `ID` = bậc 1..22). Người chơi bắt đầu ở bậc `1`, `tierExp = 0`. Sau mỗi ARENA_FIGHT người tấn công nhận `WinExp` (thắng) hoặc `LoseExp` (thua) của dòng bậc hiện tại (`tierExpGained`); khi `tierExp ≥ StageExp` của bậc hiện tại và chưa ở bậc cuối thì trừ `StageExp` và lên bậc (lặp lại; `tierUp = true` nếu lên ít nhất 1 bậc). Ở bậc cuối EXP tiếp tục cộng dồn. Người phòng thủ không đổi bậc. Chưa dùng (ý nghĩa/bảng thưởng chưa có trong `markdown/`): `CushionExp`, `StageNum`, `WinNum`, `LoseNum`, `WinReward`, `LoseReward`, `FirstReward`, `StageReward`, `InheritStage`, `InheritScore`; thưởng trận vẫn theo `arena.winRewards`/`loseRewards`.
 - **Thưởng hạng Sân đấu hằng ngày:** request LOGIN / ARENA_INFO / ARENA_FIGHT đầu tiên sau mốc reset chốt bảng xếp hạng của ngày trước đúng 1 lần (bảng `arena_settlements`), gửi thư thưởng theo `arena.dailyRankRewards` cho mọi người đã vào Sân đấu.
 
 ### 2.4 Bảng ID vật phẩm
@@ -248,7 +249,9 @@ ArenaOpponent = { id, name, level, points, power, heroes: ArenaHero[] }   // id 
              winRewards: ItemStack[], loseRewards: ItemStack[],
              dailyRankRewards: [{ rankFrom, rankTo, rewards: ItemStack[] }],   // rankTo = 0: không giới hạn
              rankMailTitle, rankMailBody,                                     // {rank} trong body được thay bằng hạng
-             bots: [{ id (< 0), name, level, points, heroes: [{ heroId, level, star }] }] } }
+             bots: [{ id (< 0), name, level, points, heroes: [{ heroId, level, star }] }],
+             tiers: [{ ID, s_StageName, StageExp, CushionExp, StageNum, WinNum, LoseNum, WinExp, LoseExp,
+                       WinReward, LoseReward, FirstReward, StageReward, InheritStage, InheritScore }] } }   // nguyên văn markdown/stages.md
   ```
 - `gacha.json`: `[{ id, name, costGem1, costGem10, pityPulls, duplicateShards, rarityRates: [{ rarity, rate }], heroIds: [] }]`
 
@@ -268,4 +271,5 @@ Theo `ARCHITECTURE.md §3`, bổ sung: `players.device_id` (UNIQUE), `players.se
 - Kiểu cột: số nguyên → `INTEGER` (SQLite) / `INTEGER` hoặc `BIGINT` cho khoá, tiền tệ, số lượng, EXP (PostgreSQL); khoá tự tăng → `AUTOINCREMENT` / `GENERATED BY DEFAULT AS IDENTITY`; thời điểm → `TEXT` ISO-8601 UTC ở cả hai.
 - Mỗi request chạy trong 1 transaction. SQLite: `BEGIN IMMEDIATE` (một writer). PostgreSQL: `READ COMMITTED` + khoá dòng `players ... FOR UPDATE` của người chơi trước khi đọc/ghi (đăng nhập bằng `deviceId` khoá thêm `pg_advisory_xact_lock(hashtext(deviceId))`), nên nhiều instance server dùng chung 1 DB không ghi đè lẫn nhau.
 - Bảng thêm ở phiên bản lược đồ 3: `player_activity (player_id PK, signin_count, signin_last_day, idle_since)`, `player_mails (id PK tự tăng, player_id, title, body, attachments TEXT = JSON ItemStack[], created_at unix giây, claimed 0/1)`, `player_shop (player_id, shop_id, day, bought, PK(player_id, shop_id))`, `player_arena (player_id PK, points, wins, losses, tickets_day, tickets_used)`, `arena_settlements (day PK, settled_at)`. Các cột `*_day` là số ngày theo mốc reset.
+- Phiên bản lược đồ 4: thêm cột `player_arena.tier INTEGER NOT NULL DEFAULT 1`, `player_arena.tier_exp INTEGER NOT NULL DEFAULT 0`.
 - Migration chạy khi khởi động, idempotent; PostgreSQL chạy dưới `pg_advisory_lock` để nhiều instance khởi động cùng lúc không đụng nhau.

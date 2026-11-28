@@ -331,6 +331,7 @@ public sealed partial class GameService
             Tickets = LiveOpsRules.TicketsLeft(Arena, a.TicketsDay, a.TicketsUsed, Today),
             Wins = a.Wins, Losses = a.Losses,
             ResetAt = LiveOpsRules.NextResetAt(P, NowUnix),
+            Tier = a.Tier, TierExp = a.TierExp,
             Opponents = Opponents(repo, pid, a.Points),
         };
     }
@@ -371,6 +372,9 @@ public sealed partial class GameService
         }
         if (me.TicketsDay != today) (me.TicketsDay, me.TicketsUsed) = (today, 0);
         me.TicketsUsed++;
+        int tierBefore = me.Tier;
+        var tier = LiveOpsRules.AddTierExp(Arena, me.Tier, me.TierExp, report.Win);
+        (me.Tier, me.TierExp) = (tier.Tier, tier.Exp);
 
         // Update both arena rows in player-id order so two players attacking each other cannot deadlock (PostgreSQL).
         bool defenderLoses = report.Win && opponent.Id > 0 && Arena.DefenderLosePoints > 0;
@@ -393,6 +397,7 @@ public sealed partial class GameService
             Tickets = LiveOpsRules.TicketsLeft(Arena, me.TicketsDay, me.TicketsUsed, today),
             Wins = me.Wins,
             Losses = me.Losses,
+            Tier = me.Tier, TierExp = me.TierExp, TierExpGained = tier.Gained, TierUp = me.Tier > tierBefore,
             Rewards = rewards.Select(r => new ItemStack(r.ItemId, r.Count)).ToList(),
             Player = Info(player),
             Opponents = Opponents(repo, pid, me.Points),

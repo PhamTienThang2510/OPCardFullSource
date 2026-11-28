@@ -99,6 +99,26 @@ public class MarkdownSpecTests
     }
 
     [Fact]
+    public void ArenaTiers_AreCopiedVerbatimFromStagesMd()
+    {
+        var tiers = _cfg.Progression.Arena.Tiers;
+        var spec = SpecJson("stages.md").EnumerateObject().ToList();
+        Assert.Equal(spec.Count, tiers.Count);
+        var props = typeof(GameProto.Core.Config.ArenaTier).GetProperties();
+        for (int i = 0; i < spec.Count; i++)
+        {
+            Assert.Equal(int.Parse(spec[i].Name), tiers[i].ID);
+            foreach (var f in spec[i].Value.EnumerateObject())
+            {
+                var prop = props.Single(p => string.Equals(p.Name, f.Name, StringComparison.OrdinalIgnoreCase));
+                var actual = prop.GetValue(tiers[i]);
+                if (f.Value.ValueKind == JsonValueKind.String) Assert.Equal(f.Value.GetString(), actual);
+                else Assert.Equal(f.Value.GetInt32(), actual);
+            }
+        }
+    }
+
+    [Fact]
     public void SpecTables_HaveTheRowCountsListedInTheReadme()
     {
         var readme = File.ReadAllText(Path.Combine(TestConfigs.RepoRoot, "markdown", "README.md"));

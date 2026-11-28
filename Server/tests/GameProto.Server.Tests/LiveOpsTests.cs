@@ -237,6 +237,11 @@ public class ArenaTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         Assert.Equal(4, fight.L("tickets"));
         Assert.Equal(60, fight.GetProperty("player").L("stamina"));
         Assert.Equal(won ? 1 : 0, fight.L("wins"));
+        // stages.md tier 1: StageExp 30, WinExp 40, LoseExp 15 → a win moves up to tier 2 with 10 EXP left.
+        Assert.Equal(won ? (2L, 10L, 40L, true) : (1L, 15L, 15L, false),
+            (fight.L("tier"), fight.L("tierExp"), fight.L("tierExpGained"), fight.GetProperty("tierUp").GetBoolean()));
+        var afterFight = await a.CallOkAsync(MsgIds.ArenaInfo);
+        Assert.Equal((fight.L("tier"), fight.L("tierExp")), (afterFight.L("tier"), afterFight.L("tierExp")));
 
         // B joins at 1000 and is A's closest opponent once A is back at 1000. A is made far stronger → A wins, B loses 10.
         var (b, loginB) = await f.LoginAsync();

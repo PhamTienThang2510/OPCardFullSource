@@ -97,5 +97,30 @@ namespace GameProto.Core.Config
         /// <summary>"{rank}" is replaced with the player's rank.</summary>
         public string RankMailBody { get; set; }
         public List<ArenaBot> Bots { get; set; } = new List<ArenaBot>();
+        /// <summary>markdown/stages.md verbatim, ordered by ID = tier 1..N (CONTRACT §2.3).</summary>
+        public List<ArenaTier> Tiers { get; set; } = new List<ArenaTier>();
+    }
+
+    /// <summary>One arena tier row of markdown/stages.md. Field names are the original ones.</summary>
+    public class ArenaTier
+    {
+        public int ID { get; set; }
+        public string S_StageName { get; set; }
+        /// <summary>Tier EXP needed to move up from this tier.</summary>
+        public int StageExp { get; set; }
+        public int WinExp { get; set; }
+        public int LoseExp { get; set; }
+        // Kept for completeness; not used yet (meaning or reward tables not in markdown/).
+        public int StageIcon { get; set; }
+        public int CushionExp { get; set; }
+        public int StageNum { get; set; }
+        public int WinNum { get; set; }
+        public int LoseNum { get; set; }
+        public int WinReward { get; set; }
+        public int LoseReward { get; set; }
+        public int FirstReward { get; set; }
+        public int StageReward { get; set; }
+        public int InheritStage { get; set; }
+        public int InheritScore { get; set; }
     }
 }

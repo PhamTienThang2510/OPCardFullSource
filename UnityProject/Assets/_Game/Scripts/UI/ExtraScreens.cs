@@ -103,7 +103,16 @@ namespace Game.Client.UI
         {
             var a = App.State.Arena;
             if (_stats == null || a == null) return;
-            _stats.text = $"Điểm: <b>{a.Points:N0}</b>\nHạng: <b>#{a.Rank}</b>\nVé hôm nay: <b>{a.Tickets}/{App.Config.Progression.Arena.TicketsPerDay}</b>\n" +
+            var arenaCfg = App.Config.Progression.Arena;
+            string tierLine = "";
+            if (arenaCfg.Tiers.Count > 0)
+            {
+                var tier = GameProto.Core.Rules.LiveOpsRules.TierRow(arenaCfg, a.Tier);
+                tierLine = a.Tier < arenaCfg.Tiers.Count
+                    ? $"Bậc {a.Tier}/{arenaCfg.Tiers.Count}: <b>{tier.S_StageName}</b> ({a.TierExp}/{tier.StageExp} EXP)\n"
+                    : $"Bậc {a.Tier}/{arenaCfg.Tiers.Count}: <b>{tier.S_StageName}</b> ({a.TierExp:N0} EXP)\n";
+            }
+            _stats.text = tierLine + $"Điểm: <b>{a.Points:N0}</b>\nHạng: <b>#{a.Rank}</b>\nVé hôm nay: <b>{a.Tickets}/{App.Config.Progression.Arena.TicketsPerDay}</b>\n" +
                           $"Thắng / Thua: {a.Wins} / {a.Losses}\n\n<size=17>Làm mới sau {UIFactory.Countdown(System.Math.Max(0, a.ResetAt - App.State.ServerNow))}</size>";
         }
 

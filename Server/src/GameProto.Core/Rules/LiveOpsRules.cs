@@ -80,6 +80,25 @@ namespace GameProto.Core.Rules
 
         // ---- arena ----
 
+        /// <summary>Tier row for <paramref name="tier"/> (1-based), clamped to the table.</summary>
+        public static ArenaTier TierRow(ArenaConfig a, int tier) => a.Tiers[Math.Max(1, Math.Min(tier, a.Tiers.Count)) - 1];
+
+        /// <summary>CONTRACT §2.3 "Hạng Sân đấu": adds WinExp/LoseExp of the current tier, then moves up while EXP reaches StageExp.</summary>
+        public static (int Tier, int Exp, int Gained) AddTierExp(ArenaConfig a, int tier, int exp, bool win)
+        {
+            if (a.Tiers == null || a.Tiers.Count == 0) return (tier, exp, 0);
+            var row = TierRow(a, tier);
+            int gained = win ? row.WinExp : row.LoseExp;
+            tier = row.ID;
+            exp += gained;
+            while (tier < a.Tiers.Count && exp >= TierRow(a, tier).StageExp)
+            {
+                exp -= TierRow(a, tier).StageExp;
+                tier++;
+            }
+            return (tier, exp, gained);
+        }
+
         public static int PointsAfterWin(ArenaConfig a, int points) => points + a.WinPoints;
         public static int PointsAfterLoss(ArenaConfig a, int points) => Math.Max(0, points - a.LosePoints);
         public static int DefenderPointsAfterLoss(ArenaConfig a, int points) => Math.Max(0, points - a.DefenderLosePoints);

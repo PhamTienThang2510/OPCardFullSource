@@ -255,6 +255,8 @@ namespace Game.Client.Data
                 Arena.Tickets = r.Tickets;
                 Arena.Wins = r.Wins;
                 Arena.Losses = r.Losses;
+                Arena.Tier = r.Tier;
+                Arena.TierExp = r.TierExp;
                 Arena.Opponents = r.Opponents;
             }
             Changed?.Invoke();

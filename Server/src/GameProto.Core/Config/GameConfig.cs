@@ -350,6 +350,14 @@ namespace GameProto.Core.Config
                 nextRank = b.RankTo + 1;
             }
             if (bands.Count > 0 && string.IsNullOrEmpty(a.RankMailTitle)) e.Add("progression.arena: rankMailTitle missing");
+            var tiers = a.Tiers ?? new List<ArenaTier>();
+            if (tiers.Count == 0) e.Add("progression.arena.tiers: missing (markdown/stages.md)");
+            for (int i = 0; i < tiers.Count; i++)
+            {
+                var t = tiers[i];
+                if (t.ID != i + 1) e.Add($"progression.arena.tiers: row {i + 1} must have ID {i + 1}");
+                if (t.StageExp < 1 || t.WinExp < 0 || t.LoseExp < 0) e.Add($"progression.arena.tiers {t.ID}: StageExp must be >= 1, WinExp/LoseExp >= 0");
+            }
             var botIds = new HashSet<long>();
             foreach (var bot in a.Bots ?? new List<ArenaBot>())
             {

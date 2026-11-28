@@ -140,6 +140,9 @@ namespace GameProto.Core.Protocol
         public int Wins { get; set; }
         public int Losses { get; set; }
         public long ResetAt { get; set; }
+        /// <summary>Arena tier 1..N (markdown/stages.md) and EXP inside it.</summary>
+        public int Tier { get; set; }
+        public int TierExp { get; set; }
         public List<ArenaOpponent> Opponents { get; set; } = new List<ArenaOpponent>();
     }
 
@@ -157,6 +160,10 @@ namespace GameProto.Core.Protocol
         public int Tickets { get; set; }
         public int Wins { get; set; }
         public int Losses { get; set; }
+        public int Tier { get; set; }
+        public int TierExp { get; set; }
+        public int TierExpGained { get; set; }
+        public bool TierUp { get; set; }
         public List<ItemStack> Rewards { get; set; } = new List<ItemStack>();
         public PlayerInfo Player { get; set; }
         public List<ArenaOpponent> Opponents { get; set; } = new List<ArenaOpponent>();

@@ -211,7 +211,9 @@ namespace Game.Client
                     return;
                 }
                 int delta = State.LastArenaFight?.PointsDelta ?? 0;
-                var title = new StageConfig { Id = 0, Name = $"Sân Đấu · {opponentName}   ({delta:+0;-0;0} điểm)" };
+                var fight = State.LastArenaFight;
+                string tierText = fight == null ? "" : $", +{fight.TierExpGained} EXP hạng" + (fight.TierUp ? ", lên bậc!" : "");
+                var title = new StageConfig { Id = 0, Name = $"Sân Đấu · {opponentName}   ({delta:+0;-0;0} điểm{tierText})" };
                 StartCoroutine(BattleFlow(title, false, "Về Sân Đấu", () => UI.PopTo<ArenaScreen>()));
             });
         }
