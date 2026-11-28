@@ -24,6 +24,13 @@ namespace GameProto.Core.Rules
         public static bool IsCurrency(int itemId) => itemId == Gold || itemId == Gem || itemId == Stamina;
     }
 
+    /// <summary>Total effect of the liberation steps done (CONTRACT §4.1).</summary>
+    public struct LiberationBonus
+    {
+        public int Hp, Atk, Def, Spd;
+        public long HpGrowthBp, AtkGrowthBp;
+    }
+
     public struct LevelUpPlan
     {
         public int NewLevel;
@@ -67,6 +74,52 @@ namespace GameProto.Core.Rules
             var costs = new List<ItemStack>();
             foreach (var kv in sum) costs.Add(new ItemStack(kv.Key, kv.Value));
             return new LevelUpPlan { NewLevel = target, Costs = costs };
+        }
+
+        /// <summary>Number of paid liberation steps (the last row is the end).</summary>
+        public static int MaxLibStep(ProgressionConfig p) =>
+            p.Liberation == null || p.Liberation.Steps.Count == 0 ? 0 : p.Liberation.Steps.Count - 1;
+
+        /// <summary>The row the hero stands on at <paramref name="libStep"/> (its cost is the next step), or null at the end.</summary>
+        public static LiberationStep NextLiberation(ProgressionConfig p, int libStep) =>
+            libStep < 0 || libStep >= MaxLibStep(p) ? null : p.Liberation.Steps[libStep];
+
+        /// <summary>Flat bonuses (attributes.md ids 2..5) and growth bp after <paramref name="libStep"/> steps.</summary>
+        public static LiberationBonus LiberationBonus(ProgressionConfig p, int libStep)
+        {
+            var b = new LiberationBonus { HpGrowthBp = 10000, AtkGrowthBp = 10000 };
+            int n = Math.Min(libStep, MaxLibStep(p));
+            for (int i = 0; i < n; i++)
+            {
+                var row = p.Liberation.Steps[i];
+                if (row.RacialLifeMultiple > 0) b.HpGrowthBp += p.Liberation.GrowthBonusBp;
+                if (row.RacialAttMultiple > 0) b.AtkGrowthBp += p.Liberation.GrowthBonusBp;
+                foreach (var a in row.U_Attribute)
+                {
+                    if (a == null || a.Count != 2) continue;
+                    switch (a[0])
+                    {
+                        case 2: b.Hp += a[1]; break;   // attributes.md: 2 HP, 3 ATK, 4 DEF, 5 SPD
+                        case 3: b.Atk += a[1]; break;
+                        case 4: b.Def += a[1]; break;
+                        case 5: b.Spd += a[1]; break;
+                    }
+                }
+            }
+            return b;
+        }
+
+        /// <summary>Gold and own-shard cost of the step done from <paramref name="row"/> (u_Consume2 mapped by goldItemId / shardItemId).</summary>
+        public static (long Gold, long Shards) LiberationCost(ProgressionConfig p, LiberationStep row)
+        {
+            long gold = 0, shards = 0;
+            foreach (var c in row.U_Consume2)
+            {
+                if (c == null || c.Count != 2) continue;
+                if (c[0] == p.Liberation.GoldItemId) gold += c[1];
+                else if (c[0] == p.Liberation.ShardItemId) shards += c[1];
+            }
+            return (gold, shards);
         }
 
         /// <summary>The hero_exp row for <paramref name="level"/> (cost of level → level + 1).</summary>

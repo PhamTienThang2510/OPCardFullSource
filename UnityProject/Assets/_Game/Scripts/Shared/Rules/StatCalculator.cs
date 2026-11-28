@@ -34,22 +34,25 @@ namespace GameProto.Core.Rules
     public static class StatCalculator
     {
         /// <param name="equipIds">Config ids of the equipment worn (flat bonuses), or null.</param>
-        public static HeroStats Compute(GameConfig cfg, HeroConfig hero, int level, int star, int breakLv, IEnumerable<int> equipIds = null)
+        /// <param name="libStep">Liberation steps done (CONTRACT §4.1).</param>
+        public static HeroStats Compute(GameConfig cfg, HeroConfig hero, int level, int star, int breakLv, IEnumerable<int> equipIds = null, int libStep = 0)
         {
             var p = cfg.Progression;
             long starBp = p.StarMultipliers[Clamp(star - 1, p.StarMultipliers.Count)];
             long breakBp = p.BreakMultipliers[Clamp(breakLv, p.BreakMultipliers.Count)];
             int lv = Math.Max(1, level);
+            var lib = ProgressionRules.LiberationBonus(p, libStep);
 
-            long Final(int baseStat, int growth, int attrId) =>
-                (baseStat + (long)growth * (lv - 1)) * starBp * breakBp / 100_000_000L + cfg.StartValue(attrId);
+            // (Base x 10000 + Growth x GrowthBp x (Level - 1)) x Star x Break / 10000^3: equals the old formula when GrowthBp = 10000.
+            long Final(int baseStat, int growth, long growthBp, int attrId, int libFlat) =>
+                ((long)baseStat * 10000 + growth * growthBp * (lv - 1)) * starBp * breakBp / 1_000_000_000_000L + cfg.StartValue(attrId) + libFlat;
 
             var s = new HeroStats
             {
-                Hp = Final(hero.BaseStats.Hp, hero.GrowthStats.Hp, AttrIds.Hp),
-                Atk = (int)Final(hero.BaseStats.Atk, hero.GrowthStats.Atk, AttrIds.Atk),
-                Def = (int)Final(hero.BaseStats.Def, hero.GrowthStats.Def, AttrIds.Def),
-                Spd = (int)Final(hero.BaseStats.Spd, hero.GrowthStats.Spd, AttrIds.Spd),
+                Hp = Final(hero.BaseStats.Hp, hero.GrowthStats.Hp, lib.HpGrowthBp, AttrIds.Hp, lib.Hp),
+                Atk = (int)Final(hero.BaseStats.Atk, hero.GrowthStats.Atk, lib.AtkGrowthBp, AttrIds.Atk, lib.Atk),
+                Def = (int)Final(hero.BaseStats.Def, hero.GrowthStats.Def, 10000, AttrIds.Def, lib.Def),
+                Spd = (int)Final(hero.BaseStats.Spd, hero.GrowthStats.Spd, 10000, AttrIds.Spd, lib.Spd),
                 CritRate = cfg.StartValue(AttrIds.CritRate),
                 CritDmg = cfg.StartValue(AttrIds.CritDmg),
                 Dodge = cfg.StartValue(AttrIds.Dodge),

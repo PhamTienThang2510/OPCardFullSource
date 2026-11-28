@@ -204,6 +204,34 @@ namespace GameProto.Core.Config
         public List<ItemStack> Items { get; set; } = new List<ItemStack>();
     }
 
+    public class LiberationConfig
+    {
+        /// <summary>u_Consume2 item paid with Gold.</summary>
+        public int GoldItemId { get; set; }
+        /// <summary>u_Consume2 item paid with the hero's own shards.</summary>
+        public int ShardItemId { get; set; }
+        /// <summary>Growth bonus per step (bp) for each stat whose Racial*Multiple is above 0 (s_Explain: "Wachstum: 10%").</summary>
+        public int GrowthBonusBp { get; set; }
+        /// <summary>StarLevel/StarStep 13/1 ... 15/1; libStep = k stands on steps[k]; the last row is the end.</summary>
+        public List<LiberationStep> Steps { get; set; } = new List<LiberationStep>();
+    }
+
+    /// <summary>One row of markdown/hero_liberation.md (shared by every StarID). Original field names.</summary>
+    public class LiberationStep
+    {
+        public int StarLevel { get; set; }
+        public int StarStep { get; set; }
+        public string S_StepDesc { get; set; }
+        public int RacialLifeMultiple { get; set; }
+        public int RacialAttMultiple { get; set; }
+        /// <summary>[[attrId (attributes.md: 2 HP, 3 ATK, 4 DEF, 5 SPD), value]] gained by doing this step.</summary>
+        public List<List<int>> U_Attribute { get; set; } = new List<List<int>>();
+        /// <summary>[[itemId, count]] paid by doing this step; [[]] on the last row.</summary>
+        public List<List<int>> U_Consume2 { get; set; } = new List<List<int>>();
+        public List<List<int>> U_NeedStar { get; set; } = new List<List<int>>();
+        public string S_Explain { get; set; }
+    }
+
     /// <summary>One row of markdown/hero_exp.md. Field names are the original ones (JSON: Level, Exp, u_Consume).</summary>
     public class HeroExpRow
     {
@@ -246,6 +274,8 @@ namespace GameProto.Core.Config
         public int MaxStar { get; set; }
         /// <summary>markdown/hero_exp.md verbatim: row Level = L holds the cost of going from L to L + 1 (CONTRACT §2.3).</summary>
         public List<HeroExpRow> HeroExp { get; set; } = new List<HeroExpRow>();
+        /// <summary>Hero liberation ladder (markdown/hero_liberation.md, CONTRACT §2.3 HERO_LIBERATE).</summary>
+        public LiberationConfig Liberation { get; set; }
         public List<int> StarMultipliers { get; set; } = new List<int>();
         public List<int> BreakMultipliers { get; set; } = new List<int>();
         /// <summary>Max hero level per break level (last entry = maxLevel).</summary>

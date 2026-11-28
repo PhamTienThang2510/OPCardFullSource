@@ -15,6 +15,7 @@ namespace GameProto.Core.Protocol
         public const int FormationSet = 1201;
         public const int GachaPull = 1301;
         public const int BattleStart = 1401;
+        public const int HeroLiberate = 1105;
         public const int EquipList = 1501;
         public const int EquipPutOn = 1502;
         public const int EquipTakeOff = 1503;
@@ -43,6 +44,7 @@ namespace GameProto.Core.Protocol
         public const int AlreadyClaimed = 2006;
         public const int MailNotFound = 2007;
         public const int LimitReached = 2008;
+        public const int StarRequired = 2009;
         public const int StageLocked = 3001;
         public const int OpponentNotFound = 3002;
         public const int InternalError = 5000;
@@ -91,6 +93,8 @@ namespace GameProto.Core.Protocol
         public int Level { get; set; }
         public int Star { get; set; }
         public int BreakLv { get; set; }
+        /// <summary>Liberation steps done, 0..steps.Count - 1.</summary>
+        public int LibStep { get; set; }
         public long Exp { get; set; }
         public HeroStatsDto Stats { get; set; }
         public long Power { get; set; }
@@ -159,6 +163,19 @@ namespace GameProto.Core.Protocol
         public HeroInfo Hero { get; set; }
         public long Gold { get; set; }
         /// <summary>Remaining count of every material spent.</summary>
+        public List<ItemStack> Items { get; set; } = new List<ItemStack>();
+    }
+
+    // ---- 1105 HERO_LIBERATE ----
+    public class HeroLiberateReq
+    {
+        public long HeroUid { get; set; }
+    }
+
+    public class HeroLiberateResp
+    {
+        public HeroInfo Hero { get; set; }
+        public long Gold { get; set; }
         public List<ItemStack> Items { get; set; } = new List<ItemStack>();
     }
 

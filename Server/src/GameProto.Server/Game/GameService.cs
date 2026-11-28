@@ -47,6 +47,7 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
             MsgIds.EquipList => Run(repo => new EquipListResp { Equips = repo.GetEquips(pid).Select(e => e.ToInfo()).ToList() }, pid),
             MsgIds.EquipPutOn => Run(repo => EquipPutOn(pid, repo, Parse<EquipPutOnReq>(payload)), pid),
             MsgIds.EquipTakeOff => Run(repo => EquipTakeOff(pid, repo, Parse<EquipTakeOffReq>(payload)), pid),
+            MsgIds.HeroLiberate => Run(repo => HeroLiberate(pid, repo, Parse<HeroLiberateReq>(payload)), pid),
             MsgIds.FormationSet => Run(repo => FormationSet(pid, repo, Parse<FormationSetReq>(payload)), pid),
             MsgIds.GachaPull => Run(repo => GachaPull(pid, repo, Parse<GachaPullReq>(payload)), pid),
             MsgIds.BattleStart => Run(repo => BattleStart(pid, repo, Parse<BattleStartReq>(payload)), pid),
@@ -214,6 +215,29 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
         return new HeroBreakResp { Hero = SaveHero(repo, hero), Gold = player.Gold, Items = [new ItemStack(shardId, left)] };
     }
 
+    // ---------------------------------------------------------------- 1105 HERO_LIBERATE
+
+    private object HeroLiberate(long pid, PlayerRepository repo, HeroLiberateReq req)
+    {
+        var p = cfg.Progression;
+        var hero = repo.GetHero(pid, req.HeroUid) ?? throw new GameException(ErrorCodes.HeroNotFound, $"Hero {req.HeroUid} not found");
+        var row = ProgressionRules.NextLiberation(p, hero.LibStep)
+                  ?? throw new GameException(ErrorCodes.MaxLevelReached, "Hero is fully liberated");
+        if (hero.Star < p.MaxStar) throw new GameException(ErrorCodes.StarRequired, $"Reach {p.MaxStar} stars first");
+
+        var (gold, shards) = ProgressionRules.LiberationCost(p, row);
+        var player = LoadPlayer(repo, pid);
+        int shardId = ItemIds.ShardOf(hero.HeroId);
+        if (player.Gold < gold || repo.GetItemCount(pid, shardId) < shards)
+            throw new GameException(ErrorCodes.InsufficientCurrency, $"Need {gold} gold and {shards} shards of item {shardId}");
+
+        player.Gold -= gold;
+        long left = repo.AddItem(pid, shardId, -shards);
+        hero.LibStep++;
+        repo.SavePlayer(player);
+        return new HeroLiberateResp { Hero = SaveHero(repo, hero), Gold = player.Gold, Items = [new ItemStack(shardId, left)] };
+    }
+
     // ---------------------------------------------------------------- 1502 / 1503 EQUIPMENT
 
     private object EquipPutOn(long pid, PlayerRepository repo, EquipPutOnReq req)
@@ -350,7 +374,7 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
             var h = heroes[f.HeroUid];
             return new BattleUnitSpec
             {
-                Slot = f.Slot, HeroId = h.HeroId, Level = h.Level, Star = h.Star, BreakLv = h.BreakLv,
+                Slot = f.Slot, HeroId = h.HeroId, Level = h.Level, Star = h.Star, BreakLv = h.BreakLv, LibStep = h.LibStep,
                 EquipIds = repo.GetEquipsOfHero(pid, h.Uid).Select(e => e.EquipId).ToList(),
             };
         });
@@ -447,10 +471,10 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
     private HeroInfo ToInfo(PlayerRepository repo, HeroRow h)
     {
         var equipIds = repo.GetEquipsOfHero(h.PlayerId, h.Uid).Select(e => e.EquipId).ToList();
-        var s = StatCalculator.Compute(cfg, cfg.Heroes[h.HeroId], h.Level, h.Star, h.BreakLv, equipIds);
+        var s = StatCalculator.Compute(cfg, cfg.Heroes[h.HeroId], h.Level, h.Star, h.BreakLv, equipIds, h.LibStep);
         return new HeroInfo
         {
-            Uid = h.Uid, HeroId = h.HeroId, Level = h.Level, Star = h.Star, BreakLv = h.BreakLv, Exp = h.Exp,
+            Uid = h.Uid, HeroId = h.HeroId, Level = h.Level, Star = h.Star, BreakLv = h.BreakLv, LibStep = h.LibStep, Exp = h.Exp,
             Stats = new HeroStatsDto { Hp = s.Hp, Atk = s.Atk, Def = s.Def, Spd = s.Spd, CritRate = s.CritRate, CritDmg = s.CritDmg, Dodge = s.Dodge },
             Power = StatCalculator.Power(cfg, s),
         };

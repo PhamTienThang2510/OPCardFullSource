@@ -280,7 +280,7 @@ public sealed partial class GameService
             var h = heroes[f.HeroUid];
             return new BattleUnitSpec
             {
-                Slot = f.Slot, HeroId = h.HeroId, Level = h.Level, Star = h.Star, BreakLv = h.BreakLv,
+                Slot = f.Slot, HeroId = h.HeroId, Level = h.Level, Star = h.Star, BreakLv = h.BreakLv, LibStep = h.LibStep,
                 EquipIds = repo.GetEquipsOfHero(pid, h.Uid).Select(e => e.EquipId).ToList(),
             };
         }).ToList();

@@ -81,6 +81,8 @@ namespace GameProto.Core.Battle
         public int Level { get; set; } = 1;
         public int Star { get; set; } = 1;
         public int BreakLv { get; set; }
+        /// <summary>Liberation steps done (CONTRACT §4.1).</summary>
+        public int LibStep { get; set; }
         /// <summary>Config ids of worn equipment (flat stat bonuses).</summary>
         public List<int> EquipIds { get; set; } = new List<int>();
     }

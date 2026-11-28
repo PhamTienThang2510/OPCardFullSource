@@ -128,7 +128,7 @@ namespace Game.Client.UI
         private Text _headerText, _statsText, _skillsText, _costText, _powerText, _status;
         private RawImage _splash;
         private RectTransform _leftStrip;
-        private Button _lv1, _lv10, _star, _break;
+        private Button _lv1, _lv10, _star, _break, _liberate;
         private readonly Dictionary<string, Text> _slotLabels = new Dictionary<string, Text>();
         private readonly Dictionary<string, Button> _slotTakeOff = new Dictionary<string, Button>();
 
@@ -170,11 +170,12 @@ namespace Game.Client.UI
             }
 
             _costText = UIFactory.Label(infoCard, "", 18, TextAnchor.MiddleCenter, UIFactory.Gold).At(0.03f, 0.17f, 0.97f, 0.24f);
-            _lv1 = UIFactory.Button(infoCard, "Lên 1 cấp", () => LevelUp(1), UIAssets.BlueBtn, 17).At(0.03f, 0.06f, 0.255f, 0.16f);
-            _lv10 = UIFactory.Button(infoCard, "Lên 10 cấp", () => LevelUp(10), UIAssets.GoldBtn, 17).At(0.265f, 0.06f, 0.495f, 0.16f);
+            _lv1 = UIFactory.Button(infoCard, "Lên 1 cấp", () => LevelUp(1), UIAssets.BlueBtn, 15).At(0.03f, 0.06f, 0.21f, 0.16f);
+            _lv10 = UIFactory.Button(infoCard, "Lên 10 cấp", () => LevelUp(10), UIAssets.GoldBtn, 15).At(0.22f, 0.06f, 0.40f, 0.16f);
             _lv10.GetComponentInChildren<Text>().color = UIAssets.InkDark;
-            _star = UIFactory.Button(infoCard, "Lên sao", StarUp, new Color(0.28f, 0.65f, 0.45f), 17).At(0.505f, 0.06f, 0.735f, 0.16f);
-            _break = UIFactory.Button(infoCard, "Đột phá", Break, new Color(0.58f, 0.36f, 0.85f), 17).At(0.745f, 0.06f, 0.975f, 0.16f);
+            _star = UIFactory.Button(infoCard, "Lên sao", StarUp, new Color(0.28f, 0.65f, 0.45f), 15).At(0.41f, 0.06f, 0.59f, 0.16f);
+            _break = UIFactory.Button(infoCard, "Đột phá", Break, new Color(0.58f, 0.36f, 0.85f), 15).At(0.60f, 0.06f, 0.78f, 0.16f);
+            _liberate = UIFactory.Button(infoCard, "Giải phóng", Liberate, new Color(0.85f, 0.45f, 0.20f), 15).At(0.79f, 0.06f, 0.975f, 0.16f);
             _status = UIFactory.Label(infoCard, "", 17, TextAnchor.MiddleCenter, new Color(1f, 0.55f, 0.55f)).At(0.03f, 0.0f, 0.97f, 0.055f);
         }
 
@@ -210,7 +211,8 @@ namespace Game.Client.UI
             long shards = App.State.Items.Count(shardId);
 
             _headerText.text = $"<size=28><color=#FFD95A>{cfg?.Name}</color></size>   {UIAssets.RarityTag(cfg?.Rarity ?? 4)} · {cfg?.Element} · {cfg?.Role}\n" +
-                               $"Lv.{h.Level}/{cap}   Sao {UIFactory.Stars(h.Star)} ({h.Star}/{p.MaxStar})   Đột phá {h.BreakLv}/{ProgressionRules.MaxBreak(p)}";
+                               $"Lv.{h.Level}/{cap}   Sao {UIFactory.Stars(h.Star)} ({h.Star}/{p.MaxStar})   Đột phá {h.BreakLv}/{ProgressionRules.MaxBreak(p)}" +
+                               $"   Giải phóng {h.LibStep}/{ProgressionRules.MaxLibStep(p)}";
 
             _statsText.text =
                 "<b>Chỉ số cơ bản</b>\n" +
@@ -232,6 +234,14 @@ namespace Game.Client.UI
             UIFactory.SetButton(_lv1, maxLv ? capText : $"Lên 1 cấp ({cost1:N0} EXP)", !maxLv);
             UIFactory.SetButton(_lv10, maxLv ? capText : $"Lên {plan10.NewLevel - h.Level} cấp ({plan10.CostOf(ItemIds.HeroExpMaterial):N0} EXP)", !maxLv);
             UIFactory.SetButton(_star, shardCost < 0 ? "Sao tối đa" : $"Lên sao ({shardCost})", shardCost >= 0);
+            var libRow = ProgressionRules.NextLiberation(p, h.LibStep);
+            if (libRow == null) UIFactory.SetButton(_liberate, "Giải phóng tối đa", false);
+            else if (h.Star < p.MaxStar) UIFactory.SetButton(_liberate, $"Giải phóng (cần {p.MaxStar} sao)", false);
+            else
+            {
+                var libCost = ProgressionRules.LiberationCost(p, libRow);
+                UIFactory.SetButton(_liberate, $"Giải phóng {libRow.StarLevel}-{libRow.StarStep} ({libCost.Gold:N0} · {libCost.Shards} mảnh)", true);
+            }
             UIFactory.SetButton(_break, breakCost == null ? "Đột phá tối đa" : $"Đột phá ({breakCost.Gold:N0})", breakCost != null && h.Level >= cap);
 
             foreach (var slot in GameProto.Core.Config.EquipSlots.All)
@@ -292,6 +302,17 @@ namespace Game.Client.UI
             var worn = WornIn(slot);
             if (worn == null) return;
             App.Api.EquipTakeOff(worn.Uid, r => { if (!r.Ok && Root != null) _status.text = r.Message; });
+        }
+
+        private void Liberate()
+        {
+            _status.text = "";
+            App.Api.Liberate(_uid, r =>
+            {
+                if (Root == null) return;
+                if (r.Ok) App.Toast("Giải phóng thành công!");
+                else _status.text = r.Message;
+            });
         }
 
         private void Break()

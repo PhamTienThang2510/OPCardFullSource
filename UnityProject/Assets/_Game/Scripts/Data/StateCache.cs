@@ -283,6 +283,14 @@ namespace Game.Client.Data
             Changed?.Invoke();
         }
 
+        public void ApplyLiberate(HeroLiberateResp r)
+        {
+            Heroes.Upsert(r.Hero);
+            if (Player.Info != null) Player.Info.Gold = r.Gold;
+            Items.Merge(r.Items);
+            Changed?.Invoke();
+        }
+
         public void ApplyBreak(HeroBreakResp r)
         {
             Heroes.Upsert(r.Hero);

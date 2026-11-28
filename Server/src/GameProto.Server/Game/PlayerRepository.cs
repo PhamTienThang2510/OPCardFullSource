@@ -32,6 +32,8 @@ public sealed class HeroRow
     public long Uid;
     public long PlayerId;
     public int HeroId, Level, Star, BreakLv;
+    /// <summary>Liberation steps done (schema v5).</summary>
+    public int LibStep;
     public long Exp, Power;
 }
 
@@ -142,12 +144,12 @@ public sealed partial class PlayerRepository
 
     // ---- heroes ----
 
-    private const string HeroCols = "uid, player_id, hero_id, level, star, break_lv, exp, power";
+    private const string HeroCols = "uid, player_id, hero_id, level, star, break_lv, exp, power, lib_step";
 
     private static HeroRow ReadHero(DbDataReader r) => new()
     {
         Uid = L(r, 0), PlayerId = L(r, 1), HeroId = I(r, 2), Level = I(r, 3),
-        Star = I(r, 4), BreakLv = I(r, 5), Exp = L(r, 6), Power = L(r, 7),
+        Star = I(r, 4), BreakLv = I(r, 5), Exp = L(r, 6), Power = L(r, 7), LibStep = I(r, 8),
     };
 
     public List<HeroRow> GetHeroes(long playerId)
@@ -179,9 +181,10 @@ public sealed partial class PlayerRepository
     public void UpdateHero(HeroRow h)
     {
         using var cmd = Cmd("""
-            UPDATE player_heroes SET level = @l, star = @s, break_lv = @b, exp = @e, power = @pw
+            UPDATE player_heroes SET level = @l, star = @s, break_lv = @b, exp = @e, power = @pw, lib_step = @lib
             WHERE uid = @u AND player_id = @p
-            """, ("@l", h.Level), ("@s", h.Star), ("@b", h.BreakLv), ("@e", h.Exp), ("@pw", h.Power), ("@u", h.Uid), ("@p", h.PlayerId));
+            """, ("@l", h.Level), ("@s", h.Star), ("@b", h.BreakLv), ("@e", h.Exp), ("@pw", h.Power), ("@lib", h.LibStep),
+            ("@u", h.Uid), ("@p", h.PlayerId));
         cmd.ExecuteNonQuery();
     }
 

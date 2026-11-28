@@ -773,6 +773,7 @@ namespace Game.Client.UI
         private GameObject _signInDot, _mailDot;
         private RectTransform _expFill;
         private RawImage _showcase;
+        private HubWorldVisibility _worldVisibility;
         private GameObject _luffy;
         private int _showcaseIdx = -1;
         private float _nextTimerUpdate;
@@ -781,7 +782,8 @@ namespace Game.Client.UI
 
         protected override void Build(RectTransform root)
         {
-            var world = root.gameObject.AddComponent<HubWorldVisibility>().Bind(App.HubPreviewWorld, App.transform);
+            _worldVisibility = root.gameObject.AddComponent<HubWorldVisibility>();
+            var world = _worldVisibility.Bind(App.HubPreviewWorld, App.transform);
             _luffy = world != null ? world.transform.Find("Luffy")?.gameObject : null;
             if (world == null) UIAssets.PlaceBg(root, "home_bg");
             _showcase = UIAssets.PlaceTexture(root, "HeroShowcase", UIAssets.HeroSplash(1001),
@@ -793,7 +795,7 @@ namespace Game.Client.UI
             var profileStrip = UIAssets.LoadSprite("Home/profile_strip");
             if (profileStrip != null)
                 UIAssets.PlaceSprite(profile, "NameStrip", profileStrip, new Vector2(0f, .42f), Vector2.one, false);
-            var avatar = UIFactory.Button(root, "Hồ sơ", Route("Hồ sơ", () => App.UI.Push(new AvatarProfileScreen())), Color.clear, 14)
+            var avatar = UIFactory.Button(root, "Hồ sơ", OpenProfile, Color.clear, 14)
                 .At(.008f, .862f, .078f, .989f);
             avatar.GetComponentInChildren<Text>().enabled = false;
             Art(avatar.transform, "avatar", new Vector2(.08f, .08f), new Vector2(.92f, .92f));
@@ -828,7 +830,7 @@ namespace Game.Client.UI
                 .At(.79f, .05f, .98f, .39f);
 
             Shortcut(root, "Mua sắm", "market", .049f, .676f, () => App.UI.Push(new ShopScreen()));
-            Shortcut(root, "Thời gian", "time", .118f, .676f, () => App.UI.Push(new AvatarProfileScreen()));
+            Shortcut(root, "Thời gian", "time", .118f, .676f, OpenProfile);
             Shortcut(root, "Câu cá", "fish", .049f, .566f);
             Shortcut(root, "Vượt qua", "skip", .695f, .839f, () => App.UI.Push(new CampaignMapScreen()));
             Shortcut(root, "Quỹ", "fund", .763f, .839f, () => App.UI.Push(new TopUpScreen()));
@@ -886,6 +888,12 @@ namespace Game.Client.UI
                     Notice(root, x, .113f);
 
             UpdateCurrencies();
+        }
+
+        private void OpenProfile()
+        {
+            bool framed = _worldVisibility.OpenProfile(App);
+            App.UI.Push(new AvatarProfileScreen(framed ? _worldVisibility : null));
         }
 
         private UnityEngine.Events.UnityAction Route(string label, UnityEngine.Events.UnityAction action)
@@ -1035,51 +1043,4 @@ namespace Game.Client.UI
         }
     }
 
-    /// <summary>08_avatar: Player profile, displayed heroes, gift code redeem, and settings.</summary>
-    public sealed class AvatarProfileScreen : UIScreen
-    {
-        private Text _info;
-        private RectTransform _heroGrid;
-        private RawImage _splash;
-
-        protected override void Build(RectTransform root)
-        {
-            UIAssets.PlaceBg(root, "profile_bg");
-            UIAssets.TopBar(root, "Thông tin cá nhân", App);
-
-            var left = UIFactory.Panel(root, "InfoPanel", UIAssets.NavyBar, new Vector2(0.02f, 0.05f), new Vector2(0.45f, 0.87f));
-            UIAssets.PlaceTexture(left, "Ava", UIAssets.HeroPortrait(1001), new Vector2(0.04f, 0.74f), new Vector2(0.24f, 0.96f));
-            _info = UIFactory.Label(left, "", 20, TextAnchor.UpperLeft, Color.white).At(0.27f, 0.62f, 0.96f, 0.96f);
-
-            UIFactory.Label(left, "Hiển thị Anh hùng", 22, TextAnchor.MiddleCenter, UIFactory.Gold).At(0.04f, 0.52f, 0.96f, 0.60f);
-            _heroGrid = UIFactory.Panel(left, "HeroDisplay", new Color(0, 0, 0, 0.25f), new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.51f));
-
-            _splash = UIAssets.PlaceTexture(root, "Splash", UIAssets.HeroSplash(1001), new Vector2(0.46f, 0.04f), new Vector2(0.88f, 0.88f));
-
-            UIFactory.Button(root, "Trao đổi gói", () => App.Toast("Nhập mã quà tặng tại máy chủ sự kiện"), UIAssets.NavyBar, 18).At(0.87f, 0.16f, 0.98f, 0.27f);
-            UIFactory.Button(root, "Cài đặt", () => App.Logout(), UIFactory.DangerColor, 18).At(0.87f, 0.04f, 0.98f, 0.14f);
-        }
-
-        public override void Refresh()
-        {
-            var p = App.State.Player.Info;
-            if (p == null) return;
-            long power = App.State.Formation.Slots.Sum(s => App.State.Heroes.Get(s.HeroUid)?.Power ?? 0);
-            _info.text = $"<b>{p.Name}</b>\nLv.{p.Level}   Lực chiến: <color=#FFD95A>{power:N0}</color>\nBang Hội: Hạm Đội Tự Do\nMã ID: {p.Id}\nMáy chủ: Sea Server S1";
-
-            UIFactory.ClearChildren(_heroGrid);
-            var list = App.State.Heroes.All.OrderByDescending(h => h.Power).Take(6).ToList();
-            if (list.Count > 0) _splash.texture = UIAssets.HeroSplash(list[0].HeroId);
-            for (int i = 0; i < list.Count; i++)
-            {
-                var h = list[i];
-                int col = i % 3, row = i / 3;
-                float x0 = 0.02f + col * 0.325f, y1 = 0.97f - row * 0.49f;
-                var card = UIFactory.Panel(_heroGrid, "Card_" + h.Uid, UIAssets.RarityColor(App.Config.Heroes.TryGetValue(h.HeroId, out var c) ? c.Rarity : 4),
-                    new Vector2(x0, y1 - 0.46f), new Vector2(x0 + 0.305f, y1));
-                UIAssets.PlaceTexture(card, "Port", UIAssets.HeroPortrait(h.HeroId), new Vector2(0.05f, 0.18f), new Vector2(0.95f, 0.95f));
-                UIFactory.Label(card, $"Lv.{h.Level}", 16, TextAnchor.LowerRight, Color.white).At(0.06f, 0.02f, 0.94f, 0.22f);
-            }
-        }
-    }
 }

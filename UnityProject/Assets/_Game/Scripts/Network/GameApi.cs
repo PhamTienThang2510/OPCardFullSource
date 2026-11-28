@@ -136,6 +136,9 @@ namespace Game.Client.Network
         public void StarUp(long heroUid, Action<Response> done) =>
             Call<HeroStarUpResp>(MsgIds.HeroStarUp, new HeroStarUpReq { HeroUid = heroUid }, _state.ApplyStarUp, done);
 
+        public void Liberate(long heroUid, Action<Response> done) =>
+            Call<HeroLiberateResp>(MsgIds.HeroLiberate, new HeroLiberateReq { HeroUid = heroUid }, _state.ApplyLiberate, done);
+
         public void Break(long heroUid, Action<Response> done) =>
             Call<HeroBreakResp>(MsgIds.HeroBreak, new HeroBreakReq { HeroUid = heroUid }, _state.ApplyBreak, done);
 

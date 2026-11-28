@@ -408,6 +408,22 @@
   "breakLevelCaps": [20, 40, 60, 100],
   "breakCosts": [{ "gold": 5000, "shards": 10 }, { "gold": 20000, "shards": 30 }, { "gold": 60000, "shards": 60 }],
   "starUpShards": [10, 20, 40, 80, 120],
+  "liberation": {
+    "goldItemId": 1001,
+    "shardItemId": 1032,
+    "growthBonusBp": 1000,
+    "steps": [
+      {"StarLevel": 13, "StarStep": 1, "s_StepDesc": "1-Sterne", "RacialLifeMultiple": 16684, "RacialAttMultiple": 0, "u_Attribute": [[2, 50]], "u_Consume2": [[1001, 7500], [1032, 10]], "u_NeedStar": [[13, 6]], "s_Explain": "HP-Wachstum: 10%"},
+      {"StarLevel": 13, "StarStep": 2, "s_StepDesc": "2-Sterne", "RacialLifeMultiple": 16684, "RacialAttMultiple": 9294, "u_Attribute": [[3, 20]], "u_Consume2": [[1001, 7500], [1032, 10]], "u_NeedStar": [[13, 6]], "s_Explain": "ATK-/HP-Wachstum: 10%/10%"},
+      {"StarLevel": 13, "StarStep": 3, "s_StepDesc": "3-Sterne", "RacialLifeMultiple": 16684, "RacialAttMultiple": 0, "u_Attribute": [[2, 50]], "u_Consume2": [[1001, 7500], [1032, 10]], "u_NeedStar": [[13, 6]], "s_Explain": "HP-Wachstum: 10%"},
+      {"StarLevel": 13, "StarStep": 4, "s_StepDesc": "4-Sterne", "RacialLifeMultiple": 0, "RacialAttMultiple": 9294, "u_Attribute": [[3, 20]], "u_Consume2": [[1001, 7500], [1032, 10]], "u_NeedStar": [[13, 6]], "s_Explain": "ATK-Wachstum: 10%"},
+      {"StarLevel": 14, "StarStep": 1, "s_StepDesc": "1-Sterne", "RacialLifeMultiple": 21689, "RacialAttMultiple": 0, "u_Attribute": [[2, 50]], "u_Consume2": [[1001, 10000], [1032, 15]], "u_NeedStar": [[13, 6]], "s_Explain": "HP-Wachstum: 10%"},
+      {"StarLevel": 14, "StarStep": 2, "s_StepDesc": "2-Sterne", "RacialLifeMultiple": 21689, "RacialAttMultiple": 11152, "u_Attribute": [[3, 20]], "u_Consume2": [[1001, 10000], [1032, 15]], "u_NeedStar": [[13, 6]], "s_Explain": "ATK-/HP-Wachstum: 10%/10%"},
+      {"StarLevel": 14, "StarStep": 3, "s_StepDesc": "3-Sterne", "RacialLifeMultiple": 21689, "RacialAttMultiple": 0, "u_Attribute": [[2, 50]], "u_Consume2": [[1001, 8000], [1032, 10]], "u_NeedStar": [[13, 6]], "s_Explain": "HP-Wachstum: 10%"},
+      {"StarLevel": 14, "StarStep": 4, "s_StepDesc": "4-Sterne", "RacialLifeMultiple": 0, "RacialAttMultiple": 11152, "u_Attribute": [[3, 20]], "u_Consume2": [[1001, 8000], [1032, 10]], "u_NeedStar": [[13, 6]], "s_Explain": "ATK-Wachstum: 10%"},
+      {"StarLevel": 15, "StarStep": 1, "s_StepDesc": "1-Sterne", "RacialLifeMultiple": 0, "RacialAttMultiple": 0, "u_Attribute": [], "u_Consume2": [[]], "u_NeedStar": [[]], "s_Explain": "0"}
+    ]
+  },
   "playerMaxLevel": 30,
   "playerExpToNext": [100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 950, 1000, 1050, 1100, 1150, 1200, 1250, 1300, 1350, 1400, 1450, 1500],
   "staminaMax": 60,

@@ -214,6 +214,7 @@ namespace GameProto.Core.Config
             }
 
             ValidateHeroExp(p, e);
+            ValidateLiberation(p, e);
             ValidateRewards(p.NewAccount?.Items, "progression.newAccount.items", e, allowEmpty: true);
             ValidateLiveOps(p, e);
 
@@ -262,6 +263,26 @@ namespace GameProto.Core.Config
             {
                 if (!IsValidItem(r.ItemId)) e.Add($"{where}: unknown itemId {r.ItemId}");
                 if (r.Count < 1) e.Add($"{where}: count must be >= 1");
+            }
+        }
+
+        private static void ValidateLiberation(ProgressionConfig p, List<string> e)
+        {
+            var l = p.Liberation;
+            if (l == null || l.Steps == null || l.Steps.Count < 2) { e.Add("progression.liberation: needs at least 2 steps"); return; }
+            if (l.GrowthBonusBp < 0) e.Add("progression.liberation: growthBonusBp must be >= 0");
+            for (int i = 0; i < l.Steps.Count; i++)
+            {
+                var row = l.Steps[i];
+                bool last = i == l.Steps.Count - 1;
+                var cost = (row.U_Consume2 ?? new List<List<int>>()).Where(c => c != null && c.Count > 0).ToList();
+                if (last && cost.Count > 0) e.Add("progression.liberation: the last step is the end and must not cost anything");
+                if (!last && cost.Count == 0) e.Add($"progression.liberation step {i + 1}: u_Consume2 missing");
+                foreach (var c in cost)
+                    if (c.Count != 2 || c[1] < 1 || (c[0] != l.GoldItemId && c[0] != l.ShardItemId))
+                        e.Add($"progression.liberation step {i + 1}: u_Consume2 entries must be [goldItemId|shardItemId, count >= 1]");
+                foreach (var a in row.U_Attribute ?? new List<List<int>>())
+                    if (a == null || a.Count != 2 || a[0] < 2 || a[0] > 5) e.Add($"progression.liberation step {i + 1}: u_Attribute ids must be 2..5 (attributes.md HP/ATK/DEF/SPD)");
             }
         }
 

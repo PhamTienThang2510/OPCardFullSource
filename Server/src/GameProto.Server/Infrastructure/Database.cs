@@ -12,7 +12,7 @@ namespace GameProto.Server.Infrastructure;
 public abstract class Database
 {
     /// <summary>Current schema version (SQLite: PRAGMA user_version, PostgreSQL: schema_info.version).</summary>
-    public const int SchemaVersion = 4;
+    public const int SchemaVersion = 5;
 
     public const string SqliteProvider = "sqlite";
     public const string PostgresProvider = "postgres";
@@ -117,6 +117,9 @@ public sealed class SqliteDatabase : Database
         // Version 4: arena tiers (markdown/stages.md).
         if (version < 4 && !HasColumn(conn, "player_arena", "tier"))
             Exec(conn, "ALTER TABLE player_arena ADD COLUMN tier INTEGER NOT NULL DEFAULT 1; ALTER TABLE player_arena ADD COLUMN tier_exp INTEGER NOT NULL DEFAULT 0;");
+        // Version 5: hero liberation (markdown/hero_liberation.md).
+        if (version < 5 && !HasColumn(conn, "player_heroes", "lib_step"))
+            Exec(conn, "ALTER TABLE player_heroes ADD COLUMN lib_step INTEGER NOT NULL DEFAULT 0;");
         Exec(conn, $"PRAGMA user_version = {SchemaVersion};");
     }
 
@@ -278,6 +281,8 @@ public sealed class PostgresDatabase : Database
             if (version < 3) Exec(conn, V3, tx);
             if (version < 4)
                 Exec(conn, "ALTER TABLE player_arena ADD COLUMN IF NOT EXISTS tier INTEGER NOT NULL DEFAULT 1; ALTER TABLE player_arena ADD COLUMN IF NOT EXISTS tier_exp INTEGER NOT NULL DEFAULT 0;", tx);
+            if (version < 5)
+                Exec(conn, "ALTER TABLE player_heroes ADD COLUMN IF NOT EXISTS lib_step INTEGER NOT NULL DEFAULT 0;", tx);
             Exec(conn, "DELETE FROM schema_info", tx);
             Exec(conn, $"INSERT INTO schema_info (version) VALUES ({SchemaVersion})", tx);
             tx.Commit();

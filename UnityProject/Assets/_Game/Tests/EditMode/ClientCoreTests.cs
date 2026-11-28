@@ -214,6 +214,18 @@ namespace Game.Client.Tests
         }
 
         [Test]
+        public void Liberate_UpdatesHeroGoldAndShards()
+        {
+            var s = LoggedIn();
+            var hero = Hero(1, 1001, 1, 500);
+            hero.LibStep = 1;
+            s.ApplyLiberate(new HeroLiberateResp { Hero = hero, Gold = 2500, Items = { new ItemStack(2001, 15) } });
+            Assert.AreEqual(1, s.Heroes.Get(1).LibStep);
+            Assert.AreEqual(2500, s.Player.Info.Gold);
+            Assert.AreEqual(15, s.Items.Count(2001));
+        }
+
+        [Test]
         public void StarUp_SetsAbsoluteShardCount()
         {
             var s = LoggedIn();

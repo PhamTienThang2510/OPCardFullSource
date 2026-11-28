@@ -91,7 +91,7 @@ namespace GameProto.Core.Battle
         {
             if (!_cfg.Heroes.TryGetValue(spec.HeroId, out var hero))
                 throw new ArgumentException($"Unknown hero {spec.HeroId}");
-            var stats = StatCalculator.Compute(_cfg, hero, spec.Level, spec.Star, spec.BreakLv, spec.EquipIds);
+            var stats = StatCalculator.Compute(_cfg, hero, spec.Level, spec.Star, spec.BreakLv, spec.EquipIds, spec.LibStep);
             return new BattleUnit
             {
                 Uid = team == AllyTeam ? spec.Slot : 100 + spec.Slot,

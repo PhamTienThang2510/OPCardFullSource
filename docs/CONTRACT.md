@@ -36,6 +36,7 @@ Tài liệu này quy định các message trao đổi giữa Client (Unity C#) v
   - `2006`: `ALREADY_CLAIMED` — đã nhận hôm nay / thư đã nhận / chưa có gì để nhận (treo máy dưới `idle.minClaimSeconds`).
   - `2007`: `MAIL_NOT_FOUND`
   - `2008`: `LIMIT_REACHED` — hết lượt mua trong ngày ở Cửa hàng hoặc hết vé Sân đấu.
+  - `2009`: `STAR_REQUIRED` — tướng chưa đạt sao cần thiết (giải phóng cần `maxStar`).
   - `3001`: `STAGE_LOCKED`
   - `3002`: `OPPONENT_NOT_FOUND` — đối thủ Sân đấu không nằm trong danh sách đối thủ hiện tại.
   - `5000`: `INTERNAL_ERROR` — lỗi không lường trước phía server (đã ghi log).
@@ -51,6 +52,7 @@ Tài liệu này quy định các message trao đổi giữa Client (Unity C#) v
 | 1102 | `HERO_LEVEL_UP_REQ` / `RESP` | C ↔ S | Tăng cấp tướng, trả về level/EXP/chỉ số/lực chiến mới |
 | 1103 | `HERO_STAR_UP_REQ` / `RESP` | C ↔ S | Tăng sao tướng bằng mảnh/nguyên liệu |
 | 1104 | `HERO_BREAK_REQ` / `RESP` | C ↔ S | Đột phá tướng: tăng hệ số chỉ số và mở khoá giới hạn cấp |
+| 1105 | `HERO_LIBERATE_REQ` / `RESP` | C ↔ S | Giải phóng tướng 1 bước (`markdown/hero_liberation.md`) |
 | 1201 | `FORMATION_SET_REQ` / `RESP` | C ↔ S | Lưu đội hình ra trận (tối đa 5 vị trí) |
 | 1301 | `GACHA_PULL_REQ` / `RESP` | C ↔ S | Quay x1 hoặc x10 theo `bannerId`, trả về danh sách phần thưởng |
 | 1401 | `BATTLE_START_REQ` / `RESP` | C ↔ S | Mô phỏng trận đấu theo `stageId` + đội hình, trả về `BattleReport` |
@@ -73,7 +75,7 @@ PlayerInfo    = { id, name, level, exp, expToNext, gold, gem, stamina, staminaMa
                 // expToNext: EXP cần để lên cấp kế (0 khi max cấp); nextStaminaAt: unix giây khi +1 Thể lực (0 khi đầy);
                 // serverTime: unix giây lúc server trả lời (client dùng để bù lệch đồng hồ khi đếm ngược)
 HeroStats     = { hp, atk, def, spd, critRate, critDmg, dodge }   // critRate/critDmg/dodge: bp
-HeroInfo      = { uid, heroId, level, star, breakLv, exp, stats: HeroStats, power }
+HeroInfo      = { uid, heroId, level, star, breakLv, libStep, exp, stats: HeroStats, power }   // libStep: số bước giải phóng đã làm, 0..8
 ItemStack     = { itemId, count }
 FormationSlot = { slot, heroUid }                                // slot 1..5
 StageProgress = { stageId, stars }
@@ -95,6 +97,7 @@ ArenaOpponent = { id, name, level, points, power, heroes: ArenaHero[] }   // id 
 | 1102 | `{ heroUid, times }` (`times` ≥ 1) | `{ hero: HeroInfo, gold, items: ItemStack[] }` (số nguyên liệu EXP còn lại) | `1001`, `1002`, `2001`, `2002`, `2003` |
 | 1103 | `{ heroUid }` | `{ hero: HeroInfo, items: ItemStack[] }` (số mảnh còn lại của tướng đó) | `1001`, `2001`, `2002`, `2003` |
 | 1104 | `{ heroUid }` | `{ hero: HeroInfo, gold, items: ItemStack[] }` (số mảnh còn lại) | `1001`, `2001`, `2002`, `2003`, `2004` |
+| 1105 | `{ heroUid }` | `{ hero: HeroInfo, gold, items: ItemStack[] }` (số mảnh còn lại) | `1001`, `2001`, `2002`, `2003`, `2009` |
 | 1201 | `{ slots: FormationSlot[] }` | `{ formation: FormationSlot[] }` | `1001`, `1002`, `2002` |
 | 1301 | `{ bannerId, count }` (`count` ∈ {1, 10}) | `{ rewards: GachaReward[], newHeroes: HeroInfo[], items: ItemStack[], gem, pity }` | `1001`, `1002`, `2001` |
 | 1401 | `{ stageId }` (dùng đội hình đã lưu) | `{ report: BattleReport, player: PlayerInfo, items: ItemStack[], newEquips: EquipInfo[], stages: StageProgress[], expGained }` | `1001`, `1002`, `2001`, `3001` |
@@ -119,6 +122,7 @@ ArenaOpponent = { id, name, level, points, power, heroes: ArenaHero[] }   // id 
 - **HERO_STAR_UP:** từ sao `S` lên `S+1` tốn `starUpShards[S-1]` mảnh `1000 + heroId`. Đã ở `maxStar` → `2003`.
 - **Giới hạn cấp theo đột phá:** cấp tối đa của tướng = `breakLevelCaps[breakLv]` (mốc cuối = `maxLevel`). HERO_LEVEL_UP dừng ở mốc này; đang ở mốc → `2003`.
 - **HERO_BREAK:** chỉ khi `level == breakLevelCaps[breakLv]` (ngược lại `2004`); tốn `breakCosts[breakLv] = { gold, shards }` (Vàng + mảnh `1000 + heroId`, thiếu → `2001`); `breakLv + 1`. Đã ở mốc cuối → `2003`.
+- **HERO_LIBERATE (`markdown/hero_liberation.md`):** thang giải phóng riêng, không đổi sao 1..`maxStar`. `progression.liberation.steps` = 9 dòng (StarLevel/StarStep 13/1 … 14/4, 15/1) giữ tên trường gốc, giống nhau ở cả 50 `StarID` của bảng nên dùng chung cho mọi tướng. Tướng ở `libStep = k` đứng tại dòng `steps[k]`; bước giải phóng trả `u_Consume2` của dòng đó, áp `u_Attribute` + hệ số tăng trưởng của dòng đó, rồi `libStep = k + 1`. Dòng cuối (15/1, không có chi phí) là đích: `libStep = steps.Count − 1` → `2003`. Điều kiện vào (`u_NeedStar` = sao 13 của game gốc) = tướng ở `maxStar`, ngược lại `2009`. Chi phí: `liberation.goldItemId` (1001) trả bằng Vàng, `liberation.shardItemId` (1032) trả bằng mảnh `1000 + heroId` của chính tướng đó; thiếu → `2001`, không trừ gì. Chưa dùng: `u_Consume1`/`SelfStar`/`SelfNum`/`HeroNumber` (tướng làm nguyên liệu), `u_ItemReturn`, `u_CostReturn`, `u_CostExchange`, `u_Rune`, `MaxBreakLv`, `MaxLevel`.
 - **Trang bị:** mỗi tướng mặc tối đa 1 món mỗi `slot` (`weapon`, `armor`, `accessory`). EQUIP_PUT_ON: món cùng slot đang mặc trên tướng đó tự được tháo; món đang mặc trên tướng khác được chuyển sang. Trang bị/tướng không thuộc người chơi → `2005`/`2002`. Mọi thay đổi trả về chỉ số + lực chiến mới của các tướng bị ảnh hưởng.
 - **Rơi trang bị:** khi thắng, mỗi mục `stage.equipDrops[{ equipId, chance }]` được quay độc lập (`chance` bp, RNG phía server, tách khỏi RNG trận đấu); món rơi được thêm vào `report.rewards` dưới dạng `itemId = 1000000 + equipId` và trả về trong `newEquips`.
 - **FORMATION_SET:** 1–5 slot, `slot` ∈ 1..5 không trùng, `heroUid` không trùng và thuộc người chơi (không thuộc → `2002`). Ghi đè toàn bộ đội hình cũ.
@@ -236,6 +240,8 @@ ArenaOpponent = { id, name, level, points, power, heroes: ArenaHero[] }   // id 
     starMultipliers: [bp theo sao 1..maxStar], breakMultipliers: [bp theo breakLv 0..maxBreak],
     breakLevelCaps: [cấp tối đa theo breakLv 0..maxBreak], breakCosts: [{ gold, shards } cho breakLv 0→1, 1→2, ...],
     starUpShards: [số mảnh lên sao 1→2, 2→3, ...],
+    liberation: { goldItemId: 1001, shardItemId: 1032, growthBonusBp: 1000,
+                  steps: [{ StarLevel, StarStep, s_StepDesc, RacialLifeMultiple, RacialAttMultiple, u_Attribute, u_Consume2, u_NeedStar, s_Explain }] },
     playerMaxLevel, playerExpToNext: [EXP lên cấp 1→2, 2→3, ...], staminaMax, staminaRegenSeconds,
     newAccount: { name, gold, gem, stamina, heroIds: [], formation: [heroId theo slot 1..], equipIds: [trang bị tặng kèm], items: ItemStack[] },
     battle: { maxRounds, maxRage, rageOnAttack, rageOnHit, defBase, defFactor, staminaCost,
@@ -257,7 +263,7 @@ ArenaOpponent = { id, name, level, points, power, heroes: ArenaHero[] }   // id 
 
 ### 4.1 Công thức chỉ số & lực chiến
 
-- `FinalStat = (BaseStat + Growth × (Level − 1)) × StarMultiplier[star−1] × BreakMultiplier[breakLv] / 10000² + FlatBonuses` (số nguyên, làm tròn xuống). `FlatBonuses` = `startValue` của thuộc tính + tổng `value` của trang bị đang mặc. Áp dụng cho `hp`, `atk`, `def`, `spd`.
+- `FinalStat = (BaseStat × 10000 + Growth × GrowthBp × (Level − 1)) × StarMultiplier[star−1] × BreakMultiplier[breakLv] / 10000³ + FlatBonuses` (số nguyên, làm tròn xuống một lần ở cuối). `GrowthBp = 10000 + liberation.growthBonusBp × (số bước giải phóng đã làm có hệ số tăng trưởng của chỉ số đó > 0)` — HP dùng `RacialLifeMultiple`, ATK dùng `RacialAttMultiple`, DEF/SPD luôn `10000`; khi `GrowthBp = 10000` công thức trùng bản cũ. `FlatBonuses` = `startValue` của thuộc tính + tổng `value` của trang bị đang mặc + tổng `u_Attribute` của các bước giải phóng đã làm (mã theo `attributes.md`: 2 = HP, 3 = ATK, 4 = DEF, 5 = SPD). Áp dụng cho `hp`, `atk`, `def`, `spd`.
 - `critRate`, `critDmg`, `dodge` = `startValue` của thuộc tính 101/102/103 trong `attributes.json` + `value` (bp) từ trang bị (`dodge` = 0 nếu bảng không có thuộc tính 103).
 - `Power = floor( Σ stat_flat × powerWeight + Σ (stat_percent / 100) × powerWeight )` — thuộc tính `percent` quy về đơn vị %, vd `critRate 500 bp = 5`.
 
@@ -272,4 +278,5 @@ Theo `ARCHITECTURE.md §3`, bổ sung: `players.device_id` (UNIQUE), `players.se
 - Mỗi request chạy trong 1 transaction. SQLite: `BEGIN IMMEDIATE` (một writer). PostgreSQL: `READ COMMITTED` + khoá dòng `players ... FOR UPDATE` của người chơi trước khi đọc/ghi (đăng nhập bằng `deviceId` khoá thêm `pg_advisory_xact_lock(hashtext(deviceId))`), nên nhiều instance server dùng chung 1 DB không ghi đè lẫn nhau.
 - Bảng thêm ở phiên bản lược đồ 3: `player_activity (player_id PK, signin_count, signin_last_day, idle_since)`, `player_mails (id PK tự tăng, player_id, title, body, attachments TEXT = JSON ItemStack[], created_at unix giây, claimed 0/1)`, `player_shop (player_id, shop_id, day, bought, PK(player_id, shop_id))`, `player_arena (player_id PK, points, wins, losses, tickets_day, tickets_used)`, `arena_settlements (day PK, settled_at)`. Các cột `*_day` là số ngày theo mốc reset.
 - Phiên bản lược đồ 4: thêm cột `player_arena.tier INTEGER NOT NULL DEFAULT 1`, `player_arena.tier_exp INTEGER NOT NULL DEFAULT 0`.
+- Phiên bản lược đồ 5: thêm cột `player_heroes.lib_step INTEGER NOT NULL DEFAULT 0`.
 - Migration chạy khi khởi động, idempotent; PostgreSQL chạy dưới `pg_advisory_lock` để nhiều instance khởi động cùng lúc không đụng nhau.
