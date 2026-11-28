@@ -202,7 +202,7 @@ namespace Game.Client.UI
             _powerText.text = $"LC {h.Power:N0}";
 
             int cap = ProgressionRules.LevelCap(p, h.BreakLv);
-            long cost1 = ProgressionRules.PlanLevelUp(p, h.Level, 1, h.BreakLv).GoldCost;
+            long cost1 = ProgressionRules.PlanLevelUp(p, h.Level, 1, h.BreakLv).CostOf(ItemIds.HeroExpMaterial);
             var plan10 = ProgressionRules.PlanLevelUp(p, h.Level, 10, h.BreakLv);
             var breakCost = ProgressionRules.NextBreakCost(p, h.BreakLv);
             int shardCost = ProgressionRules.StarUpShardCost(p, h.Star);
@@ -224,12 +224,13 @@ namespace Game.Client.UI
             var skills = cfg == null ? "" : string.Join("\n", cfg.SkillIds.Select(id => App.Config.Skills[id]).Select(SkillLine));
             _skillsText.text = "<b>Kỹ năng Anh hùng</b>\n" + skills;
 
-            _costText.text = $"Beli: {App.State.Player.Info?.Gold:N0}    Mảnh: {shards}" + (shardCost > 0 ? $"/{shardCost}" : "");
+            long heroExp = App.State.Items.Count(ItemIds.HeroExpMaterial);
+            _costText.text = $"EXP tướng: {heroExp:N0}    Beli: {App.State.Player.Info?.Gold:N0}    Mảnh: {shards}" + (shardCost > 0 ? $"/{shardCost}" : "");
 
             bool maxLv = h.Level >= cap;
             string capText = cap < p.MaxLevel ? "Cần đột phá" : "Cấp tối đa";
-            UIFactory.SetButton(_lv1, maxLv ? capText : $"Lên 1 cấp ({cost1:N0})", !maxLv);
-            UIFactory.SetButton(_lv10, maxLv ? capText : $"Lên {plan10.NewLevel - h.Level} cấp ({plan10.GoldCost:N0})", !maxLv);
+            UIFactory.SetButton(_lv1, maxLv ? capText : $"Lên 1 cấp ({cost1:N0} EXP)", !maxLv);
+            UIFactory.SetButton(_lv10, maxLv ? capText : $"Lên {plan10.NewLevel - h.Level} cấp ({plan10.CostOf(ItemIds.HeroExpMaterial):N0} EXP)", !maxLv);
             UIFactory.SetButton(_star, shardCost < 0 ? "Sao tối đa" : $"Lên sao ({shardCost})", shardCost >= 0);
             UIFactory.SetButton(_break, breakCost == null ? "Đột phá tối đa" : $"Đột phá ({breakCost.Gold:N0})", breakCost != null && h.Level >= cap);
 

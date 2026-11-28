@@ -17,6 +17,8 @@ namespace GameProto.Core.Config
         public int StageId { get; set; }
         public int GoldPerHour { get; set; }
         public int ExpPerHour { get; set; }
+        /// <summary>Hero EXP material (item 8001) per hour.</summary>
+        public int HeroExpPerHour { get; set; }
     }
 
     public class IdleConfig

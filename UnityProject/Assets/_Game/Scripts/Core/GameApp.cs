@@ -298,6 +298,7 @@ namespace Game.Client
                 case ItemIds.Gold: return "Vàng";
                 case ItemIds.Gem: return "Kim cương";
                 case ItemIds.Stamina: return "Thể lực";
+                case ItemIds.HeroExpMaterial: return "EXP tướng";
                 default:
                     if (ItemIds.IsEquipItem(itemId)) return EquipName(itemId - ItemIds.EquipBase);
                     return itemId > ItemIds.ShardBase ? "Mảnh " + HeroName(itemId - ItemIds.ShardBase) : "Vật phẩm " + itemId;

@@ -79,7 +79,7 @@ FormationSlot = { slot, heroUid }                                // slot 1..5
 StageProgress = { stageId, stars }
 EquipInfo     = { uid, equipId, level, heroUid }                 // heroUid = 0 khi chưa mặc
 SignInState   = { day, claimedToday, nextResetAt }               // day 1..N: mốc nhận kế tiếp (= mốc đã nhận hôm nay nếu claimedToday)
-IdleState     = { since, goldPerHour, expPerHour, maxSeconds }   // since: unix giây bắt đầu tích luỹ
+IdleState     = { since, goldPerHour, expPerHour, heroExpPerHour, maxSeconds }   // since: unix giây bắt đầu tích luỹ
 MailInfo      = { id, title, body, attachments: ItemStack[], createdAt, claimed }
 ShopGoodState = { shopId, bought }                               // bought: số lượt đã mua hôm nay
 ArenaHero     = { heroId, level, star }
@@ -92,7 +92,7 @@ ArenaOpponent = { id, name, level, points, power, heroes: ArenaHero[] }   // id 
 |---:|---|---|---|
 | 1001 | `{ deviceId, name? }` hoặc `{ token }` | `{ token, player: PlayerInfo, heroes: HeroInfo[], items: ItemStack[], equips: EquipInfo[], formation: FormationSlot[], stages: StageProgress[], signIn: SignInState, idle: IdleState, unclaimedMails }` | `1001`, `1002` |
 | 1101 | `{}` | `{ heroes: HeroInfo[] }` | `1001` |
-| 1102 | `{ heroUid, times }` (`times` ≥ 1) | `{ hero: HeroInfo, gold }` | `1001`, `1002`, `2001`, `2002`, `2003` |
+| 1102 | `{ heroUid, times }` (`times` ≥ 1) | `{ hero: HeroInfo, gold, items: ItemStack[] }` (số nguyên liệu EXP còn lại) | `1001`, `1002`, `2001`, `2002`, `2003` |
 | 1103 | `{ heroUid }` | `{ hero: HeroInfo, items: ItemStack[] }` (số mảnh còn lại của tướng đó) | `1001`, `2001`, `2002`, `2003` |
 | 1104 | `{ heroUid }` | `{ hero: HeroInfo, gold, items: ItemStack[] }` (số mảnh còn lại) | `1001`, `2001`, `2002`, `2003`, `2004` |
 | 1201 | `{ slots: FormationSlot[] }` | `{ formation: FormationSlot[] }` | `1001`, `1002`, `2002` |
@@ -102,7 +102,7 @@ ArenaOpponent = { id, name, level, points, power, heroes: ArenaHero[] }   // id 
 | 1502 | `{ equipUid, heroUid }` | `{ equips: EquipInfo[], heroes: HeroInfo[] }` (các trang bị và tướng bị ảnh hưởng, giá trị mới) | `1001`, `2002`, `2005` |
 | 1503 | `{ equipUid }` | `{ equips: EquipInfo[], heroes: HeroInfo[] }` | `1001`, `2005` |
 | 1601 | `{}` | `{ signIn: SignInState, rewards: ItemStack[], player: PlayerInfo, items: ItemStack[], newEquips: EquipInfo[] }` | `1001`, `2006` |
-| 1602 | `{}` | `{ idle: IdleState, gold, expGained, seconds, player: PlayerInfo }` | `1001`, `2006` |
+| 1602 | `{}` | `{ idle: IdleState, gold, expGained, heroExp, seconds, player: PlayerInfo, items: ItemStack[] }` | `1001`, `2006` |
 | 1701 | `{}` | `{ mails: MailInfo[] }` (mới nhất trước) | `1001` |
 | 1702 | `{ mailId }` (`0` = tất cả thư chưa nhận) | `{ mails: MailInfo[], rewards: ItemStack[], player: PlayerInfo, items: ItemStack[], newEquips: EquipInfo[] }` | `1001`, `2006`, `2007` |
 | 1801 | `{}` | `{ goods: ShopGoodState[], resetAt }` | `1001` |
@@ -115,7 +115,7 @@ ArenaOpponent = { id, name, level, points, power, heroes: ArenaHero[] }   // id 
 ### 2.3 Luật nghiệp vụ
 
 - **LOGIN:** `deviceId` (1–64 ký tự) là định danh tài khoản; chưa có thì tạo mới theo `progression.json → newAccount`. Mỗi lần đăng nhập cấp `token` mới (32 ký tự hex); `{ token }` dùng để đăng nhập lại khi reconnect (token sai → `1001`). Session gắn với kết nối WebSocket.
-- **HERO_LEVEL_UP:** chi phí lên từ cấp `L` lên `L+1` = `levelUpGoldPerLevel × L` Gold. Nếu `level + times` vượt `maxLevel` thì chỉ tăng tới `maxLevel`. Đã ở `maxLevel` → `2003`. Không đủ Gold cho toàn bộ số cấp → `2001`, không tăng phần nào.
+- **HERO_LEVEL_UP:** chi phí lên từ cấp `L` lên `L+1` = `u_Consume` của dòng `progression.heroExp` có `Level = L` (`markdown/hero_exp.md`; hiện là nguyên liệu EXP tướng `8001`), không tốn Vàng (`gold` trong Resp không đổi). Cột `Exp` của bảng chưa dùng (ý nghĩa chưa xác nhận). Nếu `level + times` vượt `maxLevel` thì chỉ tăng tới `maxLevel`. Đã ở `maxLevel` → `2003`. Không đủ nguyên liệu cho toàn bộ số cấp → `2001`, không tăng phần nào.
 - **HERO_STAR_UP:** từ sao `S` lên `S+1` tốn `starUpShards[S-1]` mảnh `1000 + heroId`. Đã ở `maxStar` → `2003`.
 - **Giới hạn cấp theo đột phá:** cấp tối đa của tướng = `breakLevelCaps[breakLv]` (mốc cuối = `maxLevel`). HERO_LEVEL_UP dừng ở mốc này; đang ở mốc → `2003`.
 - **HERO_BREAK:** chỉ khi `level == breakLevelCaps[breakLv]` (ngược lại `2004`); tốn `breakCosts[breakLv] = { gold, shards }` (Vàng + mảnh `1000 + heroId`, thiếu → `2001`); `breakLv + 1`. Đã ở mốc cuối → `2003`.
@@ -130,7 +130,7 @@ ArenaOpponent = { id, name, level, points, power, heroes: ArenaHero[] }   // id 
 - **Ngày & reset ngày:** "ngày" của một thời điểm = `floor((unixGiây + dailyResetUtcOffsetMinutes × 60) / 86400)`; mốc reset = 00:00 theo múi giờ đó (mặc định UTC+7). Điểm danh, lượt mua Cửa hàng và vé Sân đấu reset ở mốc này.
 - **Phát thưởng chung** (điểm danh, thư, cửa hàng, sân đấu): `itemId` 1/2/3 cộng vào Vàng/Kim cương/Thể lực (Thể lực được vượt `staminaMax`), `1000000 + equipId` tạo trang bị mới (trả trong `newEquips`), còn lại cộng vào `player_items`.
 - **SIGNIN_CLAIM:** mỗi ngày nhận 1 lần (lần thứ 2 → `2006`). Mốc nhận = `(số lần đã nhận % số mốc) + 1`, thưởng `signIn.rewards[mốc − 1]`; bỏ ngày không mất chuỗi.
-- **IDLE_CLAIM:** `seconds = min(now − since, idle.maxSeconds)`; nhận `goldPerHour × seconds / 3600` Vàng và `expPerHour × seconds / 3600` EXP người chơi (chia nguyên); `since = now`. Tốc độ lấy theo dòng `idle.rates` có `stageId` lớn nhất trong số ải đã clear (`stageId = 0` = chưa clear ải nào) tại lúc nhận. `now − since < idle.minClaimSeconds` → `2006`. Mốc `since` khởi tạo khi server tạo dữ liệu hoạt động của người chơi (tài khoản mới: lúc tạo; tài khoản có từ trước: lần đầu đăng nhập sau khi nâng cấp).
+- **IDLE_CLAIM:** `seconds = min(now − since, idle.maxSeconds)`; nhận `goldPerHour × seconds / 3600` Vàng, `expPerHour × seconds / 3600` EXP người chơi và `heroExpPerHour × seconds / 3600` nguyên liệu EXP tướng `8001` (`heroExp`, chia nguyên); `since = now`. Tốc độ lấy theo dòng `idle.rates` có `stageId` lớn nhất trong số ải đã clear (`stageId = 0` = chưa clear ải nào) tại lúc nhận. `now − since < idle.minClaimSeconds` → `2006`. Mốc `since` khởi tạo khi server tạo dữ liệu hoạt động của người chơi (tài khoản mới: lúc tạo; tài khoản có từ trước: lần đầu đăng nhập sau khi nâng cấp).
 - **Thư:** thư hệ thống do server tạo — thư chào mừng `mail.welcome` cùng lúc tạo dữ liệu hoạt động của người chơi, và thư thưởng hạng Sân đấu. MAIL_CLAIM nhận quà đính kèm và đánh dấu `claimed` (thư không có quà cũng được đánh dấu đã đọc). Thư đã nhận quá `mail.keepDays` ngày bị xoá khi đọc danh sách. Thư không thuộc người chơi → `2007`; thư đã nhận, hoặc `mailId = 0` mà không còn thư chưa nhận → `2006`.
 - **SHOP_BUY:** mua `count` lượt mặt hàng `shopId` (không có → `1002`); tổng lượt trong ngày vượt `dailyLimit` → `2008`; giá `cost × count` trả bằng `costItemId` (Vàng/Kim cương, thiếu → `2001`); nhận `itemId` × (`count` × `số lượng` của mặt hàng).
 - **Sân đấu:** người chơi có điểm `arena.startPoints` từ lần đầu vào Sân đấu (ARENA_INFO/ARENA_FIGHT). Đối thủ = `arena.opponentCount` ứng viên có `|điểm − điểm mình|` nhỏ nhất (hoà → id nhỏ trước), lấy trong số người chơi khác đã vào Sân đấu và có đội hình, cộng các đội máy `arena.bots` (id âm). ARENA_FIGHT chỉ nhận đối thủ trong danh sách tính tại lúc gọi (ngoài danh sách → `3002`), tốn 1 vé (`arena.ticketsPerDay` mỗi ngày, hết → `2008`). Server mô phỏng bằng Battle Engine: đồng minh = đội hình của mình, địch = đội hình hiện tại của đối thủ (cấp, sao, đột phá, trang bị) hoặc đội máy (sao/cấp theo config, đột phá 0, không trang bị); `report.stageId = 0`, không tốn Thể lực, `report.stars` không dùng. Thắng: `+arena.winPoints`, thưởng `arena.winRewards`; thua: `−arena.losePoints` (không dưới 0), thưởng `arena.loseRewards`. Đối thủ thật thua mất `arena.defenderLosePoints` (không dưới 0); đội máy không đổi điểm. Hạng = số người chơi thật có điểm cao hơn + 1.
@@ -144,6 +144,7 @@ ArenaOpponent = { id, name, level, points, power, heroes: ArenaHero[] }   // id 
 | 2 | Gem (cột `players.gem`) |
 | 3 | Stamina (cột `players.stamina`) |
 | `1000 + heroId` | Mảnh tướng (vd `2001` = mảnh tướng 1001), lưu trong `player_items` |
+| `8001` | Nguyên liệu EXP tướng (`hero_exp.md`, `u_Sacrifice` trong `heroes.md`), lưu trong `player_items`. Mọi `itemId` xuất hiện trong `progression.heroExp[].u_Consume` là nguyên liệu hợp lệ; config bị từ chối nếu trùng mảnh của một tướng có thật. |
 | `1000000 + equipId` | Một món trang bị (chỉ xuất hiện trong `rewards`/đính kèm thư; món thật lưu trong `player_equips`). Đổi từ `10000 + equipId` (2026-11-28) vì mảnh của tướng id ≥ 9000 (vd `11010` = mảnh tướng 10010) rơi vào dải cũ. Config bị từ chối nếu `heroId ≥ 999000`. |
 
 ---
@@ -229,17 +230,18 @@ ArenaOpponent = { id, name, level, points, power, heroes: ArenaHero[] }   // id 
 - `equips.json`: `[{ id, name, slot ("weapon"|"armor"|"accessory"), rarity, stats: [{ attrId, value }] }]` — `value` phẳng cho thuộc tính `flat`, bp cho thuộc tính `percent`.
 - `progression.json` (object):
   ```text
-  { maxLevel, maxStar, levelUpGoldPerLevel,
+  { maxLevel, maxStar,
+    heroExp: [{ Level, Exp, u_Consume: [[itemId, count], ...] }],   // nguyên văn markdown/hero_exp.md, phải có đủ Level 1..maxLevel−1
     starMultipliers: [bp theo sao 1..maxStar], breakMultipliers: [bp theo breakLv 0..maxBreak],
     breakLevelCaps: [cấp tối đa theo breakLv 0..maxBreak], breakCosts: [{ gold, shards } cho breakLv 0→1, 1→2, ...],
     starUpShards: [số mảnh lên sao 1→2, 2→3, ...],
     playerMaxLevel, playerExpToNext: [EXP lên cấp 1→2, 2→3, ...], staminaMax, staminaRegenSeconds,
-    newAccount: { name, gold, gem, stamina, heroIds: [], formation: [heroId theo slot 1..], equipIds: [trang bị tặng kèm] },
+    newAccount: { name, gold, gem, stamina, heroIds: [], formation: [heroId theo slot 1..], equipIds: [trang bị tặng kèm], items: ItemStack[] },
     battle: { maxRounds, maxRage, rageOnAttack, rageOnHit, defBase, defFactor, staminaCost,
               elementMultipliers: [{ attacker, defender, bp }] },   // vd Water→Flame 12500, Flame→Water 8000
     dailyResetUtcOffsetMinutes,
     signIn: { rewards: [ItemStack[] theo mốc 1..N] },
-    idle: { maxSeconds, minClaimSeconds, rates: [{ stageId, goldPerHour, expPerHour }] },
+    idle: { maxSeconds, minClaimSeconds, rates: [{ stageId, goldPerHour, expPerHour, heroExpPerHour }] },
     mail: { keepDays, welcome: { title, body, attachments: ItemStack[] } },
     shop: { goods: [{ id, itemId, count, costItemId, cost, dailyLimit }] },
     arena: { startPoints, ticketsPerDay, opponentCount, winPoints, losePoints, defenderLosePoints,

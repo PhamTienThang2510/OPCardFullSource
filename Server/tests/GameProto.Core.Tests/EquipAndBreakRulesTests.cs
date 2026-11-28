@@ -57,7 +57,7 @@ public class EquipAndBreakRulesTests
     {
         var plan = ProgressionRules.PlanLevelUp(_cfg.Progression, 15, 10, breakLv: 0);
         Assert.Equal(20, plan.NewLevel);
-        Assert.Equal(100L * (15 + 16 + 17 + 18 + 19), plan.GoldCost);
+        Assert.Equal(1125 + 1310 + 1513 + 1735 + 1976, plan.CostOf(ItemIds.HeroExpMaterial)); // hero_exp Level 15..19
         Assert.Equal(20, ProgressionRules.PlanLevelUp(_cfg.Progression, 20, 5, breakLv: 0).NewLevel); // already capped: no-op
     }
 

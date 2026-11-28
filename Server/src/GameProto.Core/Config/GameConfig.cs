@@ -213,6 +213,8 @@ namespace GameProto.Core.Config
                     if (!Equips.ContainsKey(id)) e.Add($"progression.newAccount: unknown equip {id}");
             }
 
+            ValidateHeroExp(p, e);
+            ValidateRewards(p.NewAccount?.Items, "progression.newAccount.items", e, allowEmpty: true);
             ValidateLiveOps(p, e);
 
             foreach (var q in EquipList)
@@ -235,10 +237,19 @@ namespace GameProto.Core.Config
             }
         }
 
-        /// <summary>True for Gold/Gem/Stamina, a shard of a known hero or one piece of a known equipment.</summary>
+        /// <summary>Item ids spent by hero level-up (progression.heroExp u_Consume), e.g. 8001.</summary>
+        public bool IsMaterial(int itemId)
+        {
+            foreach (var r in Progression?.HeroExp ?? new List<HeroExpRow>())
+                foreach (var c in r.U_Consume ?? new List<List<long>>())
+                    if (c != null && c.Count == 2 && c[0] == itemId) return true;
+            return false;
+        }
+
+        /// <summary>True for Gold/Gem/Stamina, a level-up material, a shard of a known hero or one piece of a known equipment.</summary>
         public bool IsValidItem(int itemId)
         {
-            if (Rules.ItemIds.IsCurrency(itemId)) return true;
+            if (Rules.ItemIds.IsCurrency(itemId) || IsMaterial(itemId)) return true;
             if (Rules.ItemIds.IsEquipItem(itemId)) return Equips.ContainsKey(itemId - Rules.ItemIds.EquipBase);
             return itemId > Rules.ItemIds.ShardBase && Heroes.ContainsKey(itemId - Rules.ItemIds.ShardBase);
         }
@@ -252,6 +263,25 @@ namespace GameProto.Core.Config
                 if (!IsValidItem(r.ItemId)) e.Add($"{where}: unknown itemId {r.ItemId}");
                 if (r.Count < 1) e.Add($"{where}: count must be >= 1");
             }
+        }
+
+        private void ValidateHeroExp(ProgressionConfig p, List<string> e)
+        {
+            var levels = new HashSet<int>();
+            foreach (var r in p.HeroExp ?? new List<HeroExpRow>())
+            {
+                if (!levels.Add(r.Level)) e.Add($"progression.heroExp: duplicate Level {r.Level}");
+                if (r.U_Consume == null || r.U_Consume.Count == 0) { e.Add($"progression.heroExp level {r.Level}: u_Consume missing"); continue; }
+                foreach (var c in r.U_Consume)
+                {
+                    if (c == null || c.Count != 2 || c[1] < 1) { e.Add($"progression.heroExp level {r.Level}: u_Consume entries must be [itemId, count >= 1]"); continue; }
+                    int id = (int)c[0];
+                    if (Rules.ItemIds.IsCurrency(id) || Rules.ItemIds.IsEquipItem(id) || Heroes.ContainsKey(id - Rules.ItemIds.ShardBase))
+                        e.Add($"progression.heroExp level {r.Level}: material {id} clashes with a currency, shard or equipment id");
+                }
+            }
+            for (int l = 1; l < p.MaxLevel; l++)
+                if (!levels.Contains(l)) { e.Add($"progression.heroExp: no row for Level {l} (needed up to maxLevel - 1)"); break; }
         }
 
         private void ValidateLiveOps(ProgressionConfig p, List<string> e)
@@ -274,7 +304,7 @@ namespace GameProto.Core.Config
                 {
                     if (!stageIds.Add(r.StageId)) e.Add($"progression.idle: duplicate stageId {r.StageId}");
                     if (r.StageId != 0 && !Stages.ContainsKey(r.StageId)) e.Add($"progression.idle: unknown stageId {r.StageId}");
-                    if (r.GoldPerHour < 0 || r.ExpPerHour < 0) e.Add($"progression.idle: negative rate for stage {r.StageId}");
+                    if (r.GoldPerHour < 0 || r.ExpPerHour < 0 || r.HeroExpPerHour < 0) e.Add($"progression.idle: negative rate for stage {r.StageId}");
                 }
                 if (!stageIds.Contains(0)) e.Add("progression.idle: rates need a stageId 0 row");
             }

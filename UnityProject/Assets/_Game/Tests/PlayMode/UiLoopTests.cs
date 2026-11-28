@@ -99,9 +99,9 @@ namespace Game.Client.Tests
             Assert.AreEqual(3, app.UI.Top.Root.GetComponentsInChildren<Button>().Count(b => b.GetComponentInChildren<Text>().text == "Chi tiết"));
             Click(app, "Chi tiết");
             Assert.IsInstanceOf<HeroDetailScreen>(app.UI.Top);
-            long gold = app.State.Player.Info.Gold;
+            long heroExp = app.State.Items.Count(GameProto.Core.Rules.ItemIds.HeroExpMaterial);
             Click(app, "Lên 10 cấp");
-            yield return WaitUntil(() => app.State.Player.Info.Gold < gold, 10, "level up");
+            yield return WaitUntil(() => app.State.Items.Count(GameProto.Core.Rules.ItemIds.HeroExpMaterial) < heroExp, 10, "level up");
             // Equip the starter weapon from the bag through the hero's gear panel.
             var heroUid = app.State.Heroes.All.OrderByDescending(h => h.Power).First().Uid; // first row = highest power
             Click(app, "Đổi");

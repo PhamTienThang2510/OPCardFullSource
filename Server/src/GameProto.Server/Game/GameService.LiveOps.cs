@@ -88,7 +88,7 @@ public sealed partial class GameService
     private IdleState IdleStateOf(PlayerRepository repo, ActivityRow a)
     {
         var rate = IdleRateOf(repo, a.PlayerId);
-        return new IdleState { Since = a.IdleSince, GoldPerHour = rate?.GoldPerHour ?? 0, ExpPerHour = rate?.ExpPerHour ?? 0, MaxSeconds = P.Idle.MaxSeconds };
+        return new IdleState { Since = a.IdleSince, GoldPerHour = rate?.GoldPerHour ?? 0, ExpPerHour = rate?.ExpPerHour ?? 0, HeroExpPerHour = rate?.HeroExpPerHour ?? 0, MaxSeconds = P.Idle.MaxSeconds };
     }
 
     // ---------------------------------------------------------------- 1601 SIGNIN_CLAIM
@@ -134,10 +134,16 @@ public sealed partial class GameService
         var lv = PlayerRules.AddExp(P, player.Level, player.Exp, y.Exp);
         (player.Level, player.Exp) = (lv.Level, lv.Exp);
         repo.SavePlayer(player);
+        var items = new List<ItemStack>();
+        if (y.HeroExp > 0) items.Add(new ItemStack(ItemIds.HeroExpMaterial, repo.AddItem(pid, ItemIds.HeroExpMaterial, y.HeroExp)));
 
         a.IdleSince = now;
         repo.SaveActivity(a);
-        return new IdleClaimResp { Idle = IdleStateOf(repo, a), Gold = y.Gold, ExpGained = y.Exp, Seconds = y.Seconds, Player = Info(player) };
+        return new IdleClaimResp
+        {
+            Idle = IdleStateOf(repo, a), Gold = y.Gold, ExpGained = y.Exp, HeroExp = y.HeroExp, Seconds = y.Seconds,
+            Player = Info(player), Items = items,
+        };
     }
 
     // ---------------------------------------------------------------- 1701 MAIL_LIST / 1702 MAIL_CLAIM

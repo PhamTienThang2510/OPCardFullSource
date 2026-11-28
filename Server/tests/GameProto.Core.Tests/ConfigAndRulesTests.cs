@@ -125,11 +125,14 @@ public class ProgressionRulesTests
     private readonly ProgressionConfig _p = TestConfigs.Real().Progression;
 
     [Fact]
-    public void LevelUpCost_IsSumOf100xLevel()
+    public void LevelUpCost_IsSumOfHeroExpRows()
     {
+        // markdown/hero_exp.md: Level 1, 2, 3 → u_Consume [[8001,53]], [[8001,60]], [[8001,74]].
         var plan = ProgressionRules.PlanLevelUp(_p, 1, 3, breakLv: 0);
         Assert.Equal(4, plan.NewLevel);
-        Assert.Equal(100 + 200 + 300, plan.GoldCost);
+        Assert.Equal(53 + 60 + 74, plan.CostOf(ItemIds.HeroExpMaterial));
+        Assert.Single(plan.Costs);
+        Assert.Equal(0, plan.CostOf(ItemIds.Gold));
     }
 
     [Fact]
@@ -137,7 +140,7 @@ public class ProgressionRulesTests
     {
         var plan = ProgressionRules.PlanLevelUp(_p, 99, 5, breakLv: 3);
         Assert.Equal(100, plan.NewLevel);
-        Assert.Equal(9900, plan.GoldCost);
+        Assert.Equal(117269, plan.CostOf(ItemIds.HeroExpMaterial)); // Level 99 row only
     }
 
     [Theory]

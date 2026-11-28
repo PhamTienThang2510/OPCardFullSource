@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GameProto.Core.Config;
 
 namespace GameProto.Core.Rules
@@ -16,6 +17,9 @@ namespace GameProto.Core.Rules
         public static int EquipItem(int equipId) => EquipBase + equipId;
         public static bool IsEquipItem(int itemId) => itemId > EquipBase;
 
+        /// <summary>Hero EXP material (markdown/hero_exp.md u_Consume).</summary>
+        public const int HeroExpMaterial = 8001;
+
         public static int ShardOf(int heroId) => ShardBase + heroId;
         public static bool IsCurrency(int itemId) => itemId == Gold || itemId == Gem || itemId == Stamina;
     }
@@ -23,7 +27,15 @@ namespace GameProto.Core.Rules
     public struct LevelUpPlan
     {
         public int NewLevel;
-        public long GoldCost;
+        /// <summary>Total materials for every level gained, by itemId ascending.</summary>
+        public List<ItemStack> Costs;
+
+        public long CostOf(int itemId)
+        {
+            long n = 0;
+            if (Costs != null) foreach (var c in Costs) if (c.ItemId == itemId) n += c.Count;
+            return n;
+        }
     }
 
     public static class ProgressionRules
@@ -45,9 +57,23 @@ namespace GameProto.Core.Rules
         public static LevelUpPlan PlanLevelUp(ProgressionConfig p, int level, int times, int breakLv)
         {
             int target = Math.Max(level, Math.Min(LevelCap(p, breakLv), level + Math.Max(0, times)));
-            long cost = 0;
-            for (int l = level; l < target; l++) cost += (long)p.LevelUpGoldPerLevel * l;
-            return new LevelUpPlan { NewLevel = target, GoldCost = cost };
+            var sum = new SortedDictionary<int, long>();
+            for (int l = level; l < target; l++)
+                foreach (var c in ExpRow(p, l).U_Consume)
+                {
+                    sum.TryGetValue((int)c[0], out var n);
+                    sum[(int)c[0]] = n + c[1];
+                }
+            var costs = new List<ItemStack>();
+            foreach (var kv in sum) costs.Add(new ItemStack(kv.Key, kv.Value));
+            return new LevelUpPlan { NewLevel = target, Costs = costs };
+        }
+
+        /// <summary>The hero_exp row for <paramref name="level"/> (cost of level → level + 1).</summary>
+        public static HeroExpRow ExpRow(ProgressionConfig p, int level)
+        {
+            foreach (var r in p.HeroExp) if (r.Level == level) return r;
+            throw new InvalidOperationException($"progression.heroExp has no row for level {level}");
         }
 
         /// <summary>Shards needed to go from <paramref name="star"/> to star + 1; -1 when already at max star.</summary>

@@ -192,6 +192,7 @@ namespace Game.Client.Data
         {
             SetPlayer(r.Player);
             Idle = r.Idle;
+            Items.Merge(r.Items);
             Changed?.Invoke();
         }
 
@@ -269,6 +270,7 @@ namespace Game.Client.Data
         {
             Heroes.Upsert(r.Hero);
             if (Player.Info != null) Player.Info.Gold = r.Gold;
+            Items.Merge(r.Items);
             Changed?.Invoke();
         }
 

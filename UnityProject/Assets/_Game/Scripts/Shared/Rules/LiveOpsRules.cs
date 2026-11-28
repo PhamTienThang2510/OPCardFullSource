@@ -10,6 +10,7 @@ namespace GameProto.Core.Rules
         public long Seconds;
         public long Gold;
         public long Exp;
+        public long HeroExp;
         public IdleRate Rate;
     }
 
@@ -70,6 +71,7 @@ namespace GameProto.Core.Rules
                 Seconds = seconds,
                 Gold = rate == null ? 0 : (long)rate.GoldPerHour * seconds / 3600,
                 Exp = rate == null ? 0 : (long)rate.ExpPerHour * seconds / 3600,
+                HeroExp = rate == null ? 0 : (long)rate.HeroExpPerHour * seconds / 3600,
                 Rate = rate,
             };
         }

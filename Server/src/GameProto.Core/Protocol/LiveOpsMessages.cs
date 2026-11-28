@@ -19,6 +19,7 @@ namespace GameProto.Core.Protocol
         public long Since { get; set; }
         public int GoldPerHour { get; set; }
         public int ExpPerHour { get; set; }
+        public int HeroExpPerHour { get; set; }
         public int MaxSeconds { get; set; }
     }
 
@@ -42,8 +43,11 @@ namespace GameProto.Core.Protocol
         public IdleState Idle { get; set; }
         public long Gold { get; set; }
         public long ExpGained { get; set; }
+        /// <summary>Hero EXP material (item 8001) gained.</summary>
+        public long HeroExp { get; set; }
         public long Seconds { get; set; }
         public PlayerInfo Player { get; set; }
+        public List<ItemStack> Items { get; set; } = new List<ItemStack>();
     }
 
     // ---- 1701 MAIL_LIST / 1702 MAIL_CLAIM ----

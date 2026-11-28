@@ -73,7 +73,8 @@ namespace Game.Client.Tests
 
             yield return Await(cb => api.LevelUp(striker.Uid, 10, cb));
             Assert.AreEqual(11, state.Heroes.Get(striker.Uid).Level);
-            Assert.AreEqual(10000 - 5500, state.Player.Info.Gold);
+            Assert.AreEqual(10000, state.Player.Info.Gold); // level-up spends hero EXP material 8001, not gold
+            Assert.AreEqual(5000 - 1887, state.Items.Count(GameProto.Core.Rules.ItemIds.HeroExpMaterial)); // hero_exp.md Level 1..10
 
             var slots = state.Heroes.All.Select((h, i) => new FormationSlot { Slot = i + 1, HeroUid = h.Uid }).ToList();
             yield return Await(cb => api.SetFormation(slots, cb));

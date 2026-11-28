@@ -200,6 +200,18 @@ namespace GameProto.Core.Config
         public List<int> HeroIds { get; set; } = new List<int>();
         public List<int> Formation { get; set; } = new List<int>();
         public List<int> EquipIds { get; set; } = new List<int>();
+        /// <summary>Items granted on account creation (e.g. hero EXP material 8001).</summary>
+        public List<ItemStack> Items { get; set; } = new List<ItemStack>();
+    }
+
+    /// <summary>One row of markdown/hero_exp.md. Field names are the original ones (JSON: Level, Exp, u_Consume).</summary>
+    public class HeroExpRow
+    {
+        public int Level { get; set; }
+        /// <summary>Not used yet: its meaning is unconfirmed in markdown/game-features-and-architecture.md.</summary>
+        public long Exp { get; set; }
+        /// <summary>[[itemId, count], ...] spent to go from Level to Level + 1.</summary>
+        public List<List<long>> U_Consume { get; set; } = new List<List<long>>();
     }
 
     public class BreakCost
@@ -232,7 +244,8 @@ namespace GameProto.Core.Config
     {
         public int MaxLevel { get; set; }
         public int MaxStar { get; set; }
-        public int LevelUpGoldPerLevel { get; set; }
+        /// <summary>markdown/hero_exp.md verbatim: row Level = L holds the cost of going from L to L + 1 (CONTRACT §2.3).</summary>
+        public List<HeroExpRow> HeroExp { get; set; } = new List<HeroExpRow>();
         public List<int> StarMultipliers { get; set; } = new List<int>();
         public List<int> BreakMultipliers { get; set; } = new List<int>();
         /// <summary>Max hero level per break level (last entry = maxLevel).</summary>

@@ -147,7 +147,7 @@ public class LoginTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         var formation = r.A("formation");
         Assert.Equal([1, 2, 3], formation.Select(s => s.I("slot")));
         Assert.Equal(heroes.Select(h => h.L("uid")), formation.Select(s => s.L("heroUid")));
-        Assert.Empty(r.A("items"));
+        Assert.Equal([(8001, 5000L)], r.A("items").Select(x => (x.I("itemId"), x.L("count")))); // newAccount.items
         Assert.Empty(r.A("stages"));
     }
 
@@ -216,7 +216,8 @@ public class PersistenceTests
             using var _c2 = c2;
             var hero = r2.A("heroes").Single(h => h.L("uid") == uid);
             Assert.Equal(5, hero.I("level"));
-            Assert.Equal(10000 - (100 + 200 + 300 + 400), r2.GetProperty("player").L("gold"));
+            Assert.Equal(10000, r2.GetProperty("player").L("gold")); // level-up spends hero EXP material, not gold
+            Assert.Equal(5000 - (53 + 60 + 74 + 96), r2.A("items").Single(x => x.I("itemId") == 8001).L("count"));
         }
         finally
         {
@@ -251,7 +252,7 @@ public class HeroTests(GameServerFactory f) : IClassFixture<GameServerFactory>
     }
 
     [Fact]
-    public async Task LevelUp_SpendsGold_AndRecomputesPower()
+    public async Task LevelUp_SpendsHeroExpMaterial_AndRecomputesPower()
     {
         var (c, login) = await f.LoginAsync();
         using var _c = c;
@@ -260,7 +261,9 @@ public class HeroTests(GameServerFactory f) : IClassFixture<GameServerFactory>
 
         var hero = r.GetProperty("hero");
         Assert.Equal(4, hero.I("level"));
-        Assert.Equal(10000 - 600, r.L("gold"));
+        Assert.Equal(10000, r.L("gold"));
+        // markdown/hero_exp.md Level 1..3: 53 + 60 + 74 of item 8001.
+        Assert.Equal([(8001, 5000L - 187)], r.A("items").Select(x => (x.I("itemId"), x.L("count"))));
         Assert.True(hero.L("power") > before.L("power"));
         Assert.Equal(2200 + 120 * 3, hero.GetProperty("stats").L("hp"));
     }
@@ -275,7 +278,7 @@ public class HeroTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         Assert.Equal(ErrorCodes.InvalidParams, await c.CallErrAsync(MsgIds.HeroLevelUp, new { heroUid = uid, times = 0 }));
         Assert.Equal(ErrorCodes.HeroNotFound, await c.CallErrAsync(MsgIds.HeroLevelUp, new { heroUid = 99_999_999, times = 1 }));
 
-        // Not enough gold for the whole request: nothing changes.
+        // Not enough hero EXP material for the whole request: nothing changes.
         Assert.Equal(ErrorCodes.InsufficientCurrency, await c.CallErrAsync(MsgIds.HeroLevelUp, new { heroUid = uid, times = 50 }));
         var after = (await c.CallOkAsync(MsgIds.HeroList)).A("heroes").Single(h => h.L("uid") == uid);
         Assert.Equal(1, after.I("level"));
@@ -302,9 +305,10 @@ public class HeroTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         using var _c = c;
         long uid = login.A("heroes")[0].L("uid");
         f.Sql("UPDATE player_heroes SET level = 99, break_lv = 3 WHERE uid = @u", ("@u", uid)); // last break: cap = maxLevel
+        f.Sql("UPDATE player_items SET count = 120000 WHERE player_id = @p AND item_id = 8001", ("@p", login.GetProperty("player").L("id")));
         var r = await c.CallOkAsync(MsgIds.HeroLevelUp, new { heroUid = uid, times = 5 });
         Assert.Equal(100, r.GetProperty("hero").I("level"));
-        Assert.Equal(10000 - 9900, r.L("gold"));
+        Assert.Equal(120000 - 117269, r.A("items").Single().L("count")); // only the Level 99 row is charged
     }
 
     [Fact]
@@ -529,7 +533,7 @@ public class BattleTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         Assert.True(report.GetProperty("win").GetBoolean());
         Assert.Equal(3, report.I("stars"));
         Assert.Equal(VectorDigest("lv20_stage101"), BattleDigest.Sha256(report.As<BattleReport>()));
-        Assert.Equal([(1, 500L), (2, 300L)], report.A("rewards").Select(x => (x.I("itemId"), x.L("count"))));
+        Assert.Equal([(1, 500L), (8001, 500L), (2, 300L)], report.A("rewards").Select(x => (x.I("itemId"), x.L("count"))));
         var p = first.GetProperty("player");
         Assert.Equal(10500, p.L("gold"));
         Assert.Equal(1300, p.L("gem"));
@@ -538,7 +542,7 @@ public class BattleTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         Assert.Equal((101, 3), (stage.I("stageId"), stage.I("stars")));
 
         var second = await c.CallOkAsync(MsgIds.BattleStart, new { stageId = 101 });
-        Assert.Equal([(1, 500L)], second.GetProperty("report").A("rewards").Select(x => (x.I("itemId"), x.L("count"))));
+        Assert.Equal([(1, 500L), (8001, 500L)], second.GetProperty("report").A("rewards").Select(x => (x.I("itemId"), x.L("count"))));
         Assert.Equal(1300, second.GetProperty("player").L("gem"));
 
         // Stage 102 is now open.
@@ -557,7 +561,7 @@ public class BattleTests(GameServerFactory f) : IClassFixture<GameServerFactory>
 
         var r = await c.CallOkAsync(MsgIds.BattleStart, new { stageId = 102 });
         Assert.True(r.GetProperty("report").GetProperty("win").GetBoolean());
-        var shard = Assert.Single(r.A("items"));
+        var shard = Assert.Single(r.A("items"), x => x.I("itemId") != 8001);
         Assert.Equal((2002, 10L), (shard.I("itemId"), shard.L("count")));
     }
 

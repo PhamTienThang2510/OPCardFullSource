@@ -83,6 +83,22 @@ public class MarkdownSpecTests
     }
 
     [Fact]
+    public void HeroExpTable_IsCopiedVerbatimIntoProgression()
+    {
+        var spec = SpecJson("hero_exp.md").EnumerateObject().Select(r => r.Value).ToList();
+        var rows = _cfg.Progression.HeroExp;
+        Assert.Equal(spec.Count, rows.Count);
+        for (int i = 0; i < spec.Count; i++)
+        {
+            Assert.Equal(spec[i].GetProperty("Level").GetInt32(), rows[i].Level);
+            Assert.Equal(spec[i].GetProperty("Exp").GetInt64(), rows[i].Exp);
+            var consume = spec[i].GetProperty("u_Consume").EnumerateArray()
+                .Select(c => c.EnumerateArray().Select(x => x.GetInt64()).ToList()).ToList();
+            Assert.Equal(consume, rows[i].U_Consume);
+        }
+    }
+
+    [Fact]
     public void SpecTables_HaveTheRowCountsListedInTheReadme()
     {
         var readme = File.ReadAllText(Path.Combine(TestConfigs.RepoRoot, "markdown", "README.md"));

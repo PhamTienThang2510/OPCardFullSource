@@ -142,6 +142,7 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
             uidByHero[heroId] = repo.InsertHero(id, heroId, 1, 1, PowerOf(heroId, 1, 1, 0));
         repo.ReplaceFormation(id, na.Formation.Select((heroId, i) => new FormationSlot { Slot = i + 1, HeroUid = uidByHero[heroId] }));
         foreach (var equipId in na.EquipIds) repo.InsertEquip(id, equipId);
+        foreach (var it in na.Items ?? new List<ItemStack>()) repo.AddItem(id, it.ItemId, it.Count);
         return repo.FindPlayerById(id)!;
     }
 
@@ -161,14 +162,17 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
         if (hero.Level >= cap)
             throw new GameException(ErrorCodes.MaxLevelReached, cap < p.MaxLevel ? $"Level cap {cap} reached: break the hero first" : "Hero is at max level");
 
+        // Cost: progression.heroExp u_Consume per level (CONTRACT §2.3), all or nothing.
         var plan = ProgressionRules.PlanLevelUp(p, hero.Level, req.Times, hero.BreakLv);
-        var player = LoadPlayer(repo, pid);
-        if (player.Gold < plan.GoldCost) throw new GameException(ErrorCodes.InsufficientCurrency, $"Need {plan.GoldCost} gold");
+        foreach (var c in plan.Costs)
+            if (repo.GetItemCount(pid, c.ItemId) < c.Count)
+                throw new GameException(ErrorCodes.InsufficientCurrency, $"Need {c.Count} of item {c.ItemId}");
 
-        player.Gold -= plan.GoldCost;
+        var left = new List<ItemStack>();
+        foreach (var c in plan.Costs) left.Add(new ItemStack(c.ItemId, repo.AddItem(pid, c.ItemId, -c.Count)));
         hero.Level = plan.NewLevel;
-        repo.SavePlayer(player);
-        return new HeroLevelUpResp { Hero = SaveHero(repo, hero), Gold = player.Gold };
+        var player = LoadPlayer(repo, pid);
+        return new HeroLevelUpResp { Hero = SaveHero(repo, hero), Gold = player.Gold, Items = left };
     }
 
     // ---------------------------------------------------------------- 1103 HERO_STAR_UP

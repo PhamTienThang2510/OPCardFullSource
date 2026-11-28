@@ -158,6 +158,8 @@ namespace GameProto.Core.Protocol
     {
         public HeroInfo Hero { get; set; }
         public long Gold { get; set; }
+        /// <summary>Remaining count of every material spent.</summary>
+        public List<ItemStack> Items { get; set; } = new List<ItemStack>();
     }
 
     // ---- 1103 HERO_STAR_UP ----
