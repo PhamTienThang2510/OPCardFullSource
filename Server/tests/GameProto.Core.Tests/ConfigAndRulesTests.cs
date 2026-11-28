@@ -152,6 +152,18 @@ public class ProgressionRulesTests
     public void ShardItemId_Is1000PlusHeroId() => Assert.Equal(2001, ItemIds.ShardOf(1001));
 
     [Fact]
+    public void StandardBanner_OffersEveryHeroOfARolledRarity()
+    {
+        var cfg = TestConfigs.Real();
+        var banner = cfg.BannerList.Single(b => b.Id == 1);
+        var rolled = banner.RarityRates.Select(r => r.Rarity).ToHashSet();
+        var expected = cfg.HeroList.Where(h => rolled.Contains(h.Rarity)).Select(h => h.Id).OrderBy(i => i);
+        Assert.Equal(expected, banner.HeroIds.OrderBy(i => i));
+        Assert.Equal(new[] { 1001, 1002, 1003, 1004, 1005, 1006 }, banner.HeroIds.Take(6)); // old heroes keep their pool slots
+        Assert.Equal(banner.HeroIds.Count, banner.HeroIds.Distinct().Count());
+    }
+
+    [Fact]
     public void ShardAndEquipItemIds_NeverOverlap_ForEveryConfiguredHero()
     {
         var cfg = TestConfigs.Real();
@@ -185,7 +197,8 @@ public class GachaRollerTests
     {
         var r = GachaRoller.Roll(_cfg, Banner, 10, n => n - 1);
         Assert.Equal(4, r.Rarity);
-        Assert.Equal(1006, r.HeroId); // last 4* of [1001, 1003, 1004, 1006]
+        var last4Star = Banner.HeroIds.Last(id => _cfg.Heroes[id].Rarity == 4);
+        Assert.Equal(last4Star, r.HeroId); // n - 1 picks the last 4* hero of the pool
         Assert.Equal(11, r.PityAfter);
     }
 
