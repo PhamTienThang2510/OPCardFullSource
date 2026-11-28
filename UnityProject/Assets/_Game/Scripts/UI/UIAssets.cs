@@ -228,10 +228,34 @@ namespace Game.Client.UI
                 .At(showBack ? 0.155f : 0.02f, 0.05f, 0.55f, 0.95f);
             titleLabel.fontStyle = FontStyle.Bold;
 
-            var p = app.State.Player.Info;
-            string cur = p != null ? $"Beli: <color=#FFD95A>{p.Gold:N0}</color>    Kim cương: <color=#7FD4FF>{p.Gem:N0}</color>    TL: {p.Stamina}/{p.StaminaMax}" : "";
-            UIFactory.Label(bar, cur, 20, TextAnchor.MiddleRight, Color.white).At(0.54f, 0.05f, 0.985f, 0.95f);
+            var label = UIFactory.Label(bar, CurrencyText(app), 20, TextAnchor.MiddleRight, Color.white).At(0.54f, 0.05f, 0.985f, 0.95f);
+            var live = label.gameObject.AddComponent<CurrencyLine>();
+            live.App = app;
+            live.Label = label;
             return bar;
+        }
+
+        private static string CurrencyText(GameApp app)
+        {
+            var p = app.State.Player.Info;
+            return p != null ? $"Beli: <color=#FFD95A>{p.Gold:N0}</color>    Kim cương: <color=#7FD4FF>{p.Gem:N0}</color>    TL: {p.Stamina}/{p.StaminaMax}" : "";
+        }
+
+        /// <summary>Keeps the top bar's Beli / Gem / Stamina line in sync with StateCache after every server response.</summary>
+        private sealed class CurrencyLine : MonoBehaviour
+        {
+            public GameApp App;
+            public Text Label;
+            private long _gold = -1, _gem = -1, _stamina = -1, _staminaMax = -1;
+
+            private void Update()
+            {
+                var p = App != null ? App.State.Player.Info : null;
+                if (p == null || Label == null) return;
+                if (p.Gold == _gold && p.Gem == _gem && p.Stamina == _stamina && p.StaminaMax == _staminaMax) return;
+                (_gold, _gem, _stamina, _staminaMax) = (p.Gold, p.Gem, p.Stamina, p.StaminaMax);
+                Label.text = CurrencyText(App);
+            }
         }
     }
 }

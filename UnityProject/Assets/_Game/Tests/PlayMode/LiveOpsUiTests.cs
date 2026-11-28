@@ -135,6 +135,10 @@ namespace Game.Client.Tests
             yield return WaitUntil(() => app.UI.Top.Root.GetComponentsInChildren<Button>().Any(b => b.GetComponentInChildren<Text>()?.text == "Nhận"), 15, "spin reward card");
             Click(app, "Nhận");
             Assert.AreEqual(10, state.Items.Count(1004), "free spin costs no bait");
+            yield return null; // the top bar follows StateCache on the next frame
+            var currency = app.UI.Top.Root.GetComponentsInChildren<Text>().Single(t => t.text.StartsWith("Beli:", StringComparison.Ordinal)).text;
+            StringAssert.Contains($"{state.Player.Info.Gold:N0}", currency, "top bar shows the gold after the spin");
+            StringAssert.Contains($"{state.Player.Info.Gem:N0}", currency, "top bar shows the gems after the spin");
             yield return WaitUntil(() => Find(app, "Quay x1").interactable, 5, "spin button enabled");
             Click(app, "Quay x1");
             yield return WaitUntil(() => state.Wheels[1].Points == 20, 10, "paid spin");
