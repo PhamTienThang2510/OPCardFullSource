@@ -15,6 +15,7 @@ Tài liệu chốt kế hoạch trước khi code. Căn cứ: `CLAUDE.md`, `docs
 | M12 — Nội dung markdown/ (đối chiếu, gacha, EXP tướng, hạng PvP) | ✅ Xong (2026-11-28) | `dotnet test` 189/189; EditMode 27/27; PlayMode 2/2 |
 | M13 — Giải phóng tướng | ✅ Xong (2026-11-28) | `dotnet test` 195/195; EditMode 28/28; PlayMode 2/2 |
 | M14 — Ánh xạ chiêu cho 91 tướng | ✅ Xong (2026-11-28) | `dotnet test` 208/208; EditMode 28/28; PlayMode 2/2 |
+| M15 — Hiệu ứng phụ của chiêu (choáng, ngủ, làm chậm, khiên) | ✅ Xong (2026-11-28) | `dotnet test` 214/214; EditMode 28/28; PlayMode 5/5 |
 
 ---
 
@@ -229,6 +230,14 @@ Nguồn: phần ARCHITECTURE đã mô tả nhưng chưa làm, cộng với các 
 - **Giả định ghi trong `hero_skills.md`:** bảng mã mục tiêu `$mã` suy ra từ `s_Describe`; hàng trước = ô 1–2; kịch bản nhiều đoạn chỉ lấy đoạn đầu có sát thương (`&` = cộng các nhịp); "HP thấp nhất" theo HP hiện tại tuyệt đối.
 - **Chưa ánh xạ:** hiệu ứng phụ (choáng, làm chậm, giảm giáp, dấu ấn, khiên…), điều kiện trong mô tả, 101 bị động dạng kịch bản, phân biệt P.DMG/M.DMG, thuộc tính 103/110/111/127, cấp chiêu 2–8. Ải chương 2–6 khó/dễ hơn trước vì quái dùng chiêu thật.
 - Kiểm tra: `dotnet test` 208/208 (Core 131 gồm `HeroSkillsTests` — config khớp `hero_skills.md`, luật mục tiêu/hồi máu/ưu tiên, mô phỏng mọi ải với mọi tướng; Server 77); Unity compile 0 lỗi/0 cảnh báo; EditMode 28/28; PlayMode 2/2.
+
+## M15 — Hiệu ứng phụ của chiêu: choáng, ngủ, làm chậm, khiên — ✅ (2026-11-28)
+- **Chuỗi dữ liệu gốc** (giải mã thêm `TAB_Trigger`, 6 958 dòng): `&id` trong `s_Script` của chiêu là `Triggerid`; trigger `u_Type [2]` + `TargetType 1` = áp lên mục tiêu bị trúng, `TargetType 2` + `u_Type [4,…]` = áp lên người ra chiêu; `Odds` = tỉ lệ %; `?id` → `TAB_Buffer` (`LastTime` = số lượt, `s_Script #id` → `TAB_Effect`: `17` không hành động, `15` −SPD%, `28` khiên). Ví dụ Luffy: `&10010110` → Odds 55 → "Slow" 2 lượt → −10% SPD (đúng mô tả).
+- Đã ánh xạ 19 hiệu ứng: 9 choáng/ngủ lên mục tiêu, 2 tự choáng sau đòn, 3 làm chậm, 5 khiên tự thân (theo ATK, Max HP hoặc sát thương vừa gây). Buff id = khoá `TAB_Buffer` (ghi đè 9 dòng nhập thô trong `buffs.json`, thêm 10 dòng).
+- **Engine/Contract:** `skills.selfBuffIds` (buff lên chính người ra chiêu, mọi loại); `buffs.valueBase` (`atk` | `max_hp` | `damage`) cho khiên. Mặc định giữ luật cũ → test vector không đổi.
+- **Giả định (ghi trong `hero_skills.md`):** buff tự thân dùng `LastTime − 1` vì game gốc trừ lượt ngay cuối lượt áp còn engine thì không (khớp mô tả "tự choáng 1 lượt"); nhiều trigger cùng buff = mức có điều kiện → lấy tỉ lệ thấp nhất; Ngủ xử lý như choáng (chưa tỉnh khi bị đánh); khiên theo % Max HP tính theo người tạo khiên.
+- **Chưa làm:** khiên/buff cho đồng minh khác qua trigger có bộ chọn riêng (`$52?`, `$38?`, `$37?` — 3 chiêu), buff cộng dồn theo điều kiện (`LastTime 99`), các hiệu ứng phụ khác (giảm ATK/giáp, chảy máu, nguyền, khiêu khích, im lặng, giam cầm…).
+- Kiểm tra: `dotnet test` 214/214 (Core 137, Server 77); Unity compile 0 lỗi; EditMode 28/28; PlayMode 5/5.
 
 ## M8 — Vận hành — ✅ Xong (2026-11-27; PostgreSQL 2026-11-28)
 - Cấu hình HTTPS/wss, tuỳ chọn PostgreSQL (ARCHITECTURE §3). (Không làm Docker — bỏ theo yêu cầu 2026-11-27.) → HTTPS qua reverse proxy (`Game:TrustForwardedHeaders`) hoặc Kestrel endpoint + `Game:HttpsRedirect`, hướng dẫn trong `docs/DEPLOY.md`. **PostgreSQL (2026-11-28):** `Game:Db:Provider = sqlite | postgres` (Npgsql); `Database` tách thành `SqliteDatabase` / `PostgresDatabase`, SQL trong `PlayerRepository` dùng chung cho cả hai (`@param`, `RETURNING`, upsert có tên bảng). PostgreSQL khoá dòng người chơi `FOR UPDATE` mỗi request + advisory lock khi đăng nhập lần đầu và khi migrate → chạy được nhiều instance. Toàn bộ integration test chạy được trên PostgreSQL qua `GAMEPROTO_TEST_POSTGRES` (job CI `server-postgres`, service `postgres:17`); test mới `DatabaseTests` (chọn provider, 40 request lên cấp song song cùng người chơi → đúng 13 lần thành công, đăng nhập lần đầu song song → 1 tài khoản). Kiểm tra: `dotnet test` 181/181 trên SQLite; integration 67/67 trên PostgreSQL 17.6 cục bộ (3 lần liên tiếp, schema tạm dọn sạch); server chạy thật với `Game:Db:Provider=postgres` → `/health` ok.

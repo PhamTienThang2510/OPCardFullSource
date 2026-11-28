@@ -10430,8 +10430,13 @@
     "duration": 2,
     "stackMax": 1,
     "value": 0,
-    "chance": 10000,
-    "statMods": []
+    "chance": 5500,
+    "statMods": [
+      {
+        "attrId": 4,
+        "percent": -1000
+      }
+    ]
   },
   {
     "id": 10010120,
@@ -13907,11 +13912,12 @@
     "id": 10140110,
     "name": "Shield",
     "type": "shield",
-    "duration": 2,
+    "duration": 1,
     "stackMax": 1,
-    "value": 1000,
+    "value": 15000,
     "chance": 10000,
-    "statMods": []
+    "statMods": [],
+    "valueBase": "atk"
   },
   {
     "id": 10150110,
@@ -13920,7 +13926,7 @@
     "duration": 2,
     "stackMax": 1,
     "value": 0,
-    "chance": 10000,
+    "chance": 1500,
     "statMods": []
   },
   {
@@ -14037,7 +14043,7 @@
     "id": 10170311,
     "name": "Stun",
     "type": "cc",
-    "duration": 2,
+    "duration": 1,
     "stackMax": 1,
     "value": 0,
     "chance": 10000,
@@ -16850,7 +16856,7 @@
     "duration": 1,
     "stackMax": 1,
     "value": 0,
-    "chance": 10000,
+    "chance": 1500,
     "statMods": []
   },
   {
@@ -16866,11 +16872,11 @@
   {
     "id": 10240110,
     "name": "Sleep",
-    "type": "buff",
+    "type": "cc",
     "duration": 2,
     "stackMax": 1,
     "value": 0,
-    "chance": 10000,
+    "chance": 3500,
     "statMods": []
   },
   {
@@ -17177,11 +17183,12 @@
     "id": 10280111,
     "name": "Shield",
     "type": "shield",
-    "duration": 2,
+    "duration": 1,
     "stackMax": 1,
-    "value": 1000,
+    "value": 2000,
     "chance": 10000,
-    "statMods": []
+    "statMods": [],
+    "valueBase": "damage"
   },
   {
     "id": 10280121,
@@ -18190,7 +18197,7 @@
     "duration": 2,
     "stackMax": 1,
     "value": 0,
-    "chance": 10000,
+    "chance": 1000,
     "statMods": []
   },
   {
@@ -20000,8 +20007,13 @@
     "duration": 2,
     "stackMax": 1,
     "value": 0,
-    "chance": 10000,
-    "statMods": []
+    "chance": 5000,
+    "statMods": [
+      {
+        "attrId": 4,
+        "percent": -1000
+      }
+    ]
   },
   {
     "id": 10360310,
@@ -20091,6 +20103,114 @@
     "stackMax": 1,
     "value": 0,
     "chance": 10000,
+    "statMods": []
+  },
+  {
+    "id": 10420310,
+    "name": "Shield",
+    "type": "shield",
+    "duration": 1,
+    "stackMax": 1,
+    "value": 500,
+    "chance": 10000,
+    "statMods": [],
+    "valueBase": "max_hp"
+  },
+  {
+    "id": 10460110,
+    "name": "Stun",
+    "type": "cc",
+    "duration": 2,
+    "stackMax": 1,
+    "value": 0,
+    "chance": 2000,
+    "statMods": []
+  },
+  {
+    "id": 10630311,
+    "name": "Shield",
+    "type": "shield",
+    "duration": 1,
+    "stackMax": 1,
+    "value": 1000,
+    "chance": 10000,
+    "statMods": [],
+    "valueBase": "damage"
+  },
+  {
+    "id": 10580110,
+    "name": "Shield",
+    "type": "shield",
+    "duration": 1,
+    "stackMax": 1,
+    "value": 3000,
+    "chance": 10000,
+    "statMods": [],
+    "valueBase": "damage"
+  },
+  {
+    "id": 10610310,
+    "name": "Stun",
+    "type": "cc",
+    "duration": 1,
+    "stackMax": 1,
+    "value": 0,
+    "chance": 10000,
+    "statMods": []
+  },
+  {
+    "id": 10660110,
+    "name": "Slow",
+    "type": "debuff",
+    "duration": 2,
+    "stackMax": 1,
+    "value": 0,
+    "chance": 10000,
+    "statMods": [
+      {
+        "attrId": 4,
+        "percent": -1000
+      }
+    ]
+  },
+  {
+    "id": 10680110,
+    "name": "Stun",
+    "type": "cc",
+    "duration": 2,
+    "stackMax": 1,
+    "value": 0,
+    "chance": 2500,
+    "statMods": []
+  },
+  {
+    "id": 10690110,
+    "name": "Sleep",
+    "type": "cc",
+    "duration": 2,
+    "stackMax": 1,
+    "value": 0,
+    "chance": 3500,
+    "statMods": []
+  },
+  {
+    "id": 10720110,
+    "name": "Stun",
+    "type": "cc",
+    "duration": 2,
+    "stackMax": 1,
+    "value": 0,
+    "chance": 1500,
+    "statMods": []
+  },
+  {
+    "id": 10780110,
+    "name": "Stun",
+    "type": "cc",
+    "duration": 2,
+    "stackMax": 1,
+    "value": 0,
+    "chance": 3000,
     "statMods": []
   }
 ]

@@ -223,6 +223,8 @@ namespace GameProto.Core.Battle
                 }
 
             // ApplyBuffs
+            long castDamage = 0;
+            foreach (var en in entries) castDamage += en.Damage;
             var selfBuffs = new List<int>();
             foreach (var buffId in skill.BuffIds)
             {
@@ -232,11 +234,11 @@ namespace GameProto.Core.Battle
                     if (targetsAllies)
                     {
                         for (int i = 0; i < targets.Count; i++)
-                            if (targets[i].Alive) { ApplyBuff(targets[i], bc, u); entries[i].AppliedBuffs.Add(buffId); }
+                            if (targets[i].Alive) { ApplyBuff(targets[i], bc, u, castDamage); entries[i].AppliedBuffs.Add(buffId); }
                     }
                     else
                     {
-                        ApplyBuff(u, bc, u);
+                        ApplyBuff(u, bc, u, castDamage);
                         selfBuffs.Add(buffId);
                     }
                 }
@@ -246,10 +248,18 @@ namespace GameProto.Core.Battle
                     {
                         if (!targets[i].Alive || targets[i].Team == u.Team || entries[i].IsDodge) continue;
                         if (bc.Chance < 10000 && _rng.Next(10000) >= bc.Chance) continue;
-                        ApplyBuff(targets[i], bc, u);
+                        ApplyBuff(targets[i], bc, u, castDamage);
                         entries[i].AppliedBuffs.Add(buffId);
                     }
                 }
+            }
+            foreach (var buffId in skill.SelfBuffIds)
+            {
+                var bc = _cfg.Buffs[buffId];
+                if (!u.Alive) break;
+                if (bc.Chance < 10000 && _rng.Next(10000) >= bc.Chance) continue;
+                ApplyBuff(u, bc, u, castDamage);
+                selfBuffs.Add(buffId);
             }
 
             // Rage / cooldown for the caster (passives are free)
@@ -379,7 +389,7 @@ namespace GameProto.Core.Battle
             return row.Count > 0 ? row : units.Where(x => (x.Slot <= TargetRules.FrontRowMaxSlot) != front).ToList();
         }
 
-        private void ApplyBuff(BattleUnit target, BuffConfig bc, BattleUnit source)
+        private void ApplyBuff(BattleUnit target, BuffConfig bc, BattleUnit source, long castDamage = 0)
         {
             var existing = target.Buffs.FirstOrDefault(b => b.Config.Id == bc.Id);
             if (existing == null)
@@ -394,7 +404,11 @@ namespace GameProto.Core.Battle
             existing.Remaining = bc.Duration;
             existing.SourceAtk = source.Atk;
             existing.Fresh = target == _actor;
-            if (bc.Type == BuffTypes.Shield) existing.ShieldLeft = (long)source.Atk * bc.Value / 10000;
+            if (bc.Type == BuffTypes.Shield)
+            {
+                long basis = bc.ValueBase == ShieldBases.MaxHp ? source.MaxHp : bc.ValueBase == ShieldBases.Damage ? castDamage : source.Atk;
+                existing.ShieldLeft = basis * bc.Value / 10000;
+            }
         }
 
         private static long AbsorbWithShields(BattleUnit t, long dmg)

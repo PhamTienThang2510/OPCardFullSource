@@ -122,6 +122,8 @@ namespace GameProto.Core.Config
         public int StartRound { get; set; }
         /// <summary>Active skills: the ready skill with the highest priority is used (ties: skillIds order).</summary>
         public int Priority { get; set; }
+        /// <summary>Buffs put on the caster after the cast, whatever their type (e.g. self stun, self shield).</summary>
+        public List<int> SelfBuffIds { get; set; } = new List<int>();
         /// <summary>trigger "always": permanent stat bonuses (engine attrIds).</summary>
         public List<StatBonus> StatBonuses { get; set; } = new List<StatBonus>();
         /// <summary>Client display text (s_Describe).</summary>
@@ -171,6 +173,17 @@ namespace GameProto.Core.Config
         /// <summary>Chance (bp) that a debuff / dot / cc lands on each enemy target.</summary>
         public int Chance { get; set; } = 10000;
         public List<StatMod> StatMods { get; set; } = new List<StatMod>();
+        /// <summary>shield only: what value (bp) is taken from — "atk" (default), "max_hp", "damage" (damage of the cast).</summary>
+        public string ValueBase { get; set; }
+    }
+
+    public static class ShieldBases
+    {
+        public const string Atk = "atk";
+        public const string MaxHp = "max_hp";
+        public const string Damage = "damage";
+
+        public static bool IsValid(string b) => b == null || b == Atk || b == MaxHp || b == Damage;
     }
 
     public class ItemStack

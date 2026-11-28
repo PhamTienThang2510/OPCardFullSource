@@ -39,6 +39,104 @@ public class HeroSkillsTests
     }
 
     [Fact]
+    public void SideEffects_MatchHeroSkillsMd_AsBuffsOnTheSkill()
+    {
+        var spec = MarkdownSpecTests.SpecJson("hero_skills.md");
+        int n = 0;
+        foreach (var hero in spec.EnumerateObject())
+            foreach (var e in hero.Value.EnumerateArray())
+            {
+                if (!e.GetProperty("derived").TryGetProperty("sideEffects", out var sides)) continue;
+                var s = _cfg.Skills[e.GetProperty("rowId").GetInt32()];
+                var hit = new List<int>();
+                var self = new List<int>();
+                foreach (var x in sides.EnumerateArray())
+                {
+                    int id = x.GetProperty("buffId").GetInt32();
+                    (x.GetProperty("target").GetString() == "self" ? self : hit).Add(id);
+                    var b = _cfg.Buffs[id];
+                    Assert.Equal(x.GetProperty("type").GetString(), b.Type);
+                    Assert.Equal(x.GetProperty("duration").GetInt32(), b.Duration);
+                    Assert.Equal(x.GetProperty("chance").GetInt32(), b.Chance);
+                    if (b.Type == BuffTypes.Shield)
+                    {
+                        Assert.Equal(x.GetProperty("value").GetInt32(), b.Value);
+                        Assert.Equal(x.GetProperty("valueBase").GetString(), b.ValueBase);
+                    }
+                    Assert.Equal(x.GetProperty("statMods").EnumerateArray().Select(m => (m.GetProperty("attrId").GetInt32(), m.GetProperty("percent").GetInt32())),
+                        b.StatMods.Select(m => (m.AttrId, m.Percent)));
+                    n++;
+                }
+                Assert.Equal(hit, s.BuffIds);
+                Assert.Equal(self, s.SelfBuffIds);
+            }
+        Assert.Equal(19, n);
+    }
+
+    [Fact]
+    public void SideEffects_FollowTheRawTriggerChain()
+    {
+        // Luffy 1001011: &10010110 → TAB_Trigger Odds 55 → TAB_Buffer 10010110 "Slow" LastTime 2 → TAB_Effect 10010111 [2,1,5,1000].
+        var slow = _cfg.Buffs[10010110];
+        Assert.Equal(("debuff", 2, 5500), (slow.Type, slow.Duration, slow.Chance));
+        Assert.Equal(new[] { (AttrIds.Spd, -1000) }, slow.StatMods.Select(m => (m.AttrId, m.Percent)));
+        Assert.Equal(new[] { 10010110 }, _cfg.Skills[1001011].BuffIds);
+
+        var stun = _cfg.Buffs[10460110]; // Arlong: 20% Stun for 2 turns
+        Assert.Equal(("cc", 2, 2000), (stun.Type, stun.Duration, stun.Chance));
+
+        var selfStun = _cfg.Buffs[10170311]; // "After attacking, the caster is Stunned for 1 turn" (LastTime 2 − 1)
+        Assert.Equal(("cc", 1), (selfStun.Type, selfStun.Duration));
+        Assert.Equal(new[] { 10170311 }, _cfg.Skills[1017031].SelfBuffIds);
+
+        Assert.Equal(("shield", 15000, "atk"), (_cfg.Buffs[10140110].Type, _cfg.Buffs[10140110].Value, _cfg.Buffs[10140110].ValueBase));
+        Assert.Equal(("shield", 3000, "damage"), (_cfg.Buffs[10580110].Type, _cfg.Buffs[10580110].Value, _cfg.Buffs[10580110].ValueBase));
+        Assert.Equal(("shield", 500, "max_hp"), (_cfg.Buffs[10420310].Type, _cfg.Buffs[10420310].Value, _cfg.Buffs[10420310].ValueBase));
+    }
+
+    [Theory]
+    [InlineData(ShieldBases.Atk, 300)]       // 1000 ATK × 30%
+    [InlineData(ShieldBases.MaxHp, 15000)]   // 50 000 Max HP × 30%
+    [InlineData(ShieldBases.Damage, 300)]    // 1000 damage dealt × 30%
+    public void SelfShield_ValueComesFromItsBase(string basis, long expected)
+    {
+        var t = TestConfigs.LoadTables();
+        t.SetCrit(0, 15000);
+        t.AddSkill(Normal, SkillTypes.Normal, 0.0);
+        var a = t.AddSkill(Active, SkillTypes.Active, 1.0);
+        a.Cooldown = 9;
+        t.Buffs.Add(new BuffConfig { Id = 990801, Name = "S", Type = BuffTypes.Shield, Duration = 1, StackMax = 1, Value = 3000, ValueBase = basis });
+        a.SelfBuffIds.Add(990801);
+        t.AddHero(990900, 50000, 1000, 0, 100, Normal, Active);
+        // Attacker hits (DEF 0) for exactly ATK = 1000; the enemy then hits the shielded attacker for 2000.
+        var e = t.AddSkill(990106, SkillTypes.Normal, 2.0);
+        t.AddHero(990960, 1000000, 1000, 0, 1, 990106);
+        var r = Run(t, 990900, new[] { 990960 });
+        var cast = FirstCast(r, Active);
+        Assert.Equal(new[] { 990801 }, cast.SelfBuffs);
+        Assert.Equal(1000, cast.Targets[0].Damage);
+        var hitBack = r.Events.First(x => x.Type == BattleEventTypes.CastSkill && x.ActorUid == 101);
+        Assert.Equal(2000 - Math.Min(2000, expected), hitBack.Targets[0].Damage);
+    }
+
+    [Fact]
+    public void SelfStun_SkipsTheCastersNextTurnOnly()
+    {
+        var t = TestConfigs.LoadTables();
+        t.SetCrit(0, 15000);
+        t.AddSkill(Normal, SkillTypes.Normal, 0.0);
+        var a = t.AddSkill(Active, SkillTypes.Active, 1.0);
+        a.Cooldown = 9;
+        t.Buffs.Add(new BuffConfig { Id = 990802, Name = "Stun", Type = BuffTypes.Cc, Duration = 1, StackMax = 1 });
+        a.SelfBuffIds.Add(990802);
+        t.AddHero(990900, 100000, 10, 0, 100, Normal, Active);
+        var r = Run(t, 990900, Dummies(t, 1));
+        var mine = r.Events.Where(x => x.ActorUid == 1 && (x.Type == BattleEventTypes.CastSkill || x.Type == BattleEventTypes.Controlled))
+            .Select(x => (x.Round, x.Type)).Take(3).ToList();
+        Assert.Equal(new[] { (1, BattleEventTypes.CastSkill), (2, BattleEventTypes.Controlled), (3, BattleEventTypes.CastSkill) }, mine);
+    }
+
+    [Fact]
     public void DerivedFields_FollowTheRawRows_ForLuffy()
     {
         // markdown/hero_skills.md: Gum-Gum Gigant Axe = $17 (3 random enemies), effect 10010110 u_ParamVal1 [1,1,19,13800], CoolDown 3.

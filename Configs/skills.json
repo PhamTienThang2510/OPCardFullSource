@@ -24736,7 +24736,9 @@
     "rageCost": 0,
     "dmgCoeff": 1.22,
     "targetRule": "random_enemies",
-    "buffIds": [],
+    "buffIds": [
+      10360110
+    ],
     "animKey": "skill1",
     "fxKey": "fx_hit_fire",
     "targetCount": 4,
@@ -25095,6 +25097,9 @@
     "fxKey": "fx_hit_fire",
     "startRound": 2,
     "priority": 2,
+    "selfBuffIds": [
+      10420310
+    ],
     "desc": "Deals 189% P.DMG to the first enemy, and grants 1 shield(s) of 5% Max HP to both the caster and the ally with the lowest HP for 2 turn(s).",
     "sourceId": 1042031
   },
@@ -25498,7 +25503,9 @@
     "rageCost": 0,
     "dmgCoeff": 1.38,
     "targetRule": "random_enemies",
-    "buffIds": [],
+    "buffIds": [
+      10010110
+    ],
     "animKey": "skill1",
     "fxKey": "fx_hit_fire",
     "targetCount": 3,
@@ -25679,7 +25686,9 @@
     "rageCost": 0,
     "dmgCoeff": 1.66,
     "targetRule": "front_single",
-    "buffIds": [],
+    "buffIds": [
+      10460110
+    ],
     "animKey": "skill1",
     "fxKey": "fx_hit_water",
     "startRound": 1,
@@ -25736,7 +25745,9 @@
     "rageCost": 0,
     "dmgCoeff": 1.15,
     "targetRule": "random_enemies",
-    "buffIds": [],
+    "buffIds": [
+      10230110
+    ],
     "animKey": "skill1",
     "fxKey": "fx_hit_water",
     "targetCount": 4,
@@ -25809,7 +25820,9 @@
     "rageCost": 0,
     "dmgCoeff": 1.62,
     "targetRule": "front_single",
-    "buffIds": [],
+    "buffIds": [
+      10240110
+    ],
     "animKey": "skill1",
     "fxKey": "fx_hit_water",
     "startRound": 1,
@@ -26131,6 +26144,9 @@
     "targetCount": 1,
     "startRound": 1,
     "priority": 1,
+    "selfBuffIds": [
+      10280111
+    ],
     "desc": "Deals 142% of ATK as M.DMG to the enemy with the lowest DEF, and gains 1 stacks of {Shield} equal to 20% of the DMG for 2 turn(s).",
     "sourceId": 1028011
   },
@@ -26538,6 +26554,9 @@
     "targetCount": 2,
     "startRound": 2,
     "priority": 2,
+    "selfBuffIds": [
+      10630311
+    ],
     "desc": "Deals 154% M.DMG to 2 random enemies (back-row prioritized), with a(n) 35% chance to {Imprison} the target for 2 turn(s). Meanwhile, gains 1 {Shield(s)} equal to 10% of the DMG for 2 turn(s).",
     "sourceId": 1063031
   },
@@ -26760,6 +26779,9 @@
     "fxKey": "fx_hit_basic",
     "startRound": 1,
     "priority": 1,
+    "selfBuffIds": [
+      10140110
+    ],
     "desc": "Deals 226% P.DMG to an enemy ahead, and gains a {Shield} equal to 150% of ATK.",
     "sourceId": 1014011
   },
@@ -26812,7 +26834,9 @@
     "rageCost": 0,
     "dmgCoeff": 2.75,
     "targetRule": "front_single",
-    "buffIds": [],
+    "buffIds": [
+      10150110
+    ],
     "animKey": "skill1",
     "fxKey": "fx_hit_basic",
     "startRound": 1,
@@ -27152,6 +27176,9 @@
     "fxKey": "fx_hit_basic",
     "startRound": 2,
     "priority": 3,
+    "selfBuffIds": [
+      10170311
+    ],
     "desc": "Deals 300% of ATK as P.DMG to the first enemy. If the target is {Bleeding}, temporarily increases Crit by 20%. After attacking, the caster is {Stunned} for 1 turn(s).",
     "sourceId": 1017031
   },
@@ -27919,6 +27946,9 @@
     "fxKey": "fx_hit_fire",
     "startRound": 2,
     "priority": 3,
+    "selfBuffIds": [
+      10580110
+    ],
     "desc": "Deals 236% of ATK as M.DMG to the first enemy, and gains 1 stack(s) of {Shield} equal to 30% of the DMG for 2 turn(s).",
     "sourceId": 1058031
   },
@@ -28140,6 +28170,9 @@
     "fxKey": "fx_hit_fire",
     "startRound": 2,
     "priority": 3,
+    "selfBuffIds": [
+      10610310
+    ],
     "desc": "Deals 364% of ATK as P.DMG to the first enemy. If the target is defeated, they cannot be revived. After attacking, the caster is {Stunned} for 1 turn(s).",
     "sourceId": 1061031
   },
@@ -28499,7 +28532,9 @@
     "rageCost": 0,
     "dmgCoeff": 1.08,
     "targetRule": "all_enemies",
-    "buffIds": [],
+    "buffIds": [
+      10300311
+    ],
     "animKey": "skill3",
     "fxKey": "fx_hit_fire",
     "startRound": 2,
@@ -29713,7 +29748,9 @@
     "rageCost": 0,
     "dmgCoeff": 2.15,
     "targetRule": "highest_atk",
-    "buffIds": [],
+    "buffIds": [
+      10660110
+    ],
     "animKey": "skill1",
     "fxKey": "fx_hit_water",
     "targetCount": 1,
@@ -29786,7 +29823,9 @@
     "rageCost": 0,
     "dmgCoeff": 2.35,
     "targetRule": "front_single",
-    "buffIds": [],
+    "buffIds": [
+      10680110
+    ],
     "animKey": "skill1",
     "fxKey": "fx_hit_water",
     "startRound": 1,
@@ -29859,7 +29898,9 @@
     "rageCost": 0,
     "dmgCoeff": 2.62,
     "targetRule": "random_enemies",
-    "buffIds": [],
+    "buffIds": [
+      10690110
+    ],
     "animKey": "skill1",
     "fxKey": "fx_hit_water",
     "targetCount": 1,
@@ -30284,7 +30325,9 @@
     "rageCost": 0,
     "dmgCoeff": 1.48,
     "targetRule": "highest_atk",
-    "buffIds": [],
+    "buffIds": [
+      10720110
+    ],
     "animKey": "skill1",
     "fxKey": "fx_hit_water",
     "targetCount": 2,
@@ -31487,23 +31530,6 @@
     "sourceId": 1088001
   },
   {
-    "id": 1088011,
-    "name": "ROOM! Slaughterhouse!",
-    "type": "active",
-    "cooldown": 1,
-    "rageCost": 0,
-    "dmgCoeff": 1.11,
-    "targetRule": "random_enemies",
-    "buffIds": [],
-    "animKey": "skill1",
-    "fxKey": "fx_hit_water",
-    "targetCount": 3,
-    "startRound": 1,
-    "priority": 1,
-    "desc": "Attacks 3 random enemy targets. If these targets have been taunted, first reduces their P.DMG RED by 10% and M.DMG RED by 35% for 2 turns, and then deals 111% of ATK as P.DMG to them.",
-    "sourceId": 1088011
-  },
-  {
     "id": 1088021,
     "name": "Surgical Assistant",
     "type": "passive",
@@ -31744,7 +31770,9 @@
     "rageCost": 0,
     "dmgCoeff": 1.81,
     "targetRule": "highest_atk",
-    "buffIds": [],
+    "buffIds": [
+      10780110
+    ],
     "animKey": "skill1",
     "fxKey": "fx_hit_basic",
     "targetCount": 1,
@@ -31999,5 +32027,22 @@
     "trigger": "always",
     "desc": "(Active in Assist Slot and Battle) When allies use active skills to deal damage, heals team for 5% of damage dealt (Self heals extra 10%). Start of round: If Total Ally HP > 60%, Self Crit +20%, Ignore DEF +20%; Else Self Healing +20%, Crit Resist +20% (Cannot be dispelled). Even rounds: Apply {Dark King Protection} and 1 layer {Crit Resist} to ally with lowest HP for 1 round.",
     "sourceId": 1089041
+  },
+  {
+    "id": 1088011,
+    "name": "ROOM! Slaughterhouse!",
+    "type": "active",
+    "cooldown": 1,
+    "rageCost": 0,
+    "dmgCoeff": 1.11,
+    "targetRule": "random_enemies",
+    "buffIds": [],
+    "animKey": "skill1",
+    "fxKey": "fx_hit_water",
+    "targetCount": 3,
+    "startRound": 1,
+    "priority": 1,
+    "desc": "Attacks 3 random enemy targets. If these targets have been taunted, first reduces their P.DMG RED by 10% and M.DMG RED by 35% for 2 turns, and then deals 111% of ATK as P.DMG to them.",
+    "sourceId": 1088011
   }
 ]

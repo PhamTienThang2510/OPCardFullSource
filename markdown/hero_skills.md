@@ -7,7 +7,8 @@ Gồm 409 chiêu của 91 tướng trong [tướng](heroes.md), sinh bằng `pyt
 - `NormalAttID` và từng `u_SkillID` của tướng là `GroupID` của `TAB_Skill`; dòng chiêu có khoá `GroupID × 10 + Level` (tướng 108801 ghi thẳng khoá dòng). Dùng **Level 1** (chưa có hệ nâng chiêu — chủ dự án chốt 2026-11-28).
 - `Type`: 1 = đánh thường, 2 = chủ động, 3 = bị động. Chủ động kích hoạt theo `CoolDown`, `StartRound`, `Priority` của game gốc, không dùng Nộ.
 - Sát thương: tổng `u_ParamVal1[3] / 10000` của các dòng `TAB_Effect` ghi sau `#` trong đoạn `$mã#…` đầu tiên có sát thương/hồi máu (kịch bản mở đầu bằng `&` = các đoạn chạy nối tiếp → cộng các đoạn cùng mã; `^`/`~` = rẽ nhánh → chỉ đoạn đầu), với `Type` 0 (P.DMG) hoặc 1 (M.DMG) và `u_ParamVal1[2] = 19` (theo ATK). Hồi máu: `Type` 2, cùng quy ước. Phần sau `&` là hiệu ứng hiển thị.
-- Chưa ánh xạ (ghi ở cột Ghi chú): hiệu ứng phụ (choáng, làm chậm, giảm giáp, dấu ấn…), điều kiện trong mô tả, kịch bản bị động (`$32`, `$46`, …), P.DMG/M.DMG, thuộc tính không có trong engine.
+- **Hiệu ứng phụ** (choáng, ngủ, làm chậm, khiên): `&id` trong `s_Script` là `Triggerid` của `TAB_Trigger`; trigger có `u_Type [2]` + `TargetType 1` áp lên từng mục tiêu bị đánh trúng, `TargetType 2` + `u_Type [4,…]` áp lên người ra chiêu. `Odds` = tỉ lệ % (nhiều trigger cùng buff = mức có điều kiện → dùng mức thấp nhất). `?id` trong script trigger là `TAB_Buffer`: `LastTime` = số lượt (buff tự thân: `LastTime − 1`, vì game gốc trừ ngay cuối lượt áp, engine thì không); `s_Script #id` trỏ `TAB_Effect`: `Type 17` = không hành động (Stun/Sleep → `cc`), `Type 15` `[2,1,5,v]` = −v bp SPD (`debuff`), `Type 28` = khiên `[1,1,19,v]` v bp ATK / `[1,1,18,v]` v bp Max HP / `[1,3,0,v]` v bp sát thương vừa gây (đều của người tạo khiên).
+- Chưa ánh xạ (ghi ở cột Ghi chú): hiệu ứng phụ khác (giảm giáp, giảm ATK, dấu ấn, chảy máu…), trigger có bộ chọn mục tiêu riêng (`$52?`, `$38?`…), Ngủ tỉnh khi bị đánh, điều kiện trong mô tả, kịch bản bị động (`$32`, `$46`, …), P.DMG/M.DMG, thuộc tính không có trong engine.
 
 ### Mã mục tiêu `$mã` (suy ra từ `s_Describe`)
 
@@ -69,417 +70,417 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 
 ## Bảng
 
-| Tướng | Tên | Ô | GroupID | Dòng | Loại | s_Name | Mục tiêu | Hệ số ATK | Hồi máu | CD | Lượt đầu | Ưu tiên | Bị động | Ghi chú |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 10320 | Keulen-Schwinger | 0 | 103200 | 1032001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10320 | Keulen-Schwinger | 1 | 103201 | 1032011 | active | Smash | front_single | 1.44 | 0 | 1 | 1 | 1 |  |  |
-| 10330 | Stahlklauen-Pirat | 0 | 103300 | 1033001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10330 | Stahlklauen-Pirat | 1 | 103301 | 1033011 | active | Claw Strike | front_single | 1.95 | 0 | 3 | 1 | 1 |  |  |
-| 10330 | Stahlklauen-Pirat | 2 | 103302 | 1033021 | passive | Pirate Survival | self | 0 | 0 | 0 | 0 | 0 | +5.0% attr1, +10.0% attr2 |  |
-| 10340 | Usopp | 0 | 103400 | 1034001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10340 | Usopp | 1 | 103401 | 1034011 | active | Usopp Hammer | front_single | 2.05 | 0 | 3 | 1 | 1 |  |  |
-| 10340 | Usopp | 2 | 103402 | 1034021 | passive | Archer Talent | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +5.0% attr1 |  |
-| 10350 | Chopper | 0 | 103500 | 1035001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10350 | Chopper | 1 | 103501 | 1035011 | active | Healing Potion | all_allies | 0 | 0.5 | 3 | 1 | 1 |  |  |
-| 10350 | Chopper | 2 | 103502 | 1035021 | passive | Human-Beast Form | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2 | thuộc tính 111 chưa có trong engine |
-| 10350 | Chopper | 3 | 103503 | 1035031 | active | HP Restoration | ally_lowest_hp ×1 | 0 | 1.98 | 3 | 2 | 2 |  |  |
-| 10360 | Ruffy | 0 | 103600 | 1036001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10360 | Ruffy | 1 | 103601 | 1036011 | active | Gum-Gum Gatling | random_enemies ×4 | 1.22 | 0 | 3 | 1 | 1 |  |  |
-| 10360 | Ruffy | 2 | 103602 | 1036021 | passive | Rubber Man | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr1, +15 attr4 |  |
-| 10360 | Ruffy | 3 | 103603 | 1036031 | active | Gum Hook | front_single | 1.88 | 0 | 3 | 2 | 2 |  |  |
-| 10370 | Sanji | 0 | 103700 | 1037001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10370 | Sanji | 1 | 103701 | 1037011 | active | Fried Meat Slice | lowest_hp ×1 | 1.64 | 0 | 3 | 1 | 2 |  |  |
-| 10370 | Sanji | 2 | 103702 | 1037021 | passive | Steed | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr101 |  |
-| 10370 | Sanji | 3 | 103703 | 1037031 | active | Assault - Boar Stew Shoot | lowest_hp ×1 | 2.45 | 0 | 3 | 2 | 2 |  |  |
-| 10380 | Scharfschützenkönig | 0 | 103800 | 1038001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10380 | Scharfschützenkönig | 1 | 103801 | 1038011 | active | Midori Boshi: Atlas Comet | all_enemies | 1 | 0 | 3 | 1 | 1 |  |  |
-| 10380 | Scharfschützenkönig | 2 | 103802 | 1038021 | passive | Masked Courage | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr101 |  |
-| 10380 | Scharfschützenkönig | 3 | 103803 | 1038031 | active | Midori Boshi: Thorn Whip | all_enemies | 1.15 | 0 | 3 | 2 | 2 |  |  |
-| 10410 | Brook | 0 | 104100 | 1041001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10410 | Brook | 1 | 104101 | 1041011 | active | Aubade: Coup Droit | front_single | 1.72 | 0 | 1 | 1 | 1 |  |  |
-| 10410 | Brook | 2 | 104102 | 1041021 | passive | Soul Solid | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +500 attr101 |  |
-| 10410 | Brook | 3 | 104103 | 1041031 | active | Kasuriuta: Fubuki Giri | random_enemies ×3 | 1.31 | 0 | 3 | 2 | 2 |  |  |
-| 10410 | Brook | 4 | 104104 | 1041041 | passive | Soul King | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10420 | Franky | 0 | 104200 | 1042001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10420 | Franky | 1 | 104201 | 1042011 | active | Free-floating Laser Beam | all_enemies | 0.99 | 0 | 3 | 1 | 1 |  |  |
-| 10420 | Franky | 2 | 104202 | 1042021 | passive | Cyborg | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr1, +5.0% attr3 |  |
-| 10420 | Franky | 3 | 104203 | 1042031 | active | Franky Iron Boxing | front_single | 1.89 | 0 | 3 | 2 | 2 |  |  |
-| 10420 | Franky | 4 | 104204 | 1042041 | passive | Cola Filling | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10110 | Robin | 0 | 101100 | 1011001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10110 | Robin | 1 | 101101 | 1011011 | active | Cien Fleur: Bless | all_allies | 0 | 0.58 | 1 | 1 | 1 |  |  |
-| 10110 | Robin | 2 | 101102 | 1011021 | passive | Devil Child | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr1, +10.0% attr2 | kịch bản bị động chưa hỗ trợ |
-| 10110 | Robin | 3 | 101103 | 1011031 | active | Cien Fleur: Samsara | ally_lowest_hp ×1 | 0 | 1.85 | 3 | 2 | 2 |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu; có hiệu ứng ngoài sát thương/hồi máu (chưa ánh xạ) |
-| 10110 | Robin | 4 | 101104 | 1011041 | passive | Mil Fleur | self | 0 | 0 | 0 | 0 | 0 |  | thuộc tính 111 chưa có trong engine |
-| 10030 | Neue Welt – Sanji | 0 | 100300 | 1003001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10030 | Neue Welt – Sanji | 1 | 100301 | 1003011 | active | Flambage Shot | front_single | 1.71 | 0 | 3 | 1 | 1 |  |  |
-| 10030 | Neue Welt – Sanji | 2 | 100302 | 1003021 | passive | Diable Jambe | self | 0 | 0 | 0 | 0 | 0 | +500 attr101, +15.0% attr2 |  |
-| 10030 | Neue Welt – Sanji | 3 | 100303 | 1003031 | active | Party Table Kick Course | all_enemies | 0.95 | 0 | 3 | 2 | 2 |  |  |
-| 10030 | Neue Welt – Sanji | 4 | 100304 | 1003041 | passive | Party Table Spin Kick | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10430 | Neue Welt – Chopper | 0 | 104300 | 1043001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10430 | Neue Welt – Chopper | 1 | 104301 | 1043011 | active | Rampage | random_enemies ×3 | 0.72 | 0 | 1 | 1 | 1 |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
-| 10430 | Neue Welt – Chopper | 2 | 104302 | 1043021 | passive | Fur Enhancement | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2 |  |
-| 10430 | Neue Welt – Chopper | 3 | 104303 | 1043031 | active | Emergency Treatment | all_allies | 0 | 0.99 | 3 | 2 | 2 |  |  |
-| 10430 | Neue Welt – Chopper | 4 | 104304 | 1043041 | passive | Seal of Kokutei | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10290 | Hancock | 0 | 102900 | 1029001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10290 | Hancock | 1 | 102901 | 1029011 | active | Perfume Femur Magna | back_row | 1.46 | 0 | 3 | 1 | 1 |  |  |
-| 10290 | Hancock | 2 | 102902 | 1029021 | passive | Snake Princess | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +5.0% attr1, +500 attr101 | kịch bản bị động chưa hỗ trợ |
-| 10290 | Hancock | 3 | 102903 | 1029031 | active | Slave Arrows | lowest_hp ×3 | 1.56 | 0 | 3 | 2 | 2 |  |  |
-| 10290 | Hancock | 4 | 102904 | 1029041 | passive | Heartthrob | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10010 | Neue Welt – Ruffy | 0 | 100100 | 1001001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10010 | Neue Welt – Ruffy | 1 | 100101 | 1001011 | active | Gum-Gum Gigant Axe | random_enemies ×3 | 1.38 | 0 | 3 | 1 | 1 |  |  |
-| 10010 | Neue Welt – Ruffy | 2 | 100102 | 1001021 | passive | Rubber Man | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +5.0% attr1, +10 attr4 |  |
-| 10010 | Neue Welt – Ruffy | 3 | 100103 | 1001031 | active | Gum-Gum Red Roc | all_enemies | 1 | 0 | 3 | 2 | 2 |  |  |
-| 10010 | Neue Welt – Ruffy | 4 | 100104 | 1001041 | passive | Haki Armament | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10440 | Miss Goldenweek | 0 | 104400 | 1044001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10440 | Miss Goldenweek | 1 | 104401 | 1044011 | active | Laughter Yellow | front_single | 1.8 | 0 | 3 | 1 | 1 |  |  |
-| 10450 | Kuro | 0 | 104500 | 1045001 | normal | 普攻 | front_single | 1 | 0 | 1 | 0 | 0 |  |  |
-| 10450 | Kuro | 1 | 104501 | 1045011 | active | Shakushi | front_single | 1.92 | 0 | 3 | 1 | 1 |  |  |
-| 10450 | Kuro | 2 | 104502 | 1045021 | passive | Creeping Cat | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +5.0% attr1 |  |
-| 10460 | Arlong | 0 | 104600 | 1046001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10460 | Arlong | 1 | 104601 | 1046011 | active | Kiribachi | front_single | 1.66 | 0 | 1 | 1 | 1 |  |  |
-| 10460 | Arlong | 2 | 104602 | 1046021 | passive | Tooth Gum | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr1, +5.0% attr3 |  |
-| 10230 | Zoro | 0 | 102300 | 1023001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10230 | Zoro | 1 | 102301 | 1023011 | active | Two-Sword Style: Nigiri - Hirameki | random_enemies ×4 | 1.15 | 0 | 3 | 1 | 1 |  |  |
-| 10230 | Zoro | 2 | 102302 | 1023021 | passive | Way of Shura | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +5.0% attr1 |  |
-| 10230 | Zoro | 3 | 102303 | 1023031 | passive | Three-Sword Style: Dragon Twister | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10240 | Jango | 0 | 102400 | 1024001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10240 | Jango | 1 | 102401 | 1024011 | active | Hypnosis: Nightmare | front_single | 1.62 | 0 | 1 | 1 | 1 |  |  |
-| 10240 | Jango | 2 | 102402 | 1024021 | passive | Self-Hypnosis | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2 | thuộc tính 111 chưa có trong engine |
-| 10240 | Jango | 3 | 102403 | 1024031 | active | Hypnosis: Enhance | ally_lowest_hp ×1 | 0 | 1.88 | 3 | 2 | 2 |  |  |
-| 10250 | Alvida | 0 | 102500 | 1025001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10250 | Alvida | 1 | 102501 | 1025011 | active | Body Slam | random_enemies ×2 | 1.25 | 0 | 1 | 1 | 1 |  |  |
-| 10250 | Alvida | 2 | 102502 | 1025021 | passive | Conjured Health | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr1, +5.0% attr2 | kịch bản bị động chưa hỗ trợ |
-| 10250 | Alvida | 3 | 102503 | 1025031 | active | HP Restoration | ally_lowest_hp ×3 | 0 | 0.86 | 3 | 2 | 3 |  |  |
-| 10260 | Jozu | 0 | 102600 | 1026001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10260 | Jozu | 1 | 102601 | 1026011 | active | Shine: Earth Splitter | random_enemies ×3 | 1.2 | 0 | 1 | 1 | 1 |  |  |
-| 10260 | Jozu | 2 | 102602 | 1026021 | passive | Vajra Shield | self | 0 | 0 | 0 | 0 | 0 | +5.0% attr3, +10.0% attr1 |  |
-| 10260 | Jozu | 3 | 102603 | 1026031 | active | Diamond Armament | front_single | 0 | 0 | 3 | 2 | 2 |  | không có sát thương/hồi máu theo ATK trong kịch bản |
-| 10270 | Buggy | 0 | 102700 | 1027001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10270 | Buggy | 1 | 102701 | 1027011 | active | Buggy's Circus | all_enemies | 0.6 | 0 | 3 | 1 | 1 |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
-| 10270 | Buggy | 2 | 102702 | 1027021 | passive | Villian from the East Blue | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +5.0% attr1 |  |
-| 10270 | Buggy | 3 | 102703 | 1027031 | active | Buggy Shot | random_enemies ×3 | 0.96 | 0 | 3 | 2 | 2 |  |  |
-| 10270 | Buggy | 4 | 102704 | 1027041 | passive | Surging Battle Fervor | self | 0 | 0 | 0 | 0 | 0 | +9 attr4 | kịch bản bị động chưa hỗ trợ |
-| 10280 | Hawkins | 0 | 102800 | 1028001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10280 | Hawkins | 1 | 102801 | 1028011 | active | Warabide Sword | lowest_def ×1 | 1.42 | 0 | 1 | 1 | 1 |  |  |
-| 10280 | Hawkins | 2 | 102802 | 1028021 | passive | Magician | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +500 attr101 |  |
-| 10280 | Hawkins | 3 | 102803 | 1028031 | active | Demon Face | random_enemies ×3 | 0.85 | 0 | 3 | 2 | 3 |  |  |
-| 10280 | Hawkins | 4 | 102804 | 1028041 | passive | Destiny Control | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10050 | Perona | 0 | 100500 | 1005001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10050 | Perona | 1 | 100501 | 1005011 | active | Passive Ghost | random_enemies ×3 | 0.6 | 0 | 1 | 1 | 1 |  |  |
-| 10050 | Perona | 2 | 100502 | 1005021 | passive | Soul Clone | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +500 attr102 | kịch bản bị động chưa hỗ trợ |
-| 10050 | Perona | 3 | 100503 | 1005031 | active | Ghost Feast | all_enemies | 0.9 | 0 | 3 | 2 | 2 |  |  |
-| 10050 | Perona | 4 | 100504 | 1005041 | passive | Passive Intimidate | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10060 | Kid | 0 | 100600 | 1006001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10060 | Kid | 1 | 100601 | 1006011 | active | Punk Gibson | front_single | 1.6 | 0 | 1 | 1 | 1 |  |  |
-| 10060 | Kid | 2 | 100602 | 1006021 | passive | Punk Armament | self | 0 | 0 | 0 | 0 | 0 | +5.0% attr3, +15.0% attr1 |  |
-| 10060 | Kid | 3 | 100603 | 1006031 | active | Steel Armor: Immortal | front_single | 0 | 0 | 3 | 2 | 3 |  | không có sát thương/hồi máu theo ATK trong kịch bản |
-| 10060 | Kid | 4 | 100604 | 1006041 | passive | Punk Assign | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10090 | Jinbe | 0 | 100900 | 1009001 | normal | Fish-Man Karate | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10090 | Jinbe | 1 | 100901 | 1009011 | active | Waterheart: Flow Shoulder Throw | front_single | 1.61 | 0 | 1 | 1 | 3 |  |  |
-| 10090 | Jinbe | 2 | 100902 | 1009021 | passive | Knight of the Sea | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +5.0% attr1, +500 attr101 |  |
-| 10090 | Jinbe | 3 | 100903 | 1009031 | passive | Fish-Man Karate | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10090 | Jinbe | 4 | 100904 | 1009041 | passive | Fish-Man Jujitsu | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10630 | Whitebeard | 0 | 106300 | 1063001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10630 | Whitebeard | 1 | 106301 | 1063011 | active | One-Man Army | all_enemies | 1.05 | 0 | 3 | 1 | 1 |  |  |
-| 10630 | Whitebeard | 2 | 106302 | 1063021 | passive | Strongest Man in the World | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +10 attr4 |  |
-| 10630 | Whitebeard | 3 | 106303 | 1063031 | active | Matchless Strength | random_enemies ×2 | 1.53 | 0 | 3 | 2 | 2 |  |  |
-| 10630 | Whitebeard | 4 | 106304 | 1063041 | passive | Intimidate | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10070 | Law | 0 | 100700 | 1007001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10070 | Law | 1 | 100701 | 1007011 | active | ROOM: Scan | front_single | 0 | 0 | 3 | 1 | 1 |  | không có sát thương/hồi máu theo ATK trong kịch bản |
-| 10070 | Law | 2 | 100702 | 1007021 | passive | Curtain | self | 0 | 0 | 0 | 0 | 0 | +5.0% attr2, +20.0% attr1 |  |
-| 10070 | Law | 3 | 100703 | 1007031 | active | ROOM: CPR | ally_lowest_hp ×1 | 0 | 2.47 | 3 | 2 | 2 |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu; có hiệu ứng ngoài sát thương/hồi máu (chưa ánh xạ) |
-| 10070 | Law | 4 | 100704 | 1007041 | passive | Fruit Awakening | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10120 | Marine-Soldat | 0 | 101200 | 1012001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10120 | Marine-Soldat | 1 | 101201 | 1012011 | active | Slash | front_single | 1.8 | 0 | 3 | 1 | 1 |  |  |
-| 10130 | Helmeppo | 0 | 101300 | 1013001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10130 | Helmeppo | 1 | 101301 | 1013011 | active | Gu Gu Blader | front_single | 1.52 | 0 | 1 | 1 | 1 |  |  |
-| 10130 | Helmeppo | 2 | 101302 | 1013021 | passive | Thorough Reformation | self | 0 | 0 | 0 | 0 | 0 | +5.0% attr1, +10.0% attr2 |  |
-| 10140 | Morgan | 0 | 101400 | 1014001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10140 | Morgan | 1 | 101401 | 1014011 | active | Cleave | front_single | 2.26 | 0 | 3 | 1 | 1 |  |  |
-| 10140 | Morgan | 2 | 101402 | 1014021 | passive | Steel Jaw | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr1, +5.0% attr3 |  |
-| 10150 | Koby | 0 | 101500 | 1015001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10150 | Koby | 1 | 101501 | 1015011 | active | Honesty Impact | front_single | 2.75 | 0 | 3 | 1 | 1 |  |  |
-| 10150 | Koby | 2 | 101502 | 1015021 | passive | Marine Captain | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +5.0% attr1 |  |
-| 10150 | Koby | 3 | 101503 | 1015031 | passive | No Escape | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10160 | Sentomaru | 0 | 101600 | 1016001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10160 | Sentomaru | 1 | 101601 | 1016011 | active | Battle Axe Assault | front_single | 1.77 | 0 | 1 | 1 | 2 |  |  |
-| 10160 | Sentomaru | 2 | 101602 | 1016021 | passive | Stocky Figure | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr1, +5.0% attr3 |  |
-| 10160 | Sentomaru | 3 | 101603 | 1016031 | active | Energy Barrier | front_single | 0 | 0 | 3 | 2 | 3 |  | không có sát thương/hồi máu theo ATK trong kịch bản |
-| 10470 | Kalifa | 0 | 104700 | 1047001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10470 | Kalifa | 1 | 104701 | 1047011 | active | Thorny Combo | front_single | 1.62 | 0 | 1 | 1 | 1 |  |  |
-| 10470 | Kalifa | 2 | 104702 | 1047021 | passive | Six Powers | self | 0 | 0 | 0 | 0 | 0 | +1000 attr102, +10.0% attr2 | kịch bản bị động chưa hỗ trợ |
-| 10470 | Kalifa | 3 | 104703 | 1047031 | active | Path of Thorns | random_enemies ×3 | 1.25 | 0 | 3 | 2 | 2 |  |  |
-| 10520 | Kaku | 0 | 105200 | 1052001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10520 | Kaku | 1 | 105201 | 1052011 | active | Rankyaku 'Hakurai' | front_single | 1.54 | 0 | 1 | 1 | 1 |  |  |
-| 10520 | Kaku | 2 | 105202 | 1052021 | passive | Six Powers: Iron Body | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +1000 attr102 |  |
-| 10520 | Kaku | 3 | 105203 | 1052031 | active | Two-Sword Style: Gekirin | front_single | 2.2 | 0 | 3 | 2 | 1 |  |  |
-| 10170 | Hina | 0 | 101700 | 1017001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10170 | Hina | 1 | 101701 | 1017011 | active | Kimono Sleeve Cage | all_enemies | 1.1 | 0 | 3 | 1 | 2 |  |  |
-| 10170 | Hina | 2 | 101702 | 1017021 | passive | Black Cage | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +1000 attr101 | kịch bản bị động chưa hỗ trợ |
-| 10170 | Hina | 3 | 101703 | 1017031 | active | Black Spear Array | front_single | 3 | 0 | 3 | 2 | 3 |  |  |
-| 10170 | Hina | 4 | 101704 | 1017041 | passive | Marine Rear Admiral | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10530 | Tashigi | 0 | 105300 | 1053001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10530 | Tashigi | 1 | 105301 | 1053011 | active | Usugasumi Cliff | highest_atk ×1 | 1.71 | 0 | 1 | 1 | 1 |  |  |
-| 10530 | Tashigi | 2 | 105302 | 1053021 | passive | Usugasumi Water Cutting | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +1000 attr102 | kịch bản bị động chưa hỗ trợ |
-| 10530 | Tashigi | 3 | 105303 | 1053031 | active | Kiri Shigure | lowest_hp ×1 | 1.82 | 0 | 3 | 2 | 3 |  |  |
-| 10530 | Tashigi | 4 | 105304 | 1053041 | passive | Usugasumi Hide | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10080 | Lucci | 0 | 100800 | 1008001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10080 | Lucci | 1 | 100801 | 1008011 | active | Rankyaku 'Gaicho' | front_single | 0.8 | 0 | 0 | 1 | 1 |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
-| 10080 | Lucci | 2 | 100802 | 1008021 | passive | Killing Intent | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr1, +5.0% attr3 |  |
-| 10080 | Lucci | 3 | 100803 | 1008031 | passive | Cat of Nine Lives | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10080 | Lucci | 4 | 100804 | 1008041 | passive | Shigan 'Bachi' | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10540 | Smoker | 0 | 105400 | 1054001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10540 | Smoker | 1 | 105401 | 1054011 | active | White Cloud | random_enemies ×3 | 0.77 | 0 | 1 | 1 | 1 |  |  |
-| 10540 | Smoker | 2 | 105402 | 1054021 | passive | Smoke-Smoke Fruit | self | 0 | 0 | 0 | 0 | 0 | +5.0% attr1, +5.0% attr2 |  |
-| 10540 | Smoker | 3 | 105403 | 1054031 | active | White Impact | random_enemies ×3 | 1.34 | 0 | 3 | 2 | 2 |  |  |
-| 10540 | Smoker | 4 | 105404 | 1054041 | passive | White Impact | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10190 | Akainu | 0 | 101900 | 1019001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10190 | Akainu | 1 | 101901 | 1019011 | active | Meteor Volcano | random_enemies ×3 | 1.04 | 0 | 1 | 1 | 1 |  |  |
-| 10190 | Akainu | 2 | 101902 | 1019021 | passive | Unyielding Soldier | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +10 attr4 |  |
-| 10190 | Akainu | 3 | 101903 | 1019031 | active | Lava Shield | front_single | 0 | 0 | 3 | 2 | 2 |  | không có sát thương/hồi máu theo ATK trong kịch bản |
-| 10190 | Akainu | 4 | 101904 | 1019041 | passive | Thorough Justice | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10180 | Kizaru | 0 | 101800 | 1018001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10180 | Kizaru | 1 | 101801 | 1018011 | active | 八尺琼勾玉 | random_enemies ×3 | 1.1 | 0 | 1 | 1 | 3 |  |  |
-| 10180 | Kizaru | 2 | 101802 | 1018021 | passive | Speed of Light | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +5.0% attr1, +500 attr101 |  |
-| 10180 | Kizaru | 3 | 101803 | 1018031 | active | Ame-no-Murakumo Sword | lowest_hp ×1 | 2.48 | 0 | 3 | 2 | 2 |  |  |
-| 10180 | Kizaru | 4 | 101804 | 1018041 | passive | Unclear Justice | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10550 | Aokiji | 0 | 105500 | 1055001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10550 | Aokiji | 1 | 105501 | 1055011 | active | Ice Block: Pheasant Beak | all_enemies | 0.9 | 0 | 3 | 1 | 3 |  |  |
-| 10550 | Aokiji | 2 | 105502 | 1055021 | passive | Lazy Justice | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +5.0% attr1, +500 attr101 |  |
-| 10550 | Aokiji | 3 | 105503 | 1055031 | active | Ice Age | random_enemies ×3 | 1.15 | 0 | 3 | 2 | 2 |  |  |
-| 10550 | Aokiji | 4 | 105504 | 1055041 | passive | Ice Gloves | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10560 | Blueno | 0 | 105600 | 1056001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10560 | Blueno | 1 | 105601 | 1056011 | active | Iron Body 'Sai' | front_single | 2.13 | 0 | 3 | 1 | 1 |  |  |
-| 10560 | Blueno | 2 | 105602 | 1056021 | passive | Iron Body 'Go' | self | 0 | 0 | 0 | 0 | 0 | +5.0% attr1, +10.0% attr2 |  |
-| 10570 | Mr. 2 Bon Clay | 0 | 105700 | 1057001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10570 | Mr. 2 Bon Clay | 1 | 105701 | 1057011 | active | Okama Kenpo: Memories of That Night | highest_atk ×2 | 1.17 | 0 | 1 | 1 | 1 |  |  |
-| 10570 | Mr. 2 Bon Clay | 2 | 105702 | 1057021 | passive | Oh, Come My Way! | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2 | thuộc tính 111 chưa có trong engine |
-| 10570 | Mr. 2 Bon Clay | 3 | 105703 | 1057031 | active | Okama Kenpo: Swan Dance | ally_lowest_hp ×3 | 0 | 1.06 | 3 | 2 | 2 |  |  |
-| 10580 | Nami | 0 | 105800 | 1058001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10580 | Nami | 1 | 105801 | 1058011 | active | Clima-Tact: Tornado Tempo | random_enemies ×3 | 1.25 | 0 | 1 | 1 | 2 |  |  |
-| 10580 | Nami | 2 | 105802 | 1058021 | passive | Clima-Tact | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr101 | kịch bản bị động chưa hỗ trợ |
-| 10580 | Nami | 3 | 105803 | 1058031 | active | Thunderbolt | front_single | 2.36 | 0 | 3 | 2 | 3 |  |  |
-| 10590 | Wyper | 0 | 105900 | 1059001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10590 | Wyper | 1 | 105901 | 1059011 | active | Burning Bazooka | random_enemies ×3 | 1.18 | 0 | 1 | 1 | 2 |  |  |
-| 10590 | Wyper | 2 | 105902 | 1059021 | passive | Shandia Warrior | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr101 |  |
-| 10590 | Wyper | 3 | 105903 | 1059031 | active | Burning Bazooka | front_single | 3.2 | 0 | 3 | 2 | 3 |  |  |
-| 10600 | Kinemon | 0 | 106000 | 1060001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10600 | Kinemon | 1 | 106001 | 1060011 | active | Foxfire Style: Flaming Flash | random_enemies ×3 | 0.75 | 0 | 3 | 1 | 2 |  |  |
-| 10600 | Kinemon | 2 | 106002 | 1060021 | passive | Samurai Spirit | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr1, +5.0% attr3 |  |
-| 10600 | Kinemon | 3 | 106003 | 1060031 | active | Foxfire Style: Flame Split | front_row | 1.84 | 0 | 3 | 2 | 3 |  |  |
-| 10610 | Rebecca | 0 | 106100 | 1061001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10610 | Rebecca | 1 | 106101 | 1061011 | active | Whirlwind | all_enemies | 1 | 0 | 3 | 1 | 1 |  |  |
-| 10610 | Rebecca | 2 | 106102 | 1061021 | passive | Former Princess of Dressrosa | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +500 attr101 | kịch bản bị động chưa hỗ trợ |
-| 10610 | Rebecca | 3 | 106103 | 1061031 | active | Kyros Strike | front_single | 3.64 | 0 | 3 | 2 | 3 |  |  |
-| 10610 | Rebecca | 4 | 106104 | 1061041 | passive | Backwater Sword Dance | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10220 | Kuma | 0 | 102200 | 1022001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10220 | Kuma | 1 | 102201 | 1022011 | active | Pressure Cannon | front_single | 1.22 | 0 | 1 | 1 | 2 |  |  |
-| 10220 | Kuma | 2 | 102202 | 1022021 | passive | Modification Body | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1 | thuộc tính 103 chưa có trong engine; thuộc tính 110 chưa có trong engine |
-| 10220 | Kuma | 3 | 102203 | 1022031 | active | Bear Palm Impact | front_single | 0 | 0 | 3 | 2 | 3 |  | không có sát thương/hồi máu theo ATK trong kịch bản |
-| 10220 | Kuma | 4 | 102204 | 1022041 | passive | Tyrant | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10620 | Ivankov | 0 | 106200 | 1062001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10620 | Ivankov | 1 | 106201 | 1062011 | active | Death Wink | front_row | 0.92 | 0 | 3 | 1 | 1 |  |  |
-| 10620 | Ivankov | 2 | 106202 | 1062021 | passive | Pink Queen | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2, +10 attr4 |  |
-| 10620 | Ivankov | 3 | 106203 | 1062031 | active | Excited Hormones | all_allies | 0 | 0.87 | 3 | 2 | 3 |  |  |
-| 10620 | Ivankov | 4 | 106204 | 1062041 | passive | Mudage Shori Ken | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10020 | Neue Welt - Nami | 0 | 100200 | 1002001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10020 | Neue Welt - Nami | 1 | 100201 | 1002011 | active | Lightning Dance | random_enemies ×3 | 0.9 | 0 | 1 | 1 | 2 |  |  |
-| 10020 | Neue Welt - Nami | 2 | 100202 | 1002021 | passive | Navigator | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +10 attr4 | kịch bản bị động chưa hỗ trợ |
-| 10020 | Neue Welt - Nami | 3 | 100203 | 1002031 | active | Weather Egg: Child of Thunder | all_enemies | 0.95 | 0 | 3 | 2 | 3 |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
-| 10020 | Neue Welt - Nami | 4 | 100204 | 1002041 | passive | Meteorology | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10300 | Ace | 0 | 103000 | 1030001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10300 | Ace | 1 | 103001 | 1030011 | active | Flame Ring: Fire Pillar | all_enemies | 0.9 | 0 | 1 | 1 | 2 |  |  |
-| 10300 | Ace | 2 | 103002 | 1030021 | passive | Will of Fire | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +10 attr4 | kịch bản bị động chưa hỗ trợ |
-| 10300 | Ace | 3 | 103003 | 1030031 | active | Great Flame Ring: Flame Emperor | all_enemies | 1.08 | 0 | 3 | 2 | 3 |  |  |
-| 10300 | Ace | 4 | 103004 | 1030041 | passive | Sunfire | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10200 | Uta | 0 | 102000 | 1020001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10200 | Uta | 1 | 102001 | 1020011 | active | Have Fun Today | front_single | 0 | 0 | 3 | 1 | 2 |  | không có sát thương/hồi máu theo ATK trong kịch bản |
-| 10200 | Uta | 2 | 102002 | 1020021 | passive | Melodies Beyond Reality | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr1, +20.0% attr2, +10 attr4 | kịch bản bị động chưa hỗ trợ |
-| 10200 | Uta | 3 | 102003 | 1020031 | active | This Is Utopia | front_single | 0 | 0 | 3 | 2 | 3 |  | không có sát thương/hồi máu theo ATK trong kịch bản |
-| 10200 | Uta | 4 | 102004 | 1020041 | passive | Your Dream, My Wish | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10210 | Marco | 0 | 102100 | 1021001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10210 | Marco | 1 | 102101 | 1021011 | active | Phoenix Pyreapple | all_allies | 0 | 0.68 | 1 | 1 | 2 |  |  |
-| 10210 | Marco | 2 | 102102 | 1021021 | passive | Doctor | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2 |  |
-| 10210 | Marco | 3 | 102103 | 1021031 | active | Blue Transmigration Flame | ally_lowest_hp ×2 | 0 | 1.85 | 3 | 2 | 3 |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu; có hiệu ứng ngoài sát thương/hồi máu (chưa ánh xạ) |
-| 10210 | Marco | 4 | 102104 | 1021041 | passive | Rebirth Flame | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10390 | Nika Ruffy | 0 | 103900 | 1039001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10390 | Nika Ruffy | 1 | 103901 | 1039011 | active | Gum-Gum Dawn Cymbal | all_enemies | 1.1 | 0 | 3 | 1 | 2 |  |  |
-| 10390 | Nika Ruffy | 2 | 103902 | 1039021 | passive | The Most Ridiculous Power | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr1, +20.0% attr2, +10 attr4 |  |
-| 10390 | Nika Ruffy | 3 | 103903 | 1039031 | active | Gum-Gum Lightning | lowest_hp ×1 | 3.05 | 0 | 3 | 2 | 3 |  |  |
-| 10390 | Nika Ruffy | 4 | 103904 | 1039041 | passive | Drum of Liberation | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10310 | Shanks | 0 | 103100 | 1031001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10310 | Shanks | 1 | 103101 | 1031011 | active | Inverted Teeth | all_enemies | 0.95 | 0 | 3 | 1 | 1 |  |  |
-| 10310 | Shanks | 2 | 103102 | 1031021 | passive | Regal Aura | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 | kịch bản bị động chưa hỗ trợ |
-| 10310 | Shanks | 3 | 103103 | 1031031 | active | Divine Dodge | random_enemies ×2 | 2.2 | 0 | 3 | 2 | 2 |  |  |
-| 10310 | Shanks | 4 | 103104 | 1031041 | passive | Haki Unleashed | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10640 | Enel | 0 | 106400 | 1064001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10640 | Enel | 1 | 106401 | 1064011 | active | 60000000 V Jamboule | highest_atk ×2 | 1.38 | 0 | 1 | 1 | 1 |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
-| 10640 | Enel | 2 | 106402 | 1064021 | passive | Mamaragan | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  |
-| 10640 | Enel | 3 | 106403 | 1064031 | active | Raigo | front_single | 5.22 | 0 | 3 | 2 | 3 |  |  |
-| 10640 | Enel | 4 | 106404 | 1064041 | passive | Amaru | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10760 | Sabo | 0 | 107600 | 1076001 | normal | 萨博普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10760 | Sabo | 1 | 107601 | 1076011 | active | Dragon's Breath | lowest_hp ×2 | 1.4 | 0 | 1 | 1 | 1 |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
-| 10760 | Sabo | 2 | 107602 | 1076021 | passive | Flame Emperor | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  |
-| 10760 | Sabo | 3 | 107603 | 1076031 | active | Flame Dragon Fireworks | random_enemies ×3 | 1.52 | 0 | 3 | 2 | 2 |  |  |
-| 10760 | Sabo | 4 | 107604 | 1076041 | passive | Flame Body | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10770 | Garp | 0 | 107700 | 1077001 | normal | Garp | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10770 | Garp | 1 | 107701 | 1077011 | active | Galaxy Impact | all_enemies | 0.9 | 0 | 1 | 1 | 1 |  |  |
-| 10770 | Garp | 2 | 107702 | 1077021 | passive | Haki Aura | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr3 | thuộc tính 103 chưa có trong engine |
-| 10770 | Garp | 3 | 107703 | 1077031 | active | Way of Justice | front_single | 0 | 0 | 3 | 2 | 2 |  | không có sát thương/hồi máu theo ATK trong kịch bản |
-| 10770 | Garp | 4 | 107704 | 1077041 | passive | Naval Hero | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10800 | Reiju | 0 | 108000 | 1080001 | normal | 蕾玖普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10800 | Reiju | 1 | 108001 | 1080011 | active | Pink Hornet | random_enemies ×3 | 0.87 | 0 | 1 | 1 | 1 |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
-| 10800 | Reiju | 2 | 108002 | 1080021 | passive | Revived Poison Rose | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2, +10 attr4 | thuộc tính 111 chưa có trong engine; kịch bản bị động chưa hỗ trợ |
-| 10800 | Reiju | 3 | 108003 | 1080031 | active | Cocoon Breaker | ally_lowest_hp ×2 | 0 | 1.65 | 3 | 2 | 2 |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu; có hiệu ứng ngoài sát thương/hồi máu (chưa ánh xạ) |
-| 10800 | Reiju | 4 | 108004 | 1080041 | passive | Venom Boost | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10740 | Falkenauge Mihawk | 0 | 107400 | 1074001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10740 | Falkenauge Mihawk | 1 | 107401 | 1074011 | active | Night: Piercing Echo | random_enemies ×2 | 1.45 | 0 | 1 | 1 | 1 |  |  |
-| 10740 | Falkenauge Mihawk | 2 | 107402 | 1074021 | passive | Sword Aura Enhancement | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1 | thuộc tính 103 chưa có trong engine; kịch bản bị động chưa hỗ trợ |
-| 10740 | Falkenauge Mihawk | 3 | 107403 | 1074031 | active | Night: Shadow Slash | lowest_hp ×1 | 3.12 | 0 | 3 | 2 | 2 |  |  |
-| 10740 | Falkenauge Mihawk | 4 | 107404 | 1074041 | passive | Yoru | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10830 | Kozuki Oden | 0 | 108300 | 1083001 | normal | 光月御田普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10830 | Kozuki Oden | 1 | 108301 | 1083011 | active | Sun Wheel Slash | all_enemies | 0.92 | 0 | 1 | 1 | 1 |  |  |
-| 10830 | Kozuki Oden | 2 | 108302 | 1083021 | passive | Voice of All Things | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2, +500 attr101 | kịch bản bị động chưa hỗ trợ |
-| 10830 | Kozuki Oden | 3 | 108303 | 1083031 | active | Togen Shirataki | front_single | 3.3 | 0 | 3 | 2 | 2 |  |  |
-| 10830 | Kozuki Oden | 4 | 108304 | 1083041 | passive | The Valiant | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10850 | Kriegszeitalters | 0 | 108500 | 1085001 | normal | 战国-普攻 | all_enemies | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10850 | Kriegszeitalters | 1 | 108501 | 1085011 | passive | Daibutsu Assault | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10850 | Kriegszeitalters | 2 | 108502 | 1085021 | passive | Offense-Defense Unity | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 | kịch bản bị động chưa hỗ trợ |
-| 10850 | Kriegszeitalters | 3 | 108503 | 1085031 | passive | No Insolence! | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10850 | Kriegszeitalters | 4 | 108504 | 1085041 | passive | Two-Way Proficiency | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10870 | Vinsmoke - Sanji | 0 | 108700 | 1087001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10870 | Vinsmoke - Sanji | 1 | 108701 | 1087011 | active | Ifrit Jambe: Boeuf Burst | lowest_hp ×1 | 2.01 | 0 | 1 | 1 | 1 |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
-| 10870 | Vinsmoke - Sanji | 2 | 108702 | 1087021 | passive | Emotion Sensing | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 | kịch bản bị động chưa hỗ trợ |
-| 10870 | Vinsmoke - Sanji | 3 | 108703 | 1087031 | passive | Guardian of the Demon God | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10870 | Vinsmoke - Sanji | 4 | 108704 | 1087041 | passive | Ifrit Jambe: Grill Shot | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10650 | Shimotsuki Ryuma | 0 | 106500 | 1065001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10650 | Shimotsuki Ryuma | 1 | 106501 | 1065011 | active | Arrow Notch Slash | front_single | 2 | 0 | 1 | 1 | 1 |  |  |
-| 10650 | Shimotsuki Ryuma | 2 | 106502 | 1065021 | passive | Sword King | self | 0 | 0 | 0 | 0 | 0 | +5.0% attr1, +10.0% attr2 |  |
-| 10660 | Bellamy | 0 | 106600 | 1066001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10660 | Bellamy | 1 | 106601 | 1066011 | active | Spring Snipe | highest_atk ×1 | 2.15 | 0 | 1 | 1 | 1 |  |  |
-| 10660 | Bellamy | 2 | 106602 | 1066021 | passive | Spring Hopper | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +600 attr101 |  |
-| 10660 | Bellamy | 3 | 106603 | 1066031 | passive | Real Man | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10680 | X Drake | 0 | 106800 | 1068001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10680 | X Drake | 1 | 106801 | 1068011 | active | X Calibur | front_single | 2.35 | 0 | 1 | 1 | 1 |  |  |
-| 10680 | X Drake | 2 | 106802 | 1068021 | passive | Dragon-Dragon Fruit | self | 0 | 0 | 0 | 0 | 0 | +5.0% attr3, +10.0% attr1 |  |
-| 10680 | X Drake | 3 | 106803 | 1068031 | active | Dragonhide Armor | front_single | 0 | 0 | 3 | 2 | 2 |  | không có sát thương/hồi máu theo ATK trong kịch bản |
-| 10690 | Monet | 0 | 106900 | 1069001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10690 | Monet | 1 | 106901 | 1069011 | active | Tabira Yuki | random_enemies ×1 | 2.62 | 0 | 1 | 1 | 1 |  |  |
-| 10690 | Monet | 2 | 106902 | 1069021 | passive | Perpetual Snow | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +1000 attr102 | kịch bản bị động chưa hỗ trợ |
-| 10690 | Monet | 3 | 106903 | 1069031 | active | Snow Storm | lowest_hp ×1 | 2.88 | 0 | 3 | 2 | 2 |  |  |
-| 10700 | Shiryu des Regens | 0 | 107000 | 1070001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10700 | Shiryu des Regens | 1 | 107001 | 1070011 | active | Sudden Rain Slash | front_row | 0.97 | 0 | 1 | 1 | 1 |  |  |
-| 10700 | Shiryu des Regens | 2 | 107002 | 1070021 | passive | Bloodthirsty Thunderstorm | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr101 |  |
-| 10700 | Shiryu des Regens | 3 | 107003 | 1070031 | active | Time to Die | highest_atk ×1 | 2.48 | 0 | 1 | 2 | 2 |  |  |
-| 10710 | Moria | 0 | 107100 | 1071001 | normal | 普攻 | front_single | 1.1 | 0 | 0 | 0 | 0 |  |  |
-| 10710 | Moria | 1 | 107101 | 1071011 | active | Brick Bat | all_enemies | 0.83 | 0 | 1 | 1 | 1 |  |  |
-| 10710 | Moria | 2 | 107102 | 1071021 | passive | Shadow Element | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +400 attr101 |  |
-| 10710 | Moria | 3 | 107103 | 1071031 | active | Kage Giri | lowest_hp ×1 | 2.38 | 0 | 3 | 2 | 3 |  |  |
-| 10710 | Moria | 4 | 107104 | 1071041 | passive | Shadow Warrior | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10040 | Neue Welt - Zoro | 0 | 100400 | 1004001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10040 | Neue Welt - Zoro | 1 | 100401 | 1004011 | active | Three-Sword Style: Ultra Tiger Trap | front_single | 1.8 | 0 | 1 | 1 | 1 |  |  |
-| 10040 | Neue Welt - Zoro | 2 | 100402 | 1004021 | passive | Shura Awakened | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  |
-| 10040 | Neue Welt - Zoro | 3 | 100403 | 1004031 | active | Yama Three-Sword Style: Purgatory Oni Giri | front_row | 1.31 | 0 | 3 | 2 | 2 |  |  |
-| 10040 | Neue Welt - Zoro | 4 | 100404 | 1004041 | passive | Three-Sword Style Ogi: Daisen Sekai | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10100 | Crocodile | 0 | 101000 | 1010001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10100 | Crocodile | 1 | 101001 | 1010011 | active | Sandstorm | front_row | 1.58 | 0 | 1 | 1 | 1 |  |  |
-| 10100 | Crocodile | 2 | 101002 | 1010021 | passive | Desertification | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +5 attr4 |  |
-| 10100 | Crocodile | 3 | 101003 | 1010031 | active | Ground Death | highest_atk ×3 | 0.8 | 0 | 3 | 2 | 2 |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
-| 10100 | Crocodile | 4 | 101004 | 1010041 | passive | Desert King | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10720 | Doflamingo | 0 | 107200 | 1072001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10720 | Doflamingo | 1 | 107201 | 1072011 | active | Birdcage | highest_atk ×2 | 1.48 | 0 | 3 | 1 | 1 |  |  |
-| 10720 | Doflamingo | 2 | 107202 | 1072021 | passive | Wide Influence | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  |
-| 10720 | Doflamingo | 3 | 107203 | 1072031 | active | Holy Bullet: Divine Execution | lowest_hp ×1 | 1.8 | 0 | 3 | 2 | 2 |  |  |
-| 10720 | Doflamingo | 4 | 107204 | 1072041 | passive | Break White | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10510 | Charlotte Linlin | 0 | 105100 | 1051001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10510 | Charlotte Linlin | 1 | 105101 | 1051011 | active | Heavenly Fire | lowest_hp ×3 | 1 | 0 | 1 | 1 | 1 |  |  |
-| 10510 | Charlotte Linlin | 2 | 105102 | 1051021 | passive | Soul Mantra | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 | kịch bản bị động chưa hỗ trợ |
-| 10510 | Charlotte Linlin | 3 | 105103 | 1051031 | active | Gungnir | all_enemies | 0.95 | 0 | 3 | 2 | 2 |  |  |
-| 10510 | Charlotte Linlin | 4 | 105104 | 1051041 | passive | Soul Devour | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10500 | Yamato | 0 | 105000 | 1050001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10500 | Yamato | 1 | 105001 | 1050011 | active | Thunder Bagua | random_enemies ×3 | 0.9 | 0 | 1 | 1 | 1 |  |  |
-| 10500 | Yamato | 2 | 105002 | 1050021 | passive | Whistling Arrow | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +1000 attr102 | kịch bản bị động chưa hỗ trợ |
-| 10500 | Yamato | 3 | 105003 | 1050031 | active | Namuji Hyoga | all_enemies | 5 | 0 | 3 | 2 | 3 |  |  |
-| 10500 | Yamato | 4 | 105004 | 1050041 | passive | Large-Mouthed True God | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10480 | Neue Welt – Perona | 0 | 104800 | 1048001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10480 | Neue Welt – Perona | 1 | 104801 | 1048011 | active | Phantom Dance | ally_lowest_hp ×3 | 0 | 1 | 1 | 1 | 1 |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
-| 10480 | Neue Welt – Perona | 2 | 104802 | 1048021 | passive | Haunted | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +20.0% attr1, +10 attr4 | kịch bản bị động chưa hỗ trợ |
-| 10480 | Neue Welt – Perona | 3 | 104803 | 1048031 | active | Rampaging Ghosts | all_enemies | 1.1 | 0 | 3 | 2 | 2 |  |  |
-| 10480 | Neue Welt – Perona | 4 | 104804 | 1048041 | passive | Ghost Command | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10400 | Kaido | 0 | 104000 | 1040001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10400 | Kaido | 1 | 104001 | 1040011 | active | Kosanze Ragnaraku | all_enemies | 0.8 | 0 | 1 | 1 | 1 |  |  |
-| 10400 | Kaido | 2 | 104002 | 1040021 | passive | Drunken Dragon Bagua | self | 0 | 0 | 0 | 0 | 0 | +500 attr101, +20.0% attr2, +10.0% attr1 |  |
-| 10400 | Kaido | 3 | 104003 | 1040031 | active | Flame Dragon Torch | back_row | 1.2 | 0 | 3 | 2 | 2 |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
-| 10400 | Kaido | 4 | 104004 | 1040041 | passive | Dragon's Gekirin | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10670 | Shirahoshi | 0 | 106700 | 1067001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10670 | Shirahoshi | 1 | 106701 | 1067011 | active | Blessings of the Sea | front_single | 0 | 0 | 1 | 1 | 1 |  | không có sát thương/hồi máu theo ATK trong kịch bản |
-| 10670 | Shirahoshi | 2 | 106702 | 1067021 | passive | Mermaid Princess | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2, +10 attr4 | kịch bản bị động chưa hỗ trợ |
-| 10670 | Shirahoshi | 3 | 106703 | 1067031 | active | Deep-Sea Treasure | all_allies | 0 | 0.68 | 3 | 2 | 2 |  |  |
-| 10670 | Shirahoshi | 4 | 106704 | 1067041 | passive | Poseidon the Sea King | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10490 | Blackbeard | 0 | 104900 | 1049001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10490 | Blackbeard | 1 | 104901 | 1049011 | active | Devour | random_enemies ×4 | 0.73 | 0 | 1 | 1 | 1 |  |  |
-| 10490 | Blackbeard | 2 | 104902 | 1049021 | passive | Ambitious | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  |
-| 10490 | Blackbeard | 3 | 104903 | 1049031 | active | Supernova | all_enemies | 1.5 | 0 | 3 | 2 | 2 |  |  |
-| 10490 | Blackbeard | 4 | 104904 | 1049041 | passive | Greedy and Cruel | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10730 | Magellan | 0 | 107300 | 1073001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10730 | Magellan | 1 | 107301 | 1073011 | active | Hydra | largest_row | 1.22 | 0 | 1 | 1 | 2 |  |  |
-| 10730 | Magellan | 2 | 107302 | 1073021 | passive | Euphoric Toxin | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr3 | thuộc tính 103 chưa có trong engine |
-| 10730 | Magellan | 3 | 107303 | 1073031 | active | Venom Demon: Purgatory's Judgement | front_single | 0 | 0 | 3 | 2 | 3 |  | không có sát thương/hồi máu theo ATK trong kịch bản |
-| 10730 | Magellan | 4 | 107304 | 1073041 | passive | Venom Splash | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10750 | Carrot | 0 | 107500 | 1075001 | normal | Carrot | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10750 | Carrot | 1 | 107501 | 1075011 | active | Comet Strike | lowest_hp ×1 | 1.5 | 0 | 0 | 1 | 1 |  |  |
-| 10750 | Carrot | 2 | 107502 | 1075021 | passive | A rabbit mink Enhancement | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 | thuộc tính 127 chưa có trong engine; kịch bản bị động chưa hỗ trợ |
-| 10750 | Carrot | 3 | 107503 | 1075031 | passive | Reward you with a big carrot | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10750 | Carrot | 4 | 107504 | 1075041 | passive | Sulong Form | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10790 | Katakuri | 0 | 107900 | 1079001 | normal | 卡塔库栗普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10790 | Katakuri | 1 | 107901 | 1079011 | active | Mochi Drizzle | lowest_hp ×1 | 2.1 | 0 | 1 | 1 | 1 |  |  |
-| 10790 | Katakuri | 2 | 107902 | 1079021 | passive | Mochi | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2, +500 attr101 | kịch bản bị động chưa hỗ trợ |
-| 10790 | Katakuri | 3 | 107903 | 1079031 | active | Mochi Chant | all_enemies | 1.35 | 0 | 3 | 2 | 2 |  |  |
-| 10790 | Katakuri | 4 | 107904 | 1079041 | passive | Family Bond Guardian | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10810 | Neue Welt – Kuzan | 0 | 108100 | 1081001 | normal | 库赞普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10810 | Neue Welt – Kuzan | 1 | 108101 | 1081011 | active | Ice Age | random_enemies ×3 | 1.52 | 0 | 1 | 1 | 1 |  |  |
-| 10810 | Neue Welt – Kuzan | 2 | 108102 | 1081021 | passive | Ice Block | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 | kịch bản bị động chưa hỗ trợ |
-| 10810 | Neue Welt – Kuzan | 3 | 108103 | 1081031 | active | Absolute Zero | lowest_hp ×3 | 1.25 | 0 | 3 | 2 | 2 |  |  |
-| 10810 | Neue Welt – Kuzan | 4 | 108104 | 1081041 | passive | Frozen Time | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10840 | Charlotte Pudding | 0 | 108400 | 1084001 | normal | 夏洛特·布琳-普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10840 | Charlotte Pudding | 1 | 108401 | 1084011 | active | Thread of Memory·Flashback | all_enemies | 0.81 | 0 | 3 | 1 | 1 |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
-| 10840 | Charlotte Pudding | 2 | 108402 | 1084021 | passive | Kind Visage | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2, +10 attr4 | thuộc tính 111 chưa có trong engine; kịch bản bị động chưa hỗ trợ |
-| 10840 | Charlotte Pudding | 3 | 108403 | 1084031 | active | Dessert Time | all_allies | 0 | 0.91 | 3 | 2 | 2 |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
-| 10840 | Charlotte Pudding | 4 | 108404 | 1084041 | passive | Sweet Arrival | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10860 | Issho | 0 | 108600 | 1086001 | normal | 藤虎-普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10860 | Issho | 1 | 108601 | 1086011 | active | Gravity Field - Shelter | front_single | 0 | 0 | 3 | 1 | 1 |  | không có sát thương/hồi máu theo ATK trong kịch bản |
-| 10860 | Issho | 2 | 108602 | 1086021 | passive | Gravity Field - Great Pressure | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr3 | thuộc tính 103 chưa có trong engine; kịch bản bị động chưa hỗ trợ |
-| 10860 | Issho | 3 | 108603 | 1086031 | passive | Gravity Blade - Meteor | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10860 | Issho | 4 | 108604 | 1086041 | passive | Gravity Protection | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10880 | Onigashima - Law | 0 | 108800 | 1088001 | normal | 鬼岛·罗-普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10880 | Onigashima - Law | 1 | 108801 | 1088011 | active | ROOM! Slaughterhouse! | random_enemies ×3 | 1.11 | 0 | 1 | 1 | 1 |  |  |
-| 10880 | Onigashima - Law | 2 | 108802 | 1088021 | passive | Surgical Assistant | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 | kịch bản bị động chưa hỗ trợ |
-| 10880 | Onigashima - Law | 3 | 108803 | 1088031 | active | Gamma Knife | random_enemies ×1 | 5.28 | 0 | 3 | 2 | 2 |  |  |
-| 10880 | Onigashima - Law | 4 | 108804 | 1088041 | passive | Lifelong Friend | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 108801 | Bepo | 0 | 1088010 | 10880101 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 108801 | Bepo | 1 | 1088011 | 10880111 | active | Fish-Man Karate | all_enemies | 0.81 | 0 | 3 | 1 | 1 |  |  |
-| 108801 | Bepo | 2 | 1088012 | 10880121 | passive | Doctor | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 108801 | Bepo | 3 | 1088013 | 10880131 | active | Electric Attack | lowest_hp ×3 | 1.41 | 0 | 3 | 2 | 2 |  |  |
-| 10900 | Onigashima-Nami | 0 | 109000 | 1090001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10900 | Onigashima-Nami | 1 | 109001 | 1090011 | active | Go, Zeus! | all_enemies | 1.05 | 0 | 1 | 1 | 1 |  |  |
-| 10900 | Onigashima-Nami | 2 | 109002 | 1090021 | passive | Clear Skies | self | 0 | 0 | 0 | 0 | 0 | +500 attr101, +20.0% attr2, +10.0% attr1 | kịch bản bị động chưa hỗ trợ |
-| 10900 | Onigashima-Nami | 3 | 109003 | 1090031 | active | Sword Storm | all_enemies | 1.27 | 0 | 3 | 2 | 2 |  |  |
-| 10900 | Onigashima-Nami | 4 | 109004 | 1090041 | passive | Spider Lily Blade | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10780 | Roger | 0 | 107800 | 1078001 | normal | Roger | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10780 | Roger | 1 | 107801 | 1078011 | active | Divine Might | highest_atk ×1 | 1.81 | 0 | 1 | 1 | 1 |  |  |
-| 10780 | Roger | 2 | 107802 | 1078021 | passive | Gods' Ban | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr3 | thuộc tính 103 chưa có trong engine; kịch bản bị động chưa hỗ trợ |
-| 10780 | Roger | 3 | 107803 | 1078031 | active | Divine Dodge | all_enemies | 1.05 | 0 | 3 | 2 | 2 |  |  |
-| 10780 | Roger | 4 | 107804 | 1078041 | passive | Gods' Shelter | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10820 | Goldener Löwe - Shiki | 0 | 108200 | 1082001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10820 | Goldener Löwe - Shiki | 1 | 108201 | 1082011 | active | Lion: Thousand Slice Valley | all_enemies | 1.09 | 0 | 1 | 1 | 1 |  |  |
-| 10820 | Goldener Löwe - Shiki | 2 | 108202 | 1082021 | passive | Lion Menace: Pursuit | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +1000 attr101 |  |
-| 10820 | Goldener Löwe - Shiki | 3 | 108203 | 1082031 | active | Lion Menace: Meteor Crash | random_enemies ×3 | 1.51 | 0 | 3 | 2 | 2 |  |  |
-| 10820 | Goldener Löwe - Shiki | 4 | 108204 | 1082041 | passive | Flying Legend | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
-| 10890 | Rayleigh | 0 | 108900 | 1089001 | normal | 雷利-普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |
-| 10890 | Rayleigh | 1 | 108901 | 1089011 | active | Dark Sea: Sword Storm Cut | random_enemies ×3 | 1.32 | 0 | 1 | 1 | 1 |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
-| 10890 | Rayleigh | 2 | 108902 | 1089021 | passive | Instant Dark: Counter Blade | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +5.0% attr4 | kịch bản bị động chưa hỗ trợ |
-| 10890 | Rayleigh | 3 | 108903 | 1089031 | active | Conqueror: Underworld Three Knocks | highest_atk ×1 | 1.24 | 0 | 3 | 2 | 2 |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
-| 10890 | Rayleigh | 4 | 108904 | 1089041 | passive | Old Sword: Blade Bearing Stance | self | 0 | 0 | 0 | 0 | 0 |  | kịch bản bị động chưa hỗ trợ |
+| Tướng | Tên | Ô | GroupID | Dòng | Loại | s_Name | Mục tiêu | Hệ số ATK | Hồi máu | CD | Lượt đầu | Ưu tiên | Bị động | Hiệu ứng phụ | Ghi chú |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 10320 | Keulen-Schwinger | 0 | 103200 | 1032001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10320 | Keulen-Schwinger | 1 | 103201 | 1032011 | active | Smash | front_single | 1.44 | 0 | 1 | 1 | 1 |  |  |  |
+| 10330 | Stahlklauen-Pirat | 0 | 103300 | 1033001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10330 | Stahlklauen-Pirat | 1 | 103301 | 1033011 | active | Claw Strike | front_single | 1.95 | 0 | 3 | 1 | 1 |  |  |  |
+| 10330 | Stahlklauen-Pirat | 2 | 103302 | 1033021 | passive | Pirate Survival | self | 0 | 0 | 0 | 0 | 0 | +5.0% attr1, +10.0% attr2 |  |  |
+| 10340 | Usopp | 0 | 103400 | 1034001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10340 | Usopp | 1 | 103401 | 1034011 | active | Usopp Hammer | front_single | 2.05 | 0 | 3 | 1 | 1 |  |  |  |
+| 10340 | Usopp | 2 | 103402 | 1034021 | passive | Archer Talent | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +5.0% attr1 |  |  |
+| 10350 | Chopper | 0 | 103500 | 1035001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10350 | Chopper | 1 | 103501 | 1035011 | active | Healing Potion | all_allies | 0 | 0.5 | 3 | 1 | 1 |  |  |  |
+| 10350 | Chopper | 2 | 103502 | 1035021 | passive | Human-Beast Form | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2 |  | thuộc tính 111 chưa có trong engine |
+| 10350 | Chopper | 3 | 103503 | 1035031 | active | HP Restoration | ally_lowest_hp ×1 | 0 | 1.98 | 3 | 2 | 2 |  |  |  |
+| 10360 | Ruffy | 0 | 103600 | 1036001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10360 | Ruffy | 1 | 103601 | 1036011 | active | Gum-Gum Gatling | random_enemies ×4 | 1.22 | 0 | 3 | 1 | 1 |  | Slow (hit, 50%, 2L, SPD -10%) |  |
+| 10360 | Ruffy | 2 | 103602 | 1036021 | passive | Rubber Man | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr1, +15 attr4 |  |  |
+| 10360 | Ruffy | 3 | 103603 | 1036031 | active | Gum Hook | front_single | 1.88 | 0 | 3 | 2 | 2 |  |  |  |
+| 10370 | Sanji | 0 | 103700 | 1037001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10370 | Sanji | 1 | 103701 | 1037011 | active | Fried Meat Slice | lowest_hp ×1 | 1.64 | 0 | 3 | 1 | 2 |  |  |  |
+| 10370 | Sanji | 2 | 103702 | 1037021 | passive | Steed | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr101 |  |  |
+| 10370 | Sanji | 3 | 103703 | 1037031 | active | Assault - Boar Stew Shoot | lowest_hp ×1 | 2.45 | 0 | 3 | 2 | 2 |  |  |  |
+| 10380 | Scharfschützenkönig | 0 | 103800 | 1038001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10380 | Scharfschützenkönig | 1 | 103801 | 1038011 | active | Midori Boshi: Atlas Comet | all_enemies | 1 | 0 | 3 | 1 | 1 |  |  |  |
+| 10380 | Scharfschützenkönig | 2 | 103802 | 1038021 | passive | Masked Courage | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr101 |  |  |
+| 10380 | Scharfschützenkönig | 3 | 103803 | 1038031 | active | Midori Boshi: Thorn Whip | all_enemies | 1.15 | 0 | 3 | 2 | 2 |  |  |  |
+| 10410 | Brook | 0 | 104100 | 1041001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10410 | Brook | 1 | 104101 | 1041011 | active | Aubade: Coup Droit | front_single | 1.72 | 0 | 1 | 1 | 1 |  |  |  |
+| 10410 | Brook | 2 | 104102 | 1041021 | passive | Soul Solid | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +500 attr101 |  |  |
+| 10410 | Brook | 3 | 104103 | 1041031 | active | Kasuriuta: Fubuki Giri | random_enemies ×3 | 1.31 | 0 | 3 | 2 | 2 |  |  |  |
+| 10410 | Brook | 4 | 104104 | 1041041 | passive | Soul King | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10420 | Franky | 0 | 104200 | 1042001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10420 | Franky | 1 | 104201 | 1042011 | active | Free-floating Laser Beam | all_enemies | 0.99 | 0 | 3 | 1 | 1 |  |  |  |
+| 10420 | Franky | 2 | 104202 | 1042021 | passive | Cyborg | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr1, +5.0% attr3 |  |  |
+| 10420 | Franky | 3 | 104203 | 1042031 | active | Franky Iron Boxing | front_single | 1.89 | 0 | 3 | 2 | 2 |  | Shield (self, 100%, 1L, 5% max_hp) | Shield: mục tiêu/điều kiện kích hoạt riêng chưa hỗ trợ |
+| 10420 | Franky | 4 | 104204 | 1042041 | passive | Cola Filling | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10110 | Robin | 0 | 101100 | 1011001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10110 | Robin | 1 | 101101 | 1011011 | active | Cien Fleur: Bless | all_allies | 0 | 0.58 | 1 | 1 | 1 |  |  |  |
+| 10110 | Robin | 2 | 101102 | 1011021 | passive | Devil Child | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr1, +10.0% attr2 |  | kịch bản bị động chưa hỗ trợ |
+| 10110 | Robin | 3 | 101103 | 1011031 | active | Cien Fleur: Samsara | ally_lowest_hp ×1 | 0 | 1.85 | 3 | 2 | 2 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
+| 10110 | Robin | 4 | 101104 | 1011041 | passive | Mil Fleur | self | 0 | 0 | 0 | 0 | 0 |  |  | thuộc tính 111 chưa có trong engine |
+| 10030 | Neue Welt – Sanji | 0 | 100300 | 1003001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10030 | Neue Welt – Sanji | 1 | 100301 | 1003011 | active | Flambage Shot | front_single | 1.71 | 0 | 3 | 1 | 1 |  |  |  |
+| 10030 | Neue Welt – Sanji | 2 | 100302 | 1003021 | passive | Diable Jambe | self | 0 | 0 | 0 | 0 | 0 | +500 attr101, +15.0% attr2 |  |  |
+| 10030 | Neue Welt – Sanji | 3 | 100303 | 1003031 | active | Party Table Kick Course | all_enemies | 0.95 | 0 | 3 | 2 | 2 |  |  |  |
+| 10030 | Neue Welt – Sanji | 4 | 100304 | 1003041 | passive | Party Table Spin Kick | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10430 | Neue Welt – Chopper | 0 | 104300 | 1043001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10430 | Neue Welt – Chopper | 1 | 104301 | 1043011 | active | Rampage | random_enemies ×3 | 0.72 | 0 | 1 | 1 | 1 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
+| 10430 | Neue Welt – Chopper | 2 | 104302 | 1043021 | passive | Fur Enhancement | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2 |  |  |
+| 10430 | Neue Welt – Chopper | 3 | 104303 | 1043031 | active | Emergency Treatment | all_allies | 0 | 0.99 | 3 | 2 | 2 |  |  |  |
+| 10430 | Neue Welt – Chopper | 4 | 104304 | 1043041 | passive | Seal of Kokutei | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10290 | Hancock | 0 | 102900 | 1029001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10290 | Hancock | 1 | 102901 | 1029011 | active | Perfume Femur Magna | back_row | 1.46 | 0 | 3 | 1 | 1 |  |  |  |
+| 10290 | Hancock | 2 | 102902 | 1029021 | passive | Snake Princess | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +5.0% attr1, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10290 | Hancock | 3 | 102903 | 1029031 | active | Slave Arrows | lowest_hp ×3 | 1.56 | 0 | 3 | 2 | 2 |  |  |  |
+| 10290 | Hancock | 4 | 102904 | 1029041 | passive | Heartthrob | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10010 | Neue Welt – Ruffy | 0 | 100100 | 1001001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10010 | Neue Welt – Ruffy | 1 | 100101 | 1001011 | active | Gum-Gum Gigant Axe | random_enemies ×3 | 1.38 | 0 | 3 | 1 | 1 |  | Slow (hit, 55%, 2L, SPD -10%) |  |
+| 10010 | Neue Welt – Ruffy | 2 | 100102 | 1001021 | passive | Rubber Man | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +5.0% attr1, +10 attr4 |  |  |
+| 10010 | Neue Welt – Ruffy | 3 | 100103 | 1001031 | active | Gum-Gum Red Roc | all_enemies | 1 | 0 | 3 | 2 | 2 |  |  |  |
+| 10010 | Neue Welt – Ruffy | 4 | 100104 | 1001041 | passive | Haki Armament | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10440 | Miss Goldenweek | 0 | 104400 | 1044001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10440 | Miss Goldenweek | 1 | 104401 | 1044011 | active | Laughter Yellow | front_single | 1.8 | 0 | 3 | 1 | 1 |  |  |  |
+| 10450 | Kuro | 0 | 104500 | 1045001 | normal | 普攻 | front_single | 1 | 0 | 1 | 0 | 0 |  |  |  |
+| 10450 | Kuro | 1 | 104501 | 1045011 | active | Shakushi | front_single | 1.92 | 0 | 3 | 1 | 1 |  |  |  |
+| 10450 | Kuro | 2 | 104502 | 1045021 | passive | Creeping Cat | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +5.0% attr1 |  |  |
+| 10460 | Arlong | 0 | 104600 | 1046001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10460 | Arlong | 1 | 104601 | 1046011 | active | Kiribachi | front_single | 1.66 | 0 | 1 | 1 | 1 |  | Stun (hit, 20%, 2L) |  |
+| 10460 | Arlong | 2 | 104602 | 1046021 | passive | Tooth Gum | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr1, +5.0% attr3 |  |  |
+| 10230 | Zoro | 0 | 102300 | 1023001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10230 | Zoro | 1 | 102301 | 1023011 | active | Two-Sword Style: Nigiri - Hirameki | random_enemies ×4 | 1.15 | 0 | 3 | 1 | 1 |  | Stun (hit, 15%, 1L) |  |
+| 10230 | Zoro | 2 | 102302 | 1023021 | passive | Way of Shura | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +5.0% attr1 |  |  |
+| 10230 | Zoro | 3 | 102303 | 1023031 | passive | Three-Sword Style: Dragon Twister | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10240 | Jango | 0 | 102400 | 1024001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10240 | Jango | 1 | 102401 | 1024011 | active | Hypnosis: Nightmare | front_single | 1.62 | 0 | 1 | 1 | 1 |  | Sleep (hit, 35%, 2L) |  |
+| 10240 | Jango | 2 | 102402 | 1024021 | passive | Self-Hypnosis | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2 |  | thuộc tính 111 chưa có trong engine |
+| 10240 | Jango | 3 | 102403 | 1024031 | active | Hypnosis: Enhance | ally_lowest_hp ×1 | 0 | 1.88 | 3 | 2 | 2 |  |  |  |
+| 10250 | Alvida | 0 | 102500 | 1025001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10250 | Alvida | 1 | 102501 | 1025011 | active | Body Slam | random_enemies ×2 | 1.25 | 0 | 1 | 1 | 1 |  |  |  |
+| 10250 | Alvida | 2 | 102502 | 1025021 | passive | Conjured Health | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr1, +5.0% attr2 |  | kịch bản bị động chưa hỗ trợ |
+| 10250 | Alvida | 3 | 102503 | 1025031 | active | HP Restoration | ally_lowest_hp ×3 | 0 | 0.86 | 3 | 2 | 3 |  |  |  |
+| 10260 | Jozu | 0 | 102600 | 1026001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10260 | Jozu | 1 | 102601 | 1026011 | active | Shine: Earth Splitter | random_enemies ×3 | 1.2 | 0 | 1 | 1 | 1 |  |  |  |
+| 10260 | Jozu | 2 | 102602 | 1026021 | passive | Vajra Shield | self | 0 | 0 | 0 | 0 | 0 | +5.0% attr3, +10.0% attr1 |  |  |
+| 10260 | Jozu | 3 | 102603 | 1026031 | active | Diamond Armament | front_single | 0 | 0 | 3 | 2 | 2 |  |  | không có sát thương/hồi máu theo ATK trong kịch bản |
+| 10270 | Buggy | 0 | 102700 | 1027001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10270 | Buggy | 1 | 102701 | 1027011 | active | Buggy's Circus | all_enemies | 0.6 | 0 | 3 | 1 | 1 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
+| 10270 | Buggy | 2 | 102702 | 1027021 | passive | Villian from the East Blue | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +5.0% attr1 |  |  |
+| 10270 | Buggy | 3 | 102703 | 1027031 | active | Buggy Shot | random_enemies ×3 | 0.96 | 0 | 3 | 2 | 2 |  |  |  |
+| 10270 | Buggy | 4 | 102704 | 1027041 | passive | Surging Battle Fervor | self | 0 | 0 | 0 | 0 | 0 | +9 attr4 |  | kịch bản bị động chưa hỗ trợ |
+| 10280 | Hawkins | 0 | 102800 | 1028001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10280 | Hawkins | 1 | 102801 | 1028011 | active | Warabide Sword | lowest_def ×1 | 1.42 | 0 | 1 | 1 | 1 |  | Shield (self, 100%, 1L, 20% damage) |  |
+| 10280 | Hawkins | 2 | 102802 | 1028021 | passive | Magician | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +500 attr101 |  |  |
+| 10280 | Hawkins | 3 | 102803 | 1028031 | active | Demon Face | random_enemies ×3 | 0.85 | 0 | 3 | 2 | 3 |  |  |  |
+| 10280 | Hawkins | 4 | 102804 | 1028041 | passive | Destiny Control | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10050 | Perona | 0 | 100500 | 1005001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10050 | Perona | 1 | 100501 | 1005011 | active | Passive Ghost | random_enemies ×3 | 0.6 | 0 | 1 | 1 | 1 |  |  |  |
+| 10050 | Perona | 2 | 100502 | 1005021 | passive | Soul Clone | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +500 attr102 |  | kịch bản bị động chưa hỗ trợ |
+| 10050 | Perona | 3 | 100503 | 1005031 | active | Ghost Feast | all_enemies | 0.9 | 0 | 3 | 2 | 2 |  |  |  |
+| 10050 | Perona | 4 | 100504 | 1005041 | passive | Passive Intimidate | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10060 | Kid | 0 | 100600 | 1006001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10060 | Kid | 1 | 100601 | 1006011 | active | Punk Gibson | front_single | 1.6 | 0 | 1 | 1 | 1 |  |  |  |
+| 10060 | Kid | 2 | 100602 | 1006021 | passive | Punk Armament | self | 0 | 0 | 0 | 0 | 0 | +5.0% attr3, +15.0% attr1 |  |  |
+| 10060 | Kid | 3 | 100603 | 1006031 | active | Steel Armor: Immortal | front_single | 0 | 0 | 3 | 2 | 3 |  |  | không có sát thương/hồi máu theo ATK trong kịch bản |
+| 10060 | Kid | 4 | 100604 | 1006041 | passive | Punk Assign | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10090 | Jinbe | 0 | 100900 | 1009001 | normal | Fish-Man Karate | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10090 | Jinbe | 1 | 100901 | 1009011 | active | Waterheart: Flow Shoulder Throw | front_single | 1.61 | 0 | 1 | 1 | 3 |  |  |  |
+| 10090 | Jinbe | 2 | 100902 | 1009021 | passive | Knight of the Sea | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +5.0% attr1, +500 attr101 |  |  |
+| 10090 | Jinbe | 3 | 100903 | 1009031 | passive | Fish-Man Karate | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10090 | Jinbe | 4 | 100904 | 1009041 | passive | Fish-Man Jujitsu | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10630 | Whitebeard | 0 | 106300 | 1063001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10630 | Whitebeard | 1 | 106301 | 1063011 | active | One-Man Army | all_enemies | 1.05 | 0 | 3 | 1 | 1 |  |  |  |
+| 10630 | Whitebeard | 2 | 106302 | 1063021 | passive | Strongest Man in the World | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +10 attr4 |  |  |
+| 10630 | Whitebeard | 3 | 106303 | 1063031 | active | Matchless Strength | random_enemies ×2 | 1.53 | 0 | 3 | 2 | 2 |  | Shield (self, 100%, 1L, 10% damage) |  |
+| 10630 | Whitebeard | 4 | 106304 | 1063041 | passive | Intimidate | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10070 | Law | 0 | 100700 | 1007001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10070 | Law | 1 | 100701 | 1007011 | active | ROOM: Scan | front_single | 0 | 0 | 3 | 1 | 1 |  |  | không có sát thương/hồi máu theo ATK trong kịch bản |
+| 10070 | Law | 2 | 100702 | 1007021 | passive | Curtain | self | 0 | 0 | 0 | 0 | 0 | +5.0% attr2, +20.0% attr1 |  |  |
+| 10070 | Law | 3 | 100703 | 1007031 | active | ROOM: CPR | ally_lowest_hp ×1 | 0 | 2.47 | 3 | 2 | 2 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
+| 10070 | Law | 4 | 100704 | 1007041 | passive | Fruit Awakening | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10120 | Marine-Soldat | 0 | 101200 | 1012001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10120 | Marine-Soldat | 1 | 101201 | 1012011 | active | Slash | front_single | 1.8 | 0 | 3 | 1 | 1 |  |  |  |
+| 10130 | Helmeppo | 0 | 101300 | 1013001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10130 | Helmeppo | 1 | 101301 | 1013011 | active | Gu Gu Blader | front_single | 1.52 | 0 | 1 | 1 | 1 |  |  |  |
+| 10130 | Helmeppo | 2 | 101302 | 1013021 | passive | Thorough Reformation | self | 0 | 0 | 0 | 0 | 0 | +5.0% attr1, +10.0% attr2 |  |  |
+| 10140 | Morgan | 0 | 101400 | 1014001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10140 | Morgan | 1 | 101401 | 1014011 | active | Cleave | front_single | 2.26 | 0 | 3 | 1 | 1 |  | Shield (self, 100%, 1L, 150% atk) |  |
+| 10140 | Morgan | 2 | 101402 | 1014021 | passive | Steel Jaw | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr1, +5.0% attr3 |  |  |
+| 10150 | Koby | 0 | 101500 | 1015001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10150 | Koby | 1 | 101501 | 1015011 | active | Honesty Impact | front_single | 2.75 | 0 | 3 | 1 | 1 |  | Stun (hit, 15%, 2L) |  |
+| 10150 | Koby | 2 | 101502 | 1015021 | passive | Marine Captain | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +5.0% attr1 |  |  |
+| 10150 | Koby | 3 | 101503 | 1015031 | passive | No Escape | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10160 | Sentomaru | 0 | 101600 | 1016001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10160 | Sentomaru | 1 | 101601 | 1016011 | active | Battle Axe Assault | front_single | 1.77 | 0 | 1 | 1 | 2 |  |  |  |
+| 10160 | Sentomaru | 2 | 101602 | 1016021 | passive | Stocky Figure | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr1, +5.0% attr3 |  |  |
+| 10160 | Sentomaru | 3 | 101603 | 1016031 | active | Energy Barrier | front_single | 0 | 0 | 3 | 2 | 3 |  |  | không có sát thương/hồi máu theo ATK trong kịch bản |
+| 10470 | Kalifa | 0 | 104700 | 1047001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10470 | Kalifa | 1 | 104701 | 1047011 | active | Thorny Combo | front_single | 1.62 | 0 | 1 | 1 | 1 |  |  |  |
+| 10470 | Kalifa | 2 | 104702 | 1047021 | passive | Six Powers | self | 0 | 0 | 0 | 0 | 0 | +1000 attr102, +10.0% attr2 |  | kịch bản bị động chưa hỗ trợ |
+| 10470 | Kalifa | 3 | 104703 | 1047031 | active | Path of Thorns | random_enemies ×3 | 1.25 | 0 | 3 | 2 | 2 |  |  |  |
+| 10520 | Kaku | 0 | 105200 | 1052001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10520 | Kaku | 1 | 105201 | 1052011 | active | Rankyaku 'Hakurai' | front_single | 1.54 | 0 | 1 | 1 | 1 |  |  |  |
+| 10520 | Kaku | 2 | 105202 | 1052021 | passive | Six Powers: Iron Body | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +1000 attr102 |  |  |
+| 10520 | Kaku | 3 | 105203 | 1052031 | active | Two-Sword Style: Gekirin | front_single | 2.2 | 0 | 3 | 2 | 1 |  |  |  |
+| 10170 | Hina | 0 | 101700 | 1017001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10170 | Hina | 1 | 101701 | 1017011 | active | Kimono Sleeve Cage | all_enemies | 1.1 | 0 | 3 | 1 | 2 |  |  |  |
+| 10170 | Hina | 2 | 101702 | 1017021 | passive | Black Cage | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +1000 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10170 | Hina | 3 | 101703 | 1017031 | active | Black Spear Array | front_single | 3 | 0 | 3 | 2 | 3 |  | Stun (self, 100%, 1L) |  |
+| 10170 | Hina | 4 | 101704 | 1017041 | passive | Marine Rear Admiral | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10530 | Tashigi | 0 | 105300 | 1053001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10530 | Tashigi | 1 | 105301 | 1053011 | active | Usugasumi Cliff | highest_atk ×1 | 1.71 | 0 | 1 | 1 | 1 |  |  |  |
+| 10530 | Tashigi | 2 | 105302 | 1053021 | passive | Usugasumi Water Cutting | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +1000 attr102 |  | kịch bản bị động chưa hỗ trợ |
+| 10530 | Tashigi | 3 | 105303 | 1053031 | active | Kiri Shigure | lowest_hp ×1 | 1.82 | 0 | 3 | 2 | 3 |  |  |  |
+| 10530 | Tashigi | 4 | 105304 | 1053041 | passive | Usugasumi Hide | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10080 | Lucci | 0 | 100800 | 1008001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10080 | Lucci | 1 | 100801 | 1008011 | active | Rankyaku 'Gaicho' | front_single | 0.8 | 0 | 0 | 1 | 1 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
+| 10080 | Lucci | 2 | 100802 | 1008021 | passive | Killing Intent | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr1, +5.0% attr3 |  |  |
+| 10080 | Lucci | 3 | 100803 | 1008031 | passive | Cat of Nine Lives | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10080 | Lucci | 4 | 100804 | 1008041 | passive | Shigan 'Bachi' | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10540 | Smoker | 0 | 105400 | 1054001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10540 | Smoker | 1 | 105401 | 1054011 | active | White Cloud | random_enemies ×3 | 0.77 | 0 | 1 | 1 | 1 |  |  |  |
+| 10540 | Smoker | 2 | 105402 | 1054021 | passive | Smoke-Smoke Fruit | self | 0 | 0 | 0 | 0 | 0 | +5.0% attr1, +5.0% attr2 |  |  |
+| 10540 | Smoker | 3 | 105403 | 1054031 | active | White Impact | random_enemies ×3 | 1.34 | 0 | 3 | 2 | 2 |  |  |  |
+| 10540 | Smoker | 4 | 105404 | 1054041 | passive | White Impact | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10190 | Akainu | 0 | 101900 | 1019001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10190 | Akainu | 1 | 101901 | 1019011 | active | Meteor Volcano | random_enemies ×3 | 1.04 | 0 | 1 | 1 | 1 |  |  |  |
+| 10190 | Akainu | 2 | 101902 | 1019021 | passive | Unyielding Soldier | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +10 attr4 |  |  |
+| 10190 | Akainu | 3 | 101903 | 1019031 | active | Lava Shield | front_single | 0 | 0 | 3 | 2 | 2 |  |  | không có sát thương/hồi máu theo ATK trong kịch bản |
+| 10190 | Akainu | 4 | 101904 | 1019041 | passive | Thorough Justice | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10180 | Kizaru | 0 | 101800 | 1018001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10180 | Kizaru | 1 | 101801 | 1018011 | active | 八尺琼勾玉 | random_enemies ×3 | 1.1 | 0 | 1 | 1 | 3 |  |  |  |
+| 10180 | Kizaru | 2 | 101802 | 1018021 | passive | Speed of Light | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +5.0% attr1, +500 attr101 |  |  |
+| 10180 | Kizaru | 3 | 101803 | 1018031 | active | Ame-no-Murakumo Sword | lowest_hp ×1 | 2.48 | 0 | 3 | 2 | 2 |  |  |  |
+| 10180 | Kizaru | 4 | 101804 | 1018041 | passive | Unclear Justice | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10550 | Aokiji | 0 | 105500 | 1055001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10550 | Aokiji | 1 | 105501 | 1055011 | active | Ice Block: Pheasant Beak | all_enemies | 0.9 | 0 | 3 | 1 | 3 |  |  |  |
+| 10550 | Aokiji | 2 | 105502 | 1055021 | passive | Lazy Justice | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +5.0% attr1, +500 attr101 |  |  |
+| 10550 | Aokiji | 3 | 105503 | 1055031 | active | Ice Age | random_enemies ×3 | 1.15 | 0 | 3 | 2 | 2 |  |  |  |
+| 10550 | Aokiji | 4 | 105504 | 1055041 | passive | Ice Gloves | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10560 | Blueno | 0 | 105600 | 1056001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10560 | Blueno | 1 | 105601 | 1056011 | active | Iron Body 'Sai' | front_single | 2.13 | 0 | 3 | 1 | 1 |  |  |  |
+| 10560 | Blueno | 2 | 105602 | 1056021 | passive | Iron Body 'Go' | self | 0 | 0 | 0 | 0 | 0 | +5.0% attr1, +10.0% attr2 |  |  |
+| 10570 | Mr. 2 Bon Clay | 0 | 105700 | 1057001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10570 | Mr. 2 Bon Clay | 1 | 105701 | 1057011 | active | Okama Kenpo: Memories of That Night | highest_atk ×2 | 1.17 | 0 | 1 | 1 | 1 |  |  |  |
+| 10570 | Mr. 2 Bon Clay | 2 | 105702 | 1057021 | passive | Oh, Come My Way! | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2 |  | thuộc tính 111 chưa có trong engine |
+| 10570 | Mr. 2 Bon Clay | 3 | 105703 | 1057031 | active | Okama Kenpo: Swan Dance | ally_lowest_hp ×3 | 0 | 1.06 | 3 | 2 | 2 |  |  |  |
+| 10580 | Nami | 0 | 105800 | 1058001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10580 | Nami | 1 | 105801 | 1058011 | active | Clima-Tact: Tornado Tempo | random_enemies ×3 | 1.25 | 0 | 1 | 1 | 2 |  |  |  |
+| 10580 | Nami | 2 | 105802 | 1058021 | passive | Clima-Tact | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10580 | Nami | 3 | 105803 | 1058031 | active | Thunderbolt | front_single | 2.36 | 0 | 3 | 2 | 3 |  | Shield (self, 100%, 1L, 30% damage) |  |
+| 10590 | Wyper | 0 | 105900 | 1059001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10590 | Wyper | 1 | 105901 | 1059011 | active | Burning Bazooka | random_enemies ×3 | 1.18 | 0 | 1 | 1 | 2 |  |  |  |
+| 10590 | Wyper | 2 | 105902 | 1059021 | passive | Shandia Warrior | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr101 |  |  |
+| 10590 | Wyper | 3 | 105903 | 1059031 | active | Burning Bazooka | front_single | 3.2 | 0 | 3 | 2 | 3 |  |  |  |
+| 10600 | Kinemon | 0 | 106000 | 1060001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10600 | Kinemon | 1 | 106001 | 1060011 | active | Foxfire Style: Flaming Flash | random_enemies ×3 | 0.75 | 0 | 3 | 1 | 2 |  |  | Shield: mục tiêu/điều kiện kích hoạt riêng chưa hỗ trợ |
+| 10600 | Kinemon | 2 | 106002 | 1060021 | passive | Samurai Spirit | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr1, +5.0% attr3 |  |  |
+| 10600 | Kinemon | 3 | 106003 | 1060031 | active | Foxfire Style: Flame Split | front_row | 1.84 | 0 | 3 | 2 | 3 |  |  |  |
+| 10610 | Rebecca | 0 | 106100 | 1061001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10610 | Rebecca | 1 | 106101 | 1061011 | active | Whirlwind | all_enemies | 1 | 0 | 3 | 1 | 1 |  |  |  |
+| 10610 | Rebecca | 2 | 106102 | 1061021 | passive | Former Princess of Dressrosa | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10610 | Rebecca | 3 | 106103 | 1061031 | active | Kyros Strike | front_single | 3.64 | 0 | 3 | 2 | 3 |  | Stun (self, 100%, 1L) |  |
+| 10610 | Rebecca | 4 | 106104 | 1061041 | passive | Backwater Sword Dance | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10220 | Kuma | 0 | 102200 | 1022001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10220 | Kuma | 1 | 102201 | 1022011 | active | Pressure Cannon | front_single | 1.22 | 0 | 1 | 1 | 2 |  |  |  |
+| 10220 | Kuma | 2 | 102202 | 1022021 | passive | Modification Body | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1 |  | thuộc tính 103 chưa có trong engine; thuộc tính 110 chưa có trong engine |
+| 10220 | Kuma | 3 | 102203 | 1022031 | active | Bear Palm Impact | front_single | 0 | 0 | 3 | 2 | 3 |  |  | không có sát thương/hồi máu theo ATK trong kịch bản |
+| 10220 | Kuma | 4 | 102204 | 1022041 | passive | Tyrant | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10620 | Ivankov | 0 | 106200 | 1062001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10620 | Ivankov | 1 | 106201 | 1062011 | active | Death Wink | front_row | 0.92 | 0 | 3 | 1 | 1 |  |  |  |
+| 10620 | Ivankov | 2 | 106202 | 1062021 | passive | Pink Queen | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2, +10 attr4 |  |  |
+| 10620 | Ivankov | 3 | 106203 | 1062031 | active | Excited Hormones | all_allies | 0 | 0.87 | 3 | 2 | 3 |  |  |  |
+| 10620 | Ivankov | 4 | 106204 | 1062041 | passive | Mudage Shori Ken | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10020 | Neue Welt - Nami | 0 | 100200 | 1002001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10020 | Neue Welt - Nami | 1 | 100201 | 1002011 | active | Lightning Dance | random_enemies ×3 | 0.9 | 0 | 1 | 1 | 2 |  |  |  |
+| 10020 | Neue Welt - Nami | 2 | 100202 | 1002021 | passive | Navigator | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +10 attr4 |  | kịch bản bị động chưa hỗ trợ |
+| 10020 | Neue Welt - Nami | 3 | 100203 | 1002031 | active | Weather Egg: Child of Thunder | all_enemies | 0.95 | 0 | 3 | 2 | 3 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
+| 10020 | Neue Welt - Nami | 4 | 100204 | 1002041 | passive | Meteorology | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10300 | Ace | 0 | 103000 | 1030001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10300 | Ace | 1 | 103001 | 1030011 | active | Flame Ring: Fire Pillar | all_enemies | 0.9 | 0 | 1 | 1 | 2 |  |  |  |
+| 10300 | Ace | 2 | 103002 | 1030021 | passive | Will of Fire | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +10 attr4 |  | kịch bản bị động chưa hỗ trợ |
+| 10300 | Ace | 3 | 103003 | 1030031 | active | Great Flame Ring: Flame Emperor | all_enemies | 1.08 | 0 | 3 | 2 | 3 |  | Stun (hit, 10%, 2L) | Stun: nhiều mức tỉ lệ theo điều kiện → dùng mức thấp nhất |
+| 10300 | Ace | 4 | 103004 | 1030041 | passive | Sunfire | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10200 | Uta | 0 | 102000 | 1020001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10200 | Uta | 1 | 102001 | 1020011 | active | Have Fun Today | front_single | 0 | 0 | 3 | 1 | 2 |  |  | không có sát thương/hồi máu theo ATK trong kịch bản |
+| 10200 | Uta | 2 | 102002 | 1020021 | passive | Melodies Beyond Reality | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr1, +20.0% attr2, +10 attr4 |  | kịch bản bị động chưa hỗ trợ |
+| 10200 | Uta | 3 | 102003 | 1020031 | active | This Is Utopia | front_single | 0 | 0 | 3 | 2 | 3 |  |  | không có sát thương/hồi máu theo ATK trong kịch bản |
+| 10200 | Uta | 4 | 102004 | 1020041 | passive | Your Dream, My Wish | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10210 | Marco | 0 | 102100 | 1021001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10210 | Marco | 1 | 102101 | 1021011 | active | Phoenix Pyreapple | all_allies | 0 | 0.68 | 1 | 1 | 2 |  |  |  |
+| 10210 | Marco | 2 | 102102 | 1021021 | passive | Doctor | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2 |  |  |
+| 10210 | Marco | 3 | 102103 | 1021031 | active | Blue Transmigration Flame | ally_lowest_hp ×2 | 0 | 1.85 | 3 | 2 | 3 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
+| 10210 | Marco | 4 | 102104 | 1021041 | passive | Rebirth Flame | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10390 | Nika Ruffy | 0 | 103900 | 1039001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10390 | Nika Ruffy | 1 | 103901 | 1039011 | active | Gum-Gum Dawn Cymbal | all_enemies | 1.1 | 0 | 3 | 1 | 2 |  |  |  |
+| 10390 | Nika Ruffy | 2 | 103902 | 1039021 | passive | The Most Ridiculous Power | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr1, +20.0% attr2, +10 attr4 |  |  |
+| 10390 | Nika Ruffy | 3 | 103903 | 1039031 | active | Gum-Gum Lightning | lowest_hp ×1 | 3.05 | 0 | 3 | 2 | 3 |  |  |  |
+| 10390 | Nika Ruffy | 4 | 103904 | 1039041 | passive | Drum of Liberation | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10310 | Shanks | 0 | 103100 | 1031001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10310 | Shanks | 1 | 103101 | 1031011 | active | Inverted Teeth | all_enemies | 0.95 | 0 | 3 | 1 | 1 |  |  |  |
+| 10310 | Shanks | 2 | 103102 | 1031021 | passive | Regal Aura | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10310 | Shanks | 3 | 103103 | 1031031 | active | Divine Dodge | random_enemies ×2 | 2.2 | 0 | 3 | 2 | 2 |  |  |  |
+| 10310 | Shanks | 4 | 103104 | 1031041 | passive | Haki Unleashed | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10640 | Enel | 0 | 106400 | 1064001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10640 | Enel | 1 | 106401 | 1064011 | active | 60000000 V Jamboule | highest_atk ×2 | 1.38 | 0 | 1 | 1 | 1 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
+| 10640 | Enel | 2 | 106402 | 1064021 | passive | Mamaragan | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  |  |
+| 10640 | Enel | 3 | 106403 | 1064031 | active | Raigo | front_single | 5.22 | 0 | 3 | 2 | 3 |  |  |  |
+| 10640 | Enel | 4 | 106404 | 1064041 | passive | Amaru | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10760 | Sabo | 0 | 107600 | 1076001 | normal | 萨博普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10760 | Sabo | 1 | 107601 | 1076011 | active | Dragon's Breath | lowest_hp ×2 | 1.4 | 0 | 1 | 1 | 1 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
+| 10760 | Sabo | 2 | 107602 | 1076021 | passive | Flame Emperor | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  |  |
+| 10760 | Sabo | 3 | 107603 | 1076031 | active | Flame Dragon Fireworks | random_enemies ×3 | 1.52 | 0 | 3 | 2 | 2 |  |  |  |
+| 10760 | Sabo | 4 | 107604 | 1076041 | passive | Flame Body | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10770 | Garp | 0 | 107700 | 1077001 | normal | Garp | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10770 | Garp | 1 | 107701 | 1077011 | active | Galaxy Impact | all_enemies | 0.9 | 0 | 1 | 1 | 1 |  |  |  |
+| 10770 | Garp | 2 | 107702 | 1077021 | passive | Haki Aura | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr3 |  | thuộc tính 103 chưa có trong engine |
+| 10770 | Garp | 3 | 107703 | 1077031 | active | Way of Justice | front_single | 0 | 0 | 3 | 2 | 2 |  |  | không có sát thương/hồi máu theo ATK trong kịch bản |
+| 10770 | Garp | 4 | 107704 | 1077041 | passive | Naval Hero | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10800 | Reiju | 0 | 108000 | 1080001 | normal | 蕾玖普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10800 | Reiju | 1 | 108001 | 1080011 | active | Pink Hornet | random_enemies ×3 | 0.87 | 0 | 1 | 1 | 1 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
+| 10800 | Reiju | 2 | 108002 | 1080021 | passive | Revived Poison Rose | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2, +10 attr4 |  | thuộc tính 111 chưa có trong engine; kịch bản bị động chưa hỗ trợ |
+| 10800 | Reiju | 3 | 108003 | 1080031 | active | Cocoon Breaker | ally_lowest_hp ×2 | 0 | 1.65 | 3 | 2 | 2 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
+| 10800 | Reiju | 4 | 108004 | 1080041 | passive | Venom Boost | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10740 | Falkenauge Mihawk | 0 | 107400 | 1074001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10740 | Falkenauge Mihawk | 1 | 107401 | 1074011 | active | Night: Piercing Echo | random_enemies ×2 | 1.45 | 0 | 1 | 1 | 1 |  |  |  |
+| 10740 | Falkenauge Mihawk | 2 | 107402 | 1074021 | passive | Sword Aura Enhancement | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1 |  | thuộc tính 103 chưa có trong engine; kịch bản bị động chưa hỗ trợ |
+| 10740 | Falkenauge Mihawk | 3 | 107403 | 1074031 | active | Night: Shadow Slash | lowest_hp ×1 | 3.12 | 0 | 3 | 2 | 2 |  |  |  |
+| 10740 | Falkenauge Mihawk | 4 | 107404 | 1074041 | passive | Yoru | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10830 | Kozuki Oden | 0 | 108300 | 1083001 | normal | 光月御田普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10830 | Kozuki Oden | 1 | 108301 | 1083011 | active | Sun Wheel Slash | all_enemies | 0.92 | 0 | 1 | 1 | 1 |  |  |  |
+| 10830 | Kozuki Oden | 2 | 108302 | 1083021 | passive | Voice of All Things | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10830 | Kozuki Oden | 3 | 108303 | 1083031 | active | Togen Shirataki | front_single | 3.3 | 0 | 3 | 2 | 2 |  |  |  |
+| 10830 | Kozuki Oden | 4 | 108304 | 1083041 | passive | The Valiant | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10850 | Kriegszeitalters | 0 | 108500 | 1085001 | normal | 战国-普攻 | all_enemies | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10850 | Kriegszeitalters | 1 | 108501 | 1085011 | passive | Daibutsu Assault | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10850 | Kriegszeitalters | 2 | 108502 | 1085021 | passive | Offense-Defense Unity | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10850 | Kriegszeitalters | 3 | 108503 | 1085031 | passive | No Insolence! | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10850 | Kriegszeitalters | 4 | 108504 | 1085041 | passive | Two-Way Proficiency | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10870 | Vinsmoke - Sanji | 0 | 108700 | 1087001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10870 | Vinsmoke - Sanji | 1 | 108701 | 1087011 | active | Ifrit Jambe: Boeuf Burst | lowest_hp ×1 | 2.01 | 0 | 1 | 1 | 1 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
+| 10870 | Vinsmoke - Sanji | 2 | 108702 | 1087021 | passive | Emotion Sensing | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10870 | Vinsmoke - Sanji | 3 | 108703 | 1087031 | passive | Guardian of the Demon God | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10870 | Vinsmoke - Sanji | 4 | 108704 | 1087041 | passive | Ifrit Jambe: Grill Shot | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10650 | Shimotsuki Ryuma | 0 | 106500 | 1065001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10650 | Shimotsuki Ryuma | 1 | 106501 | 1065011 | active | Arrow Notch Slash | front_single | 2 | 0 | 1 | 1 | 1 |  |  |  |
+| 10650 | Shimotsuki Ryuma | 2 | 106502 | 1065021 | passive | Sword King | self | 0 | 0 | 0 | 0 | 0 | +5.0% attr1, +10.0% attr2 |  |  |
+| 10660 | Bellamy | 0 | 106600 | 1066001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10660 | Bellamy | 1 | 106601 | 1066011 | active | Spring Snipe | highest_atk ×1 | 2.15 | 0 | 1 | 1 | 1 |  | Slow (hit, 100%, 2L, SPD -10%) |  |
+| 10660 | Bellamy | 2 | 106602 | 1066021 | passive | Spring Hopper | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +600 attr101 |  |  |
+| 10660 | Bellamy | 3 | 106603 | 1066031 | passive | Real Man | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10680 | X Drake | 0 | 106800 | 1068001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10680 | X Drake | 1 | 106801 | 1068011 | active | X Calibur | front_single | 2.35 | 0 | 1 | 1 | 1 |  | Stun (hit, 25%, 2L) | Stun: nhiều mức tỉ lệ theo điều kiện → dùng mức thấp nhất |
+| 10680 | X Drake | 2 | 106802 | 1068021 | passive | Dragon-Dragon Fruit | self | 0 | 0 | 0 | 0 | 0 | +5.0% attr3, +10.0% attr1 |  |  |
+| 10680 | X Drake | 3 | 106803 | 1068031 | active | Dragonhide Armor | front_single | 0 | 0 | 3 | 2 | 2 |  |  | không có sát thương/hồi máu theo ATK trong kịch bản |
+| 10690 | Monet | 0 | 106900 | 1069001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10690 | Monet | 1 | 106901 | 1069011 | active | Tabira Yuki | random_enemies ×1 | 2.62 | 0 | 1 | 1 | 1 |  | Sleep (hit, 35%, 2L) |  |
+| 10690 | Monet | 2 | 106902 | 1069021 | passive | Perpetual Snow | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +1000 attr102 |  | kịch bản bị động chưa hỗ trợ |
+| 10690 | Monet | 3 | 106903 | 1069031 | active | Snow Storm | lowest_hp ×1 | 2.88 | 0 | 3 | 2 | 2 |  |  |  |
+| 10700 | Shiryu des Regens | 0 | 107000 | 1070001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10700 | Shiryu des Regens | 1 | 107001 | 1070011 | active | Sudden Rain Slash | front_row | 0.97 | 0 | 1 | 1 | 1 |  |  |  |
+| 10700 | Shiryu des Regens | 2 | 107002 | 1070021 | passive | Bloodthirsty Thunderstorm | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr101 |  |  |
+| 10700 | Shiryu des Regens | 3 | 107003 | 1070031 | active | Time to Die | highest_atk ×1 | 2.48 | 0 | 1 | 2 | 2 |  |  |  |
+| 10710 | Moria | 0 | 107100 | 1071001 | normal | 普攻 | front_single | 1.1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10710 | Moria | 1 | 107101 | 1071011 | active | Brick Bat | all_enemies | 0.83 | 0 | 1 | 1 | 1 |  |  |  |
+| 10710 | Moria | 2 | 107102 | 1071021 | passive | Shadow Element | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +400 attr101 |  |  |
+| 10710 | Moria | 3 | 107103 | 1071031 | active | Kage Giri | lowest_hp ×1 | 2.38 | 0 | 3 | 2 | 3 |  |  |  |
+| 10710 | Moria | 4 | 107104 | 1071041 | passive | Shadow Warrior | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10040 | Neue Welt - Zoro | 0 | 100400 | 1004001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10040 | Neue Welt - Zoro | 1 | 100401 | 1004011 | active | Three-Sword Style: Ultra Tiger Trap | front_single | 1.8 | 0 | 1 | 1 | 1 |  |  |  |
+| 10040 | Neue Welt - Zoro | 2 | 100402 | 1004021 | passive | Shura Awakened | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  |  |
+| 10040 | Neue Welt - Zoro | 3 | 100403 | 1004031 | active | Yama Three-Sword Style: Purgatory Oni Giri | front_row | 1.31 | 0 | 3 | 2 | 2 |  |  |  |
+| 10040 | Neue Welt - Zoro | 4 | 100404 | 1004041 | passive | Three-Sword Style Ogi: Daisen Sekai | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10100 | Crocodile | 0 | 101000 | 1010001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10100 | Crocodile | 1 | 101001 | 1010011 | active | Sandstorm | front_row | 1.58 | 0 | 1 | 1 | 1 |  |  |  |
+| 10100 | Crocodile | 2 | 101002 | 1010021 | passive | Desertification | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +5 attr4 |  |  |
+| 10100 | Crocodile | 3 | 101003 | 1010031 | active | Ground Death | highest_atk ×3 | 0.8 | 0 | 3 | 2 | 2 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
+| 10100 | Crocodile | 4 | 101004 | 1010041 | passive | Desert King | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10720 | Doflamingo | 0 | 107200 | 1072001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10720 | Doflamingo | 1 | 107201 | 1072011 | active | Birdcage | highest_atk ×2 | 1.48 | 0 | 3 | 1 | 1 |  | Stun (hit, 15%, 2L) |  |
+| 10720 | Doflamingo | 2 | 107202 | 1072021 | passive | Wide Influence | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  |  |
+| 10720 | Doflamingo | 3 | 107203 | 1072031 | active | Holy Bullet: Divine Execution | lowest_hp ×1 | 1.8 | 0 | 3 | 2 | 2 |  |  |  |
+| 10720 | Doflamingo | 4 | 107204 | 1072041 | passive | Break White | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10510 | Charlotte Linlin | 0 | 105100 | 1051001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10510 | Charlotte Linlin | 1 | 105101 | 1051011 | active | Heavenly Fire | lowest_hp ×3 | 1 | 0 | 1 | 1 | 1 |  |  |  |
+| 10510 | Charlotte Linlin | 2 | 105102 | 1051021 | passive | Soul Mantra | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10510 | Charlotte Linlin | 3 | 105103 | 1051031 | active | Gungnir | all_enemies | 0.95 | 0 | 3 | 2 | 2 |  |  |  |
+| 10510 | Charlotte Linlin | 4 | 105104 | 1051041 | passive | Soul Devour | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10500 | Yamato | 0 | 105000 | 1050001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10500 | Yamato | 1 | 105001 | 1050011 | active | Thunder Bagua | random_enemies ×3 | 0.9 | 0 | 1 | 1 | 1 |  |  |  |
+| 10500 | Yamato | 2 | 105002 | 1050021 | passive | Whistling Arrow | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +1000 attr102 |  | kịch bản bị động chưa hỗ trợ |
+| 10500 | Yamato | 3 | 105003 | 1050031 | active | Namuji Hyoga | all_enemies | 5 | 0 | 3 | 2 | 3 |  |  |  |
+| 10500 | Yamato | 4 | 105004 | 1050041 | passive | Large-Mouthed True God | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10480 | Neue Welt – Perona | 0 | 104800 | 1048001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10480 | Neue Welt – Perona | 1 | 104801 | 1048011 | active | Phantom Dance | ally_lowest_hp ×3 | 0 | 1 | 1 | 1 | 1 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
+| 10480 | Neue Welt – Perona | 2 | 104802 | 1048021 | passive | Haunted | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +20.0% attr1, +10 attr4 |  | kịch bản bị động chưa hỗ trợ |
+| 10480 | Neue Welt – Perona | 3 | 104803 | 1048031 | active | Rampaging Ghosts | all_enemies | 1.1 | 0 | 3 | 2 | 2 |  |  |  |
+| 10480 | Neue Welt – Perona | 4 | 104804 | 1048041 | passive | Ghost Command | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10400 | Kaido | 0 | 104000 | 1040001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10400 | Kaido | 1 | 104001 | 1040011 | active | Kosanze Ragnaraku | all_enemies | 0.8 | 0 | 1 | 1 | 1 |  |  |  |
+| 10400 | Kaido | 2 | 104002 | 1040021 | passive | Drunken Dragon Bagua | self | 0 | 0 | 0 | 0 | 0 | +500 attr101, +20.0% attr2, +10.0% attr1 |  |  |
+| 10400 | Kaido | 3 | 104003 | 1040031 | active | Flame Dragon Torch | back_row | 1.2 | 0 | 3 | 2 | 2 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
+| 10400 | Kaido | 4 | 104004 | 1040041 | passive | Dragon's Gekirin | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10670 | Shirahoshi | 0 | 106700 | 1067001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10670 | Shirahoshi | 1 | 106701 | 1067011 | active | Blessings of the Sea | front_single | 0 | 0 | 1 | 1 | 1 |  |  | không có sát thương/hồi máu theo ATK trong kịch bản |
+| 10670 | Shirahoshi | 2 | 106702 | 1067021 | passive | Mermaid Princess | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2, +10 attr4 |  | kịch bản bị động chưa hỗ trợ |
+| 10670 | Shirahoshi | 3 | 106703 | 1067031 | active | Deep-Sea Treasure | all_allies | 0 | 0.68 | 3 | 2 | 2 |  |  |  |
+| 10670 | Shirahoshi | 4 | 106704 | 1067041 | passive | Poseidon the Sea King | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10490 | Blackbeard | 0 | 104900 | 1049001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10490 | Blackbeard | 1 | 104901 | 1049011 | active | Devour | random_enemies ×4 | 0.73 | 0 | 1 | 1 | 1 |  |  |  |
+| 10490 | Blackbeard | 2 | 104902 | 1049021 | passive | Ambitious | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  |  |
+| 10490 | Blackbeard | 3 | 104903 | 1049031 | active | Supernova | all_enemies | 1.5 | 0 | 3 | 2 | 2 |  |  |  |
+| 10490 | Blackbeard | 4 | 104904 | 1049041 | passive | Greedy and Cruel | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10730 | Magellan | 0 | 107300 | 1073001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10730 | Magellan | 1 | 107301 | 1073011 | active | Hydra | largest_row | 1.22 | 0 | 1 | 1 | 2 |  |  |  |
+| 10730 | Magellan | 2 | 107302 | 1073021 | passive | Euphoric Toxin | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr3 |  | thuộc tính 103 chưa có trong engine |
+| 10730 | Magellan | 3 | 107303 | 1073031 | active | Venom Demon: Purgatory's Judgement | front_single | 0 | 0 | 3 | 2 | 3 |  |  | không có sát thương/hồi máu theo ATK trong kịch bản |
+| 10730 | Magellan | 4 | 107304 | 1073041 | passive | Venom Splash | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10750 | Carrot | 0 | 107500 | 1075001 | normal | Carrot | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10750 | Carrot | 1 | 107501 | 1075011 | active | Comet Strike | lowest_hp ×1 | 1.5 | 0 | 0 | 1 | 1 |  |  |  |
+| 10750 | Carrot | 2 | 107502 | 1075021 | passive | A rabbit mink Enhancement | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  | thuộc tính 127 chưa có trong engine; kịch bản bị động chưa hỗ trợ |
+| 10750 | Carrot | 3 | 107503 | 1075031 | passive | Reward you with a big carrot | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10750 | Carrot | 4 | 107504 | 1075041 | passive | Sulong Form | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10790 | Katakuri | 0 | 107900 | 1079001 | normal | 卡塔库栗普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10790 | Katakuri | 1 | 107901 | 1079011 | active | Mochi Drizzle | lowest_hp ×1 | 2.1 | 0 | 1 | 1 | 1 |  |  |  |
+| 10790 | Katakuri | 2 | 107902 | 1079021 | passive | Mochi | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10790 | Katakuri | 3 | 107903 | 1079031 | active | Mochi Chant | all_enemies | 1.35 | 0 | 3 | 2 | 2 |  |  |  |
+| 10790 | Katakuri | 4 | 107904 | 1079041 | passive | Family Bond Guardian | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10810 | Neue Welt – Kuzan | 0 | 108100 | 1081001 | normal | 库赞普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10810 | Neue Welt – Kuzan | 1 | 108101 | 1081011 | active | Ice Age | random_enemies ×3 | 1.52 | 0 | 1 | 1 | 1 |  |  | Freeze: cộng dồn theo điều kiện chưa hỗ trợ |
+| 10810 | Neue Welt – Kuzan | 2 | 108102 | 1081021 | passive | Ice Block | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10810 | Neue Welt – Kuzan | 3 | 108103 | 1081031 | active | Absolute Zero | lowest_hp ×3 | 1.25 | 0 | 3 | 2 | 2 |  |  |  |
+| 10810 | Neue Welt – Kuzan | 4 | 108104 | 1081041 | passive | Frozen Time | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10840 | Charlotte Pudding | 0 | 108400 | 1084001 | normal | 夏洛特·布琳-普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10840 | Charlotte Pudding | 1 | 108401 | 1084011 | active | Thread of Memory·Flashback | all_enemies | 0.81 | 0 | 3 | 1 | 1 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
+| 10840 | Charlotte Pudding | 2 | 108402 | 1084021 | passive | Kind Visage | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2, +10 attr4 |  | thuộc tính 111 chưa có trong engine; kịch bản bị động chưa hỗ trợ |
+| 10840 | Charlotte Pudding | 3 | 108403 | 1084031 | active | Dessert Time | all_allies | 0 | 0.91 | 3 | 2 | 2 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
+| 10840 | Charlotte Pudding | 4 | 108404 | 1084041 | passive | Sweet Arrival | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10860 | Issho | 0 | 108600 | 1086001 | normal | 藤虎-普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10860 | Issho | 1 | 108601 | 1086011 | active | Gravity Field - Shelter | front_single | 0 | 0 | 3 | 1 | 1 |  |  | không có sát thương/hồi máu theo ATK trong kịch bản |
+| 10860 | Issho | 2 | 108602 | 1086021 | passive | Gravity Field - Great Pressure | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr3 |  | thuộc tính 103 chưa có trong engine; kịch bản bị động chưa hỗ trợ |
+| 10860 | Issho | 3 | 108603 | 1086031 | passive | Gravity Blade - Meteor | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10860 | Issho | 4 | 108604 | 1086041 | passive | Gravity Protection | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10880 | Onigashima - Law | 0 | 108800 | 1088001 | normal | 鬼岛·罗-普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10880 | Onigashima - Law | 1 | 108801 | 1088011 | active | ROOM! Slaughterhouse! | random_enemies ×3 | 1.11 | 0 | 1 | 1 | 1 |  |  |  |
+| 10880 | Onigashima - Law | 2 | 108802 | 1088021 | passive | Surgical Assistant | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10880 | Onigashima - Law | 3 | 108803 | 1088031 | active | Gamma Knife | random_enemies ×1 | 5.28 | 0 | 3 | 2 | 2 |  |  |  |
+| 10880 | Onigashima - Law | 4 | 108804 | 1088041 | passive | Lifelong Friend | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 108801 | Bepo | 0 | 1088010 | 10880101 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 108801 | Bepo | 1 | 1088011 | 10880111 | active | Fish-Man Karate | all_enemies | 0.81 | 0 | 3 | 1 | 1 |  |  |  |
+| 108801 | Bepo | 2 | 1088012 | 10880121 | passive | Doctor | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 108801 | Bepo | 3 | 1088013 | 10880131 | active | Electric Attack | lowest_hp ×3 | 1.41 | 0 | 3 | 2 | 2 |  |  |  |
+| 10900 | Onigashima-Nami | 0 | 109000 | 1090001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10900 | Onigashima-Nami | 1 | 109001 | 1090011 | active | Go, Zeus! | all_enemies | 1.05 | 0 | 1 | 1 | 1 |  |  | Slow: cộng dồn theo điều kiện chưa hỗ trợ |
+| 10900 | Onigashima-Nami | 2 | 109002 | 1090021 | passive | Clear Skies | self | 0 | 0 | 0 | 0 | 0 | +500 attr101, +20.0% attr2, +10.0% attr1 |  | kịch bản bị động chưa hỗ trợ |
+| 10900 | Onigashima-Nami | 3 | 109003 | 1090031 | active | Sword Storm | all_enemies | 1.27 | 0 | 3 | 2 | 2 |  |  |  |
+| 10900 | Onigashima-Nami | 4 | 109004 | 1090041 | passive | Spider Lily Blade | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10780 | Roger | 0 | 107800 | 1078001 | normal | Roger | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10780 | Roger | 1 | 107801 | 1078011 | active | Divine Might | highest_atk ×1 | 1.81 | 0 | 1 | 1 | 1 |  | Stun (hit, 30%, 2L) | Stun: nhiều mức tỉ lệ theo điều kiện → dùng mức thấp nhất |
+| 10780 | Roger | 2 | 107802 | 1078021 | passive | Gods' Ban | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr3 |  | thuộc tính 103 chưa có trong engine; kịch bản bị động chưa hỗ trợ |
+| 10780 | Roger | 3 | 107803 | 1078031 | active | Divine Dodge | all_enemies | 1.05 | 0 | 3 | 2 | 2 |  |  | Shield: mục tiêu/điều kiện kích hoạt riêng chưa hỗ trợ |
+| 10780 | Roger | 4 | 107804 | 1078041 | passive | Gods' Shelter | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10820 | Goldener Löwe - Shiki | 0 | 108200 | 1082001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10820 | Goldener Löwe - Shiki | 1 | 108201 | 1082011 | active | Lion: Thousand Slice Valley | all_enemies | 1.09 | 0 | 1 | 1 | 1 |  |  |  |
+| 10820 | Goldener Löwe - Shiki | 2 | 108202 | 1082021 | passive | Lion Menace: Pursuit | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +1000 attr101 |  |  |
+| 10820 | Goldener Löwe - Shiki | 3 | 108203 | 1082031 | active | Lion Menace: Meteor Crash | random_enemies ×3 | 1.51 | 0 | 3 | 2 | 2 |  |  |  |
+| 10820 | Goldener Löwe - Shiki | 4 | 108204 | 1082041 | passive | Flying Legend | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
+| 10890 | Rayleigh | 0 | 108900 | 1089001 | normal | 雷利-普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
+| 10890 | Rayleigh | 1 | 108901 | 1089011 | active | Dark Sea: Sword Storm Cut | random_enemies ×3 | 1.32 | 0 | 1 | 1 | 1 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
+| 10890 | Rayleigh | 2 | 108902 | 1089021 | passive | Instant Dark: Counter Blade | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +5.0% attr4 |  | kịch bản bị động chưa hỗ trợ |
+| 10890 | Rayleigh | 3 | 108903 | 1089031 | active | Conqueror: Underworld Three Knocks | highest_atk ×1 | 1.24 | 0 | 3 | 2 | 2 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
+| 10890 | Rayleigh | 4 | 108904 | 1089041 | passive | Old Sword: Blade Bearing Stance | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 
 ## JSON đầy đủ
 
@@ -553,6 +554,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -563,7 +566,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -633,6 +637,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "front_single",
@@ -643,7 +649,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     }
   ],
@@ -715,6 +722,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -725,7 +734,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -795,6 +805,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "front_single",
@@ -805,7 +817,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -857,6 +870,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -951,6 +966,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -961,7 +978,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -1029,6 +1047,78 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10340111": {
+          "s_Describe": "男死神-1-减攻击",
+          "Type": 10,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            3,
+            2000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10340110": [
+          {
+            "Triggerid": 10340110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10340110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10340110": {
+          "IsShow": 1,
+          "s_Show": "ATK RED",
+          "Flag": 2,
+          "Type": 30,
+          "LastTime": 2,
+          "BuffIcon": 30,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10340111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 39,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -1041,7 +1131,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -1093,6 +1184,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -1187,6 +1280,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -1197,7 +1292,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -1267,6 +1363,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "all_allies",
@@ -1277,7 +1375,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -1329,6 +1428,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -1416,6 +1517,78 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 0,
           "OrbmentType": 0
+        },
+        "10350311": {
+          "s_Describe": "船医·乔巴-3-提升攻击",
+          "Type": 3,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            3,
+            1000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 6,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10350310": [
+          {
+            "Triggerid": 10350310,
+            "u_Type": [
+              21
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10350310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10350310": {
+          "IsShow": 1,
+          "s_Show": "ATK Boost",
+          "Flag": 1,
+          "Type": 31,
+          "LastTime": 2,
+          "BuffIcon": 31,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10350311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 42,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -1428,7 +1601,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     }
   ],
@@ -1500,6 +1674,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -1510,7 +1686,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -1578,6 +1755,78 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 1,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10360111": {
+          "s_Describe": "草帽小子·路飞-技能1-减速",
+          "Type": 15,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            5,
+            1000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10360110": [
+          {
+            "Triggerid": 10360110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 50,
+            "s_Script": "?10360110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10360110": {
+          "IsShow": 1,
+          "s_Show": "Slow",
+          "Flag": 2,
+          "Type": 24,
+          "LastTime": 2,
+          "BuffIcon": 24,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10360111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 18,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -1590,7 +1839,23 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": [
+          {
+            "type": "debuff",
+            "statMods": [
+              {
+                "attrId": 4,
+                "percent": -1000
+              }
+            ],
+            "buffId": 10360110,
+            "name": "Slow",
+            "target": "hit",
+            "duration": 2,
+            "chance": 5000
+          }
+        ]
       }
     },
     {
@@ -1642,6 +1907,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -1732,6 +1999,75 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10360311": {
+          "s_Describe": "草帽小子·路飞-技能3-物免降低",
+          "Type": 16,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 2000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10360310": [
+          {
+            "Triggerid": 10360310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10360310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10360310": {
+          "IsShow": 1,
+          "s_Show": "P.DMG RED",
+          "Flag": 2,
+          "Type": 47,
+          "LastTime": 2,
+          "BuffIcon": 1004,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10360311",
+          "u_OverValue": [
+            []
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 1004,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -1744,7 +2080,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     }
   ],
@@ -1816,6 +2153,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -1826,7 +2165,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -1894,6 +2234,78 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10370111": {
+          "s_Describe": "海上厨师·山治-1-破甲",
+          "Type": 11,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            4,
+            3000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10370110": [
+          {
+            "Triggerid": 10370110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 30,
+            "s_Script": "?10370110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10370110": {
+          "IsShow": 1,
+          "s_Show": "Armor Break",
+          "Flag": 2,
+          "Type": 27,
+          "LastTime": 2,
+          "BuffIcon": 27,
+          "CoexistType": 3,
+          "CoexistValue": 0,
+          "s_Script": "#10370111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 13,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -1906,7 +2318,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -1958,6 +2371,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -2048,6 +2463,144 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10370311": {
+          "s_Describe": "海上厨师·山治-3-吸血",
+          "Type": 24,
+          "HurtType": 0,
+          "u_Params": [
+            3000
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 6,
+          "SycFlag": 1,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10370312": {
+          "s_Describe": "海上厨师·山治-3-暴击提升",
+          "Type": 29,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10370310": [
+          {
+            "Triggerid": 10370310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10370311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10370310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10370312",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10370311": {
+          "IsShow": 0,
+          "s_Show": "Life Steal",
+          "Flag": 0,
+          "Type": 10370341,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10370311",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 1,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10370312": {
+          "IsShow": 1,
+          "s_Show": "Crit Boost",
+          "Flag": 0,
+          "Type": 10370341,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10370312",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 1,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -2060,7 +2613,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     }
   ],
@@ -2132,6 +2686,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -2142,7 +2698,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -2210,6 +2767,78 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10380111": {
+          "s_Describe": "狙击王·乌索普-1--击杀提升攻击",
+          "Type": 3,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            3,
+            1000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10380110": [
+          {
+            "Triggerid": 10380110,
+            "u_Type": [
+              7
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10380110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10380110": {
+          "IsShow": 1,
+          "s_Show": "ATK Boost",
+          "Flag": 1,
+          "Type": 31,
+          "LastTime": 2,
+          "BuffIcon": 31,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10380111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 42,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -2222,7 +2851,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -2274,6 +2904,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -2364,6 +2996,80 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10380311": {
+          "s_Describe": "狙击王·乌索普-3-增伤",
+          "Type": 57,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10380310": [
+          {
+            "Triggerid": 10380310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 8,
+            "u_ParamValue": [
+              40,
+              1
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10380310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10380310": {
+          "IsShow": 0,
+          "s_Show": "Increases DMG by 10% if the target's HP is below 40%.",
+          "Flag": 0,
+          "Type": 0,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10380311",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -2376,7 +3082,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     }
   ],
@@ -2448,6 +3155,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -2458,7 +3167,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -2526,6 +3236,73 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10410111": {
+          "s_Describe": "新世界·布鲁克-1-降低受疗",
+          "Type": 13,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 3000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10410110": [
+          {
+            "Triggerid": 10410110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 60,
+            "s_Script": "?10410110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10410110": {
+          "IsShow": 1,
+          "s_Show": "Healing RED",
+          "Flag": 2,
+          "Type": 54,
+          "LastTime": 2,
+          "BuffIcon": 54,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10410111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 26,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -2538,7 +3315,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -2590,6 +3368,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -2680,6 +3460,80 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10410311": {
+          "s_Describe": "新世界·布鲁克-3-额外伤害",
+          "Type": 58,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10410310": [
+          {
+            "Triggerid": 10410310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 7,
+            "u_ParamValue": [
+              21,
+              0
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10410310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10410310": {
+          "IsShow": 0,
+          "s_Show": "Decreased DMG RED",
+          "Flag": 0,
+          "Type": 47,
+          "LastTime": 1,
+          "BuffIcon": 27,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10410311",
+          "u_OverValue": [
+            [
+              1
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 86,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -2692,7 +3546,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -2735,6 +3590,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -2820,6 +3677,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -2830,7 +3689,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -2898,6 +3758,75 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10420111": {
+          "s_Describe": "改造人·弗兰奇-1-嘲讽",
+          "Type": 23,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10420110": [
+          {
+            "Triggerid": 10420110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 4,
+            "OddsType": 1,
+            "Odds": 10,
+            "s_Script": "?10420110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10420110": {
+          "IsShow": 1,
+          "s_Show": "Taunt",
+          "Flag": 2,
+          "Type": 39,
+          "LastTime": 1,
+          "BuffIcon": 39,
+          "CoexistType": 3,
+          "CoexistValue": 0,
+          "s_Script": "#10420111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              8
+            ]
+          ],
+          "BuffPoint": 1,
+          "SceneEffectRound": 1,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 7,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -2910,7 +3839,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -2962,6 +3892,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -3052,6 +3984,103 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10420311": {
+          "s_Describe": "改造人·弗兰奇-3-护盾",
+          "Type": 28,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            18,
+            500
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10420310": [
+          {
+            "Triggerid": 10420310,
+            "u_Type": [
+              4,
+              1,
+              0,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10420310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10420310,
+            "u_Type": [
+              4,
+              1,
+              0,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 0,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "$52?10420310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10420310": {
+          "IsShow": 1,
+          "s_Show": "Shield",
+          "Flag": 0,
+          "Type": 32,
+          "LastTime": 2,
+          "BuffIcon": 49,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#10420311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              9
+            ]
+          ],
+          "BuffPoint": 3,
+          "SceneEffectRound": 1,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 19,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -3064,7 +4093,22 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [
+          "Shield: mục tiêu/điều kiện kích hoạt riêng chưa hỗ trợ"
+        ],
+        "sideEffects": [
+          {
+            "type": "shield",
+            "value": 500,
+            "valueBase": "max_hp",
+            "statMods": [],
+            "buffId": 10420310,
+            "name": "Shield",
+            "target": "self",
+            "duration": 1,
+            "chance": 10000
+          }
+        ]
       }
     },
     {
@@ -3107,6 +4151,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -3192,6 +4238,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -3202,7 +4250,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -3270,6 +4319,73 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 0,
           "OrbmentType": 0
+        },
+        "10110111": {
+          "s_Describe": "新世界·罗宾-1-暴击提升",
+          "Type": 29,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10110110": [
+          {
+            "Triggerid": 10110110,
+            "u_Type": [
+              21
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10110110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10110110": {
+          "IsShow": 1,
+          "s_Show": "Crit Boost",
+          "Flag": 1,
+          "Type": 28,
+          "LastTime": 2,
+          "BuffIcon": 28,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10110111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 36,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -3282,7 +4398,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -3334,6 +4451,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -3454,6 +4573,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "ally_lowest_hp",
@@ -3465,9 +4586,9 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "priority": 2,
         "statBonuses": [],
         "notes": [
-          "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu",
-          "có hiệu ứng ngoài sát thương/hồi máu (chưa ánh xạ)"
-        ]
+          "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu"
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -3515,6 +4636,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -3600,6 +4723,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -3610,7 +4735,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -3680,6 +4806,29 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {
+        "10030110": [
+          {
+            "Triggerid": 10030110,
+            "u_Type": [
+              7,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 0,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "$19#10030111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "front_single",
@@ -3690,7 +4839,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -3742,6 +4892,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -3834,6 +4986,28 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {
+        "10030310": [
+          {
+            "Triggerid": 10030310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "#10030311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "all_enemies",
@@ -3844,7 +5018,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -3887,6 +5062,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -3972,6 +5149,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -3982,7 +5161,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -4078,6 +5258,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "random_enemies",
@@ -4090,7 +5272,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -4142,6 +5325,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -4234,6 +5419,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "all_allies",
@@ -4244,7 +5431,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -4288,6 +5476,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -4373,6 +5563,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -4383,7 +5575,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -4451,6 +5644,142 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10290111": {
+          "s_Describe": "女帝·汉库克-1-沉默",
+          "Type": 46,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10290112": {
+          "s_Describe": "女帝·汉库克-1-减免伤",
+          "Type": 58,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 3000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10290110": [
+          {
+            "Triggerid": 10290110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 1,
+            "OddsType": 1,
+            "Odds": 25,
+            "s_Script": "?10290110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10290110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 3,
+            "u_ParamValue": [
+              2
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10290111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10290110": {
+          "IsShow": 1,
+          "s_Show": "Silence",
+          "Flag": 2,
+          "Type": 33,
+          "LastTime": 1,
+          "BuffIcon": 33,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10290111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              2
+            ]
+          ],
+          "BuffPoint": 1,
+          "SceneEffectRound": 1,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 6,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10290111": {
+          "IsShow": 0,
+          "s_Show": "DMG RED",
+          "Flag": 0,
+          "Type": 47,
+          "LastTime": 1,
+          "BuffIcon": 27,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10290112",
+          "u_OverValue": [
+            [
+              1
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 86,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -4463,7 +5792,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -4519,6 +5849,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -4616,6 +5948,97 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10290311": {
+          "s_Describe": "女帝·汉库克-3-减免伤",
+          "Type": 58,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10290310": [
+          {
+            "Triggerid": 10290310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 8,
+            "u_ParamValue": [
+              20,
+              1
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10290310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10290310,
+            "u_Type": [
+              7
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "#10290312",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10290310": {
+          "IsShow": 0,
+          "s_Show": "DMG RED",
+          "Flag": 0,
+          "Type": 47,
+          "LastTime": 1,
+          "BuffIcon": 27,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10290311",
+          "u_OverValue": [
+            [
+              1
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 86,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -4628,7 +6051,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -4671,6 +6095,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -4756,6 +6182,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -4766,7 +6194,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -4834,6 +6263,78 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10010111": {
+          "s_Describe": "新世界·路飞-1-减速",
+          "Type": 15,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            5,
+            1000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10010110": [
+          {
+            "Triggerid": 10010110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 55,
+            "s_Script": "?10010110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10010110": {
+          "IsShow": 1,
+          "s_Show": "Slow",
+          "Flag": 2,
+          "Type": 24,
+          "LastTime": 2,
+          "BuffIcon": 24,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10010111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 18,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -4846,7 +6347,23 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": [
+          {
+            "type": "debuff",
+            "statMods": [
+              {
+                "attrId": 4,
+                "percent": -1000
+              }
+            ],
+            "buffId": 10010110,
+            "name": "Slow",
+            "target": "hit",
+            "duration": 2,
+            "chance": 5500
+          }
+        ]
       }
     },
     {
@@ -4902,6 +6419,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -4997,6 +6516,80 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10010311": {
+          "s_Describe": "新世界·路飞-3-额外伤害",
+          "Type": 58,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10010310": [
+          {
+            "Triggerid": 10010310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 7,
+            "u_ParamValue": [
+              21,
+              0
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10010310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10010310": {
+          "IsShow": 0,
+          "s_Show": "路飞-易伤",
+          "Flag": 0,
+          "Type": 10010310,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10010311",
+          "u_OverValue": [
+            [
+              1
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -5009,7 +6602,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -5052,6 +6646,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 1
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -5137,6 +6733,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -5147,7 +6745,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -5217,6 +6816,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "front_single",
@@ -5227,7 +6828,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     }
   ],
@@ -5299,6 +6901,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -5309,7 +6913,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -5379,6 +6984,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "front_single",
@@ -5389,7 +6996,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -5441,6 +7049,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -5535,6 +7145,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -5545,7 +7157,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -5613,6 +7226,138 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10460111": {
+          "s_Describe": "锯齿·阿龙-1-晕眩",
+          "Type": 17,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10460112": {
+          "s_Describe": "锯齿·阿龙-1-物免降低",
+          "Type": 16,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10460110": [
+          {
+            "Triggerid": 10460110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 20,
+            "s_Script": "?10460110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10460110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10460111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10460110": {
+          "IsShow": 1,
+          "s_Show": "Stun",
+          "Flag": 2,
+          "Type": 22,
+          "LastTime": 2,
+          "BuffIcon": 62,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10460111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              3
+            ]
+          ],
+          "BuffPoint": 1,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 8,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10460111": {
+          "IsShow": 1,
+          "s_Show": "P.DMG RED",
+          "Flag": 2,
+          "Type": 47,
+          "LastTime": 2,
+          "BuffIcon": 1004,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10460112",
+          "u_OverValue": [
+            []
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 1004,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -5625,7 +7370,18 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": [
+          {
+            "type": "cc",
+            "statMods": [],
+            "buffId": 10460110,
+            "name": "Stun",
+            "target": "hit",
+            "duration": 2,
+            "chance": 2000
+          }
+        ]
       }
     },
     {
@@ -5677,6 +7433,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -5771,6 +7529,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -5781,7 +7541,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -5849,6 +7610,75 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10230111": {
+          "s_Describe": "海贼猎人·索隆-1-晕眩",
+          "Type": 17,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10230110": [
+          {
+            "Triggerid": 10230110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 15,
+            "s_Script": "?10230110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10230110": {
+          "IsShow": 1,
+          "s_Show": "Stun",
+          "Flag": 2,
+          "Type": 22,
+          "LastTime": 1,
+          "BuffIcon": 62,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10230111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              3
+            ]
+          ],
+          "BuffPoint": 1,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 8,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -5861,7 +7691,18 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": [
+          {
+            "type": "cc",
+            "statMods": [],
+            "buffId": 10230110,
+            "name": "Stun",
+            "target": "hit",
+            "duration": 1,
+            "chance": 1500
+          }
+        ]
       }
     },
     {
@@ -5913,6 +7754,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -5978,6 +7821,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -6063,6 +7908,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -6073,7 +7920,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -6141,6 +7989,81 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10240111": {
+          "s_Describe": "赞高-1-催眠",
+          "Type": 17,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10240110": [
+          {
+            "Triggerid": 10240110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 35,
+            "s_Script": "?10240110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10240110": {
+          "IsShow": 1,
+          "s_Show": "Sleep",
+          "Flag": 2,
+          "Type": 89,
+          "LastTime": 2,
+          "BuffIcon": 89,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10240111",
+          "u_OverValue": [
+            [
+              1,
+              2500,
+              102401
+            ]
+          ],
+          "u_BuffEffect": [
+            [
+              18
+            ]
+          ],
+          "BuffPoint": 1,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 91,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -6153,7 +8076,18 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": [
+          {
+            "type": "cc",
+            "statMods": [],
+            "buffId": 10240110,
+            "name": "Sleep",
+            "target": "hit",
+            "duration": 2,
+            "chance": 3500
+          }
+        ]
       }
     },
     {
@@ -6205,6 +8139,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -6292,6 +8228,73 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 0,
           "OrbmentType": 0
+        },
+        "10240311": {
+          "s_Describe": "赞高-3-提升暴击",
+          "Type": 29,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10240310": [
+          {
+            "Triggerid": 10240310,
+            "u_Type": [
+              21
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10240310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10240310": {
+          "IsShow": 1,
+          "s_Show": "Crit Boost",
+          "Flag": 1,
+          "Type": 28,
+          "LastTime": 2,
+          "BuffIcon": 28,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10240311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 36,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -6304,7 +8307,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     }
   ],
@@ -6376,6 +8380,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -6386,7 +8392,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -6454,6 +8461,73 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 0,
           "OrbmentType": 0
+        },
+        "10250111": {
+          "s_Describe": "铁棒·亚尔丽塔-1-降低命中",
+          "Type": 37,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10250110": [
+          {
+            "Triggerid": 10250110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10250110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10250110": {
+          "IsShow": 1,
+          "s_Show": "HIT RED",
+          "Flag": 2,
+          "Type": 37,
+          "LastTime": 2,
+          "BuffIcon": 58,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10250111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 22,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -6466,7 +8540,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -6518,6 +8593,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -6610,6 +8687,75 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 0,
           "OrbmentType": 0
+        },
+        "10250311": {
+          "s_Describe": "铁棒·亚尔丽塔-3-免伤",
+          "Type": 60,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10250310": [
+          {
+            "Triggerid": 10250310,
+            "u_Type": [
+              21
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10250310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10250310": {
+          "IsShow": 1,
+          "s_Show": "DMG RED Boost",
+          "Flag": 1,
+          "Type": 40,
+          "LastTime": 2,
+          "BuffIcon": 49,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10250311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              23
+            ]
+          ],
+          "BuffPoint": 3,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 37,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -6622,7 +8768,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 3,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     }
   ],
@@ -6694,6 +8841,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -6704,7 +8853,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -6772,6 +8922,75 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10260111": {
+          "s_Describe": "钻石·乔兹-1-嘲讽",
+          "Type": 23,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10260110": [
+          {
+            "Triggerid": 10260110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 20,
+            "s_Script": "?10260110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10260110": {
+          "IsShow": 1,
+          "s_Show": "Taunt",
+          "Flag": 2,
+          "Type": 39,
+          "LastTime": 2,
+          "BuffIcon": 39,
+          "CoexistType": 3,
+          "CoexistValue": 0,
+          "s_Script": "#10260111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              8
+            ]
+          ],
+          "BuffPoint": 1,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 7,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -6784,7 +9003,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -6836,6 +9056,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -6901,6 +9123,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "front_single",
@@ -6913,7 +9137,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "không có sát thương/hồi máu theo ATK trong kịch bản"
-        ]
+        ],
+        "sideEffects": []
       }
     }
   ],
@@ -6985,6 +9210,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -6995,7 +9222,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -7065,6 +9293,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "all_enemies",
@@ -7077,7 +9307,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -7129,6 +9360,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -7219,6 +9452,78 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10270311": {
+          "s_Describe": "小丑之王·巴基-3-破甲",
+          "Type": 11,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            4,
+            3000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10270310": [
+          {
+            "Triggerid": 10270310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 50,
+            "s_Script": "?10270310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10270310": {
+          "IsShow": 1,
+          "s_Show": "Armor Break",
+          "Flag": 2,
+          "Type": 27,
+          "LastTime": 2,
+          "BuffIcon": 27,
+          "CoexistType": 3,
+          "CoexistValue": 0,
+          "s_Script": "#10270311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 13,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -7231,7 +9536,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -7279,6 +9585,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -7370,6 +9678,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -7380,7 +9690,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -7448,6 +9759,83 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10280111": {
+          "s_Describe": "魔术师·霍金斯-1-护盾",
+          "Type": 28,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            3,
+            0,
+            2000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10280110": [
+          {
+            "Triggerid": 10280110,
+            "u_Type": [
+              4,
+              2,
+              0,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10280111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10280111": {
+          "IsShow": 1,
+          "s_Show": "Shield",
+          "Flag": 0,
+          "Type": 32,
+          "LastTime": 2,
+          "BuffIcon": 49,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#10280111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              9
+            ]
+          ],
+          "BuffPoint": 3,
+          "SceneEffectRound": 1,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 19,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -7460,7 +9848,20 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": [
+          {
+            "type": "shield",
+            "value": 2000,
+            "valueBase": "damage",
+            "statMods": [],
+            "buffId": 10280111,
+            "name": "Shield",
+            "target": "self",
+            "duration": 1,
+            "chance": 10000
+          }
+        ]
       }
     },
     {
@@ -7512,6 +9913,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -7604,6 +10007,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "random_enemies",
@@ -7614,7 +10019,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 3,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -7657,6 +10063,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -7742,6 +10150,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -7752,7 +10162,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -7822,6 +10233,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "random_enemies",
@@ -7832,7 +10245,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -7884,6 +10298,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -7976,6 +10392,79 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10050311": {
+          "s_Describe": "幽灵公主·佩罗娜-3-睡眠增伤",
+          "Type": 58,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10050310": [
+          {
+            "Triggerid": 10050310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              89
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10050311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10050311": {
+          "IsShow": 0,
+          "s_Show": "DMG Taken AMP",
+          "Flag": 0,
+          "Type": 0,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10050311",
+          "u_OverValue": [
+            [
+              1
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -7988,7 +10477,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -8031,6 +10521,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -8116,6 +10608,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -8126,7 +10620,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -8196,6 +10691,28 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {
+        "10060110": [
+          {
+            "Triggerid": 10060110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "#10060111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "front_single",
@@ -8206,7 +10723,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -8258,6 +10776,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -8323,6 +10843,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "front_single",
@@ -8335,7 +10857,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "không có sát thương/hồi máu theo ATK trong kịch bản"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -8378,6 +10901,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -8463,6 +10988,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -8473,7 +11000,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -8541,6 +11069,79 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10090112": {
+          "s_Describe": "甚平-1-威慑增伤",
+          "Type": 57,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10090110": [
+          {
+            "Triggerid": 10090110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              77
+            ],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10090111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10090111": {
+          "IsShow": 0,
+          "s_Show": "Increase DMG against target inflicted with Intimidate",
+          "Flag": 1,
+          "Type": 43,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10090112",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -8553,7 +11154,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 3,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -8609,6 +11211,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -8679,6 +11283,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -8735,6 +11341,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -8820,6 +11428,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -8830,7 +11440,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -8898,6 +11509,150 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10300111": {
+          "s_Describe": "Intimidate",
+          "Type": 147,
+          "HurtType": 2,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            700
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10630111": {
+          "s_Describe": "白胡子·爱德华-减免伤",
+          "Type": 58,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10630110": [
+          {
+            "Triggerid": 10630110,
+            "u_Type": [
+              4,
+              2,
+              0,
+              5
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10630111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10630110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 23,
+            "u_ParamValue": [
+              1,
+              0,
+              3
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10630110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10630111": {
+          "IsShow": 1,
+          "s_Show": "Intimidate",
+          "Flag": 2,
+          "Type": 77,
+          "LastTime": 2,
+          "BuffIcon": 1007,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#43&10300111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 1007,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10630110": {
+          "IsShow": 0,
+          "s_Show": "DMG RED",
+          "Flag": 0,
+          "Type": 43,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10630111",
+          "u_OverValue": [
+            [
+              1
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -8910,7 +11665,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -8966,6 +11722,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -9062,6 +11820,146 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10630311": {
+          "s_Describe": "白胡子·爱德华-1-禁锢",
+          "Type": 18,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10630312": {
+          "s_Describe": "白胡子·爱德华-1-护盾",
+          "Type": 28,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            3,
+            0,
+            1000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10630310": [
+          {
+            "Triggerid": 10630310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 35,
+            "s_Script": "?10630310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10630310,
+            "u_Type": [
+              4,
+              2,
+              0,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10630311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10630310": {
+          "IsShow": 1,
+          "s_Show": "Imprison",
+          "Flag": 2,
+          "Type": 56,
+          "LastTime": 2,
+          "BuffIcon": 56,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10630311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              14
+            ]
+          ],
+          "BuffPoint": 2,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 91,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10630311": {
+          "IsShow": 1,
+          "s_Show": "Shield",
+          "Flag": 0,
+          "Type": 32,
+          "LastTime": 2,
+          "BuffIcon": 49,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10630312",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              9
+            ]
+          ],
+          "BuffPoint": 3,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 19,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -9074,7 +11972,20 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": [
+          {
+            "type": "shield",
+            "value": 1000,
+            "valueBase": "damage",
+            "statMods": [],
+            "buffId": 10630311,
+            "name": "Shield",
+            "target": "self",
+            "duration": 1,
+            "chance": 10000
+          }
+        ]
       }
     },
     {
@@ -9117,6 +12028,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -9202,6 +12115,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -9212,7 +12127,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -9278,6 +12194,122 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 0,
           "OrbmentType": 0
+        },
+        "10070111": {
+          "s_Describe": "极恶世代·罗-1-提升攻击",
+          "Type": 3,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            3,
+            1500
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10070112": {
+          "s_Describe": "极恶世代·罗-1-提升暴击",
+          "Type": 29,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10070110": [
+          {
+            "Triggerid": 10070110,
+            "u_Type": [
+              22
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10070110?10070111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10070110": {
+          "IsShow": 1,
+          "s_Show": "ATK Boost",
+          "Flag": 1,
+          "Type": 31,
+          "LastTime": 2,
+          "BuffIcon": 31,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10070111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 42,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10070111": {
+          "IsShow": 1,
+          "s_Show": "Crit Boost",
+          "Flag": 1,
+          "Type": 28,
+          "LastTime": 2,
+          "BuffIcon": 28,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10070112",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 36,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -9292,7 +12324,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "không có sát thương/hồi máu theo ATK trong kịch bản"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -9344,6 +12377,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -9462,6 +12497,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "ally_lowest_hp",
@@ -9473,9 +12510,9 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "priority": 2,
         "statBonuses": [],
         "notes": [
-          "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu",
-          "có hiệu ứng ngoài sát thương/hồi máu (chưa ánh xạ)"
-        ]
+          "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu"
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -9518,6 +12555,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -9603,6 +12642,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -9613,7 +12654,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -9683,6 +12725,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "front_single",
@@ -9693,7 +12737,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     }
   ],
@@ -9765,6 +12810,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -9775,7 +12822,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -9845,6 +12893,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "front_single",
@@ -9855,7 +12905,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -9907,6 +12958,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -10001,6 +13054,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -10011,7 +13066,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -10079,6 +13135,83 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10140111": {
+          "s_Describe": "斧手·摩根-1-护盾",
+          "Type": 28,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            15000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10140110": [
+          {
+            "Triggerid": 10140110,
+            "u_Type": [
+              4,
+              1,
+              0,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10140110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10140110": {
+          "IsShow": 1,
+          "s_Show": "Shield",
+          "Flag": 0,
+          "Type": 32,
+          "LastTime": 2,
+          "BuffIcon": 49,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#10140111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              9
+            ]
+          ],
+          "BuffPoint": 3,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 19,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -10091,7 +13224,20 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": [
+          {
+            "type": "shield",
+            "value": 15000,
+            "valueBase": "atk",
+            "statMods": [],
+            "buffId": 10140110,
+            "name": "Shield",
+            "target": "self",
+            "duration": 1,
+            "chance": 10000
+          }
+        ]
       }
     },
     {
@@ -10143,6 +13289,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -10237,6 +13385,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -10247,7 +13397,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -10315,6 +13466,75 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10150111": {
+          "s_Describe": "海军大佐·克比-1-晕眩",
+          "Type": 17,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10150110": [
+          {
+            "Triggerid": 10150110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 15,
+            "s_Script": "?10150110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10150110": {
+          "IsShow": 1,
+          "s_Show": "Stun",
+          "Flag": 2,
+          "Type": 22,
+          "LastTime": 2,
+          "BuffIcon": 62,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10150111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              3
+            ]
+          ],
+          "BuffPoint": 1,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 8,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -10327,7 +13547,18 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": [
+          {
+            "type": "cc",
+            "statMods": [],
+            "buffId": 10150110,
+            "name": "Stun",
+            "target": "hit",
+            "duration": 2,
+            "chance": 1500
+          }
+        ]
       }
     },
     {
@@ -10379,6 +13610,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -10444,6 +13677,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -10529,6 +13764,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -10539,7 +13776,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -10608,6 +13846,143 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10160111": {
+          "s_Describe": "科学队长·战桃丸-1-沉默",
+          "Type": 46,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10160112": {
+          "s_Describe": "科学队长·战桃丸-1-流血",
+          "Type": 21,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            1500
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 3,
+          "SycFlag": 1,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10160110": [
+          {
+            "Triggerid": 10160110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 40,
+            "s_Script": "?10160110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10160110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 40,
+            "s_Script": "?10160111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10160110": {
+          "IsShow": 1,
+          "s_Show": "Silence",
+          "Flag": 2,
+          "Type": 33,
+          "LastTime": 1,
+          "BuffIcon": 33,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10160111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              2
+            ]
+          ],
+          "BuffPoint": 1,
+          "SceneEffectRound": 1,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 6,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10160111": {
+          "IsShow": 1,
+          "s_Show": "Bleed",
+          "Flag": 2,
+          "Type": 21,
+          "LastTime": 2,
+          "BuffIcon": 21,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#10160112",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              4
+            ]
+          ],
+          "BuffPoint": 2,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 2,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -10620,7 +13995,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -10672,6 +14048,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -10737,6 +14115,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "front_single",
@@ -10749,7 +14129,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "không có sát thương/hồi máu theo ATK trong kịch bản"
-        ]
+        ],
+        "sideEffects": []
       }
     }
   ],
@@ -10821,6 +14202,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -10831,7 +14214,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -10899,6 +14283,79 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10470111": {
+          "s_Describe": "特工·卡莉法-1-暴击",
+          "Type": 29,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 3000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10470110": [
+          {
+            "Triggerid": 10470110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              21
+            ],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10470110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10470110": {
+          "IsShow": 1,
+          "s_Show": "Crit Boost",
+          "Flag": 0,
+          "Type": 10470110,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10470111",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -10911,7 +14368,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -10963,6 +14421,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -11055,6 +14515,80 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10470311": {
+          "s_Describe": "特工·卡莉法-3-流血",
+          "Type": 21,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            1500
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10470310": [
+          {
+            "Triggerid": 10470310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 65,
+            "s_Script": "?10470310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10470310": {
+          "IsShow": 1,
+          "s_Show": "Bleed",
+          "Flag": 2,
+          "Type": 21,
+          "LastTime": 2,
+          "BuffIcon": 21,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#10470311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              4
+            ]
+          ],
+          "BuffPoint": 2,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 2,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -11067,7 +14601,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     }
   ],
@@ -11139,6 +14674,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -11149,7 +14686,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -11217,6 +14755,80 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 0,
           "OrbmentType": 0
+        },
+        "10520111": {
+          "s_Describe": "卡库-1-流血",
+          "Type": 21,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            1500
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 1,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10520110": [
+          {
+            "Triggerid": 10520110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 60,
+            "s_Script": "?10520110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10520110": {
+          "IsShow": 1,
+          "s_Show": "Bleed",
+          "Flag": 2,
+          "Type": 21,
+          "LastTime": 2,
+          "BuffIcon": 21,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#10520111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              4
+            ]
+          ],
+          "BuffPoint": 2,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 2,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -11229,7 +14841,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -11281,6 +14894,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -11371,6 +14986,144 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 0,
           "OrbmentType": 0
+        },
+        "10520311": {
+          "s_Describe": "卡库-3-吸血",
+          "Type": 24,
+          "HurtType": 0,
+          "u_Params": [
+            1000
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 6,
+          "SycFlag": 1,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10520312": {
+          "s_Describe": "Increases self Crit by 10%",
+          "Type": 29,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10520310": [
+          {
+            "Triggerid": 10520310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              21
+            ],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10520311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10520310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10520310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10520311": {
+          "IsShow": 0,
+          "s_Show": "Life Steal",
+          "Flag": 0,
+          "Type": 25,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10520311",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10520310": {
+          "IsShow": 0,
+          "s_Show": "Own Crit +10%",
+          "Flag": 1,
+          "Type": 28,
+          "LastTime": 2,
+          "BuffIcon": 28,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10520312",
+          "u_OverValue": [
+            []
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 36,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -11383,7 +15136,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     }
   ],
@@ -11455,6 +15209,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -11465,7 +15221,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -11533,6 +15290,82 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10170111": {
+          "s_Describe": "日奈-技能1-流血",
+          "Type": 20,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            1500
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 3,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10170110": [
+          {
+            "Triggerid": 10170110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 20,
+            "s_Script": "?10170110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10170110": {
+          "IsShow": 1,
+          "s_Show": "Bleed",
+          "Flag": 2,
+          "Type": 21,
+          "LastTime": 2,
+          "BuffIcon": 21,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#10170111",
+          "u_OverValue": [
+            []
+          ],
+          "u_BuffEffect": [
+            [
+              4
+            ]
+          ],
+          "BuffPoint": 2,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 2,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -11545,7 +15378,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -11597,6 +15431,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -11689,6 +15525,143 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10170311": {
+          "s_Describe": "日奈-技能3-暴击",
+          "Type": 29,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 2000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10170312": {
+          "s_Describe": "日奈-技能3-自我晕眩",
+          "Type": 17,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10170310": [
+          {
+            "Triggerid": 10170310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              21
+            ],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10170310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10170310,
+            "u_Type": [
+              4,
+              1,
+              0,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10170311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10170310": {
+          "IsShow": 1,
+          "s_Show": "Crit Boost",
+          "Flag": 0,
+          "Type": 10170310,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10170311",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10170311": {
+          "IsShow": 1,
+          "s_Show": "Stun",
+          "Flag": 2,
+          "Type": 22,
+          "LastTime": 2,
+          "BuffIcon": 62,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10170312",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 8,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -11701,7 +15674,18 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 3,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": [
+          {
+            "type": "cc",
+            "statMods": [],
+            "buffId": 10170311,
+            "name": "Stun",
+            "target": "self",
+            "duration": 1,
+            "chance": 10000
+          }
+        ]
       }
     },
     {
@@ -11744,6 +15728,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -11829,6 +15815,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -11839,7 +15827,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -11907,6 +15896,77 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10530111": {
+          "s_Describe": "海军少尉·达斯琪-1-闪避提升",
+          "Type": 32,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10530110": [
+          {
+            "Triggerid": 10530110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10530110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10530110": {
+          "IsShow": 1,
+          "s_Show": "Dodge Boost",
+          "Flag": 1,
+          "Type": 62,
+          "LastTime": 2,
+          "BuffIcon": 72,
+          "CoexistType": 1,
+          "CoexistValue": 1,
+          "s_Script": "#10530111",
+          "u_OverValue": [
+            [
+              1
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 55,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -11919,7 +15979,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -11971,6 +16032,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -12063,6 +16126,146 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10530311": {
+          "s_Describe": "海军少尉·达斯琪-3-临时爆伤",
+          "Type": 33,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10530312": {
+          "s_Describe": "海军少尉·达斯琪-3-临时必暴击",
+          "Type": 29,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 20000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10530310": [
+          {
+            "Triggerid": 10530310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              21
+            ],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10530311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10530310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              21
+            ],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10530312",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10530311": {
+          "IsShow": 0,
+          "s_Show": "海军少尉·达斯琪-流血临时爆伤",
+          "Flag": 1,
+          "Type": 28,
+          "LastTime": 1,
+          "BuffIcon": 28,
+          "CoexistType": 1,
+          "CoexistValue": 1,
+          "s_Script": "#10530311",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 43,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10530312": {
+          "IsShow": 0,
+          "s_Show": "海军少尉·达斯琪-流血临时必爆",
+          "Flag": 1,
+          "Type": 28,
+          "LastTime": 1,
+          "BuffIcon": 28,
+          "CoexistType": 1,
+          "CoexistValue": 1,
+          "s_Script": "#10530312",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 36,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -12075,7 +16278,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 3,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -12118,6 +16322,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -12203,6 +16409,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -12213,7 +16421,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -12307,6 +16516,149 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10080410": {
+          "s_Describe": "杀戮兵器·路奇-4-反击流血",
+          "Type": 21,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            18,
+            700
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10080116": {
+          "s_Describe": "杀戮兵器·路奇-1-2-吸血",
+          "Type": 24,
+          "HurtType": 0,
+          "u_Params": [
+            1000
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 6,
+          "SycFlag": 1,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10080110": [
+          {
+            "Triggerid": 10080110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 30,
+            "s_Script": "?10080110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ],
+        "10080115": [
+          {
+            "Triggerid": 10080115,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10080115",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10080110": {
+          "IsShow": 1,
+          "s_Show": "Internal Severe Wound",
+          "Flag": 2,
+          "Type": 21,
+          "LastTime": 1,
+          "BuffIcon": 21,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#10080410",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              4
+            ]
+          ],
+          "BuffPoint": 2,
+          "SceneEffectRound": 1,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 3,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10080115": {
+          "IsShow": 0,
+          "s_Show": "Life Steal",
+          "Flag": 0,
+          "Type": 0,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10080116",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -12321,7 +16673,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -12373,6 +16726,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -12438,6 +16793,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -12494,6 +16851,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -12579,6 +16938,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -12589,7 +16950,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -12657,6 +17019,80 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10540111": {
+          "s_Describe": "草鹿八千流-1-流血",
+          "Type": 21,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            1500
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 3,
+          "SycFlag": 1,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10540110": [
+          {
+            "Triggerid": 10540110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 50,
+            "s_Script": "?10540110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10540110": {
+          "IsShow": 1,
+          "s_Show": "Bleed",
+          "Flag": 2,
+          "Type": 21,
+          "LastTime": 2,
+          "BuffIcon": 21,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#10540111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              4
+            ]
+          ],
+          "BuffPoint": 2,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 2,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -12669,7 +17105,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -12721,6 +17158,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -12812,6 +17251,73 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10540311": {
+          "s_Describe": "草鹿八千流-3-致盲",
+          "Type": 37,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10540310": [
+          {
+            "Triggerid": 10540310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 40,
+            "s_Script": "?10540310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10540310": {
+          "IsShow": 1,
+          "s_Show": "Blind",
+          "Flag": 2,
+          "Type": 63,
+          "LastTime": 1,
+          "BuffIcon": 63,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10540311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 22,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -12824,7 +17330,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -12867,6 +17374,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -12952,6 +17461,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -12962,7 +17473,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -13032,6 +17544,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "random_enemies",
@@ -13042,7 +17556,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -13098,6 +17613,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -13168,6 +17685,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "front_single",
@@ -13180,7 +17699,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "không có sát thương/hồi máu theo ATK trong kịch bản"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -13223,6 +17743,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -13308,6 +17830,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -13318,7 +17842,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -13386,6 +17911,99 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10180111": {
+          "s_Describe": "黄猿-1-流血",
+          "Type": 21,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            1500
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 3,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10180110": [
+          {
+            "Triggerid": 10180110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 55,
+            "s_Script": "?10180110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10180110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 3,
+            "u_ParamValue": [
+              3
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "#10180112",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10180110": {
+          "IsShow": 1,
+          "s_Show": "Bleed",
+          "Flag": 2,
+          "Type": 21,
+          "LastTime": 2,
+          "BuffIcon": 21,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#10180111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              4
+            ]
+          ],
+          "BuffPoint": 2,
+          "SceneEffectRound": 3,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 2,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -13398,7 +18016,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 3,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -13454,6 +18073,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -13549,6 +18170,151 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10180311": {
+          "s_Describe": "黄猿-3-吸血",
+          "Type": 24,
+          "HurtType": 0,
+          "u_Params": [
+            2000
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 6,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10180312": {
+          "s_Describe": "黄猿-3-无视防御",
+          "Type": 11,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            4,
+            2000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10180310": [
+          {
+            "Triggerid": 10180310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10180311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10180310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              21
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10180312",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10180311": {
+          "IsShow": 0,
+          "s_Show": "Life Steal",
+          "Flag": 0,
+          "Type": 0,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10180311",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10180312": {
+          "IsShow": 0,
+          "s_Show": "Ignore DEF",
+          "Flag": 0,
+          "Type": 27,
+          "LastTime": 1,
+          "BuffIcon": 27,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10180312",
+          "u_OverValue": [
+            [
+              1
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 13,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -13561,7 +18327,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -13604,6 +18371,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -13689,6 +18458,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -13699,7 +18470,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -13767,6 +18539,80 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10550111": {
+          "s_Describe": "海军大将·青雉-1-流血",
+          "Type": 21,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            1500
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 3,
+          "SycFlag": 1,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10550110": [
+          {
+            "Triggerid": 10550110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 55,
+            "s_Script": "?10550110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10550110": {
+          "IsShow": 1,
+          "s_Show": "Bleed",
+          "Flag": 2,
+          "Type": 21,
+          "LastTime": 3,
+          "BuffIcon": 21,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#10550111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              4
+            ]
+          ],
+          "BuffPoint": 2,
+          "SceneEffectRound": 3,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 2,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -13779,7 +18625,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 3,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -13835,6 +18682,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -13930,6 +18779,80 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10550311": {
+          "s_Describe": "海军大将·青雉-3-额外增伤（降低目标免伤率）",
+          "Type": 58,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10550310": [
+          {
+            "Triggerid": 10550310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 8,
+            "u_ParamValue": [
+              40,
+              1
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10550310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10550310": {
+          "IsShow": 0,
+          "s_Show": "额外增伤（降低目标免伤）",
+          "Flag": 0,
+          "Type": 47,
+          "LastTime": 1,
+          "BuffIcon": 27,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10550311",
+          "u_OverValue": [
+            [
+              1
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -13942,7 +18865,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -13985,6 +18909,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -14070,6 +18996,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -14080,7 +19008,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -14148,6 +19077,80 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10560111": {
+          "s_Describe": "蠢牛·布鲁诺-1-增伤",
+          "Type": 58,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 3000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10560110": [
+          {
+            "Triggerid": 10560110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 8,
+            "u_ParamValue": [
+              40,
+              1
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10560110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10560110": {
+          "IsShow": 0,
+          "s_Show": "DMG Boost",
+          "Flag": 0,
+          "Type": 105600,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10560111",
+          "u_OverValue": [
+            [
+              1
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -14160,7 +19163,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -14212,6 +19216,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -14306,6 +19312,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -14316,7 +19324,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -14384,6 +19393,78 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10570111": {
+          "s_Describe": "新人妖女王·冯克雷-1-降攻",
+          "Type": 10,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            3,
+            2000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10570110": [
+          {
+            "Triggerid": 10570110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10570110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10570110": {
+          "IsShow": 1,
+          "s_Show": "ATK RED",
+          "Flag": 2,
+          "Type": 30,
+          "LastTime": 2,
+          "BuffIcon": 30,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10570111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 39,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -14396,7 +19477,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -14448,6 +19530,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -14537,6 +19621,28 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {
+        "10570310": [
+          {
+            "Triggerid": 10570310,
+            "u_Type": [
+              21
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 50,
+            "s_Script": "#10570311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "ally_lowest_hp",
@@ -14547,7 +19653,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     }
   ],
@@ -14619,6 +19726,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -14629,7 +19738,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -14697,6 +19807,73 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10580311": {
+          "s_Describe": "小贼猫·娜美-3-命中降低",
+          "Type": 37,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10580310": [
+          {
+            "Triggerid": 10580310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 100,
+            "s_Script": "?10580310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10580310": {
+          "IsShow": 1,
+          "s_Show": "HIT RED",
+          "Flag": 2,
+          "Type": 37,
+          "LastTime": 2,
+          "BuffIcon": 58,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10580311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 22,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -14709,7 +19886,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -14761,6 +19939,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -14853,6 +20033,83 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10580111": {
+          "s_Describe": "小贼猫·娜美-1-护盾",
+          "Type": 28,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            3,
+            0,
+            3000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10580110": [
+          {
+            "Triggerid": 10580110,
+            "u_Type": [
+              4,
+              2,
+              0,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10580110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10580110": {
+          "IsShow": 1,
+          "s_Show": "Shield",
+          "Flag": 0,
+          "Type": 32,
+          "LastTime": 2,
+          "BuffIcon": 49,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#10580111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              9
+            ]
+          ],
+          "BuffPoint": 3,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 19,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -14865,7 +20122,20 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 3,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": [
+          {
+            "type": "shield",
+            "value": 3000,
+            "valueBase": "damage",
+            "statMods": [],
+            "buffId": 10580110,
+            "name": "Shield",
+            "target": "self",
+            "duration": 1,
+            "chance": 10000
+          }
+        ]
       }
     }
   ],
@@ -14937,6 +20207,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -14947,7 +20219,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -15015,6 +20288,73 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10590111": {
+          "s_Describe": "战鬼·瓦帕-1-降低免伤",
+          "Type": 58,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10590110": [
+          {
+            "Triggerid": 10590110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 50,
+            "s_Script": "?10590110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10590110": {
+          "IsShow": 1,
+          "s_Show": "Decreased DMG RED",
+          "Flag": 2,
+          "Type": 47,
+          "LastTime": 2,
+          "BuffIcon": 27,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10590111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 86,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -15027,7 +20367,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -15079,6 +20420,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -15169,6 +20512,81 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10590311": {
+          "s_Describe": "战鬼·瓦帕-3-伤害提升",
+          "Type": 82,
+          "HurtType": 1,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 3000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10590310": [
+          {
+            "Triggerid": 10590310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 8,
+            "u_ParamValue": [
+              40,
+              1
+            ],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10590311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": [
+              44,
+              42
+            ]
+          }
+        ]
+      },
+      "buffs": {
+        "10590311": {
+          "IsShow": 1,
+          "s_Show": "DMG Boost",
+          "Flag": 0,
+          "Type": 43,
+          "LastTime": 1,
+          "BuffIcon": 31,
+          "CoexistType": 1,
+          "CoexistValue": 1,
+          "s_Script": "#10590311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              5
+            ]
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 1,
+          "Flagshow": 1,
+          "EffectShow": 75,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -15181,7 +20599,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 3,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     }
   ],
@@ -15253,6 +20672,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -15263,7 +20684,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -15331,6 +20753,80 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10600111": {
+          "s_Describe": "狐火·锦卫门-1-护盾",
+          "Type": 28,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            18,
+            1000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10600110": [
+          {
+            "Triggerid": 10600110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 0,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "$38?10600110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10600110": {
+          "IsShow": 1,
+          "s_Show": "Shield",
+          "Flag": 0,
+          "Type": 32,
+          "LastTime": 2,
+          "BuffIcon": 49,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10600111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              9
+            ]
+          ],
+          "BuffPoint": 3,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 19,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -15343,7 +20839,10 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [
+          "Shield: mục tiêu/điều kiện kích hoạt riêng chưa hỗ trợ"
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -15395,6 +20894,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -15485,6 +20986,115 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 0,
           "OrbmentType": 0
+        },
+        "10600311": {
+          "s_Describe": "狐火·锦卫门-3-增加免伤",
+          "Type": 60,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10600310": [
+          {
+            "Triggerid": 10600310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10600311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10600310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10600312",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10600311": {
+          "IsShow": 1,
+          "s_Show": "DMG RED Steal",
+          "Flag": 1,
+          "Type": 40,
+          "LastTime": 2,
+          "BuffIcon": 49,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10600311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              23
+            ]
+          ],
+          "BuffPoint": 3,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 37,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10600312": {
+          "IsShow": 0,
+          "s_Show": "DMG RED",
+          "Flag": 2,
+          "Type": 47,
+          "LastTime": 2,
+          "BuffIcon": 27,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10600321",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 86,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -15497,7 +21107,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 3,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     }
   ],
@@ -15569,6 +21180,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -15579,7 +21192,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -15647,6 +21261,80 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 0,
           "OrbmentType": 0
+        },
+        "10610111": {
+          "s_Describe": "剑斗士·蕾贝卡-1-流血",
+          "Type": 21,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            1500
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 3,
+          "SycFlag": 1,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10610110": [
+          {
+            "Triggerid": 10610110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 10,
+            "s_Script": "?10610110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10610110": {
+          "IsShow": 1,
+          "s_Show": "Bleed",
+          "Flag": 2,
+          "Type": 23,
+          "LastTime": 2,
+          "BuffIcon": 21,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#10610111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              4
+            ]
+          ],
+          "BuffPoint": 2,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 4,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": "zhuoshao"
         }
       },
       "derived": {
@@ -15659,7 +21347,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -15711,6 +21400,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -15803,6 +21494,141 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 0,
           "OrbmentType": 0
+        },
+        "10610311": {
+          "s_Describe": "剑斗士·蕾贝卡-3-眩晕",
+          "Type": 17,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "1000412": {
+          "s_Describe": "Emergency Bounty Boss - Revival Ban",
+          "Type": 97,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10610310": [
+          {
+            "Triggerid": 10610310,
+            "u_Type": [
+              4,
+              1,
+              0,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10610310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10610310,
+            "u_Type": [
+              7
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?1000413",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10610310": {
+          "IsShow": 1,
+          "s_Show": "Stun",
+          "Flag": 2,
+          "Type": 22,
+          "LastTime": 2,
+          "BuffIcon": 62,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10610311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              3
+            ]
+          ],
+          "BuffPoint": 1,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 8,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "1000413": {
+          "IsShow": 1,
+          "s_Show": "Revival Ban",
+          "Flag": 0,
+          "Type": 52,
+          "LastTime": 11,
+          "BuffIcon": 52,
+          "CoexistType": 3,
+          "CoexistValue": 1,
+          "s_Script": "#1000412",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              31
+            ]
+          ],
+          "BuffPoint": 3,
+          "SceneEffectRound": 11,
+          "FrozenType": 1,
+          "Flagshow": 2,
+          "EffectShow": 24,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -15815,7 +21641,18 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 3,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": [
+          {
+            "type": "cc",
+            "statMods": [],
+            "buffId": 10610310,
+            "name": "Stun",
+            "target": "self",
+            "duration": 1,
+            "chance": 10000
+          }
+        ]
       }
     },
     {
@@ -15858,6 +21695,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -15943,6 +21782,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -15953,7 +21794,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -16022,6 +21864,136 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10220111": {
+          "s_Describe": "暴君·大熊-嘲讽",
+          "Type": 23,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10220112": {
+          "s_Describe": "暴君·大熊-免伤",
+          "Type": 60,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10220110": [
+          {
+            "Triggerid": 10220110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 20,
+            "s_Script": "?10220110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10220110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10220111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10220110": {
+          "IsShow": 1,
+          "s_Show": "Taunt",
+          "Flag": 2,
+          "Type": 39,
+          "LastTime": 1,
+          "BuffIcon": 39,
+          "CoexistType": 3,
+          "CoexistValue": 0,
+          "s_Script": "#10220111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              8
+            ]
+          ],
+          "BuffPoint": 1,
+          "SceneEffectRound": 1,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 7,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10220111": {
+          "IsShow": 1,
+          "s_Show": "DMG RED Boost",
+          "Flag": 1,
+          "Type": 40,
+          "LastTime": 2,
+          "BuffIcon": 49,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10220112",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 37,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -16034,7 +22006,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -16090,6 +22063,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -16178,6 +22153,73 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10220311": {
+          "s_Describe": "暴君·大熊-3-降低受疗",
+          "Type": 13,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 5000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10220310": [
+          {
+            "Triggerid": 10220310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 30,
+            "s_Script": "?10220310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10220310": {
+          "IsShow": 1,
+          "s_Show": "Reduced Healing Received",
+          "Flag": 2,
+          "Type": 55,
+          "LastTime": 2,
+          "BuffIcon": 55,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10220311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 26,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -16192,7 +22234,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "không có sát thương/hồi máu theo ATK trong kịch bản"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -16235,6 +22278,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -16320,6 +22365,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -16330,7 +22377,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -16398,6 +22446,78 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10620111": {
+          "s_Describe": "人妖王·伊万科夫-1-破甲",
+          "Type": 11,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            4,
+            3000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10620110": [
+          {
+            "Triggerid": 10620110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 20,
+            "s_Script": "?10620110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10620110": {
+          "IsShow": 1,
+          "s_Show": "Armor Break",
+          "Flag": 2,
+          "Type": 27,
+          "LastTime": 2,
+          "BuffIcon": 27,
+          "CoexistType": 3,
+          "CoexistValue": 0,
+          "s_Script": "#10620111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 13,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -16410,7 +22530,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -16466,6 +22587,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -16561,6 +22684,93 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 0,
           "OrbmentType": 0
+        },
+        "10620311": {
+          "s_Describe": "人妖王·伊万科夫-3-抗暴提升",
+          "Type": 30,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10620310": [
+          {
+            "Triggerid": 10620310,
+            "u_Type": [
+              4,
+              2,
+              0,
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10620310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10620310,
+            "u_Type": [
+              21
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10620310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10620310": {
+          "IsShow": 1,
+          "s_Show": "Crit RES Boost",
+          "Flag": 1,
+          "Type": 86,
+          "LastTime": 2,
+          "BuffIcon": 49,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10620311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 31,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -16573,7 +22783,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 3,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -16616,6 +22827,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -16701,6 +22914,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -16711,7 +22926,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -16779,6 +22995,80 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10020111": {
+          "s_Describe": "新世界·娜美-1-降抗暴",
+          "Type": 36,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 2000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 1,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10020110": [
+          {
+            "Triggerid": 10020110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 8,
+            "u_ParamValue": [
+              60,
+              0
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10020110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10020110": {
+          "IsShow": 0,
+          "s_Show": "Crit RES RED",
+          "Flag": 0,
+          "Type": 28,
+          "LastTime": 1,
+          "BuffIcon": 28,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10020111",
+          "u_OverValue": [
+            [
+              1
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 36,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -16791,7 +23081,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -16847,6 +23138,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -16945,6 +23238,73 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10020311": {
+          "s_Describe": "新世界·娜美-3-抗暴降低",
+          "Type": 36,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10020310": [
+          {
+            "Triggerid": 10020310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10020311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10020311": {
+          "IsShow": 1,
+          "s_Show": "Crit RES RED",
+          "Flag": 2,
+          "Type": 27,
+          "LastTime": 2,
+          "BuffIcon": 27,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10020311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 133,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -16959,7 +23319,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -17002,6 +23363,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -17087,6 +23450,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -17097,7 +23462,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -17166,6 +23532,142 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10300111": {
+          "s_Describe": "Intimidate",
+          "Type": 147,
+          "HurtType": 2,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            700
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10300112": {
+          "s_Describe": "火拳·艾斯-1-降低受疗",
+          "Type": 13,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 2000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10300110": [
+          {
+            "Triggerid": 10300110,
+            "u_Type": [
+              4,
+              2,
+              0,
+              5
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 30,
+            "OddsType": 0,
+            "Odds": 30,
+            "s_Script": "?10300110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10300110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 30,
+            "OddsType": 0,
+            "Odds": 45,
+            "s_Script": "?10300111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10300110": {
+          "IsShow": 1,
+          "s_Show": "Intimidate",
+          "Flag": 2,
+          "Type": 77,
+          "LastTime": 2,
+          "BuffIcon": 1007,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#43&10300111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 1007,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10300111": {
+          "IsShow": 1,
+          "s_Show": "Reduced Healing Received",
+          "Flag": 2,
+          "Type": 55,
+          "LastTime": 2,
+          "BuffIcon": 55,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10300112",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 26,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -17178,7 +23680,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -17234,6 +23737,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -17332,6 +23837,94 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10300311": {
+          "s_Describe": "火拳·艾斯-3-晕眩",
+          "Type": 17,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10300310": [
+          {
+            "Triggerid": 10300310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 10,
+            "s_Script": "?10300311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10300310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              77
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 20,
+            "s_Script": "?10300311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10300311": {
+          "IsShow": 1,
+          "s_Show": "Stun",
+          "Flag": 2,
+          "Type": 22,
+          "LastTime": 2,
+          "BuffIcon": 62,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10300311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              3
+            ]
+          ],
+          "BuffPoint": 1,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 8,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -17344,7 +23937,20 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 3,
         "statBonuses": [],
-        "notes": []
+        "notes": [
+          "Stun: nhiều mức tỉ lệ theo điều kiện → dùng mức thấp nhất"
+        ],
+        "sideEffects": [
+          {
+            "type": "cc",
+            "statMods": [],
+            "buffId": 10300311,
+            "name": "Stun",
+            "target": "hit",
+            "duration": 2,
+            "chance": 1000
+          }
+        ]
       }
     },
     {
@@ -17388,6 +23994,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -17473,6 +24081,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -17483,7 +24093,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -17548,6 +24159,78 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 0,
           "OrbmentType": 0
+        },
+        "10200111": {
+          "s_Describe": "红发歌姬·乌塔-1-加攻",
+          "Type": 3,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            3,
+            1500
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10200110": [
+          {
+            "Triggerid": 10200110,
+            "u_Type": [
+              22
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10200110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10200110": {
+          "IsShow": 1,
+          "s_Show": "ATK Boost",
+          "Flag": 1,
+          "Type": 31,
+          "LastTime": 2,
+          "BuffIcon": 31,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10200111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 42,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -17562,7 +24245,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "không có sát thương/hồi máu theo ATK trong kịch bản"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -17618,6 +24302,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -17690,6 +24376,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "front_single",
@@ -17702,7 +24390,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "không có sát thương/hồi máu theo ATK trong kịch bản"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -17745,6 +24434,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -17830,6 +24521,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -17840,7 +24533,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -17908,6 +24602,73 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 0,
           "OrbmentType": 0
+        },
+        "10210112": {
+          "s_Describe": "不死鸟·马尔高-1-受疗提升",
+          "Type": 4,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 2000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10210110": [
+          {
+            "Triggerid": 10210110,
+            "u_Type": [
+              21
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10210110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10210110": {
+          "IsShow": 1,
+          "s_Show": "Phoenix Brand",
+          "Flag": 1,
+          "Type": 78,
+          "LastTime": 2,
+          "BuffIcon": 78,
+          "CoexistType": 3,
+          "CoexistValue": 0,
+          "s_Script": "#10210112",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 1,
+          "Flagshow": 1,
+          "EffectShow": 1011,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -17920,7 +24681,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -17972,6 +24734,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -18090,6 +24854,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "ally_lowest_hp",
@@ -18101,9 +24867,9 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "priority": 3,
         "statBonuses": [],
         "notes": [
-          "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu",
-          "có hiệu ứng ngoài sát thương/hồi máu (chưa ánh xạ)"
-        ]
+          "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu"
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -18146,6 +24912,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -18231,6 +24999,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -18241,7 +25011,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -18309,6 +25080,73 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 0,
           "OrbmentType": 0
+        },
+        "10390111": {
+          "s_Describe": "尼卡·路飞-1-免伤降低",
+          "Type": 58,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10390110": [
+          {
+            "Triggerid": 10390110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 60,
+            "s_Script": "?10390110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10390110": {
+          "IsShow": 1,
+          "s_Show": "DMG RED",
+          "Flag": 2,
+          "Type": 47,
+          "LastTime": 2,
+          "BuffIcon": 27,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10390111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 86,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -18321,7 +25159,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -18377,6 +25216,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -18472,6 +25313,80 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 0,
           "OrbmentType": 0
+        },
+        "10390311": {
+          "s_Describe": "尼卡·路飞-3-伤害提升",
+          "Type": 58,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10390310": [
+          {
+            "Triggerid": 10390310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 8,
+            "u_ParamValue": [
+              40,
+              1
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10390310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10390310": {
+          "IsShow": 0,
+          "s_Show": "DMG AMP",
+          "Flag": 1,
+          "Type": 43,
+          "LastTime": 0,
+          "BuffIcon": 31,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10390311",
+          "u_OverValue": [
+            [
+              1
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 75,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -18484,7 +25399,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 3,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -18527,6 +25443,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -18612,6 +25530,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -18622,7 +25542,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -18690,6 +25611,73 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10310111": {
+          "s_Describe": "红发香克斯-1-1-物理受伤增加",
+          "Type": 16,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10310110": [
+          {
+            "Triggerid": 10310110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 81,
+            "OddsType": 0,
+            "Odds": 40,
+            "s_Script": "?10310110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10310110": {
+          "IsShow": 1,
+          "s_Show": "P.DMG Taken Boost",
+          "Flag": 2,
+          "Type": 81,
+          "LastTime": 4,
+          "BuffIcon": 27,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10310111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 81,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -18702,7 +25690,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -18758,6 +25747,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -18855,6 +25846,82 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10310311": {
+          "s_Describe": "红发香克斯-3-吸取抗暴",
+          "Type": 117,
+          "HurtType": 0,
+          "u_Params": [
+            103,
+            102,
+            100,
+            10000
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 100,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10310310": [
+          {
+            "Triggerid": 10310310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 50,
+            "s_Script": "?10310310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10310310": {
+          "IsShow": 1,
+          "s_Show": "Crit RES Drain",
+          "Flag": 3,
+          "Type": 82,
+          "LastTime": 99,
+          "BuffIcon": 41,
+          "CoexistType": 5,
+          "CoexistValue": 5,
+          "s_Script": "#10310311",
+          "u_OverValue": [
+            [
+              9
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 82,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -18867,7 +25934,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -18910,6 +25978,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -18995,6 +26065,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -19005,7 +26077,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -19073,6 +26146,73 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10640111": {
+          "s_Describe": "神·艾尼路-1-魔法伤害加深",
+          "Type": 51,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10640110": [
+          {
+            "Triggerid": 10640110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10640110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10640110": {
+          "IsShow": 1,
+          "s_Show": "M.DMG AMP",
+          "Flag": 0,
+          "Type": 69,
+          "LastTime": 2,
+          "BuffIcon": 27,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10640111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 47,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -19087,7 +26227,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -19143,6 +26284,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -19238,6 +26381,102 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10640311": {
+          "s_Describe": "神·艾尼路-3-伤害分摊-主动",
+          "Type": 101,
+          "HurtType": 0,
+          "u_Params": [
+            19,
+            300,
+            1
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "108200": {
+          "s_Describe": "Passive - HIT - 200%",
+          "Type": 31,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 20000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10640310": [
+          {
+            "Triggerid": 10640310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10640310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10640310": {
+          "IsShow": 0,
+          "s_Show": "DMG Sharing - Active",
+          "Flag": 0,
+          "Type": 1101,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10640311#108200",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -19250,7 +26489,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 3,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -19294,6 +26534,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -19379,6 +26621,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -19389,7 +26633,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -19457,6 +26702,173 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10760111": {
+          "s_Describe": "萨博-1-暴击提升",
+          "Type": 29,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 3000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10760112": {
+          "s_Describe": "萨博-1-暴伤提升",
+          "Type": 33,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 3000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10760113": {
+          "s_Describe": "萨博-1-伤害提升",
+          "Type": 57,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10760110": [
+          {
+            "Triggerid": 10760110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10760110?10760111?10760112",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10760110": {
+          "IsShow": 1,
+          "s_Show": "Crit Boost",
+          "Flag": 1,
+          "Type": 0,
+          "LastTime": 1,
+          "BuffIcon": 28,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10760111",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 36,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10760111": {
+          "IsShow": 1,
+          "s_Show": "Crit DMG Boost",
+          "Flag": 1,
+          "Type": 0,
+          "LastTime": 1,
+          "BuffIcon": 28,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10760112",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 43,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10760112": {
+          "IsShow": 1,
+          "s_Show": "DMG Boost",
+          "Flag": 1,
+          "Type": 0,
+          "LastTime": 1,
+          "BuffIcon": 31,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10760113",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 75,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -19471,7 +26883,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -19527,6 +26940,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -19622,6 +27037,81 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10760311": {
+          "s_Describe": "萨博-3-防御提升",
+          "Type": 5,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            4,
+            1000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10760310": [
+          {
+            "Triggerid": 10760310,
+            "u_Type": [
+              4,
+              2,
+              0,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10760310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10760310": {
+          "IsShow": 1,
+          "s_Show": "DEF Boost",
+          "Flag": 1,
+          "Type": 84,
+          "LastTime": 2,
+          "BuffIcon": 49,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10760311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 15,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -19634,7 +27124,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -19678,6 +27169,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -19763,6 +27256,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -19773,7 +27268,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -19845,6 +27341,309 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10770111": {
+          "s_Describe": "卡普-1-破甲",
+          "Type": 11,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            4,
+            1000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10770113": {
+          "s_Describe": "卡普-1-暴击降低",
+          "Type": 35,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10770114": {
+          "s_Describe": "卡普-1-免伤降低",
+          "Type": 58,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10770115": {
+          "s_Describe": "卡普-1-抗暴降低",
+          "Type": 36,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10770110": [
+          {
+            "Triggerid": 10770110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 10770,
+            "OddsType": 0,
+            "Odds": 40,
+            "s_Script": "?10770110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10770110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 3,
+            "u_ParamValue": [
+              1
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10770111?10770112",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10770110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 3,
+            "u_ParamValue": [
+              2
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10770111?10770112",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10770110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 3,
+            "u_ParamValue": [
+              3
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10770113?10770114",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10770110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 3,
+            "u_ParamValue": [
+              4
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10770113?10770114",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10770110": {
+          "IsShow": 1,
+          "s_Show": "Armor Break",
+          "Flag": 2,
+          "Type": 27,
+          "LastTime": 2,
+          "BuffIcon": 27,
+          "CoexistType": 3,
+          "CoexistValue": 0,
+          "s_Script": "#10770111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 13,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10770111": {
+          "IsShow": 1,
+          "s_Show": "ATK RED",
+          "Flag": 2,
+          "Type": 30,
+          "LastTime": 2,
+          "BuffIcon": 30,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10770112",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 39,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10770112": {
+          "IsShow": 1,
+          "s_Show": "Crit RED",
+          "Flag": 2,
+          "Type": 41,
+          "LastTime": 2,
+          "BuffIcon": 41,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10770113",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 44,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10770113": {
+          "IsShow": 1,
+          "s_Show": "DMG RED",
+          "Flag": 2,
+          "Type": 47,
+          "LastTime": 2,
+          "BuffIcon": 27,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10770114",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 86,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10770114": {
+          "IsShow": 1,
+          "s_Show": "Crit RES RED",
+          "Flag": 2,
+          "Type": 27,
+          "LastTime": 2,
+          "BuffIcon": 27,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10770115",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 133,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -19857,7 +27656,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -19913,6 +27713,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -20005,6 +27807,79 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 0,
           "OrbmentType": 0
+        },
+        "10770311": {
+          "s_Describe": "卡普-3-缓慢恢复",
+          "Type": 2,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            18,
+            1000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 6,
+          "SycFlag": 1,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10770310": [
+          {
+            "Triggerid": 10770310,
+            "u_Type": [
+              27,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10770310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10770310": {
+          "IsShow": 1,
+          "s_Show": "Slow Restoration",
+          "Flag": 0,
+          "Type": 78,
+          "LastTime": 2,
+          "BuffIcon": 78,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10770311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 84,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -20019,7 +27894,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "không có sát thương/hồi máu theo ATK trong kịch bản"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -20062,6 +27938,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -20147,6 +28025,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -20157,7 +28037,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -20253,6 +28134,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "random_enemies",
@@ -20265,7 +28148,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -20325,6 +28209,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -20451,6 +28337,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "ally_lowest_hp",
@@ -20462,9 +28350,9 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "priority": 2,
         "statBonuses": [],
         "notes": [
-          "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu",
-          "có hiệu ứng ngoài sát thương/hồi máu (chưa ánh xạ)"
-        ]
+          "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu"
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -20507,6 +28395,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -20592,6 +28482,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -20602,7 +28494,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -20670,6 +28563,78 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10740111": {
+          "s_Describe": "提升抗暴",
+          "Type": 95,
+          "HurtType": 0,
+          "u_Params": [
+            103,
+            400,
+            0,
+            0
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10740110": [
+          {
+            "Triggerid": 10740110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10740110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10740110": {
+          "IsShow": 1,
+          "s_Show": "Night: Hawk",
+          "Flag": 3,
+          "Type": 107401,
+          "LastTime": 4,
+          "BuffIcon": 1018,
+          "CoexistType": 5,
+          "CoexistValue": 2,
+          "s_Script": "#10740111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 1018,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -20682,7 +28647,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -20738,6 +28704,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -20885,6 +28853,29 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {
+        "10740310": [
+          {
+            "Triggerid": 10740310,
+            "u_Type": [
+              7,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 0,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "$24#10740313",
+            "FromTrig": 0,
+            "runTrig": 1,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "lowest_hp",
@@ -20895,7 +28886,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -20938,6 +28930,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -21023,6 +29017,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -21033,7 +29029,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -21104,6 +29101,52 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {
+        "10830110": [
+          {
+            "Triggerid": 10830110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 50,
+            "s_Script": "?10830110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10830110": {
+          "IsShow": 1,
+          "s_Show": "Soul Sunder",
+          "Flag": 0,
+          "Type": 108301,
+          "LastTime": 2,
+          "BuffIcon": 108301,
+          "CoexistType": 4,
+          "CoexistValue": 4,
+          "s_Script": "#43",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 108301,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        }
+      },
       "derived": {
         "type": "active",
         "targetRule": "all_enemies",
@@ -21114,7 +29157,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -21170,6 +29214,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -21321,6 +29367,247 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10830313": {
+          "s_Describe": "刺魂-免伤降低",
+          "Type": 58,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 800,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10830314": {
+          "s_Describe": "刺魂-物免降低",
+          "Type": 16,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 800,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10830315": {
+          "s_Describe": "DEF Decreased",
+          "Type": 11,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            4,
+            600
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10830310": [
+          {
+            "Triggerid": 10830310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 60,
+            "s_Script": "?10830310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10830310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 15,
+            "u_ParamValue": [
+              108303,
+              1
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10830311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10830310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 15,
+            "u_ParamValue": [
+              108303,
+              2
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10830311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10830310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 15,
+            "u_ParamValue": [
+              108303,
+              3
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10830311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10830310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 15,
+            "u_ParamValue": [
+              108303,
+              4
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10830311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10830310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 15,
+            "u_ParamValue": [
+              108303,
+              5
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10830311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10830310": {
+          "IsShow": 1,
+          "s_Show": "Soul Pierce",
+          "Flag": 0,
+          "Type": 108303,
+          "LastTime": 1,
+          "BuffIcon": 108303,
+          "CoexistType": 4,
+          "CoexistValue": 5,
+          "s_Script": "#10830313#10830314",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 108303,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10830311": {
+          "IsShow": 0,
+          "s_Show": "Ignore DEF",
+          "Flag": 0,
+          "Type": 0,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#10830315",
+          "u_OverValue": [
+            [
+              1
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -21333,7 +29620,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -21376,6 +29664,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -21461,6 +29751,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "all_enemies",
@@ -21471,7 +29763,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -21514,6 +29807,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -21583,6 +29878,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -21655,6 +29952,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -21712,6 +30011,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -21797,6 +30098,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -21807,7 +30110,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -21876,6 +30180,118 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10870112": {
+          "s_Describe": "Splash",
+          "Type": 103,
+          "HurtType": 0,
+          "u_Params": [
+            4,
+            40
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10870110": [
+          {
+            "Triggerid": 10870110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "#10870111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10870110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10870110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10870110,
+            "u_Type": [
+              41,
+              1
+            ],
+            "ParamType": 8,
+            "u_ParamValue": [
+              25,
+              1
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "#10870113",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10870110": {
+          "IsShow": 0,
+          "s_Show": "Splash",
+          "Flag": 0,
+          "Type": 0,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10870112",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -21890,7 +30306,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -21948,6 +30365,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -22020,6 +30439,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -22077,6 +30498,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -22162,6 +30585,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -22172,7 +30597,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -22242,6 +30668,31 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {
+        "10650110": [
+          {
+            "Triggerid": 10650110,
+            "u_Type": [
+              4,
+              1,
+              0,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 0,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 50,
+            "s_Script": "$121#10650111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "front_single",
@@ -22252,7 +30703,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -22304,6 +30756,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -22398,6 +30852,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -22408,7 +30864,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -22476,6 +30933,78 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10660111": {
+          "s_Describe": "贝拉米-1-减速",
+          "Type": 15,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            5,
+            1000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 1
+        }
+      },
+      "triggers": {
+        "10660110": [
+          {
+            "Triggerid": 10660110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 100,
+            "s_Script": "?10660110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10660110": {
+          "IsShow": 1,
+          "s_Show": "Slow",
+          "Flag": 2,
+          "Type": 24,
+          "LastTime": 2,
+          "BuffIcon": 24,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10660111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 18,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -22488,7 +31017,23 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": [
+          {
+            "type": "debuff",
+            "statMods": [
+              {
+                "attrId": 4,
+                "percent": -1000
+              }
+            ],
+            "buffId": 10660110,
+            "name": "Slow",
+            "target": "hit",
+            "duration": 2,
+            "chance": 10000
+          }
+        ]
       }
     },
     {
@@ -22540,6 +31085,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -22605,6 +31152,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -22690,6 +31239,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -22700,7 +31251,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -22768,6 +31320,94 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10680111": {
+          "s_Describe": "赤旗·德雷克-1-晕眩",
+          "Type": 17,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10680110": [
+          {
+            "Triggerid": 10680110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 25,
+            "s_Script": "?10680110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10680110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 4,
+            "u_ParamValue": [
+              4
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 35,
+            "s_Script": "?10680110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10680110": {
+          "IsShow": 1,
+          "s_Show": "Stun",
+          "Flag": 2,
+          "Type": 22,
+          "LastTime": 2,
+          "BuffIcon": 62,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10680111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              3
+            ]
+          ],
+          "BuffPoint": 1,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 8,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -22780,7 +31420,20 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [
+          "Stun: nhiều mức tỉ lệ theo điều kiện → dùng mức thấp nhất"
+        ],
+        "sideEffects": [
+          {
+            "type": "cc",
+            "statMods": [],
+            "buffId": 10680110,
+            "name": "Stun",
+            "target": "hit",
+            "duration": 2,
+            "chance": 2500
+          }
+        ]
       }
     },
     {
@@ -22832,6 +31485,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -22897,6 +31552,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "front_single",
@@ -22909,7 +31566,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "không có sát thương/hồi máu theo ATK trong kịch bản"
-        ]
+        ],
+        "sideEffects": []
       }
     }
   ],
@@ -22981,6 +31639,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -22991,7 +31651,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -23059,6 +31720,81 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10690111": {
+          "s_Describe": "雪女·莫奈-1-沉睡",
+          "Type": 17,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10690110": [
+          {
+            "Triggerid": 10690110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 35,
+            "s_Script": "?10690110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10690110": {
+          "IsShow": 1,
+          "s_Show": "Sleep",
+          "Flag": 2,
+          "Type": 89,
+          "LastTime": 2,
+          "BuffIcon": 89,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10690111",
+          "u_OverValue": [
+            [
+              1,
+              2500,
+              106901
+            ]
+          ],
+          "u_BuffEffect": [
+            [
+              18
+            ]
+          ],
+          "BuffPoint": 1,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 91,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -23071,7 +31807,18 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": [
+          {
+            "type": "cc",
+            "statMods": [],
+            "buffId": 10690110,
+            "name": "Sleep",
+            "target": "hit",
+            "duration": 2,
+            "chance": 3500
+          }
+        ]
       }
     },
     {
@@ -23123,6 +31870,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -23215,6 +31964,79 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10690311": {
+          "s_Describe": "雪女·莫奈-1-沉睡目标增加暴击",
+          "Type": 29,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 2500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10690310": [
+          {
+            "Triggerid": 10690310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              89
+            ],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10690310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10690310": {
+          "IsShow": 0,
+          "s_Show": "对沉睡目标增暴击率",
+          "Flag": 1,
+          "Type": 28,
+          "LastTime": 0,
+          "BuffIcon": 28,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10690311",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 36,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -23227,7 +32049,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     }
   ],
@@ -23299,6 +32122,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -23309,7 +32134,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -23377,6 +32203,149 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "1233111": {
+          "s_Describe": "Curse",
+          "Type": 49,
+          "HurtType": 0,
+          "u_Params": [
+            53
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            3000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10700112": {
+          "s_Describe": "典狱长·雨之希流-1-伤害加深",
+          "Type": 58,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10700110": [
+          {
+            "Triggerid": 10700110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 50,
+            "s_Script": "?10700110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10700110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              48
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10700111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10700110": {
+          "IsShow": 1,
+          "s_Show": "Curse",
+          "Flag": 2,
+          "Type": 48,
+          "LastTime": 2,
+          "BuffIcon": 48,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#1233111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              7
+            ]
+          ],
+          "BuffPoint": 3,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 23,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10700111": {
+          "IsShow": 0,
+          "s_Show": "希流-伤害加深",
+          "Flag": 2,
+          "Type": 0,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10700112",
+          "u_OverValue": [
+            [
+              1
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -23389,7 +32358,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -23441,6 +32411,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -23532,6 +32504,142 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10700311": {
+          "s_Describe": "典狱长·雨之希流-3-沉默",
+          "Type": 46,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10700312": {
+          "s_Describe": "典狱长·雨之希流-3-伤害加深",
+          "Type": 58,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10700310": [
+          {
+            "Triggerid": 10700310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 55,
+            "s_Script": "?10700310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10700310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              48
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10700311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10700310": {
+          "IsShow": 1,
+          "s_Show": "Silence",
+          "Flag": 2,
+          "Type": 33,
+          "LastTime": 2,
+          "BuffIcon": 33,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10700311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              2
+            ]
+          ],
+          "BuffPoint": 1,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 6,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10700311": {
+          "IsShow": 0,
+          "s_Show": "希流-伤害加深",
+          "Flag": 2,
+          "Type": 0,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10700312",
+          "u_OverValue": [
+            [
+              1
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -23544,7 +32652,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     }
   ],
@@ -23616,6 +32725,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -23626,7 +32737,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -23694,6 +32806,75 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10710111": {
+          "s_Describe": "月光·莫利亚-1-沉默",
+          "Type": 46,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10710110": [
+          {
+            "Triggerid": 10710110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 15,
+            "s_Script": "?10710110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10710110": {
+          "IsShow": 1,
+          "s_Show": "Silence",
+          "Flag": 2,
+          "Type": 33,
+          "LastTime": 1,
+          "BuffIcon": 33,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10710111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              2
+            ]
+          ],
+          "BuffPoint": 1,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 6,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -23706,7 +32887,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -23758,6 +32940,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -23848,6 +33032,79 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10710311": {
+          "s_Describe": "月光·莫利亚-3-吸血",
+          "Type": 24,
+          "HurtType": 1,
+          "u_Params": [
+            1000
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 6,
+          "SycFlag": 1,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10710310": [
+          {
+            "Triggerid": 10710310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 100,
+            "s_Script": "?10710310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10710310": {
+          "IsShow": 0,
+          "s_Show": "本次伤害吸血",
+          "Flag": 0,
+          "Type": 0,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 1,
+          "s_Script": "#10710311",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -23860,7 +33117,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 3,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -23903,6 +33161,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -23988,6 +33248,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -23998,7 +33260,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -24066,6 +33329,151 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10040111": {
+          "s_Describe": "新世界·索隆-1-无视防御",
+          "Type": 11,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            4,
+            1000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10040112": {
+          "s_Describe": "新世界·索隆-1-攻击提升",
+          "Type": 3,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            3,
+            1000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10040110": [
+          {
+            "Triggerid": 10040110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10040110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10040110,
+            "u_Type": [
+              4,
+              1,
+              0,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10040111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10040110": {
+          "IsShow": 0,
+          "s_Show": "Ignore DEF",
+          "Flag": 0,
+          "Type": 73,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10040111",
+          "u_OverValue": [
+            [
+              1
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10040111": {
+          "IsShow": 1,
+          "s_Show": "ATK Boost",
+          "Flag": 1,
+          "Type": 31,
+          "LastTime": 3,
+          "BuffIcon": 31,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10040112",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 42,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -24078,7 +33486,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -24134,6 +33543,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -24229,6 +33640,73 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10040311": {
+          "s_Describe": "新世界·索隆-3-降低暴击",
+          "Type": 35,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10040310": [
+          {
+            "Triggerid": 10040310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 50,
+            "s_Script": "?10040310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10040310": {
+          "IsShow": 1,
+          "s_Show": "Crit RED",
+          "Flag": 2,
+          "Type": 41,
+          "LastTime": 2,
+          "BuffIcon": 41,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10040311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 44,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -24241,7 +33719,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -24284,6 +33763,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -24369,6 +33850,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -24379,7 +33862,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -24447,6 +33931,85 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "1233111": {
+          "s_Describe": "Curse",
+          "Type": 49,
+          "HurtType": 0,
+          "u_Params": [
+            53
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            3000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10100110": [
+          {
+            "Triggerid": 10100110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 16,
+            "u_ParamValue": [
+              1,
+              1
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 10,
+            "OddsType": 0,
+            "Odds": 20,
+            "s_Script": "#10100112?10100110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10100110": {
+          "IsShow": 1,
+          "s_Show": "Curse",
+          "Flag": 2,
+          "Type": 48,
+          "LastTime": 2,
+          "BuffIcon": 48,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#1233111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              7
+            ]
+          ],
+          "BuffPoint": 3,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 23,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -24459,7 +34022,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -24515,6 +34079,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -24610,6 +34176,78 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10100311": {
+          "s_Describe": "沙漠之王·克洛克达尔-1-攻击降低",
+          "Type": 10,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            3,
+            600
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10100310": [
+          {
+            "Triggerid": 10100310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10100310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10100310": {
+          "IsShow": 1,
+          "s_Show": "ATK RED",
+          "Flag": 2,
+          "Type": 30,
+          "LastTime": 2,
+          "BuffIcon": 30,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10100311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 39,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -24624,7 +34262,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -24667,6 +34306,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -24752,6 +34393,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -24762,7 +34405,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -24830,6 +34474,75 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10720111": {
+          "s_Describe": "天夜叉·多弗朗明哥-1-晕眩",
+          "Type": 17,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10720110": [
+          {
+            "Triggerid": 10720110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 15,
+            "s_Script": "?10720110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10720110": {
+          "IsShow": 1,
+          "s_Show": "Stun",
+          "Flag": 2,
+          "Type": 22,
+          "LastTime": 2,
+          "BuffIcon": 62,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10720111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              3
+            ]
+          ],
+          "BuffPoint": 1,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 8,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -24842,7 +34555,18 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": [
+          {
+            "type": "cc",
+            "statMods": [],
+            "buffId": 10720110,
+            "name": "Stun",
+            "target": "hit",
+            "duration": 2,
+            "chance": 1500
+          }
+        ]
       }
     },
     {
@@ -24898,6 +34622,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -24993,6 +34719,91 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10720312": {
+          "s_Describe": "Revival Ban",
+          "Type": 97,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10720310": [
+          {
+            "Triggerid": 10720310,
+            "u_Type": [
+              7,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 0,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "$24#10720311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10720310,
+            "u_Type": [
+              7
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10720310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10720310": {
+          "IsShow": 1,
+          "s_Show": "Revival Ban",
+          "Flag": 2,
+          "Type": 52,
+          "LastTime": 4,
+          "BuffIcon": 52,
+          "CoexistType": 3,
+          "CoexistValue": 0,
+          "s_Script": "#10720312",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 1,
+          "Flagshow": 2,
+          "EffectShow": 24,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -25005,7 +34816,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -25048,6 +34860,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -25133,6 +34947,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -25143,7 +34959,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -25213,6 +35030,100 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "1233111": {
+          "s_Describe": "Curse",
+          "Type": 49,
+          "HurtType": 0,
+          "u_Params": [
+            53
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            3000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10510110": [
+          {
+            "Triggerid": 10510110,
+            "u_Type": [
+              41,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "#10510111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10510110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 30,
+            "s_Script": "?10510110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10510110": {
+          "IsShow": 1,
+          "s_Show": "Curse",
+          "Flag": 2,
+          "Type": 48,
+          "LastTime": 2,
+          "BuffIcon": 48,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#1233111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              7
+            ]
+          ],
+          "BuffPoint": 3,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 23,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -25225,7 +35136,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -25281,6 +35193,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -25380,6 +35294,150 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10510311": {
+          "s_Describe": "Crit Boost",
+          "Type": 29,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "1233111": {
+          "s_Describe": "Curse",
+          "Type": 49,
+          "HurtType": 0,
+          "u_Params": [
+            53
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            3000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10510310": [
+          {
+            "Triggerid": 10510310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10510310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10510310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 16,
+            "u_ParamValue": [
+              2,
+              1
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10510110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10510310": {
+          "IsShow": 0,
+          "s_Show": "Crit Boost",
+          "Flag": 1,
+          "Type": 28,
+          "LastTime": 1,
+          "BuffIcon": 28,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10510311",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 36,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10510110": {
+          "IsShow": 1,
+          "s_Show": "Curse",
+          "Flag": 2,
+          "Type": 48,
+          "LastTime": 2,
+          "BuffIcon": 48,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#1233111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              7
+            ]
+          ],
+          "BuffPoint": 3,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 23,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -25392,7 +35450,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -25436,6 +35495,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -25521,6 +35582,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -25531,7 +35594,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -25599,6 +35663,122 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10500111": {
+          "s_Describe": "鬼姬·大和-1-偷取暴击-给自身加暴击",
+          "Type": 117,
+          "HurtType": 0,
+          "u_Params": [
+            102,
+            102,
+            100,
+            10000
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 300,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10500110": [
+          {
+            "Triggerid": 10500110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10500110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10500110,
+            "u_Type": [
+              4,
+              1,
+              0,
+              5
+            ],
+            "ParamType": 3,
+            "u_ParamValue": [
+              3
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "#10500112",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10500110,
+            "u_Type": [
+              4,
+              1,
+              0,
+              5
+            ],
+            "ParamType": 3,
+            "u_ParamValue": [
+              4
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "#10500112",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10500110": {
+          "IsShow": 0,
+          "s_Show": "Crit Steal",
+          "Flag": 0,
+          "Type": 41,
+          "LastTime": 2,
+          "BuffIcon": 41,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10500111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 1017,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -25611,7 +35791,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -25667,6 +35848,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -25769,6 +35952,78 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10500311": {
+          "s_Describe": "鬼姬·大和-3-攻击降低",
+          "Type": 10,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            3,
+            1000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10500310": [
+          {
+            "Triggerid": 10500310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10500311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10500311": {
+          "IsShow": 1,
+          "s_Show": "ATK RED",
+          "Flag": 2,
+          "Type": 30,
+          "LastTime": 2,
+          "BuffIcon": 30,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10500311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 39,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -25781,7 +36036,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 3,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -25824,6 +36080,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -25909,6 +36167,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -25919,7 +36179,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -25989,6 +36250,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "ally_lowest_hp",
@@ -26001,7 +36264,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -26057,6 +36321,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -26155,6 +36421,155 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "1233111": {
+          "s_Describe": "Curse",
+          "Type": 49,
+          "HurtType": 0,
+          "u_Params": [
+            53
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            3000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10480313": {
+          "s_Describe": "新世界·佩罗娜-3-病毒",
+          "Type": 20,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            40000
+          ],
+          "ParamOper": 3,
+          "u_ParamVal2": [
+            2,
+            1,
+            18,
+            1000
+          ],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 3,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10480311": [
+          {
+            "Triggerid": 10480311,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 48,
+            "OddsType": 0,
+            "Odds": 30,
+            "s_Script": "?10480312",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10480311,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 48,
+            "OddsType": 0,
+            "Odds": 30,
+            "s_Script": "?10480313",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10480312": {
+          "IsShow": 1,
+          "s_Show": "Curse",
+          "Flag": 2,
+          "Type": 48,
+          "LastTime": 2,
+          "BuffIcon": 48,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#1233111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              7
+            ]
+          ],
+          "BuffPoint": 3,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 23,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10480313": {
+          "IsShow": 1,
+          "s_Show": "Virus",
+          "Flag": 2,
+          "Type": 14,
+          "LastTime": 1,
+          "BuffIcon": 1,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10480313",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              16
+            ]
+          ],
+          "BuffPoint": 2,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 1,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -26167,7 +36582,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -26210,6 +36626,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -26295,6 +36713,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -26305,7 +36725,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -26373,6 +36794,73 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10400111": {
+          "s_Describe": "百兽·凯多-1-物免破坏",
+          "Type": 16,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 2000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10400110": [
+          {
+            "Triggerid": 10400110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 100,
+            "s_Script": "?10400110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10400110": {
+          "IsShow": 1,
+          "s_Show": "P.DMG RED Destruction",
+          "Flag": 0,
+          "Type": 104001,
+          "LastTime": 2,
+          "BuffIcon": 1016,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10400111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 1,
+          "Flagshow": 2,
+          "EffectShow": 1016,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -26385,7 +36873,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -26441,6 +36930,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -26569,6 +37060,31 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {
+        "10400311": [
+          {
+            "Triggerid": 10400311,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 8,
+            "u_ParamValue": [
+              22,
+              1
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "#110400411",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "back_row",
@@ -26581,7 +37097,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -26624,6 +37141,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -26709,6 +37228,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -26719,7 +37240,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -26762,6 +37284,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "front_single",
@@ -26774,7 +37298,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "không có sát thương/hồi máu theo ATK trong kịch bản"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -26830,6 +37355,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -26927,6 +37454,75 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 0,
           "OrbmentType": 0
+        },
+        "10670311": {
+          "s_Describe": "白星-伤害提升",
+          "Type": 57,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10670310": [
+          {
+            "Triggerid": 10670310,
+            "u_Type": [
+              21
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              32
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10670310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10670310": {
+          "IsShow": 1,
+          "s_Show": "DMG Boost",
+          "Flag": 1,
+          "Type": 43,
+          "LastTime": 2,
+          "BuffIcon": 31,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10670311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 75,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -26939,7 +37535,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -26982,6 +37579,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -27067,6 +37666,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -27077,7 +37678,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -27145,6 +37747,82 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "1233111": {
+          "s_Describe": "Curse",
+          "Type": 49,
+          "HurtType": 0,
+          "u_Params": [
+            53
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            3000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10490110": [
+          {
+            "Triggerid": 10490110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 40,
+            "s_Script": "?10490110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10490110": {
+          "IsShow": 1,
+          "s_Show": "Curse",
+          "Flag": 2,
+          "Type": 48,
+          "LastTime": 2,
+          "BuffIcon": 48,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#1233111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              7
+            ]
+          ],
+          "BuffPoint": 3,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 23,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -27157,7 +37835,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -27213,6 +37892,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -27308,6 +37989,102 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "1233111": {
+          "s_Describe": "Curse",
+          "Type": 49,
+          "HurtType": 0,
+          "u_Params": [
+            53
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            3000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10490310": [
+          {
+            "Triggerid": 10490310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 40,
+            "s_Script": "?10490310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10490310,
+            "u_Type": [
+              4,
+              2,
+              0,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "#10490312",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10490310": {
+          "IsShow": 1,
+          "s_Show": "Curse",
+          "Flag": 2,
+          "Type": 48,
+          "LastTime": 2,
+          "BuffIcon": 48,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#1233111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              7
+            ]
+          ],
+          "BuffPoint": 3,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 23,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -27320,7 +38097,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -27363,6 +38141,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -27448,6 +38228,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -27458,7 +38240,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -27526,6 +38309,82 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10730111": {
+          "s_Describe": "Hydra - Curse",
+          "Type": 49,
+          "HurtType": 0,
+          "u_Params": [
+            53
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            3000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 3,
+          "SycFlag": 1,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10730110": [
+          {
+            "Triggerid": 10730110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 40,
+            "s_Script": "?10730110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10730110": {
+          "IsShow": 1,
+          "s_Show": "Curse",
+          "Flag": 2,
+          "Type": 48,
+          "LastTime": 2,
+          "BuffIcon": 48,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#10730111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              7
+            ]
+          ],
+          "BuffPoint": 3,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 23,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -27538,7 +38397,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -27594,6 +38454,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -27688,6 +38550,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "front_single",
@@ -27700,7 +38564,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "không có sát thương/hồi máu theo ATK trong kịch bản"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -27743,6 +38608,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -27828,6 +38695,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -27838,7 +38707,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -27908,6 +38778,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "lowest_hp",
@@ -27918,7 +38790,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -27978,6 +38851,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -28051,6 +38926,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -28108,6 +38985,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -28193,6 +39072,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -28203,7 +39084,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -28271,6 +39153,198 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10790112": {
+          "s_Describe": "卡塔库栗-1-暴击提升",
+          "Type": 29,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10790113": {
+          "s_Describe": "卡塔库栗-1-暴伤减免提升",
+          "Type": 143,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10790110": [
+          {
+            "Triggerid": 10790110,
+            "u_Type": [
+              7,
+              1
+            ],
+            "ParamType": 3,
+            "u_ParamValue": [
+              1
+            ],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10790110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10790110,
+            "u_Type": [
+              7,
+              1
+            ],
+            "ParamType": 3,
+            "u_ParamValue": [
+              2
+            ],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10790110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10790110,
+            "u_Type": [
+              7,
+              1
+            ],
+            "ParamType": 3,
+            "u_ParamValue": [
+              3
+            ],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10790111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10790110,
+            "u_Type": [
+              7,
+              1
+            ],
+            "ParamType": 3,
+            "u_ParamValue": [
+              4
+            ],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10790111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10790110,
+            "u_Type": [
+              7,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 0,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "$24#10790111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10790110": {
+          "IsShow": 1,
+          "s_Show": "Crit Boost",
+          "Flag": 0,
+          "Type": 28,
+          "LastTime": 99,
+          "BuffIcon": 28,
+          "CoexistType": 2,
+          "CoexistValue": 2,
+          "s_Script": "#10790112",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 1,
+          "Flagshow": 1,
+          "EffectShow": 36,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10790111": {
+          "IsShow": 1,
+          "s_Show": "Crit DMG RED Boost",
+          "Flag": 0,
+          "Type": 137,
+          "LastTime": 99,
+          "BuffIcon": 83,
+          "CoexistType": 2,
+          "CoexistValue": 2,
+          "s_Script": "#10790113",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 1,
+          "Flagshow": 1,
+          "EffectShow": 137,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -28283,7 +39357,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -28339,6 +39414,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -28437,6 +39514,190 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10790311": {
+          "s_Describe": "卡塔库栗-3-暴伤提升",
+          "Type": 33,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 2000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10790312": {
+          "s_Describe": "【压制】附伤",
+          "Type": 41,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            19,
+            500
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10790310": [
+          {
+            "Triggerid": 10790310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10790310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10790310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 9,
+            "u_ParamValue": [
+              80,
+              0
+            ],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10790311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10790310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 30,
+            "s_Script": "?10790312",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10790310": {
+          "IsShow": 0,
+          "s_Show": "暴伤临时提升",
+          "Flag": 0,
+          "Type": 0,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10790311",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10790311": {
+          "IsShow": 0,
+          "s_Show": "暴伤临时提升",
+          "Flag": 0,
+          "Type": 0,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10790311",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10790312": {
+          "IsShow": 1,
+          "s_Show": "Suppression",
+          "Flag": 0,
+          "Type": 107903,
+          "LastTime": 3,
+          "BuffIcon": 107903,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#43&10790312",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 1,
+          "Flagshow": 2,
+          "EffectShow": 107903,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -28449,7 +39710,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -28494,6 +39756,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -28579,6 +39843,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -28589,7 +39855,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -28657,6 +39924,99 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10810111": {
+          "s_Describe": "【冻结】-速度降低",
+          "Type": 15,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            5,
+            1000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10810112": {
+          "s_Describe": "【冻结】-免伤降低",
+          "Type": 58,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10810110": [
+          {
+            "Triggerid": 10810110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 25,
+            "s_Script": "?10810110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10810110": {
+          "IsShow": 1,
+          "s_Show": "Freeze",
+          "Flag": 3,
+          "Type": 10810,
+          "LastTime": 99,
+          "BuffIcon": 10810,
+          "CoexistType": 4,
+          "CoexistValue": 2,
+          "s_Script": "#10810111#10810112",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 1,
+          "Flagshow": 2,
+          "EffectShow": 10810,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -28669,7 +40029,10 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [
+          "Freeze: cộng dồn theo điều kiện chưa hỗ trợ"
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -28726,6 +40089,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -28825,6 +40190,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "lowest_hp",
@@ -28835,7 +40202,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -28878,6 +40246,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -28963,6 +40333,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -28973,7 +40345,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -29042,6 +40415,165 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10840111": {
+          "s_Describe": "记忆丢失-禁止暴击",
+          "Type": 104,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10840112": {
+          "s_Describe": "驱散记忆丢失",
+          "Type": 52,
+          "HurtType": 0,
+          "u_Params": [
+            1,
+            10840110
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10840113": {
+          "s_Describe": "记忆篡改-真伤",
+          "Type": 41,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            9000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10840110": [
+          {
+            "Triggerid": 10840110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 10,
+            "s_Script": "?10840110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ],
+        "10840111": [
+          {
+            "Triggerid": 10840111,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 10,
+            "s_Script": "?10840111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10840110": {
+          "IsShow": 1,
+          "s_Show": "Memory Loss",
+          "Flag": 3,
+          "Type": 10840110,
+          "LastTime": 3,
+          "BuffIcon": 108401,
+          "CoexistType": 3,
+          "CoexistValue": 0,
+          "s_Script": "#10840111&10840112",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 108401,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10840111": {
+          "IsShow": 1,
+          "s_Show": "Memory Tampering",
+          "Flag": 3,
+          "Type": 10840111,
+          "LastTime": 3,
+          "BuffIcon": 108402,
+          "CoexistType": 3,
+          "CoexistValue": 0,
+          "s_Script": "#43&10840113",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 108402,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -29056,7 +40588,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -29117,6 +40650,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -29220,6 +40755,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "all_allies",
@@ -29232,7 +40769,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -29275,6 +40813,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -29360,6 +40900,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -29370,7 +40912,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -29413,6 +40956,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "active",
         "targetRule": "front_single",
@@ -29425,7 +40970,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "không có sát thương/hồi máu theo ATK trong kịch bản"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -29482,6 +41028,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -29550,6 +41098,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -29606,6 +41156,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -29691,6 +41243,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -29701,7 +41255,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -29769,6 +41324,121 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10880111": {
+          "s_Describe": "P.DMG RED",
+          "Type": 16,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10880112": {
+          "s_Describe": "魔免降低",
+          "Type": 51,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10880110": [
+          {
+            "Triggerid": 10880110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              39
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10880110?10880111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10880110": {
+          "IsShow": 1,
+          "s_Show": "P.DMG RED",
+          "Flag": 2,
+          "Type": 47,
+          "LastTime": 2,
+          "BuffIcon": 1004,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10880111",
+          "u_OverValue": [
+            []
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 1004,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10880111": {
+          "IsShow": 1,
+          "s_Show": "M.DMG AMP",
+          "Flag": 2,
+          "Type": 69,
+          "LastTime": 2,
+          "BuffIcon": 27,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10880112",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 47,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -29781,7 +41451,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -29837,6 +41508,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -30014,6 +41687,147 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {
+        "10880310": [
+          {
+            "Triggerid": 10880310,
+            "u_Type": [
+              48,
+              99
+            ],
+            "ParamType": 15,
+            "u_ParamValue": [
+              10880311,
+              3
+            ],
+            "TargetType": 0,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "$19#10880314",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10880310,
+            "u_Type": [
+              48,
+              99
+            ],
+            "ParamType": 15,
+            "u_ParamValue": [
+              10880311,
+              3
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "#10880315",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ],
+        "10880311": [
+          {
+            "Triggerid": 10880311,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10880311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10880311,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10880311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10880311,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10880311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10880311,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10880311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10880311": {
+          "IsShow": 0,
+          "s_Show": "Group ATK Mark",
+          "Flag": 0,
+          "Type": 10880311,
+          "LastTime": 1,
+          "BuffIcon": 0,
+          "CoexistType": 5,
+          "CoexistValue": 3,
+          "s_Script": "#43",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 0,
+          "EffectShow": 0,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        }
+      },
       "derived": {
         "type": "active",
         "targetRule": "random_enemies",
@@ -30024,7 +41838,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -30071,6 +41886,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -30156,6 +41973,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -30166,7 +41985,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -30234,6 +42054,75 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "1006031": {
+          "s_Describe": "东仙要-1-嘲讽",
+          "Type": 23,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "108801110": [
+          {
+            "Triggerid": 108801110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 0,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 60,
+            "s_Script": "$20?108801110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "108801110": {
+          "IsShow": 1,
+          "s_Show": "Taunt",
+          "Flag": 3,
+          "Type": 39,
+          "LastTime": 1,
+          "BuffIcon": 39,
+          "CoexistType": 3,
+          "CoexistValue": 0,
+          "s_Script": "#1006031",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              8
+            ]
+          ],
+          "BuffPoint": 1,
+          "SceneEffectRound": 3,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 7,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -30246,7 +42135,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -30289,6 +42179,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -30370,6 +42262,78 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "108801311": {
+          "s_Describe": "Blast Injury",
+          "Type": 41,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            18,
+            450
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "108801310": [
+          {
+            "Triggerid": 108801310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 60,
+            "s_Script": "?108801310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "108801310": {
+          "IsShow": 1,
+          "s_Show": "Blast Injury",
+          "Flag": 3,
+          "Type": 108801,
+          "LastTime": 2,
+          "BuffIcon": 108801,
+          "CoexistType": 3,
+          "CoexistValue": 0,
+          "s_Script": "#43&108801311",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 108801,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -30382,7 +42346,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     }
   ],
@@ -30454,6 +42419,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -30464,7 +42431,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -30537,6 +42505,232 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10900111": {
+          "s_Describe": "鬼岛·娜美-1-攻击降低",
+          "Type": 10,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            3,
+            400
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10900112": {
+          "s_Describe": "鬼岛·娜美-1-速度降低",
+          "Type": 15,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            5,
+            400
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10900110": [
+          {
+            "Triggerid": 10900110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              48
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10900110?10900111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10900110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              21
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10900110?10900111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10900110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              23
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10900110?10900111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10900110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              14
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10900110?10900111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10900110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              10800
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10900110?10900111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10900110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 1,
+            "u_ParamValue": [
+              77
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10900110?10900111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10900110": {
+          "IsShow": 1,
+          "s_Show": "ATK RED",
+          "Flag": 3,
+          "Type": 30,
+          "LastTime": 99,
+          "BuffIcon": 30,
+          "CoexistType": 4,
+          "CoexistValue": 6,
+          "s_Script": "#10900111",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 39,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10900111": {
+          "IsShow": 1,
+          "s_Show": "Slow",
+          "Flag": 3,
+          "Type": 24,
+          "LastTime": 99,
+          "BuffIcon": 24,
+          "CoexistType": 4,
+          "CoexistValue": 6,
+          "s_Script": "#10900112",
+          "u_OverValue": [
+            [
+              5
+            ]
+          ],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 18,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -30549,7 +42743,10 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [
+          "Slow: cộng dồn theo điều kiện chưa hỗ trợ"
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -30606,6 +42803,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -30706,6 +42905,230 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10870121": {
+          "s_Describe": "Burn",
+          "Type": 21,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            2000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10300111": {
+          "s_Describe": "Intimidate",
+          "Type": 147,
+          "HurtType": 2,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            19,
+            700
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10900310": [
+          {
+            "Triggerid": 10900310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?14051",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10900310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 40,
+            "s_Script": "?14031",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10900310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 40,
+            "s_Script": "?10870111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10900310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 40,
+            "s_Script": "?10630111",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "14051": {
+          "IsShow": 1,
+          "s_Show": "Curse",
+          "Flag": 2,
+          "Type": 48,
+          "LastTime": 2,
+          "BuffIcon": 48,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#14050",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              7
+            ]
+          ],
+          "BuffPoint": 3,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 23,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "14031": {
+          "IsShow": 1,
+          "s_Show": "Bleed",
+          "Flag": 2,
+          "Type": 21,
+          "LastTime": 2,
+          "BuffIcon": 21,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#14030",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              4
+            ]
+          ],
+          "BuffPoint": 2,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 2,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10870111": {
+          "IsShow": 1,
+          "s_Show": "Burn",
+          "Flag": 2,
+          "Type": 23,
+          "LastTime": 2,
+          "BuffIcon": 23,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#10870121",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              6
+            ]
+          ],
+          "BuffPoint": 2,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 4,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10630111": {
+          "IsShow": 1,
+          "s_Show": "Intimidate",
+          "Flag": 2,
+          "Type": 77,
+          "LastTime": 2,
+          "BuffIcon": 1007,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#43&10300111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 1007,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -30718,7 +43141,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -30762,6 +43186,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -30847,6 +43273,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -30857,7 +43285,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -30925,6 +43354,134 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10780111": {
+          "s_Describe": "罗杰-1-眩晕",
+          "Type": 17,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 1,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10780110": [
+          {
+            "Triggerid": 10780110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 3,
+            "u_ParamValue": [
+              1
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 50,
+            "s_Script": "?10780110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10780110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 3,
+            "u_ParamValue": [
+              2
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 50,
+            "s_Script": "?10780110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10780110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 3,
+            "u_ParamValue": [
+              3
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 30,
+            "s_Script": "?10780110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10780110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 3,
+            "u_ParamValue": [
+              4
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 1,
+            "Odds": 30,
+            "s_Script": "?10780110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10780110": {
+          "IsShow": 1,
+          "s_Show": "Stun",
+          "Flag": 2,
+          "Type": 22,
+          "LastTime": 2,
+          "BuffIcon": 62,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10780111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              3
+            ]
+          ],
+          "BuffPoint": 1,
+          "SceneEffectRound": 3,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 8,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -30937,7 +43494,20 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [
+          "Stun: nhiều mức tỉ lệ theo điều kiện → dùng mức thấp nhất"
+        ],
+        "sideEffects": [
+          {
+            "type": "cc",
+            "statMods": [],
+            "buffId": 10780110,
+            "name": "Stun",
+            "target": "hit",
+            "duration": 2,
+            "chance": 3000
+          }
+        ]
       }
     },
     {
@@ -30994,6 +43564,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -31087,6 +43659,101 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10780312": {
+          "s_Describe": "罗杰-3-护盾",
+          "Type": 28,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            3,
+            0,
+            5000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10780310": [
+          {
+            "Triggerid": 10780310,
+            "u_Type": [
+              41,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "#10780311",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10780310,
+            "u_Type": [
+              4,
+              1,
+              0,
+              1
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 0,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "$37?10780310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10780310": {
+          "IsShow": 1,
+          "s_Show": "Shield",
+          "Flag": 0,
+          "Type": 32,
+          "LastTime": 2,
+          "BuffIcon": 49,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#10780312",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            [
+              9
+            ]
+          ],
+          "BuffPoint": 3,
+          "SceneEffectRound": 2,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 19,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -31099,7 +43766,10 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [
+          "Shield: mục tiêu/điều kiện kích hoạt riêng chưa hỗ trợ"
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -31143,6 +43813,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -31228,6 +43900,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -31238,7 +43912,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -31307,6 +43982,257 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10820111": {
+          "s_Describe": "剑痕-暴伤降低",
+          "Type": 39,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 2000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10820112": {
+          "s_Describe": "剑痕-物伤降低",
+          "Type": 146,
+          "HurtType": 0,
+          "u_Params": [
+            14,
+            0
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10820113": {
+          "s_Describe": "剑痕-法伤降低",
+          "Type": 146,
+          "HurtType": 0,
+          "u_Params": [
+            15,
+            0
+          ],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10820410": {
+          "s_Describe": "剑势-攻击提升",
+          "Type": 3,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            1,
+            1,
+            3,
+            200
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10820411": {
+          "s_Describe": "剑势-伤害提升",
+          "Type": 57,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 200,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10820412": {
+          "s_Describe": "剑势-暴击提升",
+          "Type": 29,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 200,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10820413": {
+          "s_Describe": "剑势-闪避提升",
+          "Type": 32,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 200,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 0,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10820110": [
+          {
+            "Triggerid": 10820110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 13,
+            "u_ParamValue": [
+              10820410,
+              8
+            ],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 35,
+            "s_Script": "?10820110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10820110,
+            "u_Type": [
+              41,
+              1
+            ],
+            "ParamType": 15,
+            "u_ParamValue": [
+              108201,
+              2
+            ],
+            "TargetType": 2,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 50,
+            "s_Script": "?10820410",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10820110": {
+          "IsShow": 1,
+          "s_Show": "Sword Scar",
+          "Flag": 0,
+          "Type": 108201,
+          "LastTime": 2,
+          "BuffIcon": 108201,
+          "CoexistType": 2,
+          "CoexistValue": 0,
+          "s_Script": "#10820111#10820112#10820113&10820111",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 2,
+          "Flagshow": 2,
+          "EffectShow": 108201,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
+        },
+        "10820410": {
+          "IsShow": 1,
+          "s_Show": "Sword Aura",
+          "Flag": 0,
+          "Type": 108202,
+          "LastTime": 99,
+          "BuffIcon": 108202,
+          "CoexistType": 4,
+          "CoexistValue": 20,
+          "s_Script": "#10820410#10820411#10820412#10820413",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 1,
+          "Flagshow": 1,
+          "EffectShow": 108202,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -31319,7 +44245,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 1,
         "priority": 1,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -31375,6 +44302,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -31470,6 +44399,123 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10820414": {
+          "s_Describe": "斩裂-生命上限降低",
+          "Type": 14,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10820415": {
+          "s_Describe": "斩裂-免伤降低",
+          "Type": 58,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10820310": [
+          {
+            "Triggerid": 10820310,
+            "u_Type": [
+              4,
+              1,
+              0,
+              1
+            ],
+            "ParamType": 13,
+            "u_ParamValue": [
+              10820410,
+              15
+            ],
+            "TargetType": 0,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 55,
+            "s_Script": "$24?10820412",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          },
+          {
+            "Triggerid": 10820310,
+            "u_Type": [
+              4,
+              1,
+              0,
+              1
+            ],
+            "ParamType": 13,
+            "u_ParamValue": [
+              10820410,
+              15
+            ],
+            "TargetType": 0,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "($24#10820311)($32#10820312)",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10820412": {
+          "IsShow": 1,
+          "s_Show": "Sever",
+          "Flag": 0,
+          "Type": 108203,
+          "LastTime": 99,
+          "BuffIcon": 108203,
+          "CoexistType": 4,
+          "CoexistValue": 3,
+          "s_Script": "#10820414#10820415",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 1,
+          "Flagshow": 2,
+          "EffectShow": 108203,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -31482,7 +44528,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 2,
         "priority": 2,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -31527,6 +44574,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -31612,6 +44661,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "OrbmentType": 0
         }
       },
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "normal",
         "targetRule": "front_single",
@@ -31622,7 +44673,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "startRound": 0,
         "priority": 0,
         "statBonuses": [],
-        "notes": []
+        "notes": [],
+        "sideEffects": []
       }
     },
     {
@@ -31691,6 +44743,94 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10890111": {
+          "s_Describe": "冥王裁决-免伤降低",
+          "Type": 58,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 2500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10890112": {
+          "s_Describe": "冥王裁决-暴伤减免降低",
+          "Type": 144,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 3000,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10890110": [
+          {
+            "Triggerid": 10890110,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 1,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "?10890110",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10890110": {
+          "IsShow": 1,
+          "s_Show": "Rayleigh's Judgment",
+          "Flag": 0,
+          "Type": 10891,
+          "LastTime": 2,
+          "BuffIcon": 10891,
+          "CoexistType": 1,
+          "CoexistValue": 0,
+          "s_Script": "#10890111#10890112",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 2,
+          "EffectShow": 10891,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -31705,7 +44845,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -31763,6 +44904,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",
@@ -31912,6 +45055,99 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
           "SycFlag": 2,
           "Statistics": 1,
           "OrbmentType": 0
+        },
+        "10890314": {
+          "s_Describe": "冥王指引-防御提升",
+          "Type": 5,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [
+            2,
+            1,
+            4,
+            2000
+          ],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 0,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        },
+        "10890315": {
+          "s_Describe": "冥王指引-免伤提升",
+          "Type": 60,
+          "HurtType": 0,
+          "u_Params": [],
+          "u_Params2": [],
+          "u_ParamVal1": [],
+          "ParamOper": 0,
+          "u_ParamVal2": [],
+          "ParamType": 0,
+          "ParamRatio": 0,
+          "FixedValue": 1500,
+          "PerforID": 0,
+          "BuffID": 0,
+          "EffectOddsType": 0,
+          "EffectOdds": 100,
+          "ColourID": 1,
+          "SycFlag": 2,
+          "Statistics": 0,
+          "OrbmentType": 0
+        }
+      },
+      "triggers": {
+        "10890310": [
+          {
+            "Triggerid": 10890310,
+            "u_Type": [
+              2
+            ],
+            "ParamType": 0,
+            "u_ParamValue": [],
+            "TargetType": 0,
+            "Control": 0,
+            "Sign": 0,
+            "OddsType": 0,
+            "Odds": 100,
+            "s_Script": "$42#10890313?10890310",
+            "FromTrig": 0,
+            "runTrig": 0,
+            "u_NoFromTrigs": []
+          }
+        ]
+      },
+      "buffs": {
+        "10890310": {
+          "IsShow": 1,
+          "s_Show": "Rayleigh's Guidance",
+          "Flag": 0,
+          "Type": 10892,
+          "LastTime": 1,
+          "BuffIcon": 10892,
+          "CoexistType": 4,
+          "CoexistValue": 3,
+          "s_Script": "#10890314#10890315",
+          "u_OverValue": [],
+          "u_BuffEffect": [
+            []
+          ],
+          "BuffPoint": 0,
+          "SceneEffectRound": 0,
+          "FrozenType": 0,
+          "Flagshow": 1,
+          "EffectShow": 10892,
+          "FixedValue": 0,
+          "Order": 0,
+          "s_Materialname": ""
         }
       },
       "derived": {
@@ -31926,7 +45162,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "statBonuses": [],
         "notes": [
           "kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu"
-        ]
+        ],
+        "sideEffects": []
       }
     },
     {
@@ -31969,6 +45206,8 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "PetinheritSkill": 0
       },
       "effects": {},
+      "triggers": {},
+      "buffs": {},
       "derived": {
         "type": "passive",
         "targetRule": "self",

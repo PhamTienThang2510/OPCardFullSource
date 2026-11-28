@@ -140,8 +140,72 @@ def derive(row, effects):
     return d
 
 
+# TAB_Buffer Type -> handled kind. Effect Type 17 = cannot act (Stun, Sleep); 15 = SPD down; 28 = shield.
+CC_EFFECT, SLOW_EFFECT, SHIELD_EFFECT = 17, 15, 28
+ON_HIT = [2]          # TAB_Trigger u_Type: fires on every target hit by the skill (TargetType 1 = that target)
+SELF_TARGET = 2       # TargetType 2 = the caster (u_Type [4, x, 0, 1] = after the cast)
+SHIELD_BASES = {(1, 19): "atk", (1, 18): "max_hp", (3, 0): "damage"}  # u_ParamVal1[1:3] → what the shield % is taken from
+
+
+def side_effects(row, triggers, buffs, effects):
+    """[(sideEffect, note)] for the '&id' triggers of a skill row (CONTRACT §3.1 rule 7, markdown/hero_skills.md)."""
+    found, notes = {}, []
+    for amp in re.findall(r"&([\d_]+)", row.get("s_Script") or ""):
+        tid = amp.split("_")[0]
+        for t in triggers.get(tid, []):
+            script = t.get("s_Script") or ""
+            on_hit = t["u_Type"] == ON_HIT and t["TargetType"] == 1
+            on_self = t["TargetType"] == SELF_TARGET and t["u_Type"][:1] == [4]
+            for bid in re.findall(r"\?(\d+)", script):
+                b = buffs.get(bid)
+                if b is None:
+                    continue
+                effs = [effects[x] for x in re.findall(r"(\d{6,})", b.get("s_Script") or "") if x in effects]
+                types = {e["Type"] for e in effs}
+                name = b.get("s_Show") or bid
+                if "$" in script or not (on_hit or on_self):
+                    if types & {CC_EFFECT, SLOW_EFFECT, SHIELD_EFFECT}:
+                        notes.append(f"{name}: mục tiêu/điều kiện kích hoạt riêng chưa hỗ trợ")
+                    continue
+                if b.get("LastTime", 0) >= 99:
+                    if types & {CC_EFFECT, SLOW_EFFECT, SHIELD_EFFECT}:
+                        notes.append(f"{name}: cộng dồn theo điều kiện chưa hỗ trợ")
+                    continue
+                target = "self" if on_self else "hit"
+                # Self buffs tick down at the end of the applying turn in the original game; the engine skips that tick.
+                duration = max(1, b["LastTime"] - 1) if target == "self" else b["LastTime"]
+                chance = min(10000, t["Odds"] * 100)
+                fx = None
+                if CC_EFFECT in types:
+                    fx = {"type": "cc", "statMods": []}
+                elif SLOW_EFFECT in types:
+                    e = next(e for e in effs if e["Type"] == SLOW_EFFECT)
+                    fx = {"type": "debuff", "statMods": [{"attrId": 4, "percent": -e["u_ParamVal1"][3]}]}
+                elif SHIELD_EFFECT in types:
+                    e = next(e for e in effs if e["Type"] == SHIELD_EFFECT)
+                    base = SHIELD_BASES.get(tuple(e["u_ParamVal1"][1:3]))
+                    if base is None:
+                        notes.append(f"{name}: kiểu khiên {e['u_ParamVal1']} chưa hỗ trợ")
+                        continue
+                    fx = {"type": "shield", "value": e["u_ParamVal1"][3], "valueBase": base, "statMods": []}
+                if fx is None:
+                    continue
+                fx.update({"buffId": int(bid), "name": name, "target": target, "duration": duration, "chance": chance})
+                key = (int(bid), target)
+                if key in found:  # same buff from several (conditional) triggers → the base, lowest chance
+                    found[key]["chance"] = min(found[key]["chance"], chance)
+                    notes.append(f"{name}: nhiều mức tỉ lệ theo điều kiện → dùng mức thấp nhất")
+                else:
+                    found[key] = fx
+    return list(found.values()), sorted(set(notes))
+
+
 def generate_markdown():
     skills, effects = load_table("Skill", 4), load_table("Effect", 5)
+    buffs, trig_rows = load_table("Buffer", 4), load_table("Trigger", 9)
+    triggers = {}
+    for t in trig_rows.values():
+        triggers.setdefault(str(t["Triggerid"]), []).append(t)
     heroes = spec_json("heroes.md")
     data, table = {}, []
     for hid, h in heroes.items():
@@ -155,13 +219,33 @@ def generate_markdown():
             ids = sorted({i for _, seg in segments(row.get("s_Script")) for i in seg})
             used = {str(i): effects[str(i)] for i in ids if str(i) in effects}
             derived = derive(row, used)
-            entries.append({"slot": slot, "GroupID": gid, "rowId": row_id, "row": row, "effects": used, "derived": derived})
+            raw_triggers, raw_buffs = {}, {}
+            if derived["type"] != "passive":
+                sides, side_notes = side_effects(row, triggers, buffs, effects)
+                derived["sideEffects"] = sides
+                derived["notes"] += side_notes
+                for amp in re.findall(r"&([\d_]+)", row.get("s_Script") or ""):
+                    for t in triggers.get(amp.split("_")[0], []):
+                        raw_triggers.setdefault(str(t["Triggerid"]), []).append(t)
+                        for bid in re.findall(r"\?(\d+)", t.get("s_Script") or ""):
+                            if bid in buffs:
+                                raw_buffs[bid] = buffs[bid]
+                                for x in re.findall(r"(\d{6,})", buffs[bid].get("s_Script") or ""):
+                                    if x in effects: used[x] = effects[x]
+                # The '&' ids are triggers, not display effects: drop the "has non-damage effects" note they caused.
+                derived["notes"] = [n for n in derived["notes"] if n != "có hiệu ứng ngoài sát thương/hồi máu (chưa ánh xạ)"]
+            entries.append({"slot": slot, "GroupID": gid, "rowId": row_id, "row": row, "effects": used,
+                            "triggers": raw_triggers, "buffs": raw_buffs, "derived": derived})
+            side_text = ", ".join(f"{x['name']} ({x['target']}, {x['chance'] / 100:g}%, {x['duration']}L"
+                                  + (f", {x['value'] / 100:g}% {x['valueBase']}" if x["type"] == "shield" else "")
+                                  + (f", SPD {x['statMods'][0]['percent'] / 100:g}%" if x["statMods"] else "") + ")"
+                                  for x in derived.get("sideEffects", []))
             pas = ", ".join(f"{'+' if b['value'] >= 0 else ''}{b['value'] / 100 if b['percent'] else b['value']}{'%' if b['percent'] else ''} attr{b['attrId']}"
                             for b in derived["statBonuses"])
             table.append([hid, h["s_Name"], slot, gid, row_id, derived["type"], row.get("s_Name", ""),
                           derived["targetRule"] + (f" ×{derived['targetCount']}" if derived["targetCount"] else ""),
                           f"{derived['dmgCoeff']:g}", f"{derived['healCoeff']:g}", derived["cooldown"], derived["startRound"],
-                          derived["priority"], pas, "; ".join(derived["notes"])])
+                          derived["priority"], pas, side_text, "; ".join(derived["notes"])])
         data[hid] = entries
 
     lines = ["# Chiêu của tướng", "",
@@ -174,7 +258,13 @@ def generate_markdown():
              "- Sát thương: tổng `u_ParamVal1[3] / 10000` của các dòng `TAB_Effect` ghi sau `#` trong đoạn `$mã#…` đầu tiên có sát thương/hồi máu "
              "(kịch bản mở đầu bằng `&` = các đoạn chạy nối tiếp → cộng các đoạn cùng mã; `^`/`~` = rẽ nhánh → chỉ đoạn đầu), "
              "với `Type` 0 (P.DMG) hoặc 1 (M.DMG) và `u_ParamVal1[2] = 19` (theo ATK). Hồi máu: `Type` 2, cùng quy ước. Phần sau `&` là hiệu ứng hiển thị.",
-             "- Chưa ánh xạ (ghi ở cột Ghi chú): hiệu ứng phụ (choáng, làm chậm, giảm giáp, dấu ấn…), điều kiện trong mô tả, "
+             "- **Hiệu ứng phụ** (choáng, ngủ, làm chậm, khiên): `&id` trong `s_Script` là `Triggerid` của `TAB_Trigger`; trigger có `u_Type [2]` + `TargetType 1` "
+             "áp lên từng mục tiêu bị đánh trúng, `TargetType 2` + `u_Type [4,…]` áp lên người ra chiêu. `Odds` = tỉ lệ % (nhiều trigger cùng buff = mức có điều kiện "
+             "→ dùng mức thấp nhất). `?id` trong script trigger là `TAB_Buffer`: `LastTime` = số lượt (buff tự thân: `LastTime − 1`, vì game gốc trừ ngay cuối lượt áp, "
+             "engine thì không); `s_Script #id` trỏ `TAB_Effect`: `Type 17` = không hành động (Stun/Sleep → `cc`), `Type 15` `[2,1,5,v]` = −v bp SPD (`debuff`), "
+             "`Type 28` = khiên `[1,1,19,v]` v bp ATK / `[1,1,18,v]` v bp Max HP / `[1,3,0,v]` v bp sát thương vừa gây (đều của người tạo khiên).",
+             "- Chưa ánh xạ (ghi ở cột Ghi chú): hiệu ứng phụ khác (giảm giáp, giảm ATK, dấu ấn, chảy máu…), trigger có bộ chọn mục tiêu riêng (`$52?`, `$38?`…), "
+             "Ngủ tỉnh khi bị đánh, điều kiện trong mô tả, "
              "kịch bản bị động (`$32`, `$46`, …), P.DMG/M.DMG, thuộc tính không có trong engine.", "",
              "### Mã mục tiêu `$mã` (suy ra từ `s_Describe`)", "",
              "| Mã | Mô tả trong game | targetRule | Số mục tiêu |", "| --- | --- | --- | --- |"]
@@ -189,8 +279,8 @@ def generate_markdown():
         eng, pct = STATS[a]
         lines.append(f"| {a} | {eng} ({names[eng]}) | {'% chỉ số (bp)' if pct else 'cộng phẳng (bp với Crit/CritDmg/Dodge)'} |")
     lines += ["", "## Bảng", "",
-              "| Tướng | Tên | Ô | GroupID | Dòng | Loại | s_Name | Mục tiêu | Hệ số ATK | Hồi máu | CD | Lượt đầu | Ưu tiên | Bị động | Ghi chú |",
-              "| " + " | ".join(["---"] * 15) + " |"]
+              "| Tướng | Tên | Ô | GroupID | Dòng | Loại | s_Name | Mục tiêu | Hệ số ATK | Hồi máu | CD | Lượt đầu | Ưu tiên | Bị động | Hiệu ứng phụ | Ghi chú |",
+              "| " + " | ".join(["---"] * 16) + " |"]
     for r in table:
         lines.append("| " + " | ".join(str(x).replace("|", "/") for x in r) + " |")
     lines += ["", "## JSON đầy đủ", "", "~~~json", json.dumps(data, ensure_ascii=False, indent=2), "~~~", ""]
@@ -199,6 +289,7 @@ def generate_markdown():
 
 
 HEROES_JSON = os.path.join(ROOT, "Configs", "heroes.json")
+BUFFS_JSON = os.path.join(ROOT, "Configs", "buffs.json")
 
 
 def write_json(path, raw, value):
@@ -211,6 +302,9 @@ def apply_configs():
     data = spec_json("hero_skills.md")
     raw_s, raw_h = open(SKILLS_JSON, encoding="utf-8").read(), open(HEROES_JSON, encoding="utf-8").read()
     skills, heroes = json.loads(raw_s), json.loads(raw_h)
+    raw_b = open(BUFFS_JSON, encoding="utf-8").read()
+    buffs_cfg = json.loads(raw_b)
+    buff_rows = {}
     hero_by_id = {h["id"]: h for h in heroes}
     keep_ids = {sid for h in heroes if str(h["id"]) not in data for sid in h["skillIds"]}  # heroes outside markdown
     placeholder = {e["GroupID"] for entries in data.values() for e in entries} - keep_ids
@@ -247,6 +341,15 @@ def apply_configs():
             if d["type"] == "passive":
                 new["trigger"] = d["trigger"]
                 if d["statBonuses"]: new["statBonuses"] = d["statBonuses"]
+            sides = d.get("sideEffects", [])
+            new["buffIds"] = [x["buffId"] for x in sides if x["target"] == "hit"]
+            if any(x["target"] == "self" for x in sides):
+                new["selfBuffIds"] = [x["buffId"] for x in sides if x["target"] == "self"]
+            for x in sides:
+                buff = {"id": x["buffId"], "name": x["name"], "type": x["type"], "duration": x["duration"], "stackMax": 1,
+                        "value": x.get("value", 0), "chance": x["chance"], "statMods": x["statMods"]}
+                if x.get("valueBase"): buff["valueBase"] = x["valueBase"]
+                buff_rows[x["buffId"]] = buff
             if row.get("s_Describe"): new["desc"] = row["s_Describe"]
             new["sourceId"] = sid
             if sid in by_id:
@@ -257,9 +360,17 @@ def apply_configs():
             written += 1
         if int(hid) in hero_by_id:
             hero_by_id[int(hid)]["skillIds"] = ids
+    by_buff = {b["id"]: b for b in buffs_cfg}
+    for bid, b in buff_rows.items():
+        if bid in by_buff:
+            by_buff[bid].clear(); by_buff[bid].update(b)
+        else:
+            buffs_cfg.append(b)
+    write_json(BUFFS_JSON, raw_b, buffs_cfg)
     write_json(SKILLS_JSON, raw_s, skills)
     write_json(HEROES_JSON, raw_h, heroes)
-    print(f"{SKILLS_JSON}: {written} hero skills written, {len(placeholder)} placeholder rows removed; {HEROES_JSON}: skillIds updated")
+    print(f"{SKILLS_JSON}: {written} hero skills written, {len(placeholder)} placeholder rows removed; {HEROES_JSON}: skillIds updated; "
+          f"{BUFFS_JSON}: {len(buff_rows)} side-effect buffs written")
 
 
 if __name__ == "__main__":

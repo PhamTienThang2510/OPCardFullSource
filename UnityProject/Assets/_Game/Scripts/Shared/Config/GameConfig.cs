@@ -133,6 +133,8 @@ namespace GameProto.Core.Config
                         b.AttrId != AttrIds.CritRate && b.AttrId != AttrIds.CritDmg && b.AttrId != AttrIds.Dodge)
                         e.Add($"skills {s.Id}: statBonuses attrId {b.AttrId} is not an engine attribute");
                 if ((s.StatBonuses?.Count ?? 0) > 0 && s.Trigger != SkillTriggers.Always) e.Add($"skills {s.Id}: statBonuses need trigger 'always'");
+                foreach (var bid in s.SelfBuffIds ?? new List<int>())
+                    if (!Buffs.ContainsKey(bid)) e.Add($"skills {s.Id}: unknown self buff {bid}");
                 foreach (var bid in s.BuffIds ?? new List<int>())
                     if (!Buffs.ContainsKey(bid)) e.Add($"skills {s.Id}: unknown buff {bid}");
                 if (s.Type == SkillTypes.Passive)
@@ -150,6 +152,8 @@ namespace GameProto.Core.Config
                 if (b.Duration < 1) e.Add($"buffs {b.Id}: duration must be >= 1");
                 if (b.StackMax < 1) e.Add($"buffs {b.Id}: stackMax must be >= 1");
                 if (b.Chance < 1 || b.Chance > 10000) e.Add($"buffs {b.Id}: chance must be 1..10000");
+                if (!ShieldBases.IsValid(b.ValueBase) || (b.ValueBase != null && b.Type != BuffTypes.Shield))
+                    e.Add($"buffs {b.Id}: valueBase must be atk|max_hp|damage and only on shield buffs");
                 foreach (var m in b.StatMods ?? new List<StatMod>())
                     if (!AttributeById.ContainsKey(m.AttrId)) e.Add($"buffs {b.Id}: unknown attrId {m.AttrId}");
             }
