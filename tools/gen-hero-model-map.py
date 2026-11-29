@@ -1,6 +1,6 @@
 """Generate UnityProject/Assets/_Game/Resources/Battle/HeroModelMap.asset.
 
-Maps every `modelKey` in Configs/heroes.json to its prefab
+Maps every `modelKey` in Configs/heroes.json that has a prefab to it:
 UnityProject/Assets/AssetResources/Heros/<modelKey>/Model/<modelKey>.prefab and references the
 Game/Hero Toon shader, so only the models in use (and the shader) ship in builds.
 See docs/ARCHITECTURE.md.
@@ -65,10 +65,12 @@ def main():
         f"  toonShader: {{fileID: 4800000, guid: {meta_guid(SHADER)}, type: 3}}",
         "  entries:",
     ]
+    # Only part of the original model folders were shipped with the asset pack: modelKeys without a prefab keep
+    # the placeholder body (UnitView) instead of failing the whole map.
+    missing = [k for k in keys if not os.path.exists(os.path.join(HEROS, k, "Model", k + ".prefab"))]
+    keys = [k for k in keys if k not in missing]
     for key in keys:
         prefab = os.path.join(HEROS, key, "Model", key + ".prefab")
-        if not os.path.exists(prefab):
-            raise FileNotFoundError(f"modelKey {key}: missing {os.path.relpath(prefab, ROOT)}")
         lines.append(f"  - key: {key}")
         lines.append(f"    prefab: {{fileID: {root_game_object(prefab)}, guid: {meta_guid(prefab)}, type: 3}}")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -79,7 +81,8 @@ def main():
             fh.write(f"fileFormatVersion: 2\nguid: {ASSET_GUID}\nNativeFormatImporter:\n"
                      "  externalObjects: {}\n  mainObjectFileID: 11400000\n  userData: \n"
                      "  assetBundleName: \n  assetBundleVariant: \n")
-    print(f"wrote {len(keys)} models -> {os.path.relpath(OUT, ROOT)}")
+    print(f"wrote {len(keys)} models -> {os.path.relpath(OUT, ROOT)}; {len(missing)} modelKeys without a prefab "
+          f"use placeholders: {' '.join(missing)}")
 
 
 if __name__ == "__main__":
