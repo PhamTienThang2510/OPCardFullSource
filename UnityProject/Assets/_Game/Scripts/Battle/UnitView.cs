@@ -22,6 +22,8 @@ namespace Game.Client.Battle
         public long Hp { get; private set; }
         public int Rage { get; private set; }
         public bool HasModel => _model != null;
+        /// <summary>The hero model rig, or null for placeholder bodies (used by the skill preview tool).</summary>
+        public HeroModelRig Model => _model;
 
         /// <summary>Playback speed (x1/x2); model clip lengths and dashes are divided by it.</summary>
         public float AnimSpeed

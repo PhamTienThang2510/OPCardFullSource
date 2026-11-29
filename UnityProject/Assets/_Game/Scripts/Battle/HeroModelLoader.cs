@@ -110,6 +110,16 @@ namespace Game.Client.Battle
         public bool HasState(string state) =>
             Animator != null && Animator.runtimeAnimatorController != null && Animator.HasState(0, Animator.StringToHash(state));
 
+        /// <summary>Names of the controller's clips that are also playable states, sorted (skill preview tool).</summary>
+        public List<string> PlayableStates()
+        {
+            var names = new List<string>();
+            foreach (var name in _clipLengths.Keys)
+                if (HasState(name)) names.Add(name);
+            names.Sort(System.StringComparer.Ordinal);
+            return names;
+        }
+
         public float Length(string state) => _clipLengths.TryGetValue(state, out var len) && len > 0f ? len : 0.5f;
 
         public void Play(string state, float crossFade = 0.06f)
