@@ -78,3 +78,32 @@ MonoBehaviour:
     prefab: {fileID: 1709254077376921, guid: a3f1bba9a8e52c5448ab4a3665ae54e5, type: 3}
   - key: 10630
     prefab: {fileID: 1709254077376921, guid: 5d33fd349719e7e458b2887e74fd46d0, type: 3}
+  props:
+  - key: 10060
+    state: skill_1_3
+    prefab: {fileID: 1709254077376921, guid: 963582199f9af9e4284dbe98eb3ecee2, type: 3}
+    clip: {fileID: 7400000, guid: 9cf3b8d3f21a2f24bbe25bcdedf8cd5f, type: 2}
+  - key: 10090
+    state: skill_3_1
+    prefab: {fileID: 1709254077376921, guid: c3ffc2c35587b624d8231f1b6e9b472d, type: 3}
+    clip: {fileID: 7400000, guid: d5f37826920540246b3253a1d2b05e7e, type: 2}
+  - key: 10170
+    state: skill_1_3
+    prefab: {fileID: 1709254077376921, guid: 9e2be89cb18ef3342b0d59a3247d9dea, type: 3}
+    clip: {fileID: 7400000, guid: 32c4b59f9ab19e54c9bca39b3199fa76, type: 2}
+  - key: 10270
+    state: attack_1_3
+    prefab: {fileID: 1709254077376921, guid: 965ddb13720e98b4da46ce1ffb8ef6b2, type: 3}
+    clip: {fileID: 7400000, guid: 166e1aefaf23f6748bf0f82636abba76, type: 2}
+  - key: 10270
+    state: skill_1_3
+    prefab: {fileID: 1709254077376921, guid: 0ac8cf6d31bf7e64d905e5da2db2d081, type: 3}
+    clip: {fileID: 7400000, guid: 01e57215011bf1a47b87ebda7044f7d1, type: 2}
+  - key: 10270
+    state: skill_3_3
+    prefab: {fileID: 1709254077376921, guid: 57bf763253e236e499eaf2c4087f462d, type: 3}
+    clip: {fileID: 7400000, guid: e4253cd5701634845a0eed1608018775, type: 2}
+  - key: 10350
+    state: skill_1_1
+    prefab: {fileID: 1709254077376921, guid: 6f34baefbb97e734fb030e21224e88f3, type: 3}
+    clip: {fileID: 7400000, guid: 78aec7291914a4143b8e06a5fdd5d239, type: 2}

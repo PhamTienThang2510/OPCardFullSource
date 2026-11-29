@@ -9,7 +9,7 @@ Dự án phát triển game Turn-Based / Auto-Battle RPG gốc theo kiến trúc
 - `Configs/`: Dữ liệu cấu hình JSON (`attributes.json`, `heroes.json`, `skills.json`, `buffs.json`, `equips.json`, `gacha.json`, `progression.json`, `stages.json`).
 - `Server/`: Mã nguồn Backend Server + unit/integration test.
 - `UnityProject/`: Dự án Unity Client (C#), mã nguồn đặt trong `Assets/_Game/Scripts/`.
-- được toàn quyền sử dụng các asset trong thư mục `UnityProject/Assets/AssetResources` (bộ tài nguyên gốc, đã chuyển vào dự án Unity; không commit lên git, xem `.gitignore`). Code nạp ảnh UI qua `Resources/UI/UIAssetMap.asset`, sinh bằng `python tools/gen-ui-asset-map.py`.
+- được toàn quyền sử dụng các asset trong thư mục `UnityProject/Assets/AssetResources` (bộ tài nguyên gốc, đã chuyển vào dự án Unity; không commit lên git, xem `.gitignore`). Code nạp ảnh UI qua `Resources/UI/UIAssetMap.asset`, sinh bằng `python tools/gen-ui-asset-map.py`. Sau khi nhập/chép lại bộ asset phải chạy `python tools/fix-anim-paths.py` (khôi phục tên xương bị băm trong clip anim, nếu không xương phụ và đạo cụ của tướng sẽ đứng im).
 ## Quy tắc làm việc
 1. **Bám sát Contract:** Mọi API/packet và cấu trúc JSON phải khớp với `docs/CONTRACT.md`. Nếu cần thêm trường mới, cập nhật `docs/CONTRACT.md` trước khi sửa code.
 2. **Tách Logic khỏi UnityEngine:** Lõi tính chỉ số, công thức lực chiến và mô phỏng trận đấu (Battle Engine) phải viết thuần để chạy được unit test headless không cần mở Editor.

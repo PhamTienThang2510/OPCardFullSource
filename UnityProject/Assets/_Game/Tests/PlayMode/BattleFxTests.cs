@@ -78,6 +78,32 @@ namespace Game.Client.Tests
             Assert.That(BattlePlaybackController.Share(1091, 0, 1), Is.EqualTo(1091));
         }
 
+        [Test]
+        public void BuggyPlaysItsPropRigs()
+        {
+            // Knives with the normal attack, the Muggy bomb with skill1, the cannon with skill3.
+            var props = HeroModelLoader.Map.PropsFor("10270");
+            Assert.That(props.ConvertAll(p => p.state), Is.EquivalentTo(new[] { "attack_1_3", "skill_1_3", "skill_3_3" }));
+            Assert.That(props.TrueForAll(p => p.prefab != null && p.clip != null), Is.True);
+            // The bomb rolls 3.85 forward in its clip: skill1 (WhetherMove 4, SkillOffset 0.7) stands 3.8 from the target.
+            var map = Resources.Load<BattleFxMap>("Battle/BattleFxMap");
+            var circus = map.Find(1027011, "10270", "skill1");
+            var caster = new GameObject("Buggy").AddComponent<UnitView>();
+            var target = new GameObject("Target").AddComponent<UnitView>();
+            try
+            {
+                caster.transform.SetPositionAndRotation(BattlePlaybackController.SlotPosition(2, 1), Quaternion.Euler(0f, -90f, 0f));
+                target.transform.position = BattlePlaybackController.SlotPosition(1, 1);
+                var stand = BattlePlaybackController.Destination(circus, caster, new[] { target }).Value;
+                Assert.That(Vector3.Distance(stand, target.transform.position), Is.EqualTo(3.8f).Within(0.001f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(caster.gameObject);
+                Object.DestroyImmediate(target.gameObject);
+            }
+        }
+
         [UnityTest]
         public IEnumerator KalifaEffectKeepsOriginalTexturesAndParticleSettings()
         {

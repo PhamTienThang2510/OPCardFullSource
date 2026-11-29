@@ -515,6 +515,7 @@ namespace Game.Client.Battle
         {
             StopAllCoroutines();
             _knockUp = null;
+            _model?.StopProps();
             transform.position = _home;
             _body.localScale = Vector3.one;
             if (_model != null)

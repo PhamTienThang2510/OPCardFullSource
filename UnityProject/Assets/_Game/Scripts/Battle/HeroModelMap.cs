@@ -19,8 +19,32 @@ namespace Game.Client.Battle
             public GameObject prefab;
         }
 
+        /// <summary>
+        /// A prop rig (Buggy's cannon, bomb and knives, Kid's arm, ...) whose clip plays alongside the hero's
+        /// <see cref="state"/>: AssetResources/_Config/Data/models/heros/key/key@clip.prefab.
+        /// </summary>
+        [Serializable]
+        public struct Prop
+        {
+            public string key;
+            public string state;
+            public GameObject prefab;
+            public AnimationClip clip;
+        }
+
         public Shader toonShader;
         public List<Entry> entries = new List<Entry>();
+        public List<Prop> props = new List<Prop>();
+
+        /// <summary>The props of model <paramref name="key"/>.</summary>
+        public List<Prop> PropsFor(string key)
+        {
+            var found = new List<Prop>();
+            if (props != null)
+                foreach (var prop in props)
+                    if (prop.key == key && prop.prefab != null && prop.clip != null) found.Add(prop);
+            return found;
+        }
 
         private Dictionary<string, GameObject> _lookup;
 

@@ -73,6 +73,28 @@ def main():
         prefab = os.path.join(HEROS, key, "Model", key + ".prefab")
         lines.append(f"  - key: {key}")
         lines.append(f"    prefab: {{fileID: {root_game_object(prefab)}, guid: {meta_guid(prefab)}, type: 3}}")
+    # Props: a state "<base>_<name>" (e.g. Buggy's skill_1_3_zhadan bomb, skill_3_3_dapao cannon) with a rig
+    # _Config/Data/models/heros/<key>/<key>@<state>.prefab plays alongside the hero's <base> state.
+    lines.append("  props:")
+    props = 0
+    for key in keys:
+        anim_dir = os.path.join(HEROS, key, "Anim")
+        rig_dir = os.path.join(ASSETS, "AssetResources", "_Config", "Data", "models", "heros", key)
+        if not os.path.isdir(anim_dir) or not os.path.isdir(rig_dir):
+            continue
+        states = sorted(f[:-5] for f in os.listdir(anim_dir) if f.endswith(".anim"))
+        for state in states:
+            base = next((b for b in states if b != state and state.startswith(b + "_")
+                         and not state[len(b) + 1:].isdigit()), None)
+            rig = os.path.join(rig_dir, f"{key}@{state}.prefab")
+            if base is None or not os.path.exists(rig):
+                continue
+            clip = os.path.join(anim_dir, state + ".anim")
+            lines.append(f"  - key: {key}")
+            lines.append(f"    state: {base}")
+            lines.append(f"    prefab: {{fileID: {root_game_object(rig)}, guid: {meta_guid(rig)}, type: 3}}")
+            lines.append(f"    clip: {{fileID: 7400000, guid: {meta_guid(clip)}, type: 2}}")
+            props += 1
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(lines) + "\n")
@@ -81,7 +103,7 @@ def main():
             fh.write(f"fileFormatVersion: 2\nguid: {ASSET_GUID}\nNativeFormatImporter:\n"
                      "  externalObjects: {}\n  mainObjectFileID: 11400000\n  userData: \n"
                      "  assetBundleName: \n  assetBundleVariant: \n")
-    print(f"wrote {len(keys)} models -> {os.path.relpath(OUT, ROOT)}; {len(missing)} modelKeys without a prefab "
+    print(f"wrote {len(keys)} models + {props} props -> {os.path.relpath(OUT, ROOT)}; {len(missing)} modelKeys without a prefab "
           f"use placeholders: {' '.join(missing)}")
 
 

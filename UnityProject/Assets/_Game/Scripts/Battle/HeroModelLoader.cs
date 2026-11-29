@@ -39,10 +39,10 @@ namespace Game.Client.Battle
             var go = Object.Instantiate(prefab);
             go.name = "Model_" + modelKey;
             ApplyToon(go, map.toonShader);
-            return new HeroModelRig(go);
+            return new HeroModelRig(go, map.PropsFor(modelKey), map.toonShader);
         }
 
-        private static void ApplyToon(GameObject go, Shader shader)
+        internal static void ApplyToon(GameObject go, Shader shader)
         {
             if (shader == null) shader = Shader.Find("Game/Hero Toon");
             if (shader == null) return;
@@ -90,9 +90,21 @@ namespace Game.Client.Battle
         private static MaterialPropertyBlock _block;
         public bool UseBattleColorGrade { private get; set; }
 
-        public HeroModelRig(GameObject root)
+        private readonly Dictionary<string, List<HeroModelMap.Prop>> _props = new Dictionary<string, List<HeroModelMap.Prop>>();
+        private readonly Dictionary<AnimationClip, HeroPropPlayer> _propInstances = new Dictionary<AnimationClip, HeroPropPlayer>();
+        private readonly Shader _toon;
+        private float _speed = 1f;
+
+        public HeroModelRig(GameObject root, List<HeroModelMap.Prop> props = null, Shader toon = null)
         {
             Root = root;
+            _toon = toon;
+            if (props != null)
+                foreach (var prop in props)
+                {
+                    if (!_props.TryGetValue(prop.state, out var list)) _props[prop.state] = list = new List<HeroModelMap.Prop>();
+                    list.Add(prop);
+                }
             Animator = root.GetComponentInChildren<Animator>();
             Head = root.transform.Find("head");
             Body = root.transform.Find("body");
@@ -129,11 +141,45 @@ namespace Game.Client.Battle
             Animator.enabled = true;
             if (crossFade > 0f) Animator.CrossFadeInFixedTime(state, crossFade, 0, 0f);
             else Animator.Play(state, 0, 0f);
+            PlayProps(state);
         }
 
         public float Speed
         {
-            set { if (Animator != null) Animator.speed = Mathf.Max(0.01f, value); }
+            set
+            {
+                _speed = Mathf.Max(0.01f, value);
+                if (Animator != null) Animator.speed = _speed;
+                foreach (var player in _propInstances.Values)
+                    if (player != null) player.Speed = _speed;
+            }
+        }
+
+        /// <summary>Starts the prop rigs that belong to <paramref name="state"/> (from frame 0, under the Animator's node).</summary>
+        private void PlayProps(string state)
+        {
+            if (!_props.TryGetValue(state, out var props)) return;
+            foreach (var prop in props)
+            {
+                if (!_propInstances.TryGetValue(prop.clip, out var player) || player == null)
+                {
+                    var go = Object.Instantiate(prop.prefab, Animator.transform, false);
+                    go.name = "Prop_" + prop.clip.name;
+                    foreach (var animator in go.GetComponentsInChildren<Animator>(true)) animator.enabled = false;
+                    HeroModelLoader.ApplyToon(go, _toon);
+                    player = go.AddComponent<HeroPropPlayer>();
+                    _propInstances[prop.clip] = player;
+                }
+                player.Speed = _speed;
+                player.Play(prop.clip);
+            }
+        }
+
+        /// <summary>Hides every prop (death, reset).</summary>
+        public void StopProps()
+        {
+            foreach (var player in _propInstances.Values)
+                if (player != null) player.Stop();
         }
 
         /// <summary>
@@ -167,6 +213,7 @@ namespace Game.Client.Battle
         /// <summary>Holds the last frame of the death clip (some die clips are set to loop).</summary>
         public void FreezeDead()
         {
+            StopProps();
             if (Animator == null) return;
             if (HasState(Die))
             {
