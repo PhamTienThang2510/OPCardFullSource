@@ -338,13 +338,15 @@ namespace Game.Client.Battle
                 sequence += len;
                 for (float t = 0f; t < len / _animSpeed; t += Time.deltaTime) yield return null;
             }
-            if (destination.HasValue)
+            // The move state also plays for a cast in place: there it is the clip's own mid-air pose (Slave Arrows' hop).
+            bool moveState = _model.HasState(phases.Move);
+            if (moveState)
             {
-                if (_model.HasState(phases.Move))
-                {
-                    _model.Play(phases.Move);
-                    sequence += _model.Length(phases.Move);
-                }
+                _model.Play(phases.Move);
+                sequence += _model.Length(phases.Move);
+            }
+            if (destination.HasValue || moveState)
+            {
                 float move = Mathf.Max(0.05f, phases.MoveTime) / _animSpeed;
                 for (float t = 0f; t < move && action == _action; t += Time.deltaTime)
                 {

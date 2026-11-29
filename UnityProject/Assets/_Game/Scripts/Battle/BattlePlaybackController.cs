@@ -328,7 +328,7 @@ namespace Game.Client.Battle
 
         /// <summary>
         /// Where the caster stands to cast on <paramref name="enemies"/>, from the performance's WhetherMove:
-        /// 1 melee (gap 1 + SkillOffset), 3 into the middle of the targets, 4 SkillOffset in front of the first target.
+        /// 1 melee (gap 1 + SkillOffset), 3 into the middle of the targets, 4 cast from its own spot (clip-driven hop).
         /// Other values (and skills without a performance) keep the house rule: step to just in front of the target.
         /// </summary>
         public static Vector3? Destination(BattleFxMap.Entry visual, UnitView actor, IReadOnlyList<UnitView> enemies)
@@ -346,7 +346,10 @@ namespace Game.Client.Battle
                     foreach (var enemy in enemies) centre += enemy.transform.position;
                     return centre / enemies.Count;
                 case 4:
-                    return first - forward * (visual.approachOffset > 0f ? visual.approachOffset : FrontGap);
+                    // The action clips carry the movement (Hancock's Slave Arrows hops up in place, shoots the heart
+                    // and lands back), so the caster stays on its spot. SkillOffset 0 rows (Luffy's Gatling) keep the
+                    // house rule.
+                    return visual.approachOffset > 0f ? (Vector3?)null : first - forward * FrontGap;
                 default:
                     return first - forward * (visual != null && visual.melee ? 1f + visual.approachOffset : FrontGap);
             }

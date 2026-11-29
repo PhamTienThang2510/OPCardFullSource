@@ -39,7 +39,7 @@ namespace Game.Client.Tests
             Assert.That(spin.attackAction, Is.EqualTo("skill_1_3"));
             Assert.That(spin.hitTimes, Is.EqualTo(new[] { 0.85f, 1.3f, 1.5f, 1.85f, 2f, 2.3f, 2.5f }));
             Assert.That(spin.effectTimes, Is.EqualTo(new[] { 0.85f }));
-            // Slave Arrows: cut-in, stop 2.3 short of the target, heart burst on the targets, 4 hits.
+            // Slave Arrows: cut-in, hop in place (clip-driven), shoot the heart, land; heart burst on the targets, 4 hits.
             var arrows = map.Find(1029031, "10290", "skill3");
             Assert.That(arrows.cutIn, Is.True);
             Assert.That(arrows.moveType, Is.EqualTo(4));
@@ -48,6 +48,20 @@ namespace Game.Client.Tests
             Assert.That(arrows.scene, Is.Not.Null);
             Assert.That(arrows.sceneType, Is.EqualTo(5));
             Assert.That(Game.Client.UI.UIAssets.LoadSprite("Heroes/cutin_10290"), Is.Not.Null);
+            var caster = new GameObject("Hancock").AddComponent<UnitView>();
+            var target = new GameObject("Target").AddComponent<UnitView>();
+            try
+            {
+                caster.transform.SetPositionAndRotation(BattlePlaybackController.SlotPosition(1, 1), Quaternion.Euler(0f, 90f, 0f));
+                target.transform.position = BattlePlaybackController.SlotPosition(2, 1);
+                Assert.That(BattlePlaybackController.Destination(arrows, caster, new[] { target }), Is.Null);
+                Assert.That(BattlePlaybackController.Destination(spin, caster, new[] { target }), Is.EqualTo(target.transform.position));
+            }
+            finally
+            {
+                Object.DestroyImmediate(caster.gameObject);
+                Object.DestroyImmediate(target.gameObject);
+            }
 
             long total = 0;
             for (int i = 0; i < 7; i++) total += BattlePlaybackController.Share(1091, i, 7);

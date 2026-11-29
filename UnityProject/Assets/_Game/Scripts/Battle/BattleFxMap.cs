@@ -26,7 +26,7 @@ namespace Game.Client.Battle
             // Original action layout (EffectPerfor, tools/gen-battle-fx-map.py): the preparation state plays at home,
             // the move state while travelling (moveTime), the attack state at the destination, the back state on the
             // way home (backTime). Hit / scene times are seconds from the start of the action.
-            /// <summary>WhetherMove: 0 stay, 1 melee (gap 1 + approachOffset), 3 into the targets, 4 approachOffset in front.</summary>
+            /// <summary>WhetherMove: 0 stay, 1 melee (gap 1 + approachOffset), 3 into the targets, 4 in place (the clips move).</summary>
             public int moveType;
             public float moveTime;
             public float backTime;
