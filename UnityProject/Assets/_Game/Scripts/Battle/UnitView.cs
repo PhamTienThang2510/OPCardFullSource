@@ -308,6 +308,76 @@ namespace Game.Client.Battle
             if (action == _action && !Dead) _model.Play(HeroModelRig.Idle, playTime < total ? 0f : 0.06f);
         }
 
+        /// <summary>Named action states of one authored cast (<see cref="BattleFxMap.Entry"/>).</summary>
+        public sealed class CastPhases
+        {
+            public string Prep, Move, Attack, Back;
+            public float MoveTime, BackTime;
+            /// <summary>Cuts the attack state once prep + move clip + attack reach this many seconds (Gatling).</summary>
+            public float MaxSequenceSeconds = float.PositiveInfinity;
+        }
+
+        /// <summary>
+        /// Model cast in the original layout: preparation state at home, move state while travelling to
+        /// <paramref name="destination"/> (MoveTime), attack state there, back state while returning (BackTime), idle.
+        /// <paramref name="onAttack"/> fires as the attack state starts. Times are divided by <see cref="AnimSpeed"/>.
+        /// Hits are scheduled by the caller, independently of this motion.
+        /// </summary>
+        public IEnumerator PerformCast(CastPhases phases, Vector3? destination, Action onAttack)
+        {
+            if (Dead || _model == null) { onAttack?.Invoke(); yield break; }
+            int action = ++_action;
+            Vector3 to = destination ?? _home;
+            to.y = _home.y;
+            float sequence = 0f;
+
+            if (_model.HasState(phases.Prep))
+            {
+                _model.Play(phases.Prep);
+                float len = _model.Length(phases.Prep);
+                sequence += len;
+                for (float t = 0f; t < len / _animSpeed; t += Time.deltaTime) yield return null;
+            }
+            if (destination.HasValue)
+            {
+                if (_model.HasState(phases.Move))
+                {
+                    _model.Play(phases.Move);
+                    sequence += _model.Length(phases.Move);
+                }
+                float move = Mathf.Max(0.05f, phases.MoveTime) / _animSpeed;
+                for (float t = 0f; t < move && action == _action; t += Time.deltaTime)
+                {
+                    transform.position = Vector3.Lerp(_home, to, t / move);
+                    yield return null;
+                }
+                transform.position = to;
+            }
+
+            onAttack?.Invoke();
+            if (_model.HasState(phases.Attack))
+            {
+                _model.Play(phases.Attack);
+                float len = Mathf.Min(_model.Length(phases.Attack), Mathf.Max(0f, phases.MaxSequenceSeconds - sequence));
+                for (float t = 0f; t < len / _animSpeed && action == _action; t += Time.deltaTime) yield return null;
+            }
+            if (action != _action) yield break;
+
+            if (destination.HasValue)
+            {
+                if (_model.HasState(phases.Back)) _model.Play(phases.Back);
+                float back = Mathf.Max(0.05f, phases.BackTime) / _animSpeed;
+                for (float t = 0f; t < back && action == _action; t += Time.deltaTime)
+                {
+                    transform.position = Vector3.Lerp(to, _home, t / back);
+                    yield return null;
+                }
+            }
+            if (action != _action) yield break;
+            transform.position = _home;
+            if (!Dead) _model.Play(HeroModelRig.Idle, 0.1f);
+        }
+
         public IEnumerator PlayHit(float duration)
         {
             if (Dead) yield break;

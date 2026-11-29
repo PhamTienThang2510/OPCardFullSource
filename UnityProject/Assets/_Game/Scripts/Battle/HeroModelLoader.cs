@@ -109,7 +109,7 @@ namespace Game.Client.Battle
         }
 
         public bool HasState(string state) =>
-            Animator != null && Animator.runtimeAnimatorController != null && Animator.HasState(0, Animator.StringToHash(state));
+            !string.IsNullOrEmpty(state) && Animator != null && Animator.runtimeAnimatorController != null && Animator.HasState(0, Animator.StringToHash(state));
 
         /// <summary>Names of the controller's clips that are also playable states, sorted (skill preview tool).</summary>
         public List<string> PlayableStates()

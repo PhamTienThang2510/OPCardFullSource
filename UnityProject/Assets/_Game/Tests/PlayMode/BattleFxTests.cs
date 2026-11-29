@@ -27,6 +27,34 @@ namespace Game.Client.Tests
             Assert.That(kalifaActive.approachOffset, Is.EqualTo(1.2f));
         }
 
+        [Test]
+        public void HancockSkillsFollowTheOriginalPerformance()
+        {
+            var map = Resources.Load<BattleFxMap>("Battle/BattleFxMap");
+            // Perfume Femur Magna: leap at home, spin inside the targets, 7 hits, one hit burst.
+            var spin = map.Find(1029011, "10290", "skill1");
+            Assert.That(spin.HasActions, Is.True);
+            Assert.That(spin.moveType, Is.EqualTo(3));
+            Assert.That(spin.prepAction, Is.EqualTo("skill_1_1"));
+            Assert.That(spin.attackAction, Is.EqualTo("skill_1_3"));
+            Assert.That(spin.hitTimes, Is.EqualTo(new[] { 0.85f, 1.3f, 1.5f, 1.85f, 2f, 2.3f, 2.5f }));
+            Assert.That(spin.effectTimes, Is.EqualTo(new[] { 0.85f }));
+            // Slave Arrows: cut-in, stop 2.3 short of the target, heart burst on the targets, 4 hits.
+            var arrows = map.Find(1029031, "10290", "skill3");
+            Assert.That(arrows.cutIn, Is.True);
+            Assert.That(arrows.moveType, Is.EqualTo(4));
+            Assert.That(arrows.approachOffset, Is.EqualTo(2.3f));
+            Assert.That(arrows.hitTimes, Is.EqualTo(new[] { 2.6f, 2.7f, 2.75f, 2.85f }));
+            Assert.That(arrows.scene, Is.Not.Null);
+            Assert.That(arrows.sceneType, Is.EqualTo(5));
+            Assert.That(Game.Client.UI.UIAssets.LoadSprite("Heroes/cutin_10290"), Is.Not.Null);
+
+            long total = 0;
+            for (int i = 0; i < 7; i++) total += BattlePlaybackController.Share(1091, i, 7);
+            Assert.That(total, Is.EqualTo(1091));
+            Assert.That(BattlePlaybackController.Share(1091, 0, 1), Is.EqualTo(1091));
+        }
+
         [UnityTest]
         public IEnumerator KalifaEffectKeepsOriginalTexturesAndParticleSettings()
         {

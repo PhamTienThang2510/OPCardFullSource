@@ -203,6 +203,11 @@ MAP["Voyage/crew_bubbles"] = "Texture/OP_guaji_tex018.png"
 for q in range(1, 8):
     MAP[f"Lucky/bubble_{q}"] = f"UI/uilucky/ui_lucky_quality_{q}.asset"
     MAP[f"Lucky/ring_{q}"] = f"UI/uilucky/ui_lucky_quality_{q * 10}.asset"
+# Battle cut-in art (SkillShowType 1 skills, e.g. Hancock's Slave Arrows): keyed by heroes.json modelKey,
+# one shared atlas (Texture/sactx-...-HeroCutSee-...png).
+for name in sorted(os.listdir(os.path.join(AR, "UI", "herocutsee"))):
+    if name.startswith("herocutsee_") and name.endswith(".asset"):
+        MAP[f"Heroes/cutin_{name[len('herocutsee_'):-len('.asset')]}"] = f"UI/herocutsee/{name}"
 for h in HEROES:
     MAP[f"Heroes/portrait_{h}"] = f"UI/heroportrait/HeroPortrait_{h}0.png"
     MAP[f"Heroes/splash_{h}"] = f"UI/images/herobigmove/herobigmove_{h}0.png"

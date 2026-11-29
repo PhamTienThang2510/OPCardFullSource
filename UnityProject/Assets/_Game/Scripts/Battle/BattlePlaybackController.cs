@@ -36,6 +36,7 @@ namespace Game.Client.Battle
         private Coroutine _routine;
         private bool _skip;
         private int _lastRound;
+        private SkillCutIn _cutIn;
 
         public static Vector3 SlotPosition(int team, int slot)
         {
@@ -245,19 +246,13 @@ namespace Game.Client.Battle
             // up for a finishing punch (skill_1_3 ≈ 1.85–2.10 s), which would otherwise flash before the cut to idle.
             const float gatlingBurstSeconds = 2.0f;
             bool gatling = skill?.SourceId == 1036011 && actor.Hero?.ModelKey == "10360";
-            // Every skill on enemies — melee or ranged, single or multi-target — moves the caster to just in front of
-            // its (first) target, a small gap away, then casts. Melee skills keep the original SkillOffset gap.
-            Vector3? lungeTo = null;
-            if (onEnemies)
-            {
-                Vector3 targetGround = targets.First(x => x.Item2.Team != actor.Team).Item2.transform.position;
-                float gap = visual != null && visual.melee ? 1f + visual.approachOffset : FrontGap;
-                lungeTo = targetGround - actor.transform.forward * gap;
-            }
+            var enemies = targets.Where(x => x.Item2.Team != actor.Team).Select(x => x.Item2).ToList();
+            Vector3? lungeTo = onEnemies ? Destination(visual, actor, enemies) : null;
+            bool performed = visual != null && visual.HasActions && actor.HasModel && !actor.Dead;
 
             if (e.Type == BattleEventTypes.Passive && skill != null)
                 _popups.Show("Nội tại: " + skill.Name, actor.HitPoint + Vector3.up * 1.2f, new Color(0.55f, 0.85f, 1f), 0.85f);
-            else if (skill != null && skill.Type == SkillTypes.Active)
+            else if (skill != null && skill.Type == SkillTypes.Active && !(performed && visual.cutIn))
                 _popups.Show(skill.Name, actor.HitPoint + Vector3.up * 1.2f, new Color(1f, 0.9f, 0.4f), 0.9f);
 
             var facingOffset = Quaternion.Euler(0f, visual?.facingOffset ?? 0f, 0f);
@@ -277,38 +272,153 @@ namespace Game.Client.Battle
                 }
             }
 
-            void Impact()
+            var hpBefore = targets.Select(x => x.Item2.Hp).ToList();
+
+            // Hit `index` of `count`: the server's damage / heal is split evenly over the hits (each hit shows its
+            // share), HP bars step down, and the last hit lands the reported HP / rage exactly.
+            void Hit(int index, int count, bool hitFx)
             {
-                foreach (var (t, view) in targets)
+                bool last = index == count - 1;
+                for (int i = 0; i < targets.Count; i++)
                 {
-                    if (!t.IsDodge)
+                    var (t, view) = targets[i];
+                    if (t.IsDodge)
                     {
-                        bool played = visual?.hit != null &&
+                        if (index == 0) _popups.Show("Né!", view.HitPoint + Vector3.up * 0.6f, new Color(0.7f, 0.9f, 1f), 1f);
+                    }
+                    else
+                    {
+                        long damage = Share(t.Damage, index, count), heal = Share(t.Heal, index, count);
+                        bool played = hitFx && visual?.hit != null &&
                             _fx.PlayPrefab(visual.hit, view.EffectPoint(visual.hitAnchor),
                                 view.transform.rotation * facingOffset, visual.hitLifetime, Speed);
-                        if (!played || t.IsCrit || t.Heal > 0)
-                            _fx.Play(t.Heal > 0 ? "fx_heal_wave" : skill?.FxKey, view.HitPoint, actor.Hero, strong || t.IsCrit);
+                        if ((hitFx && !played) || t.IsCrit || heal > 0)
+                            _fx.Play(heal > 0 ? "fx_heal_wave" : skill?.FxKey, view.HitPoint, actor.Hero, strong || t.IsCrit);
+                        // Stack the numbers of a multi-hit a little, like the original's combo column.
+                        var popup = view.HitPoint + Vector3.up * (0.6f + 0.22f * (index % 4));
+                        if (damage > 0)
+                        {
+                            _popups.Show((t.IsCrit ? "CRIT " : "") + damage, popup,
+                                t.IsCrit ? new Color(1f, 0.85f, 0.1f) : Color.white, t.IsCrit ? 1.3f : 1f);
+                            StartCoroutine(view.PlayHit(Step * 0.3f));
+                        }
+                        if (heal > 0) _popups.Show("+" + heal, popup, new Color(0.4f, 1f, 0.5f));
                     }
-                    if (t.IsDodge)
-                        _popups.Show("Né!", view.HitPoint + Vector3.up * 0.6f, new Color(0.7f, 0.9f, 1f), 1f);
-                    else if (t.Damage > 0)
-                    {
-                        _popups.Show((t.IsCrit ? "CRIT " : "") + t.Damage, view.HitPoint + Vector3.up * 0.6f,
-                            t.IsCrit ? new Color(1f, 0.85f, 0.1f) : Color.white, t.IsCrit ? 1.3f : 1f);
-                        StartCoroutine(view.PlayHit(Step * 0.3f));
-                    }
-                    if (t.Heal > 0) _popups.Show("+" + t.Heal, view.HitPoint + Vector3.up * 0.6f, new Color(0.4f, 1f, 0.5f));
-                    view.SetHp(t.HpAfter);
-                    view.SetRage(t.RageAfter);
+                    view.SetHp(last ? t.HpAfter : hpBefore[i] + (t.HpAfter - hpBefore[i]) * (index + 1) / count);
+                    if (last) view.SetRage(t.RageAfter);
                 }
+                if (!last) return;
                 actor.SetRage(e.ActorRageAfter ?? actor.Rage);
                 if (e.SelfBuffs != null && e.SelfBuffs.Count > 0 && !targets.Any(x => x.Item2 == actor))
                     _fx.Play(skill?.FxKey, actor.HitPoint, actor.Hero, strong);
             }
 
-            yield return actor.PlayCast(animKey, lungeTo, Step * 0.6f, CastFx, Impact,
-                visual?.hitTime ?? 0f, gatling ? gatlingBurstSeconds : float.PositiveInfinity);
+            if (performed)
+                yield return Perform(visual, actor, skill, lungeTo, enemies, facing, CastFx, Hit,
+                    gatling ? gatlingBurstSeconds : float.PositiveInfinity);
+            else
+                yield return actor.PlayCast(animKey, lungeTo, Step * 0.6f, CastFx, () => Hit(0, 1, true),
+                    visual?.hitTime ?? 0f, gatling ? gatlingBurstSeconds : float.PositiveInfinity);
             yield return new WaitForSeconds(Step * 0.5f);
+        }
+
+        /// <summary>Share <paramref name="index"/> of <paramref name="total"/> split over <paramref name="count"/> hits (sums to total).</summary>
+        public static long Share(long total, int index, int count) =>
+            count <= 1 ? total : total * (index + 1) / count - total * index / count;
+
+        /// <summary>
+        /// Where the caster stands to cast on <paramref name="enemies"/>, from the performance's WhetherMove:
+        /// 1 melee (gap 1 + SkillOffset), 3 into the middle of the targets, 4 SkillOffset in front of the first target.
+        /// Other values (and skills without a performance) keep the house rule: step to just in front of the target.
+        /// </summary>
+        public static Vector3? Destination(BattleFxMap.Entry visual, UnitView actor, IReadOnlyList<UnitView> enemies)
+        {
+            if (enemies == null || enemies.Count == 0) return null;
+            Vector3 first = enemies[0].transform.position;
+            Vector3 forward = actor.transform.forward;
+            int move = visual != null && visual.HasActions ? visual.moveType : -1;
+            switch (move)
+            {
+                case 1:
+                    return first - forward * (1f + visual.approachOffset);
+                case 3:
+                    var centre = Vector3.zero;
+                    foreach (var enemy in enemies) centre += enemy.transform.position;
+                    return centre / enemies.Count;
+                case 4:
+                    return first - forward * (visual.approachOffset > 0f ? visual.approachOffset : FrontGap);
+                default:
+                    return first - forward * (visual != null && visual.melee ? 1f + visual.approachOffset : FrontGap);
+            }
+        }
+
+        /// <summary>
+        /// Authored performance: cut-in, the caster's phases (<see cref="UnitView.PerformCast"/>), the cast prefab as the
+        /// attack state starts, the scene effect, and every hit at its own time (seconds from the start of the action,
+        /// scaled by <see cref="Speed"/>); hits keep their schedule even while the caster is already on the way back.
+        /// </summary>
+        private IEnumerator Perform(BattleFxMap.Entry visual, UnitView actor, SkillConfig skill, Vector3? destination,
+            List<UnitView> enemies, Quaternion facing, Action castFx, Action<int, int, bool> hit, float maxSequenceSeconds)
+        {
+            var phases = new UnitView.CastPhases
+            {
+                Prep = visual.prepAction, Move = visual.moveAction, Attack = visual.attackAction, Back = visual.backAction,
+                MoveTime = visual.moveTime, BackTime = visual.backTime, MaxSequenceSeconds = maxSequenceSeconds,
+            };
+            if (visual.cutIn)
+            {
+                if (_cutIn == null) _cutIn = SkillCutIn.Create(transform);
+                _cutIn.Show(actor.Hero, skill?.Name, Speed);
+            }
+
+            float clock = 0f;
+            float attackAt = -1f;
+            bool motionDone = false;
+            IEnumerator Motion()
+            {
+                yield return actor.PerformCast(phases, destination, () =>
+                {
+                    attackAt = clock;
+                    castFx();
+                });
+                motionDone = true;
+            }
+            // Runs on the unit so ResetPose (Skip / finish) stops it with the unit's other coroutines.
+            actor.StartCoroutine(Motion());
+
+            var hits = visual.hitTimes != null && visual.hitTimes.Length > 0 ? visual.hitTimes : null;
+            var effects = visual.effectTimes != null && visual.effectTimes.Length > 0 ? visual.effectTimes : null;
+            int count = hits?.Length ?? 1;
+            int next = 0, nextEffect = 0;
+            bool scenePending = visual.scene != null && visual.sceneType == 5 && enemies.Count > 0;
+            const float safetySeconds = 12f;
+            while (next < count || !motionDone)
+            {
+                if (scenePending && clock >= visual.sceneDelay)
+                {
+                    scenePending = false;
+                    var centre = Vector3.zero;
+                    foreach (var enemy in enemies) centre += enemy.transform.position;
+                    _fx.PlayPrefab(visual.scene, centre / enemies.Count, facing, visual.sceneLifetime, Speed);
+                }
+                while (next < count)
+                {
+                    float due = hits != null ? hits[next] : attackAt >= 0f ? attackAt + 0.3f : float.PositiveInfinity;
+                    due = Mathf.Min(due, maxSequenceSeconds); // a cut attack (Gatling) lands all its hits before the cut
+                    if (clock < due && clock < safetySeconds) break;
+                    bool fx = effects == null;
+                    while (effects != null && nextEffect < effects.Length && effects[nextEffect] <= clock + 0.001f)
+                    {
+                        nextEffect++;
+                        fx = true;
+                    }
+                    hit(next, count, fx);
+                    next++;
+                }
+                if (clock >= safetySeconds && motionDone) break;
+                yield return null;
+                clock += Time.deltaTime * Speed;
+            }
         }
     }
 }

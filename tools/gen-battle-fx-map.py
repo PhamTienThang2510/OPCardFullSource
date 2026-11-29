@@ -48,6 +48,12 @@ def main():
         hit_ref = reference(hit_name)
         # Timing is stored in milliseconds from the beginning of the action.
         hit_time = next((v for v in row["u_HitTime"] if v > 0), 0)
+        # Every hit of a multi-hit action, in play order (a few rows list them out of order).
+        hit_times = sorted(v for v in row["u_HitTime"] if v > 0)
+        # When the hit prefab spawns (u_EffectTime); can be fewer than the hits (one burst for a multi-hit spin).
+        effect_times = sorted(v for v in row["u_EffectTime"] if v > 0)
+        scene = names.get(str(row["SceneEffect"]), {}) if row["SceneEffect"] else {}
+        scene_ref = reference(scene["s_EffectName"]) if scene.get("s_EffectName") else "{fileID: 0}"
         if all(ref == "{fileID: 0}" for ref in (cast_ref, left_ref, right_ref, hit_ref)) and not hit_time:
             continue
         matched += any(ref != "{fileID: 0}" for ref in (cast_ref, left_ref, right_ref, hit_ref))
@@ -60,6 +66,21 @@ def main():
             f"    approachOffset: {row['SkillOffset'] / 100:g}",
             f"    facingOffset: {row['SkillYAngleOffset'] / 100:g}",
             f"    hitAnchor: {json.dumps(row['s_HitEffectPos'])}",
+            # Original action layout (EffectPerfor): preparation at home → move (MoveTime) → attack → back (BackTime).
+            f"    moveType: {row['WhetherMove']}",
+            f"    moveTime: {row['MoveTime'] / 1000:g}", f"    backTime: {row['BackTime'] / 1000:g}",
+            f"    prepAction: {json.dumps(row['s_PreparationAction'])}",
+            f"    moveAction: {json.dumps(row['s_MoveAction'])}",
+            f"    attackAction: {json.dumps(row['s_AttackAction'])}",
+            f"    backAction: {json.dumps(row['s_BackAction'])}",
+            "    hitTimes:" + ("" if hit_times else " []"),
+            *(f"    - {v / 1000:g}" for v in hit_times),
+            "    effectTimes:" + ("" if effect_times else " []"),
+            *(f"    - {v / 1000:g}" for v in effect_times),
+            f"    scene: {scene_ref}", f"    sceneType: {row['SceneEffectType'] if scene_ref != '{fileID: 0}' else 0}",
+            f"    sceneDelay: {row['SceneEffectDelayTime'] / 1000:g}",
+            f"    sceneLifetime: {scene.get('f_EffecTime', 2):g}",
+            f"    cutIn: {int(row['SkillShowType'] == 1)}",
         ])
     lines.append("  links:")
     linked = 0

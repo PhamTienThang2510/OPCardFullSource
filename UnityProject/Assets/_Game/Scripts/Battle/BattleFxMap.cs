@@ -23,6 +23,30 @@ namespace Game.Client.Battle
             public float facingOffset;
             public string hitAnchor;
 
+            // Original action layout (EffectPerfor, tools/gen-battle-fx-map.py): the preparation state plays at home,
+            // the move state while travelling (moveTime), the attack state at the destination, the back state on the
+            // way home (backTime). Hit / scene times are seconds from the start of the action.
+            /// <summary>WhetherMove: 0 stay, 1 melee (gap 1 + approachOffset), 3 into the targets, 4 approachOffset in front.</summary>
+            public int moveType;
+            public float moveTime;
+            public float backTime;
+            public string prepAction;
+            public string moveAction;
+            public string attackAction;
+            public string backAction;
+            public float[] hitTimes;
+            /// <summary>When the hit prefab spawns (u_EffectTime); empty = on every hit.</summary>
+            public float[] effectTimes;
+            public GameObject scene;
+            /// <summary>SceneEffectType; only 5 (centred on the targets, e.g. Hancock's Slave Arrows) is placed so far.</summary>
+            public int sceneType;
+            public float sceneDelay;
+            public float sceneLifetime;
+            /// <summary>SkillShowType 1: the skill opens with the hero's cut-in banner.</summary>
+            public bool cutIn;
+
+            public bool HasActions => !string.IsNullOrEmpty(attackAction);
+
             public GameObject CastFor(int team)
             {
                 var variant = team == 1 ? castLeft : castRight;
