@@ -22,6 +22,9 @@ namespace Game.Client.Battle
             public float approachOffset;
             public float facingOffset;
             public string hitAnchor;
+            /// <summary>Original effect names (EffectName), also when the prefab is missing from the asset pack.</summary>
+            public string castName;
+            public string hitName;
 
             // Original action layout (EffectPerfor, tools/gen-battle-fx-map.py): the preparation state plays at home,
             // the move state while travelling (moveTime), the attack state at the destination, the back state on the
@@ -49,11 +52,16 @@ namespace Game.Client.Battle
 
             public bool HasActions => !string.IsNullOrEmpty(attackAction);
 
+            /// <summary>Cast prefab for a side; a <see cref="ProceduralBattleFx"/> stand-in when the original is missing.</summary>
             public GameObject CastFor(int team)
             {
                 var variant = team == 1 ? castLeft : castRight;
-                return variant != null ? variant : cast;
+                if (variant != null) return variant;
+                return cast != null ? cast : ProceduralBattleFx.Template(castName);
             }
+
+            /// <summary>Hit prefab; a <see cref="ProceduralBattleFx"/> stand-in when the original is missing.</summary>
+            public GameObject Hit => hit != null ? hit : ProceduralBattleFx.Template(hitName);
         }
 
         [Serializable]

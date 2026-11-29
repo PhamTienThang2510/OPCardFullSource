@@ -52,6 +52,9 @@ namespace Game.Client.Battle
             speed = Mathf.Max(0.1f, speed);
             bool visible = false;
             var effect = Object.Instantiate(prefab, position, rotation, _runner.transform);
+            effect.SetActive(true); // procedural stand-ins are kept as inactive templates
+            var minimum = prefab.GetComponent<FxLifetime>();
+            if (minimum != null) lifetime = Mathf.Max(lifetime, minimum.Seconds);
             foreach (var camera in effect.GetComponentsInChildren<Camera>(true)) camera.enabled = false;
             foreach (var animator in effect.GetComponentsInChildren<Animator>(true))
             {

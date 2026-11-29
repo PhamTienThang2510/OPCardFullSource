@@ -284,8 +284,8 @@ namespace Game.Client.Battle
                     else
                     {
                         long damage = Share(t.Damage, index, count), heal = Share(t.Heal, index, count);
-                        bool played = hitFx && visual?.hit != null &&
-                            _fx.PlayPrefab(visual.hit, view.EffectPoint(visual.hitAnchor),
+                        bool played = hitFx && visual?.Hit != null &&
+                            _fx.PlayPrefab(visual.Hit, view.EffectPoint(visual.hitAnchor),
                                 view.transform.rotation * facingOffset, visual.hitLifetime, Speed);
                         if ((hitFx && !played) || t.IsCrit || heal > 0)
                             _fx.Play(heal > 0 ? "fx_heal_wave" : skill?.FxKey, view.HitPoint, actor.Hero, strong || t.IsCrit);

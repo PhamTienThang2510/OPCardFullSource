@@ -88,6 +88,12 @@ namespace Game.Client.Tests
             // The bomb rolls 3.85 forward in its clip: skill1 (WhetherMove 4, SkillOffset 0.7) stands 3.8 from the target.
             var map = Resources.Load<BattleFxMap>("Battle/BattleFxMap");
             var circus = map.Find(1027011, "10270", "skill1");
+            // The original blast prefab (OP_xczwbaji_skill1_2) is not in the asset pack: a procedural stand-in plays.
+            Assert.That(circus.hit, Is.Null);
+            Assert.That(circus.hitName, Is.EqualTo("OP_xczwbaji_skill1_2"));
+            Assert.That(circus.Hit, Is.Not.Null);
+            Assert.That(circus.Hit.GetComponentsInChildren<ParticleSystem>(true).Length, Is.GreaterThanOrEqualTo(8));
+            Assert.That(circus.CastFor(2), Is.Not.Null);
             var caster = new GameObject("Buggy").AddComponent<UnitView>();
             var target = new GameObject("Target").AddComponent<UnitView>();
             try

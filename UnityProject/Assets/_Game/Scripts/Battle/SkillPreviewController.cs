@@ -352,7 +352,8 @@ namespace Game.Client.Battle
             var fx = _fxMap != null ? _fxMap.Find(s.SourceId, _attacker?.ModelKey, s.AnimKey) : null;
             string fxText = fx == null
                 ? "không có (dùng FxManager: " + (s.FxKey ?? "-") + ")"
-                : $"#{fx.id} cast={Name(fx.CastFor(1))} hit={Name(fx.hit)} hitTime={fx.hitTime:0.##}s" +
+                : $"#{fx.id} cast={Name(fx.CastFor(1))} hit={Name(fx.Hit)}" +
+                  (fx.hit == null && fx.Hit != null ? " (dựng thay)" : "") + $" hitTime={fx.hitTime:0.##}s" +
                   (fx.melee ? $" melee(+{fx.approachOffset:0.##})" : "") + (fx.castAtTarget ? " castAtTarget" : "");
             GUILayout.Label(
                 $"id {s.Id} · nguồn {s.SourceId} · {s.TargetRule}" + (s.TargetCount > 0 ? $" ×{s.TargetCount}" : "") +

@@ -70,6 +70,9 @@ def main():
             f"    approachOffset: {row['SkillOffset'] / 100:g}",
             f"    facingOffset: {row['SkillYAngleOffset'] / 100:g}",
             f"    hitAnchor: {json.dumps(row['s_HitEffectPos'])}",
+            # Original effect names, kept even when the prefab is missing from the asset pack, so the client can
+            # play a stand-in (ProceduralBattleFx) instead of the generic sparks.
+            f"    castName: {json.dumps(cast_name)}", f"    hitName: {json.dumps(hit_name)}",
             # Original action layout (EffectPerfor): preparation at home → move (MoveTime) → attack → back (BackTime).
             f"    moveType: {row['WhetherMove']}",
             f"    moveTime: {row['MoveTime'] / 1000:g}", f"    backTime: {row['BackTime'] / 1000:g}",
