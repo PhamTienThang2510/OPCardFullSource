@@ -39,7 +39,7 @@ namespace Game.Client.Tests
             Assert.That(spin.attackAction, Is.EqualTo("skill_1_3"));
             Assert.That(spin.hitTimes, Is.EqualTo(new[] { 0.85f, 1.3f, 1.5f, 1.85f, 2f, 2.3f, 2.5f }));
             Assert.That(spin.effectTimes, Is.EqualTo(new[] { 0.85f }));
-            // Slave Arrows: cut-in, hop in place (clip-driven), shoot the heart, land; heart burst on the targets, 4 hits.
+            // Slave Arrows: cut-in, small hop forward, shoot the heart, land back; heart burst on the targets, 4 hits.
             var arrows = map.Find(1029031, "10290", "skill3");
             Assert.That(arrows.cutIn, Is.True);
             Assert.That(arrows.moveType, Is.EqualTo(4));
@@ -54,7 +54,16 @@ namespace Game.Client.Tests
             {
                 caster.transform.SetPositionAndRotation(BattlePlaybackController.SlotPosition(1, 1), Quaternion.Euler(0f, 90f, 0f));
                 target.transform.position = BattlePlaybackController.SlotPosition(2, 1);
-                Assert.That(BattlePlaybackController.Destination(arrows, caster, new[] { target }), Is.Null);
+                // Mid-field pulled back by SkillOffset 2.3: Hancock only hops 0.8 forward.
+                Assert.That(Vector3.Distance(BattlePlaybackController.Destination(arrows, caster, new[] { target }).Value,
+                    new Vector3(-2.3f, 0f, 1.6f)), Is.LessThan(0.001f));
+                // Luffy's Gatling (SkillOffset 0) punches from mid-field; the 8th hit is the finishing punch that knocks up.
+                var gatling = map.Find(1036011, "10360", "skill1");
+                Assert.That(Vector3.Distance(BattlePlaybackController.Destination(gatling, caster, new[] { target }).Value,
+                    new Vector3(0f, 0f, 1.6f)), Is.LessThan(0.001f));
+                Assert.That(gatling.hitTimes, Has.Length.EqualTo(8));
+                Assert.That(gatling.hitTimes[7], Is.EqualTo(2.85f));
+                Assert.That(gatling.hitLifts, Is.EqualTo(new[] { 0f, 0f, 0f, 0f, 0f, 0f, 0f, 16f }));
                 Assert.That(BattlePlaybackController.Destination(spin, caster, new[] { target }), Is.EqualTo(target.transform.position));
             }
             finally

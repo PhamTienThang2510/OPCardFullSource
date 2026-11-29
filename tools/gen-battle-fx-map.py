@@ -49,7 +49,11 @@ def main():
         # Timing is stored in milliseconds from the beginning of the action.
         hit_time = next((v for v in row["u_HitTime"] if v > 0), 0)
         # Every hit of a multi-hit action, in play order (a few rows list them out of order).
-        hit_times = sorted(v for v in row["u_HitTime"] if v > 0)
+        velocities = list(row["u_HitVelocityY"]) + [0] * len(row["u_HitTime"])
+        hits = sorted((t, velocities[i]) for i, t in enumerate(row["u_HitTime"]) if t > 0)
+        hit_times = [t for t, _ in hits]
+        # Knock-up strength of each hit (u_HitVelocityY, same order as hitTimes; 0 = plain hit).
+        hit_lifts = [v for _, v in hits] if any(v for _, v in hits) else []
         # When the hit prefab spawns (u_EffectTime); can be fewer than the hits (one burst for a multi-hit spin).
         effect_times = sorted(v for v in row["u_EffectTime"] if v > 0)
         scene = names.get(str(row["SceneEffect"]), {}) if row["SceneEffect"] else {}
@@ -75,6 +79,8 @@ def main():
             f"    backAction: {json.dumps(row['s_BackAction'])}",
             "    hitTimes:" + ("" if hit_times else " []"),
             *(f"    - {v / 1000:g}" for v in hit_times),
+            "    hitLifts:" + ("" if hit_lifts else " []"),
+            *(f"    - {v:g}" for v in hit_lifts),
             "    effectTimes:" + ("" if effect_times else " []"),
             *(f"    - {v / 1000:g}" for v in effect_times),
             f"    scene: {scene_ref}", f"    sceneType: {row['SceneEffectType'] if scene_ref != '{fileID: 0}' else 0}",

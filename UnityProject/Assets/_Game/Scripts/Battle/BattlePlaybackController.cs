@@ -242,10 +242,6 @@ namespace Game.Client.Battle
             var visual = _fxMap != null && e.Type != BattleEventTypes.Passive
                 ? _fxMap.Find(skill?.SourceId, actor.Hero?.ModelKey, animKey) : null;
             bool strong = skill?.Type == SkillTypes.Active;
-            // Cut skill_1 of model 10360 while it is still in the punching loop: from ~2.07 s the clip stands up and winds
-            // up for a finishing punch (skill_1_3 ≈ 1.85–2.10 s), which would otherwise flash before the cut to idle.
-            const float gatlingBurstSeconds = 2.0f;
-            bool gatling = skill?.SourceId == 1036011 && actor.Hero?.ModelKey == "10360";
             var enemies = targets.Where(x => x.Item2.Team != actor.Team).Select(x => x.Item2).ToList();
             Vector3? lungeTo = onEnemies ? Destination(visual, actor, enemies) : null;
             bool performed = visual != null && visual.HasActions && actor.HasModel && !actor.Dead;
@@ -263,8 +259,7 @@ namespace Game.Client.Battle
                 if (prefab != null)
                 {
                     var anchor = visual.castAtTarget && targets.Count > 0 ? targets[0].Item2 : actor;
-                    float lifetime = gatling ? Mathf.Min(visual.castLifetime, gatlingBurstSeconds) : visual.castLifetime;
-                    if (_fx.PlayPrefab(prefab, anchor.transform.position, facing, lifetime, Speed)) return;
+                    if (_fx.PlayPrefab(prefab, anchor.transform.position, facing, visual.castLifetime, Speed)) return;
                 }
                 if (strong)
                 {
@@ -300,7 +295,9 @@ namespace Game.Client.Battle
                         {
                             _popups.Show((t.IsCrit ? "CRIT " : "") + damage, popup,
                                 t.IsCrit ? new Color(1f, 0.85f, 0.1f) : Color.white, t.IsCrit ? 1.3f : 1f);
-                            StartCoroutine(view.PlayHit(Step * 0.3f));
+                            float lift = visual?.hitLifts != null && index < visual.hitLifts.Length ? visual.hitLifts[index] : 0f;
+                            if (lift > 0f) view.KnockUp(lift);
+                            else StartCoroutine(view.PlayHit(Step * 0.3f));
                         }
                         if (heal > 0) _popups.Show("+" + heal, popup, new Color(0.4f, 1f, 0.5f));
                     }
@@ -314,11 +311,10 @@ namespace Game.Client.Battle
             }
 
             if (performed)
-                yield return Perform(visual, actor, skill, lungeTo, enemies, facing, CastFx, Hit,
-                    gatling ? gatlingBurstSeconds : float.PositiveInfinity);
+                yield return Perform(visual, actor, skill, lungeTo, enemies, facing, CastFx, Hit);
             else
                 yield return actor.PlayCast(animKey, lungeTo, Step * 0.6f, CastFx, () => Hit(0, 1, true),
-                    visual?.hitTime ?? 0f, gatling ? gatlingBurstSeconds : float.PositiveInfinity);
+                    visual?.hitTime ?? 0f);
             yield return new WaitForSeconds(Step * 0.5f);
         }
 
@@ -328,7 +324,7 @@ namespace Game.Client.Battle
 
         /// <summary>
         /// Where the caster stands to cast on <paramref name="enemies"/>, from the performance's WhetherMove:
-        /// 1 melee (gap 1 + SkillOffset), 3 into the middle of the targets, 4 cast from its own spot (clip-driven hop).
+        /// 1 melee (gap 1 + SkillOffset), 3 into the middle of the targets, 4 mid-field pulled back by SkillOffset.
         /// Other values (and skills without a performance) keep the house rule: step to just in front of the target.
         /// </summary>
         public static Vector3? Destination(BattleFxMap.Entry visual, UnitView actor, IReadOnlyList<UnitView> enemies)
@@ -346,10 +342,13 @@ namespace Game.Client.Battle
                     foreach (var enemy in enemies) centre += enemy.transform.position;
                     return centre / enemies.Count;
                 case 4:
-                    // The action clips carry the movement (Hancock's Slave Arrows hops up in place, shoots the heart
-                    // and lands back), so the caster stays on its spot. SkillOffset 0 rows (Luffy's Gatling) keep the
-                    // house rule.
-                    return visual.approachOffset > 0f ? (Vector3?)null : first - forward * FrontGap;
+                    // Middle of the field (between the caster's spot and its first target), pulled back toward its own
+                    // side by SkillOffset, never behind its spot: Luffy's Gatling (offset 0) punches from mid-field,
+                    // Hancock's Slave Arrows (2.3) only hops a little forward and lands back.
+                    Vector3 home = actor.transform.position;
+                    Vector3 middle = (home + first) / 2f;
+                    float back = Mathf.Min(visual.approachOffset, Vector3.Distance(home, middle));
+                    return middle - (middle - home).normalized * back;
                 default:
                     return first - forward * (visual != null && visual.melee ? 1f + visual.approachOffset : FrontGap);
             }
@@ -361,12 +360,12 @@ namespace Game.Client.Battle
         /// scaled by <see cref="Speed"/>); hits keep their schedule even while the caster is already on the way back.
         /// </summary>
         private IEnumerator Perform(BattleFxMap.Entry visual, UnitView actor, SkillConfig skill, Vector3? destination,
-            List<UnitView> enemies, Quaternion facing, Action castFx, Action<int, int, bool> hit, float maxSequenceSeconds)
+            List<UnitView> enemies, Quaternion facing, Action castFx, Action<int, int, bool> hit)
         {
             var phases = new UnitView.CastPhases
             {
                 Prep = visual.prepAction, Move = visual.moveAction, Attack = visual.attackAction, Back = visual.backAction,
-                MoveTime = visual.moveTime, BackTime = visual.backTime, MaxSequenceSeconds = maxSequenceSeconds,
+                MoveTime = visual.moveTime, BackTime = visual.backTime,
             };
             if (visual.cutIn)
             {
@@ -407,7 +406,6 @@ namespace Game.Client.Battle
                 while (next < count)
                 {
                     float due = hits != null ? hits[next] : attackAt >= 0f ? attackAt + 0.3f : float.PositiveInfinity;
-                    due = Mathf.Min(due, maxSequenceSeconds); // a cut attack (Gatling) lands all its hits before the cut
                     if (clock < due && clock < safetySeconds) break;
                     bool fx = effects == null;
                     while (effects != null && nextEffect < effects.Length && effects[nextEffect] <= clock + 0.001f)

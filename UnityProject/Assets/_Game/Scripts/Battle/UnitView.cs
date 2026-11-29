@@ -313,8 +313,6 @@ namespace Game.Client.Battle
         {
             public string Prep, Move, Attack, Back;
             public float MoveTime, BackTime;
-            /// <summary>Cuts the attack state once prep + move clip + attack reach this many seconds (Gatling).</summary>
-            public float MaxSequenceSeconds = float.PositiveInfinity;
         }
 
         /// <summary>
@@ -329,13 +327,11 @@ namespace Game.Client.Battle
             int action = ++_action;
             Vector3 to = destination ?? _home;
             to.y = _home.y;
-            float sequence = 0f;
 
             if (_model.HasState(phases.Prep))
             {
                 _model.Play(phases.Prep);
                 float len = _model.Length(phases.Prep);
-                sequence += len;
                 for (float t = 0f; t < len / _animSpeed; t += Time.deltaTime) yield return null;
             }
             // The move state also plays for a cast in place: there it is the clip's own mid-air pose (Slave Arrows' hop).
@@ -343,7 +339,6 @@ namespace Game.Client.Battle
             if (moveState)
             {
                 _model.Play(phases.Move);
-                sequence += _model.Length(phases.Move);
             }
             if (destination.HasValue || moveState)
             {
@@ -360,7 +355,7 @@ namespace Game.Client.Battle
             if (_model.HasState(phases.Attack))
             {
                 _model.Play(phases.Attack);
-                float len = Mathf.Min(_model.Length(phases.Attack), Mathf.Max(0f, phases.MaxSequenceSeconds - sequence));
+                float len = _model.Length(phases.Attack);
                 for (float t = 0f; t < len / _animSpeed && action == _action; t += Time.deltaTime) yield return null;
             }
             if (action != _action) yield break;
@@ -378,6 +373,64 @@ namespace Game.Client.Battle
             if (action != _action) yield break;
             transform.position = _home;
             if (!Dead) _model.Play(HeroModelRig.Idle, 0.1f);
+        }
+
+        /// <summary>Launch speed (world units / s) per point of u_HitVelocityY, and the fall's gravity.</summary>
+        public const float KnockUpSpeedPerLift = 0.6f;
+        public const float KnockUpGravity = 20f;
+        public const string HitFlyUp = "hitfly_1_1", HitFlyTop = "hitfly_1_2", HitFlyLand = "hitfly_1_3", HitFlyRise = "hitfly_1_4";
+
+        /// <summary>
+        /// Knocks the unit into the air (u_HitVelocityY <paramref name="lift"/>, 16 for Luffy's finishing punch):
+        /// the body flies up and falls back with the model's hitfly states (up, top, land, get up). A second
+        /// knock-up while airborne relaunches from the current height.
+        /// </summary>
+        public void KnockUp(float lift)
+        {
+            if (Dead || lift <= 0f) return;
+            if (_knockUp != null) StopCoroutine(_knockUp);
+            _knockUp = StartCoroutine(KnockUpRoutine(lift));
+        }
+
+        private Coroutine _knockUp;
+
+        private IEnumerator KnockUpRoutine(float lift)
+        {
+            int action = ++_action;
+            Vector3 rest = _model != null ? Vector3.zero : new Vector3(0f, 1f, 0f);
+            float height = _body.localPosition.y - rest.y;
+            float velocity = lift * KnockUpSpeedPerLift;
+            bool top = false;
+            if (_model != null) _model.Play(HitFlyUp, 0.04f);
+            while (height > 0f || velocity > 0f)
+            {
+                float dt = Time.deltaTime * _animSpeed;
+                velocity -= KnockUpGravity * dt;
+                height = Mathf.Max(0f, height + velocity * dt);
+                _body.localPosition = rest + Vector3.up * height;
+                if (!top && velocity <= 0f)
+                {
+                    top = true;
+                    if (_model != null && action == _action) _model.Play(HitFlyTop);
+                }
+                if (_model != null && action == _action) _model.SetLook(ModelHitFlash * Mathf.Clamp01(velocity / (lift * KnockUpSpeedPerLift)), 1f);
+                yield return null;
+            }
+            _body.localPosition = rest;
+            _knockUp = null;
+            if (_model == null || action != _action || Dead) yield break;
+            _model.SetLook(0f, 1f);
+            foreach (var state in new[] { HitFlyLand, HitFlyRise })
+            {
+                if (!_model.HasState(state)) continue;
+                _model.Play(state);
+                for (float t = 0f; t < _model.Length(state) / _animSpeed; t += Time.deltaTime)
+                {
+                    if (action != _action || Dead) yield break;
+                    yield return null;
+                }
+            }
+            if (action == _action && !Dead) _model.Play(HeroModelRig.Idle);
         }
 
         public IEnumerator PlayHit(float duration)
@@ -461,11 +514,13 @@ namespace Game.Client.Battle
         public void ResetPose()
         {
             StopAllCoroutines();
+            _knockUp = null;
             transform.position = _home;
             _body.localScale = Vector3.one;
             if (_model != null)
             {
                 ++_action;
+                _body.localPosition = Vector3.zero; // back on the ground if a knock-up was cut short
                 if (!Dead)
                 {
                     _model.SetLook(0f, 1f);
