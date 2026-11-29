@@ -53,7 +53,13 @@ namespace Game.Client.Battle
             bool visible = false;
             var effect = Object.Instantiate(prefab, position, rotation, _runner.transform);
             foreach (var camera in effect.GetComponentsInChildren<Camera>(true)) camera.enabled = false;
-            foreach (var animator in effect.GetComponentsInChildren<Animator>(true)) animator.speed *= speed;
+            foreach (var animator in effect.GetComponentsInChildren<Animator>(true))
+            {
+                animator.speed *= speed;
+                // Authored clips carry AnimationEvents for the original game's scripts (some with no function name,
+                // e.g. on the "Ani" child); nothing here receives them, so they would only log warnings.
+                animator.fireEvents = false;
+            }
             var restored = new Dictionary<Material, Material>();
             foreach (var renderer in effect.GetComponentsInChildren<Renderer>(true))
             {

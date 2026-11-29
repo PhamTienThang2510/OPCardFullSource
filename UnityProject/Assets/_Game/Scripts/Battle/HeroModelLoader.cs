@@ -101,6 +101,7 @@ namespace Game.Client.Battle
             {
                 Animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 Animator.applyRootMotion = false;
+                Animator.fireEvents = false; // original clips' AnimationEvents target scripts this project does not have
                 if (Animator.runtimeAnimatorController != null)
                     foreach (var clip in Animator.runtimeAnimatorController.animationClips)
                         if (clip != null) _clipLengths[clip.name] = clip.length;
