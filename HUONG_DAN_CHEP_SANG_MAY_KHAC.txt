@@ -1,0 +1,26 @@
+CHEP DU AN OPCardFullSource SANG MAY KHAC
+==========================================
+
+USB nay la FAT32 nen thu muc Texture (19 680 file) khong chep thang duoc.
+Thu muc UnityProject\Assets\AssetResources\Texture tren USB CHUA DU (thieu 646 file).
+Ban day du nam trong file AssetResources_Texture.zip (1 034 MB, 19 680 file).
+
+1. Tat Unity tren may kia.
+
+2. Chep ca thu muc F:\OPCardFullSource sang o dia may kia, vi du D:\OPCardFullSource
+   (neu may kia da co du an cu: doi ten/xoa thu muc cu truoc, de khong lan file .meta cu):
+       robocopy "F:\OPCardFullSource" "D:\OPCardFullSource" /E /MT:16
+
+3. Giai nen Texture DE LEN thu muc Texture vua chep (ghi de):
+       powershell -Command "Expand-Archive -Path 'D:\OPCardFullSource\AssetResources_Texture.zip' -DestinationPath 'D:\OPCardFullSource\UnityProject\Assets\AssetResources' -Force"
+   (hoac chuot phai file zip -> Extract All... -> chon thu muc
+    D:\OPCardFullSource\UnityProject\Assets\AssetResources, dong y ghi de.
+    Ket qua phai la ...\AssetResources\Texture\<cac file anh>, KHONG phai ...\Texture\Texture\.)
+
+4. Xoa file D:\OPCardFullSource\AssetResources_Texture.zip (khong can nua).
+
+5. Mo du an bang Unity Hub: Add -> D:\OPCardFullSource\UnityProject (Unity 6000.3.12f1).
+   Lan dau mo se import lau (khong co thu muc Library, Unity tu tao lai).
+
+Khong can chay tools/fix-anim-paths.py: clip anim trong ban chep nay da duoc sua san.
+Thu muc .git co day du lich su commit: co the git pull tiep tren may kia.

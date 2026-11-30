@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Game.Client.UI
@@ -19,13 +18,17 @@ namespace Game.Client.UI
         private bool _heroWasActive;
         // The captain stands closer to the harbour camera and leans away from it on the hub: the
         // low, looking-up view of the original without moving the camera (and so the scenery).
-        private const float HubStepForward = .5f;
-        private const float HubDrop = -.06f;
+        private const float HubStepForward = .55f;
+        private const float HubDrop = -.09f;
+        private const float HubSideStep = .075f;
         private const float HubLean = 12f;
+        private const float HubRoll = 6f;
+        private const float HubHeadNod = 9f;
+        private HubArmFollow _body;
         private Transform _posed;
         private Vector3 _basePosition, _hubHeroPosition;
         private Quaternion _baseRotation, _hubHeroRotation;
-        private readonly List<Material> _heroMaterials = new List<Material>();
+        private Material _sunRays;
 
         internal GameObject Bind(GameObject previewWorld, Transform host, string resourcesPath = "UI/MainHubWorld")
         {
@@ -48,23 +51,38 @@ namespace Game.Client.UI
             var camera = _world.GetComponentInChildren<Camera>(true);
             if (hero == null || camera == null) return;
 
-            var shader = Resources.Load<Shader>("UI/HubHero");
-            if (shader != null)
-                foreach (var renderer in hero.GetComponentsInChildren<Renderer>(true))
-                {
-                    var material = new Material(shader) { mainTexture = renderer.sharedMaterial.mainTexture };
-                    renderer.sharedMaterial = material;
-                    _heroMaterials.Add(material);
-                }
-
+            AddSunRays(camera);
             _posed = hero;
             _basePosition = hero.position;
             _baseRotation = hero.rotation;
             var toCamera = Vector3.ProjectOnPlane(camera.transform.position - hero.position, Vector3.up).normalized;
             var side = Vector3.Cross(Vector3.up, toCamera);
-            _hubHeroPosition = _basePosition + toCamera * HubStepForward + Vector3.up * HubDrop;
-            _hubHeroRotation = Quaternion.AngleAxis(-HubLean, side) * _baseRotation;
+            _hubHeroPosition = _basePosition + toCamera * HubStepForward + Vector3.up * HubDrop
+                + camera.transform.right * HubSideStep;
+            _hubHeroRotation = Quaternion.AngleAxis(HubRoll, camera.transform.forward)
+                * Quaternion.AngleAxis(-HubLean, side) * _baseRotation;
+            _body = hero.GetComponent<HubArmFollow>();
+            if (_body != null) _body.headNod = HubHeadNod;
             hero.SetPositionAndRotation(_hubHeroPosition, _hubHeroRotation);
+        }
+
+        // A full-screen quad just in front of the harbour camera carries the sun-ray flare.
+        private void AddSunRays(Camera camera)
+        {
+            var shader = Resources.Load<Shader>("UI/HubSunRays");
+            if (shader == null) return;
+            var rays = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            rays.name = "SunRays";
+            rays.layer = camera.gameObject.layer;
+            // The harbour camera only draws the world's own layer.
+            for (int layer = 0; layer < 32; layer++)
+                if (camera.cullingMask == 1 << layer) rays.layer = layer;
+            Destroy(rays.GetComponent<Collider>());
+            rays.transform.SetParent(camera.transform, false);
+            rays.transform.localPosition = new Vector3(0f, 0f, 1f);
+            rays.transform.localScale = new Vector3(4f, 2f, 1f);
+            _sunRays = new Material(shader);
+            rays.GetComponent<MeshRenderer>().sharedMaterial = _sunRays;
         }
 
         internal bool OpenProfile(GameApp app)
@@ -120,6 +138,11 @@ namespace Game.Client.UI
             var heroFrom = _posed != null ? _posed.position : default;
             var heroFromRotation = _posed != null ? _posed.rotation : Quaternion.identity;
             const float duration = .48f;
+            // The flare belongs to the hub shot; it fades out on the profile.
+            float raysFrom = _sunRays != null ? _sunRays.GetFloat("_Strength") : 0f;
+            float raysTo = restoreHero ? 1f : 0f;
+            float nodFrom = _body != null ? _body.headNod : 0f;
+            float nodTo = restoreHero ? HubHeadNod : 0f;
             for (float time = 0f; time < duration; time += Time.unscaledDeltaTime)
             {
                 if (_camera == null) yield break;
@@ -127,6 +150,8 @@ namespace Game.Client.UI
                 _camera.transform.SetPositionAndRotation(Vector3.Lerp(from, position, blend),
                     Quaternion.Slerp(fromRotation, rotation, blend));
                 _camera.fieldOfView = Mathf.Lerp(fromFov, fov, blend);
+                if (_sunRays != null) _sunRays.SetFloat("_Strength", Mathf.Lerp(raysFrom, raysTo, blend));
+                if (_body != null) _body.headNod = Mathf.Lerp(nodFrom, nodTo, blend);
                 if (_posed != null)
                     _posed.SetPositionAndRotation(Vector3.Lerp(heroFrom, heroPosition, blend),
                         Quaternion.Slerp(heroFromRotation, heroRotation, blend));
@@ -138,6 +163,8 @@ namespace Game.Client.UI
                 _camera.fieldOfView = fov;
             }
             if (_posed != null) _posed.SetPositionAndRotation(heroPosition, heroRotation);
+            if (_sunRays != null) _sunRays.SetFloat("_Strength", raysTo);
+            if (_body != null) _body.headNod = nodTo;
             if (restoreHero && _hero != null) _hero.gameObject.SetActive(_heroWasActive);
             _move = null;
         }
@@ -162,7 +189,7 @@ namespace Game.Client.UI
                 if (_hero != null) _hero.gameObject.SetActive(_heroWasActive);
             }
             if (_ownsWorld && _world != null) Destroy(_world);
-            foreach (var material in _heroMaterials) Destroy(material);
+            if (_sunRays != null) Destroy(_sunRays);
         }
     }
 }
