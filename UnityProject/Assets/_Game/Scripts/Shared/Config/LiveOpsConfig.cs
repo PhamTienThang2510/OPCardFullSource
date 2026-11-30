@@ -80,6 +80,30 @@ namespace GameProto.Core.Config
         public List<WheelDef> Wheels { get; set; } = new List<WheelDef>();
     }
 
+    // ---- gold exchange (TAB_Gold, markdown/gold-exchange.md) ----
+
+    /// <summary>One TAB_Gold row. Field names are the original ones.</summary>
+    public class GoldPack
+    {
+        public int ID { get; set; }
+        /// <summary>[] = free pack; [itemId, price] = paid pack (8002 = original Gem, spent as item 2).</summary>
+        public List<long> U_Consume { get; set; } = new List<long>();
+        /// <summary>Claims: free pack = cap of the stacked refreshes; paid pack = claims per day.</summary>
+        public int Time { get; set; }
+        /// <summary>Minutes of gold one claim gives (gold = goldPerMinute × Profit).</summary>
+        public int Profit { get; set; }
+        /// <summary>Not used yet.</summary>
+        public int ActivityTime { get; set; }
+    }
+
+    public class GoldExchangeConfig
+    {
+        public int GoldPerMinute { get; set; }
+        /// <summary>Local hours (dailyResetUtcOffsetMinutes) at which a free pack gains one claim, ascending.</summary>
+        public List<int> RefreshHours { get; set; } = new List<int>();
+        public List<GoldPack> Packs { get; set; } = new List<GoldPack>();
+    }
+
     public class MailTemplate
     {
         public string Title { get; set; }

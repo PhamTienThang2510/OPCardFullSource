@@ -20,3 +20,16 @@ Các bảng tra nhanh giữ tên trường gốc. Khối JSON và Lua giữ nộ
 - [Cơ chế tính toán](mechanics.md)
 - [Danh mục 3016 tệp cấu hình Lua](config-index.md)
 - [Thiết lập dự án Unity (ProjectSettings, Packages)](unity/)
+
+## Dữ liệu gốc M17 chờ duyệt
+
+| Nhóm | Bảng nguồn và số bản ghi |
+| --- | --- |
+| [Phe và khắc chế](race-restraint.md) | HeroRace 6, RaceRestraint 17, RestraintRelationship 324. Ánh xạ 91 tướng. |
+| [Đột phá tướng](breakthrough.md) | BreakThrough 36, HeroMaxLv 10. Ánh xạ 91 tướng. |
+| [Trang bị](equipment.md) | EquipSuite 11, EquipComp 64, Item 69 mục trang bị trong 2.562 mục. |
+| [Cửa hàng](shop.md) | Shop 47, SimpleShop 32, Goods 2.124, GoodsLimit 120. |
+| [Sân đấu](arena.md) | ArenaRankAward 13, ArenaUpAward 11, ArenaRandom 24, ArenaMonster 1. |
+| [Thư hệ thống](mail.md) | Mail 142. |
+| [Đổi Vàng](gold-exchange.md) | Gold 3. Đối chiếu ảnh, giờ làm mới và tốc độ Vàng treo máy. |
+| [Sao tướng](hero-stars.md) | ElevateStar 1.501, HeroLiberation 450, Star 6 (đối chứng). Ánh xạ 91 tướng. |

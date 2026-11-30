@@ -63,6 +63,8 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
             MsgIds.WheelInfo => Run(repo => WheelInfo(pid, repo), pid),
             MsgIds.WheelSpin => Run(repo => WheelSpin(pid, repo, Parse<WheelSpinReq>(payload)), pid),
             MsgIds.WheelBoxClaim => Run(repo => WheelBoxClaim(pid, repo, Parse<WheelBoxClaimReq>(payload)), pid),
+            MsgIds.GoldInfo => Run(repo => GoldInfo(pid, repo), pid),
+            MsgIds.GoldBuy => Run(repo => GoldBuy(pid, repo, Parse<GoldBuyReq>(payload)), pid),
             _ => throw new GameException(ErrorCodes.InvalidParams, $"Unknown msgId {msgId}"),
         };
     }
@@ -144,7 +146,7 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
         var id = repo.InsertPlayer(deviceId, name, na.Gold, na.Gem, na.Stamina, NowUnix);
         var uidByHero = new Dictionary<int, long>();
         foreach (var heroId in na.HeroIds)
-            uidByHero[heroId] = repo.InsertHero(id, heroId, 1, 1, PowerOf(heroId, 1, 1, 0));
+            uidByHero[heroId] = InsertNewHero(repo, id, heroId);
         repo.ReplaceFormation(id, na.Formation.Select((heroId, i) => new FormationSlot { Slot = i + 1, HeroUid = uidByHero[heroId] }));
         foreach (var equipId in na.EquipIds) repo.InsertEquip(id, equipId);
         foreach (var it in na.Items ?? new List<ItemStack>()) repo.AddItem(id, it.ItemId, it.Count);
@@ -333,7 +335,7 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
             if (ownedHeroIds.Add(roll.HeroId))
             {
                 reward.IsNew = true;
-                reward.HeroUid = repo.InsertHero(pid, roll.HeroId, 1, 1, PowerOf(roll.HeroId, 1, 1, 0));
+                reward.HeroUid = InsertNewHero(repo, pid, roll.HeroId);
                 resp.NewHeroes.Add(ToInfo(repo, repo.GetHero(pid, reward.HeroUid)!));
             }
             else
@@ -459,6 +461,13 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
         NextStaminaAt = PlayerRules.NextStaminaAt(cfg.Progression, Stamina(p)),
         ServerTime = NowUnix,
     };
+
+    /// <summary>A newly obtained hero: level 1 at the hero's InitialStar (CONTRACT "Sao khi nhận tướng"), power at that star.</summary>
+    private long InsertNewHero(PlayerRepository repo, long playerId, int heroId)
+    {
+        int star = cfg.Heroes[heroId].InitialStar;
+        return repo.InsertHero(playerId, heroId, 1, star, PowerOf(heroId, 1, star, 0));
+    }
 
     private long PowerOf(int heroId, int level, int star, int breakLv) =>
         StatCalculator.Power(cfg, StatCalculator.Compute(cfg, cfg.Heroes[heroId], level, star, breakLv));

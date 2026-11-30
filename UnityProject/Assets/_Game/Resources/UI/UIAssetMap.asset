@@ -73,6 +73,21 @@ MonoBehaviour:
   - key: Bg/wheel_bg
     texture: {fileID: 2800000, guid: 50e7046cf4c710048b011acf1e9e6cb4, type: 3}
     sprite: {fileID: 21300000, guid: 50e7046cf4c710048b011acf1e9e6cb4, type: 3}
+  - key: Card/frame_0
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 0c976dc86f61e2046909f2aa3d5db62a, type: 2}
+  - key: Card/frame_1
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 08714274da1eb2742824811f24e2730c, type: 2}
+  - key: Card/frame_2
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 22a7ff6ce85d1d74e97787524ae94fe4, type: 2}
+  - key: Card/frame_3
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 84513dfe60f040a429f4aadfb0ffe342, type: 2}
+  - key: Card/frame_4
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: a1aa5fed74f340148b5e1f40ea9bd0bc, type: 2}
   - key: Formation/arrange
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: 683b1d2f2f153e24294522b43b80167c, type: 2}
@@ -88,6 +103,573 @@ MonoBehaviour:
   - key: Formation/versus
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: 4df487f8002c84b479ba5a511096b9cf, type: 2}
+  - key: GoldExchange/board
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: b4d2c7673524a3d489508a9932dc84d6, type: 2}
+  - key: GoldExchange/brook
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 4449c4a9c2fe8654fb6bb27afd5222cb, type: 2}
+  - key: GoldExchange/chopper
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 689e2610bd55b3448a0d6313e386fcf6, type: 2}
+  - key: GoldExchange/nami
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 57cb0cf36047cc647af96651cfff0367, type: 2}
+  - key: GoldExchange/sanji
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 7534921548df85d4385a7fb0169aa238, type: 2}
+  - key: Hero/action
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 5e7246e7d915a0e47945e31b8e6e1393, type: 2}
+  - key: Hero/lineup
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 82b3262889ef52d4681b2be6658f989e, type: 2}
+  - key: Hero/power
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 30058101061895c4692016d8ec907d5f, type: 2}
+  - key: Hero/star
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: c35306e4494fcd142b2c0fa8acd8a05c, type: 2}
+  - key: Heroes/art_10010
+    texture: {fileID: 2800000, guid: 1ad8da731fff7e14fbb2168e11ab83d2, type: 3}
+    sprite: {fileID: 21300000, guid: 1ad8da731fff7e14fbb2168e11ab83d2, type: 3}
+  - key: Heroes/art_10020
+    texture: {fileID: 2800000, guid: 383d08bdabf38164988155647f419b11, type: 3}
+    sprite: {fileID: 21300000, guid: 383d08bdabf38164988155647f419b11, type: 3}
+  - key: Heroes/art_10030
+    texture: {fileID: 2800000, guid: 97acb3ef921710d46978a0537906090c, type: 3}
+    sprite: {fileID: 21300000, guid: 97acb3ef921710d46978a0537906090c, type: 3}
+  - key: Heroes/art_10040
+    texture: {fileID: 2800000, guid: 2c9f281da0e842740bfb7eb02b43f2f3, type: 3}
+    sprite: {fileID: 21300000, guid: 2c9f281da0e842740bfb7eb02b43f2f3, type: 3}
+  - key: Heroes/art_10050
+    texture: {fileID: 2800000, guid: da9784a35c5a92b4ba402f1bacff03af, type: 3}
+    sprite: {fileID: 21300000, guid: da9784a35c5a92b4ba402f1bacff03af, type: 3}
+  - key: Heroes/art_10060
+    texture: {fileID: 2800000, guid: 8afbddb23d68e444884a27cb10ae8bec, type: 3}
+    sprite: {fileID: 21300000, guid: 8afbddb23d68e444884a27cb10ae8bec, type: 3}
+  - key: Heroes/art_10070
+    texture: {fileID: 2800000, guid: 498a018a504764242af467531041cf71, type: 3}
+    sprite: {fileID: 21300000, guid: 498a018a504764242af467531041cf71, type: 3}
+  - key: Heroes/art_10080
+    texture: {fileID: 2800000, guid: 8f96f63e2f33c62478320f8584d4d47b, type: 3}
+    sprite: {fileID: 21300000, guid: 8f96f63e2f33c62478320f8584d4d47b, type: 3}
+  - key: Heroes/art_10090
+    texture: {fileID: 2800000, guid: 533749559b56b2645b691f1649e68d14, type: 3}
+    sprite: {fileID: 21300000, guid: 533749559b56b2645b691f1649e68d14, type: 3}
+  - key: Heroes/art_10100
+    texture: {fileID: 2800000, guid: af92b829496bf424fa017d7f11a3ab5a, type: 3}
+    sprite: {fileID: 21300000, guid: af92b829496bf424fa017d7f11a3ab5a, type: 3}
+  - key: Heroes/art_10110
+    texture: {fileID: 2800000, guid: d01a40db912d4a2408a52ef573585d54, type: 3}
+    sprite: {fileID: 21300000, guid: d01a40db912d4a2408a52ef573585d54, type: 3}
+  - key: Heroes/art_10120
+    texture: {fileID: 2800000, guid: ae9bb65ee8b528d46807a4f72b54f703, type: 3}
+    sprite: {fileID: 21300000, guid: ae9bb65ee8b528d46807a4f72b54f703, type: 3}
+  - key: Heroes/art_10130
+    texture: {fileID: 2800000, guid: 89bb8718504442e4c94620cff802be46, type: 3}
+    sprite: {fileID: 21300000, guid: 89bb8718504442e4c94620cff802be46, type: 3}
+  - key: Heroes/art_10140
+    texture: {fileID: 2800000, guid: 139fc1cb5c7dd384184d016ee1449b04, type: 3}
+    sprite: {fileID: 21300000, guid: 139fc1cb5c7dd384184d016ee1449b04, type: 3}
+  - key: Heroes/art_10150
+    texture: {fileID: 2800000, guid: 83f8847ee8ad8ec4394e71c02068cbd8, type: 3}
+    sprite: {fileID: 21300000, guid: 83f8847ee8ad8ec4394e71c02068cbd8, type: 3}
+  - key: Heroes/art_10160
+    texture: {fileID: 2800000, guid: 5a5adc00e4cbdee40827315aa1f68db2, type: 3}
+    sprite: {fileID: 21300000, guid: 5a5adc00e4cbdee40827315aa1f68db2, type: 3}
+  - key: Heroes/art_10170
+    texture: {fileID: 2800000, guid: 00eeb64bd17a2474980eea776a45fabf, type: 3}
+    sprite: {fileID: 21300000, guid: 00eeb64bd17a2474980eea776a45fabf, type: 3}
+  - key: Heroes/art_10180
+    texture: {fileID: 2800000, guid: da149c8d0cc2b904baa46040973fb875, type: 3}
+    sprite: {fileID: 21300000, guid: da149c8d0cc2b904baa46040973fb875, type: 3}
+  - key: Heroes/art_10190
+    texture: {fileID: 2800000, guid: e965928d5146c36499e6e7949d03ef9b, type: 3}
+    sprite: {fileID: 21300000, guid: e965928d5146c36499e6e7949d03ef9b, type: 3}
+  - key: Heroes/art_10200
+    texture: {fileID: 2800000, guid: daab8176db2b3634dbc91dc0760f2fa9, type: 3}
+    sprite: {fileID: 21300000, guid: daab8176db2b3634dbc91dc0760f2fa9, type: 3}
+  - key: Heroes/art_10210
+    texture: {fileID: 2800000, guid: 325c1b70493284542ba21bc8fd903247, type: 3}
+    sprite: {fileID: 21300000, guid: 325c1b70493284542ba21bc8fd903247, type: 3}
+  - key: Heroes/art_10220
+    texture: {fileID: 2800000, guid: dbfc5d0cbc026d64f95c200317fc6653, type: 3}
+    sprite: {fileID: 21300000, guid: dbfc5d0cbc026d64f95c200317fc6653, type: 3}
+  - key: Heroes/art_10230
+    texture: {fileID: 2800000, guid: c7ceb4c1e5dc78847a741d3ee33cf5e3, type: 3}
+    sprite: {fileID: 21300000, guid: c7ceb4c1e5dc78847a741d3ee33cf5e3, type: 3}
+  - key: Heroes/art_10240
+    texture: {fileID: 2800000, guid: 5bfed8472409adf46b28ad096a1ad13c, type: 3}
+    sprite: {fileID: 21300000, guid: 5bfed8472409adf46b28ad096a1ad13c, type: 3}
+  - key: Heroes/art_10250
+    texture: {fileID: 2800000, guid: 6a3bde3eb65c9324c9aa5c7cd3634c7c, type: 3}
+    sprite: {fileID: 21300000, guid: 6a3bde3eb65c9324c9aa5c7cd3634c7c, type: 3}
+  - key: Heroes/art_10260
+    texture: {fileID: 2800000, guid: bb5cc65783cf9fa4794fb19e420ceca8, type: 3}
+    sprite: {fileID: 21300000, guid: bb5cc65783cf9fa4794fb19e420ceca8, type: 3}
+  - key: Heroes/art_10270
+    texture: {fileID: 2800000, guid: b3aa6aab076b3c142831f6e47056995c, type: 3}
+    sprite: {fileID: 21300000, guid: b3aa6aab076b3c142831f6e47056995c, type: 3}
+  - key: Heroes/art_10280
+    texture: {fileID: 2800000, guid: 07b30f74c881a1240bbe2a68151bb029, type: 3}
+    sprite: {fileID: 21300000, guid: 07b30f74c881a1240bbe2a68151bb029, type: 3}
+  - key: Heroes/art_10290
+    texture: {fileID: 2800000, guid: 548094c7a1b3fb84d9ebb5f5e92e7ea5, type: 3}
+    sprite: {fileID: 21300000, guid: 548094c7a1b3fb84d9ebb5f5e92e7ea5, type: 3}
+  - key: Heroes/art_10300
+    texture: {fileID: 2800000, guid: 33d7ec627f94c5145b5d55aa3501419a, type: 3}
+    sprite: {fileID: 21300000, guid: 33d7ec627f94c5145b5d55aa3501419a, type: 3}
+  - key: Heroes/art_10310
+    texture: {fileID: 2800000, guid: 835fd9ef531203746a9497c13a941d3f, type: 3}
+    sprite: {fileID: 21300000, guid: 835fd9ef531203746a9497c13a941d3f, type: 3}
+  - key: Heroes/art_10320
+    texture: {fileID: 2800000, guid: dca5758acfd6a5a4aa49b9da5a5ab60e, type: 3}
+    sprite: {fileID: 21300000, guid: dca5758acfd6a5a4aa49b9da5a5ab60e, type: 3}
+  - key: Heroes/art_10330
+    texture: {fileID: 2800000, guid: 2b4bd01a13bd4094ab5c977e0e97955a, type: 3}
+    sprite: {fileID: 21300000, guid: 2b4bd01a13bd4094ab5c977e0e97955a, type: 3}
+  - key: Heroes/art_10340
+    texture: {fileID: 2800000, guid: 7b74648c118ba964a97fc7dff6bc8fd6, type: 3}
+    sprite: {fileID: 21300000, guid: 7b74648c118ba964a97fc7dff6bc8fd6, type: 3}
+  - key: Heroes/art_10350
+    texture: {fileID: 2800000, guid: 9172c4e46d1817b4ea46a3b50b493677, type: 3}
+    sprite: {fileID: 21300000, guid: 9172c4e46d1817b4ea46a3b50b493677, type: 3}
+  - key: Heroes/art_10360
+    texture: {fileID: 2800000, guid: f0718d29b50760f4599a8ab736ba132e, type: 3}
+    sprite: {fileID: 21300000, guid: f0718d29b50760f4599a8ab736ba132e, type: 3}
+  - key: Heroes/art_10370
+    texture: {fileID: 2800000, guid: 0ed5e9c800c2f50439b5c950e1516347, type: 3}
+    sprite: {fileID: 21300000, guid: 0ed5e9c800c2f50439b5c950e1516347, type: 3}
+  - key: Heroes/art_10380
+    texture: {fileID: 2800000, guid: e4ceb711196cf8c418cfb44532f2e0e4, type: 3}
+    sprite: {fileID: 21300000, guid: e4ceb711196cf8c418cfb44532f2e0e4, type: 3}
+  - key: Heroes/art_10390
+    texture: {fileID: 2800000, guid: 2b984a29aade81b478aa48c6ff5290b2, type: 3}
+    sprite: {fileID: 21300000, guid: 2b984a29aade81b478aa48c6ff5290b2, type: 3}
+  - key: Heroes/art_10400
+    texture: {fileID: 2800000, guid: ebfaaa7fa023bf24fa91b251a68fef6e, type: 3}
+    sprite: {fileID: 21300000, guid: ebfaaa7fa023bf24fa91b251a68fef6e, type: 3}
+  - key: Heroes/art_10410
+    texture: {fileID: 2800000, guid: c8ae1a6c72afe0a478d2a071f105aca9, type: 3}
+    sprite: {fileID: 21300000, guid: c8ae1a6c72afe0a478d2a071f105aca9, type: 3}
+  - key: Heroes/art_10420
+    texture: {fileID: 2800000, guid: 0a67b6a1407e70f42b4fad86be3db235, type: 3}
+    sprite: {fileID: 21300000, guid: 0a67b6a1407e70f42b4fad86be3db235, type: 3}
+  - key: Heroes/art_10430
+    texture: {fileID: 2800000, guid: ca0e86c1c30d04b4b8095129a7dfa24d, type: 3}
+    sprite: {fileID: 21300000, guid: ca0e86c1c30d04b4b8095129a7dfa24d, type: 3}
+  - key: Heroes/art_10440
+    texture: {fileID: 2800000, guid: 32a008a1669b23f438d9820977d56c1b, type: 3}
+    sprite: {fileID: 21300000, guid: 32a008a1669b23f438d9820977d56c1b, type: 3}
+  - key: Heroes/art_10450
+    texture: {fileID: 2800000, guid: 0a61c14e557334849a44ed5e9a9ec2bb, type: 3}
+    sprite: {fileID: 21300000, guid: 0a61c14e557334849a44ed5e9a9ec2bb, type: 3}
+  - key: Heroes/art_10460
+    texture: {fileID: 2800000, guid: 3e73c93e927819142a9b7fbdbf0f31ba, type: 3}
+    sprite: {fileID: 21300000, guid: 3e73c93e927819142a9b7fbdbf0f31ba, type: 3}
+  - key: Heroes/art_10470
+    texture: {fileID: 2800000, guid: 4d0a38668ddff194997fa8bd22854a3a, type: 3}
+    sprite: {fileID: 21300000, guid: 4d0a38668ddff194997fa8bd22854a3a, type: 3}
+  - key: Heroes/art_10480
+    texture: {fileID: 2800000, guid: 52ed4649cc7b058429b23daa81f1150e, type: 3}
+    sprite: {fileID: 21300000, guid: 52ed4649cc7b058429b23daa81f1150e, type: 3}
+  - key: Heroes/art_10490
+    texture: {fileID: 2800000, guid: dc295168d9eae1b4bb9c424058306739, type: 3}
+    sprite: {fileID: 21300000, guid: dc295168d9eae1b4bb9c424058306739, type: 3}
+  - key: Heroes/art_10500
+    texture: {fileID: 2800000, guid: 501e7daeb7db44c47bc4b2e614f17689, type: 3}
+    sprite: {fileID: 21300000, guid: 501e7daeb7db44c47bc4b2e614f17689, type: 3}
+  - key: Heroes/art_10510
+    texture: {fileID: 2800000, guid: 3bdb77ca49e976a4abff9ed1e671a1b7, type: 3}
+    sprite: {fileID: 21300000, guid: 3bdb77ca49e976a4abff9ed1e671a1b7, type: 3}
+  - key: Heroes/art_10520
+    texture: {fileID: 2800000, guid: b4427e192a256734c810bf6981d6a4a5, type: 3}
+    sprite: {fileID: 21300000, guid: b4427e192a256734c810bf6981d6a4a5, type: 3}
+  - key: Heroes/art_10530
+    texture: {fileID: 2800000, guid: 09ad00668eea7034e9df56c0558c4832, type: 3}
+    sprite: {fileID: 21300000, guid: 09ad00668eea7034e9df56c0558c4832, type: 3}
+  - key: Heroes/art_10540
+    texture: {fileID: 2800000, guid: 20ec741955e32374aa7d2fb39c8bab1d, type: 3}
+    sprite: {fileID: 21300000, guid: 20ec741955e32374aa7d2fb39c8bab1d, type: 3}
+  - key: Heroes/art_10550
+    texture: {fileID: 2800000, guid: 338423d846069bc41b55d9b5f902523d, type: 3}
+    sprite: {fileID: 21300000, guid: 338423d846069bc41b55d9b5f902523d, type: 3}
+  - key: Heroes/art_10560
+    texture: {fileID: 2800000, guid: 9afffd03971d6f4489d7cc6d9e0ed53f, type: 3}
+    sprite: {fileID: 21300000, guid: 9afffd03971d6f4489d7cc6d9e0ed53f, type: 3}
+  - key: Heroes/art_10570
+    texture: {fileID: 2800000, guid: c557a9ba28688384db2955e2f47758da, type: 3}
+    sprite: {fileID: 21300000, guid: c557a9ba28688384db2955e2f47758da, type: 3}
+  - key: Heroes/art_10580
+    texture: {fileID: 2800000, guid: 7dc1325c121fe414bb480088df2b4675, type: 3}
+    sprite: {fileID: 21300000, guid: 7dc1325c121fe414bb480088df2b4675, type: 3}
+  - key: Heroes/art_10590
+    texture: {fileID: 2800000, guid: 54129f519acdbda4da091f46d5efeda7, type: 3}
+    sprite: {fileID: 21300000, guid: 54129f519acdbda4da091f46d5efeda7, type: 3}
+  - key: Heroes/art_10600
+    texture: {fileID: 2800000, guid: b6ea52d8d708f934393a53ef8066dfc4, type: 3}
+    sprite: {fileID: 21300000, guid: b6ea52d8d708f934393a53ef8066dfc4, type: 3}
+  - key: Heroes/art_10610
+    texture: {fileID: 2800000, guid: 88a9a7bd74ca1f145bb6f16b3de690ae, type: 3}
+    sprite: {fileID: 21300000, guid: 88a9a7bd74ca1f145bb6f16b3de690ae, type: 3}
+  - key: Heroes/art_10620
+    texture: {fileID: 2800000, guid: a35217013257f27429e39f843aa1969a, type: 3}
+    sprite: {fileID: 21300000, guid: a35217013257f27429e39f843aa1969a, type: 3}
+  - key: Heroes/art_10630
+    texture: {fileID: 2800000, guid: d43f1d759de321f44bca9c24840f227a, type: 3}
+    sprite: {fileID: 21300000, guid: d43f1d759de321f44bca9c24840f227a, type: 3}
+  - key: Heroes/art_10640
+    texture: {fileID: 2800000, guid: 88d298354e3620648978d1b7b1c17f44, type: 3}
+    sprite: {fileID: 21300000, guid: 88d298354e3620648978d1b7b1c17f44, type: 3}
+  - key: Heroes/art_10650
+    texture: {fileID: 2800000, guid: 65be633978462b644a256062a7b7e124, type: 3}
+    sprite: {fileID: 21300000, guid: 65be633978462b644a256062a7b7e124, type: 3}
+  - key: Heroes/art_10660
+    texture: {fileID: 2800000, guid: 59b7df4fd20528148b2db560f106aa84, type: 3}
+    sprite: {fileID: 21300000, guid: 59b7df4fd20528148b2db560f106aa84, type: 3}
+  - key: Heroes/art_10670
+    texture: {fileID: 2800000, guid: 7b9337cf0156b5c48b11059e7b4f902d, type: 3}
+    sprite: {fileID: 21300000, guid: 7b9337cf0156b5c48b11059e7b4f902d, type: 3}
+  - key: Heroes/art_10680
+    texture: {fileID: 2800000, guid: 95ac71bcd6e596541895eb92f46e14d7, type: 3}
+    sprite: {fileID: 21300000, guid: 95ac71bcd6e596541895eb92f46e14d7, type: 3}
+  - key: Heroes/art_10690
+    texture: {fileID: 2800000, guid: 23abd51329736ba42b68c828c2e4c736, type: 3}
+    sprite: {fileID: 21300000, guid: 23abd51329736ba42b68c828c2e4c736, type: 3}
+  - key: Heroes/art_10700
+    texture: {fileID: 2800000, guid: 939c0cbd141d5f44280921ca77c02dda, type: 3}
+    sprite: {fileID: 21300000, guid: 939c0cbd141d5f44280921ca77c02dda, type: 3}
+  - key: Heroes/art_10710
+    texture: {fileID: 2800000, guid: 2c4bd12231d264748922ae9d26dfa6c5, type: 3}
+    sprite: {fileID: 21300000, guid: 2c4bd12231d264748922ae9d26dfa6c5, type: 3}
+  - key: Heroes/art_10720
+    texture: {fileID: 2800000, guid: 978b77da4d1265d4fb7ece4919b7f779, type: 3}
+    sprite: {fileID: 21300000, guid: 978b77da4d1265d4fb7ece4919b7f779, type: 3}
+  - key: Heroes/art_10730
+    texture: {fileID: 2800000, guid: 7fa0f3f140537b0458f45f4daa3bf4f1, type: 3}
+    sprite: {fileID: 21300000, guid: 7fa0f3f140537b0458f45f4daa3bf4f1, type: 3}
+  - key: Heroes/art_10740
+    texture: {fileID: 2800000, guid: c808211a25829884195b561a0e69b32c, type: 3}
+    sprite: {fileID: 21300000, guid: c808211a25829884195b561a0e69b32c, type: 3}
+  - key: Heroes/art_10750
+    texture: {fileID: 2800000, guid: 33d091762f2d90a449e51e9bf328cb4d, type: 3}
+    sprite: {fileID: 21300000, guid: 33d091762f2d90a449e51e9bf328cb4d, type: 3}
+  - key: Heroes/art_10760
+    texture: {fileID: 2800000, guid: 56eecbb6fadd5354493ed807f13dac62, type: 3}
+    sprite: {fileID: 21300000, guid: 56eecbb6fadd5354493ed807f13dac62, type: 3}
+  - key: Heroes/art_10770
+    texture: {fileID: 2800000, guid: 7567814e45256974cbc4d2ab7120ea1e, type: 3}
+    sprite: {fileID: 21300000, guid: 7567814e45256974cbc4d2ab7120ea1e, type: 3}
+  - key: Heroes/art_10780
+    texture: {fileID: 2800000, guid: 3382aa0f5468f0c42861f7feeab57a13, type: 3}
+    sprite: {fileID: 21300000, guid: 3382aa0f5468f0c42861f7feeab57a13, type: 3}
+  - key: Heroes/art_10790
+    texture: {fileID: 2800000, guid: 78b347f9840e7fd4ea2cea64f4edbcb0, type: 3}
+    sprite: {fileID: 21300000, guid: 78b347f9840e7fd4ea2cea64f4edbcb0, type: 3}
+  - key: Heroes/art_10800
+    texture: {fileID: 2800000, guid: ffa1407e1a97d224c90d8c555f5084e4, type: 3}
+    sprite: {fileID: 21300000, guid: ffa1407e1a97d224c90d8c555f5084e4, type: 3}
+  - key: Heroes/art_10810
+    texture: {fileID: 2800000, guid: 3da9d21c2c7bb6e4fa7f21748c839b7c, type: 3}
+    sprite: {fileID: 21300000, guid: 3da9d21c2c7bb6e4fa7f21748c839b7c, type: 3}
+  - key: Heroes/art_10820
+    texture: {fileID: 2800000, guid: 91781bd314297964eb58c2972db112f9, type: 3}
+    sprite: {fileID: 21300000, guid: 91781bd314297964eb58c2972db112f9, type: 3}
+  - key: Heroes/art_10830
+    texture: {fileID: 2800000, guid: 0281e4eaccf3e8e4594cf2ba49470e74, type: 3}
+    sprite: {fileID: 21300000, guid: 0281e4eaccf3e8e4594cf2ba49470e74, type: 3}
+  - key: Heroes/art_10840
+    texture: {fileID: 2800000, guid: 44cba38e4e15b96419b5b04d8e4a733b, type: 3}
+    sprite: {fileID: 21300000, guid: 44cba38e4e15b96419b5b04d8e4a733b, type: 3}
+  - key: Heroes/art_10850
+    texture: {fileID: 2800000, guid: 6448bf0fc40f1604b9425710c10a98cd, type: 3}
+    sprite: {fileID: 21300000, guid: 6448bf0fc40f1604b9425710c10a98cd, type: 3}
+  - key: Heroes/art_10860
+    texture: {fileID: 2800000, guid: fc8d9e5b2e24e8d46a0a974a2d6ddd91, type: 3}
+    sprite: {fileID: 21300000, guid: fc8d9e5b2e24e8d46a0a974a2d6ddd91, type: 3}
+  - key: Heroes/art_10870
+    texture: {fileID: 2800000, guid: 541e0ca99de5f0c4ba99c4cffda62688, type: 3}
+    sprite: {fileID: 21300000, guid: 541e0ca99de5f0c4ba99c4cffda62688, type: 3}
+  - key: Heroes/art_10880
+    texture: {fileID: 2800000, guid: 810d99f2c51d3aa409bfd0bd7dd51a65, type: 3}
+    sprite: {fileID: 21300000, guid: 810d99f2c51d3aa409bfd0bd7dd51a65, type: 3}
+  - key: Heroes/art_10890
+    texture: {fileID: 2800000, guid: daabc1bf2c749344a816786a932842e0, type: 3}
+    sprite: {fileID: 21300000, guid: daabc1bf2c749344a816786a932842e0, type: 3}
+  - key: Heroes/art_10900
+    texture: {fileID: 2800000, guid: 700fb6d1c7ec51b47bb92284648c1009, type: 3}
+    sprite: {fileID: 21300000, guid: 700fb6d1c7ec51b47bb92284648c1009, type: 3}
+  - key: Heroes/card_10010
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 02af9b3a673855946bdca879d9470114, type: 2}
+  - key: Heroes/card_10020
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 0f5d2d5948ec0414396233c3d5ba9d19, type: 2}
+  - key: Heroes/card_10030
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: a5bda5d0cb0a78e47868926ef7da1731, type: 2}
+  - key: Heroes/card_10040
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 1b2baef8035248441ac3da1ac4ad28f7, type: 2}
+  - key: Heroes/card_10050
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 5bd185d250182de42880bf413a50d944, type: 2}
+  - key: Heroes/card_10060
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 0cc3bcfab61871444ad197f0d6b51482, type: 2}
+  - key: Heroes/card_10070
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 5ba33b0a059289e4fb89635ef2dc47e1, type: 2}
+  - key: Heroes/card_10080
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 063dc6e6096f3164683660912c4c7e53, type: 2}
+  - key: Heroes/card_10090
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: a7dbce0ec85fb1743b24b9f9bfc265c5, type: 2}
+  - key: Heroes/card_10100
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 47f20418f4ffa414a98eda3ed7cc1560, type: 2}
+  - key: Heroes/card_10110
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 8f5cfe235c07f1e41b13ac7c98d733c7, type: 2}
+  - key: Heroes/card_10120
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 1b608becb254733459bfb85167bc8274, type: 2}
+  - key: Heroes/card_10130
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 67b0d3239f027b44e91c2b12177d94d5, type: 2}
+  - key: Heroes/card_10140
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 1182c5f6ce637d944923b9a8fd198004, type: 2}
+  - key: Heroes/card_10150
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 99f57a22e8521774b873464fc1130bd4, type: 2}
+  - key: Heroes/card_10160
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: f6d2830826aecc5499086be3b75551bc, type: 2}
+  - key: Heroes/card_10170
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: c46347aa2aef46540bcf8374ac19b613, type: 2}
+  - key: Heroes/card_10180
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: dab10d156218d474d9649ab82360111e, type: 2}
+  - key: Heroes/card_10190
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 139b49239c6590e40a53eb8130b13cdb, type: 2}
+  - key: Heroes/card_10200
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 237ccb1819d42bb4d95b2262e6df48f0, type: 2}
+  - key: Heroes/card_10210
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 7d4e6c5f910429e4d8765b6106a09ddb, type: 2}
+  - key: Heroes/card_10220
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 5aca4df20c046ea4a8157f5b7910b735, type: 2}
+  - key: Heroes/card_10230
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: c0defdc6d63faf840b2c6799cfc31853, type: 2}
+  - key: Heroes/card_10240
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: fd9e3f05c1851d14183ac9f3fd7446bd, type: 2}
+  - key: Heroes/card_10250
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: ba6266a98e80e9b419b92e1bcdc9de12, type: 2}
+  - key: Heroes/card_10260
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 0bc591024d93eb242ab90cb23f0f89dd, type: 2}
+  - key: Heroes/card_10270
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 35942bc279a0d3e4c82b2dc882c747e8, type: 2}
+  - key: Heroes/card_10280
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 0aebd5ebf5bd2d64abcc657ae52660d0, type: 2}
+  - key: Heroes/card_10290
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: a6ca8205ca5ab7448852ee45a9af4310, type: 2}
+  - key: Heroes/card_10300
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 71eeca57c474eb64893a432dbf099fd5, type: 2}
+  - key: Heroes/card_10310
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 071b56e9895e8c74ba2a6b34b50af386, type: 2}
+  - key: Heroes/card_10320
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: ea4a95d5b6074c742b4e5cd291e129e7, type: 2}
+  - key: Heroes/card_10330
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: beef642e95031ec409373c42b9091200, type: 2}
+  - key: Heroes/card_10340
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: cdcb8cb0857f3504194d5369b2325478, type: 2}
+  - key: Heroes/card_10350
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 9a0f008a65e3f014cbe9e998efef3e1f, type: 2}
+  - key: Heroes/card_10360
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 07fe50dafc4661e499981cb7cae7e7e3, type: 2}
+  - key: Heroes/card_10370
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 42a308a65a671794992050171b685797, type: 2}
+  - key: Heroes/card_10380
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 439c0cad0e9ee3e46b8c0494daff6263, type: 2}
+  - key: Heroes/card_10390
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: eea73d5bce0c2184197ace5c02ed8b96, type: 2}
+  - key: Heroes/card_10400
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 7331107a0f26cfa4f9e242879517fe5c, type: 2}
+  - key: Heroes/card_10410
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: ec07dab2a3f456b43bf0fed9e7035e9b, type: 2}
+  - key: Heroes/card_10420
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: c93f7ffa78584f44a839de3771e0e61d, type: 2}
+  - key: Heroes/card_10430
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: d48e61a1fee791d4597369c2e84e41d9, type: 2}
+  - key: Heroes/card_10440
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 56658ee9670033c4c85443f913839a3b, type: 2}
+  - key: Heroes/card_10450
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 6675d988c136ebd48bc329a75c2e0fe0, type: 2}
+  - key: Heroes/card_10460
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 0fbde35ecab5a1943945e08bc67fea48, type: 2}
+  - key: Heroes/card_10470
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 757d513db00a6bb4fbd90fd8d335ca74, type: 2}
+  - key: Heroes/card_10480
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 3292312747740d44c99882bcca437e68, type: 2}
+  - key: Heroes/card_10490
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: d72ff45414ae6c144b5a15f59624c3cf, type: 2}
+  - key: Heroes/card_10500
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: b1b14e70d0188ba45a8afe50c02124b4, type: 2}
+  - key: Heroes/card_10510
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 630669eac9aeb9043aa3906af7d7d1f3, type: 2}
+  - key: Heroes/card_10520
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: dcd03d1e56dfb7e498aa4b39a8574691, type: 2}
+  - key: Heroes/card_10530
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 3af3c5c145e1372459c6c4a91ee74d2d, type: 2}
+  - key: Heroes/card_10540
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: f22564872fbd41b4bbf877ef9216816f, type: 2}
+  - key: Heroes/card_10550
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 19c7a1ff19dee504b831db86db97b3de, type: 2}
+  - key: Heroes/card_10560
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 31b9819ec178a544c8c9329570f6ed0a, type: 2}
+  - key: Heroes/card_10570
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 16821f11be4e1ce409ece7eb47dc0742, type: 2}
+  - key: Heroes/card_10580
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 66755e99db6313b449711e4e5c4bc099, type: 2}
+  - key: Heroes/card_10590
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 805ccb39606c6a848bd343a3edcc169e, type: 2}
+  - key: Heroes/card_10600
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 6dab28b62a6e21e458ef8a3decd5d353, type: 2}
+  - key: Heroes/card_10610
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 990451ad98b65164ab968163f4b7aba0, type: 2}
+  - key: Heroes/card_10620
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: b058f514a756cbe42ba59d722948867b, type: 2}
+  - key: Heroes/card_10630
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 91d15bfacca3bda4982c17f65a845ddc, type: 2}
+  - key: Heroes/card_10640
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 7c4cc72f6c94e884b9030f641fffb400, type: 2}
+  - key: Heroes/card_10650
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: e76eec7258bb594428ec827ef8c43bd8, type: 2}
+  - key: Heroes/card_10660
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 2ce3f8fa185eba44ebd766a2cd6b34b3, type: 2}
+  - key: Heroes/card_10670
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 89e172b147b653a4ea8f0bb313031160, type: 2}
+  - key: Heroes/card_10680
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 1ce661fb0ac433445868c29896fe3bf7, type: 2}
+  - key: Heroes/card_10690
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 37e9e77a2b39bcf41adb242e537b0d64, type: 2}
+  - key: Heroes/card_10700
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 79a90dfd0ebecd648aff1a9dc55b9690, type: 2}
+  - key: Heroes/card_10710
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: ed22a79219180a5499538f14ce5dff2b, type: 2}
+  - key: Heroes/card_10720
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 5ca30800ef8497e4f998bdc99a93dde1, type: 2}
+  - key: Heroes/card_10730
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: c6433534c6b037b45ba5e2755ba5e88e, type: 2}
+  - key: Heroes/card_10740
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 0fd03234be1c9c64bb83721f7ad74906, type: 2}
+  - key: Heroes/card_10750
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: b037c80f128cb6a499e958c68b0df916, type: 2}
+  - key: Heroes/card_10760
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 7c257506730b71848a6d15a3b23c1a22, type: 2}
+  - key: Heroes/card_10770
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: b07cdaaa38ad0db44b7abfea77d37757, type: 2}
+  - key: Heroes/card_10780
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: a56b622e9005fca49ad07625dfeda06f, type: 2}
+  - key: Heroes/card_10790
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: b7e98e4ad0def724e8977953293733f6, type: 2}
+  - key: Heroes/card_10800
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: f5e79330758f2ee4a854c84001f3f88e, type: 2}
+  - key: Heroes/card_10810
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: e972a3dfa565eca46b539bed81688641, type: 2}
+  - key: Heroes/card_10820
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: eed6f5fab6642d846a655d0be1dd9c6b, type: 2}
+  - key: Heroes/card_10830
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 5fe5620b9a58e904f9d21098964e69c2, type: 2}
+  - key: Heroes/card_10840
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 7f26b978e324a06439f07674ba082542, type: 2}
+  - key: Heroes/card_10850
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 961698411b4afd342b0b5425a179b34e, type: 2}
+  - key: Heroes/card_10860
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: a26302d731eebcc4387ab25ee001943f, type: 2}
+  - key: Heroes/card_10870
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 18e02fe29ecd6cf40a60ee8a64e01733, type: 2}
+  - key: Heroes/card_10880
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 8c0fd7c412b48a741b8d7c487e0b0d90, type: 2}
+  - key: Heroes/card_10890
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 7ca32bc3c4468264187928247d40833a, type: 2}
+  - key: Heroes/card_10900
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 4391cc314bde2c34ea73bf0c89969974, type: 2}
   - key: Heroes/cutin_10070
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: dd782d4ee4291df44b7facee123efce2, type: 2}
@@ -484,12 +1066,15 @@ MonoBehaviour:
   - key: Sprites/dot_green
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: 8330eac8e0fb88b4c98eacbe70c0d365, type: 2}
+  - key: Sprites/elem_all
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: b77f5c3e61dfe7f489ba093137eb037d, type: 2}
   - key: Sprites/elem_flame
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: 5b9193943bc05164988e097d4d91d2b7, type: 2}
   - key: Sprites/elem_iron
     texture: {fileID: 0}
-    sprite: {fileID: 21300000, guid: b77f5c3e61dfe7f489ba093137eb037d, type: 2}
+    sprite: {fileID: 21300000, guid: 64f700d589bebea4bb694dfa83d20a65, type: 2}
   - key: Sprites/elem_water
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: d6c4a33985bc31b499fe5ac055b35113, type: 2}
@@ -526,6 +1111,24 @@ MonoBehaviour:
   - key: Sprites/login_tap_to_play
     texture: {fileID: 2800000, guid: 1df47a7d129276b4b96733697073266b, type: 3}
     sprite: {fileID: 21300000, guid: 1df47a7d129276b4b96733697073266b, type: 3}
+  - key: Sprites/race_1
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 64f700d589bebea4bb694dfa83d20a65, type: 2}
+  - key: Sprites/race_2
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 5b9193943bc05164988e097d4d91d2b7, type: 2}
+  - key: Sprites/race_3
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: d6c4a33985bc31b499fe5ac055b35113, type: 2}
+  - key: Sprites/race_4
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 8a083b298f64e5a4d8fadefd805bb3d9, type: 2}
+  - key: Sprites/race_5
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: d626a6056f7e6e5498dbbd02dd3ef065, type: 2}
+  - key: Sprites/race_7
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 958751baf2c11cb4392864e14fd9b49b, type: 2}
   - key: Sprites/server_bar
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: 5780764bd3af82649a2bff9e033827af, type: 2}
@@ -538,6 +1141,27 @@ MonoBehaviour:
   - key: Summon/blue
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: 45668af1f98be2546b2eaa41be36e39a, type: 2}
+  - key: Summon/card_0
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 91266d15878bee54eaf326989b0c3abe, type: 2}
+  - key: Summon/card_1
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 8e715e60c347c2c4080ba3b4381a01a3, type: 2}
+  - key: Summon/card_2
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 94f25764eb0661442b6557e457a98ab8, type: 2}
+  - key: Summon/card_3
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: e23faa2ed43c2964d9aeeb5852b0ae3c, type: 2}
+  - key: Summon/card_4
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: a71bd8ee5df05d34fa535f9ad1bb60ff, type: 2}
+  - key: Summon/card_5
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: f40d23b6bc2a0424a96d1012422c792b, type: 2}
+  - key: Summon/card_6
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 09ac10d5144eaa243963cb30a391ef42, type: 2}
   - key: Summon/chaos
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: 9600ff44e39ad8442b2fa145eea9975d, type: 2}
@@ -575,8 +1199,8 @@ MonoBehaviour:
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: 31a4ce6cafb890541a34235aa5a09f4f, type: 2}
   - key: Summon/friendship
-    texture: {fileID: 2800000, guid: a4b2084604bf2ae47af8d5f2aee04151, type: 3}
-    sprite: {fileID: 21300000, guid: a4b2084604bf2ae47af8d5f2aee04151, type: 3}
+    texture: {fileID: 2800000, guid: 75dc511a5cb2aae419e3069274e404b3, type: 3}
+    sprite: {fileID: 21300000, guid: 75dc511a5cb2aae419e3069274e404b3, type: 3}
   - key: Summon/friendship_active
     texture: {fileID: 2800000, guid: d2a546532612eaa4d94f765880cd8c7a, type: 3}
     sprite: {fileID: 21300000, guid: d2a546532612eaa4d94f765880cd8c7a, type: 3}
@@ -586,6 +1210,9 @@ MonoBehaviour:
   - key: Summon/gold
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: 9635f65a655662a408b7f54aea26957d, type: 2}
+  - key: Summon/more
+    texture: {fileID: 2800000, guid: b69b844180944aa42b4e130eafdb47eb, type: 3}
+    sprite: {fileID: 21300000, guid: b69b844180944aa42b4e130eafdb47eb, type: 3}
   - key: Summon/near
     texture: {fileID: 2800000, guid: 2cd2b4e827905eb448821f28aa123b39, type: 3}
     sprite: {fileID: 21300000, guid: 2cd2b4e827905eb448821f28aa123b39, type: 3}
@@ -604,12 +1231,30 @@ MonoBehaviour:
   - key: Summon/pity
     texture: {fileID: 2800000, guid: d1733f5114b69b5449c7dbf58b7c6540, type: 3}
     sprite: {fileID: 21300000, guid: d1733f5114b69b5449c7dbf58b7c6540, type: 3}
+  - key: Summon/ring
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: c4bdbd2b599320748a53af238f17b317, type: 2}
   - key: Summon/rope
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: bae3f1346afbd6149bfd66a0bd7a8369, type: 2}
   - key: Summon/shop
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: e23dc9b793ac34e44b5d578bc1684ca5, type: 2}
+  - key: Summon/wanted
+    texture: {fileID: 2800000, guid: ae1e1f0bec405c94aa4f25ca93ec74de, type: 3}
+    sprite: {fileID: 0}
+  - key: Summon/wash_faction
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: a490813f464f8b842833e8db90eaa5f5, type: 2}
+  - key: Summon/wash_far
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: e56614953da2cbc44b50b5f525c5ea4c, type: 2}
+  - key: Summon/wash_friendship
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: c045f4fcd59e9234a8b31871a073b173, type: 2}
+  - key: Summon/wash_near
+    texture: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 14d9ae7767316fd4a9caa8956e50afc4, type: 2}
   - key: Voyage/assignment
     texture: {fileID: 0}
     sprite: {fileID: 21300000, guid: cdf23320e5f6e35489d4820f983afc0c, type: 2}

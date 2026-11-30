@@ -906,7 +906,11 @@ namespace Game.Client.UI
         {
             var panel = UIFactory.Panel(root, label, Glass, new Vector2(left, .936f), new Vector2(right, .979f));
             Art(panel, asset, new Vector2(0f, 0f), new Vector2(.23f, 1f));
-            ArtButton(panel, "+", "plus", Route(label, () => App.UI.Push(new TopUpScreen())))
+            ArtButton(panel, "+", "plus", Route(label, () =>
+            {
+                if (label == "Beli") App.UI.Push(new GoldExchangeScreen());
+                else App.UI.Push(new TopUpScreen());
+            }))
                 .At(.80f, 0f, 1f, 1f);
             return HubLabel(panel, amount, 20, TextAnchor.MiddleCenter).At(.22f, 0f, .81f, 1f);
         }

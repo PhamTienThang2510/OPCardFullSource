@@ -11,67 +11,136 @@ using UnityEngine.UI;
 
 namespace Game.Client.UI
 {
-    /// <summary>06_hero_list: Left 3-col hero card grid with element filters, right full hero showcase.</summary>
+    internal static class HeroRaceFilters
+    {
+        internal static readonly int[] Options = { 0, 1, 2, 3, 4, 5, 7 };
+
+        internal static string Label(int race) => race switch
+        {
+            0 => "Tất cả",
+            1 => "Tự do",
+            2 => "Nhiệt huyết",
+            3 => "Trật tự",
+            4 => "Sáng tạo",
+            5 => "Diệt vong",
+            7 => "Hỗn mang",
+            _ => ""
+        };
+    }
+
+    /// <summary>06_hero_list ("Hero Partner"): owned hero cards in 3 columns with faction filters, selected hero showcase on the right.</summary>
     public sealed class HeroListScreen : UIScreen
     {
+        private static readonly Color Glow = new Color(1f, .86f, .18f);
+        private readonly Dictionary<int, Outline> _filterGlows = new Dictionary<int, Outline>();
         private RectTransform _grid;
         private RawImage _splash;
-        private Text _selName, _selMeta, _selPower, _countLabel;
-        private string _elementFilter = "All";
+        private Image _selRace;
+        private Text _selName, _selStars, _selRarity, _selPower, _countLabel, _empty;
+        private int _raceFilter;
         private long _selectedUid;
 
         protected override void Build(RectTransform root)
         {
             UIAssets.PlaceBg(root, "hero_bg");
-            UIAssets.TopBar(root, "Anh hùng", App);
 
-            _countLabel = UIFactory.Label(root, "", 20, TextAnchor.MiddleLeft, Color.white).At(0.16f, 0.90f, 0.35f, 1f);
+            // Large art first so every panel and button draws above it.
+            _splash = UIAssets.PlaceTexture(root, "HeroSplash", null, new Vector2(.36f, .03f), new Vector2(.90f, .98f));
+            var fit = _splash.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            fit.aspectRatio = 1f; // herobigmove art is square
 
-            // Left hero grid panel
-            var leftPanel = UIFactory.Panel(root, "LeftGrid", new Color(0.06f, 0.09f, 0.16f, 0.72f), new Vector2(0.015f, 0.11f), new Vector2(0.43f, 0.88f));
-            _grid = UIFactory.ScrollList(leftPanel, new Vector2(0.01f, 0.01f), new Vector2(0.99f, 0.99f), 8f);
+            VoyageArt.TitleBack(root, "Anh hùng", () => App.UI.Pop());
+            var count = UIFactory.Panel(root, "Count", new Color(.05f, .08f, .16f, .74f), new Vector2(.235f, .915f), new Vector2(.365f, .965f));
+            _countLabel = VoyageArt.Label(count, "", 20);
 
-            // Element filter bar
-            var filters = UIFactory.Panel(root, "Filters", UIAssets.NavyBar, new Vector2(0.015f, 0.02f), new Vector2(0.43f, 0.095f));
-            string[] elems = { "All", "Flame", "Water", "Iron" };
-            string[] labels = { "Tất cả", "Hỏa", "Thủy", "Mộc" };
-            for (int i = 0; i < elems.Length; i++)
+            var leftPanel = UIFactory.Panel(root, "LeftGrid", new Color(.06f, .09f, .18f, .62f), new Vector2(.012f, .125f), new Vector2(.372f, .89f));
+            _grid = UIFactory.ScrollList(leftPanel, Vector2.zero, Vector2.one, 6f);
+            _empty = VoyageArt.Label(leftPanel, "Chưa có tướng phe này", 20);
+            _empty.raycastTarget = false;
+
+            // Keep the round faction icons and show the new name beneath the Hỗn mang icon.
+            var filters = UIFactory.Panel(root, "Filters", new Color(.05f, .08f, .16f, .74f), new Vector2(.012f, .015f), new Vector2(.372f, .115f));
+            var options = HeroRaceFilters.Options;
+            for (int i = 0; i < options.Length; i++)
             {
-                string el = elems[i];
-                float x0 = 0.02f + i * 0.245f;
-                var c = el == "All" ? UIAssets.GoldBtn : UIAssets.ElementColor(el);
-                var b = UIFactory.Button(filters, labels[i], () => { _elementFilter = el; Refresh(); }, c, 17)
-                    .At(x0, 0.1f, x0 + 0.225f, 0.9f);
-                b.GetComponentInChildren<Text>().fontStyle = FontStyle.Bold;
+                int race = options[i];
+                float width = 1f / options.Length;
+                float x = width * i;
+                var button = UIFactory.Button(filters, HeroRaceFilters.Label(race), () => { _raceFilter = race; Refresh(); }, Color.white, 15)
+                    .At(x + .01f, .06f, x + width - .01f, .94f);
+                var sprite = race == 0 ? UIAssets.LoadSprite("Sprites/elem_all") : UIAssets.RaceSprite(race);
+                var label = button.GetComponentInChildren<Text>();
+                if (race == 7 && sprite != null)
+                {
+                    button.image.color = new Color(.10f, .16f, .26f);
+                    UIAssets.PlaceSprite(button.transform, "Faction", sprite, new Vector2(0f, .32f), Vector2.one);
+                    label.At(0f, 0f, 1f, .34f);
+                    label.resizeTextForBestFit = true;
+                }
+                else
+                {
+                    button.image.sprite = sprite;
+                    button.image.preserveAspect = true;
+                    label.enabled = sprite == null;
+                }
+                var glow = _filterGlows[race] = button.gameObject.AddComponent<Outline>();
+                glow.effectColor = Glow;
+                glow.effectDistance = new Vector2(3f, 3f);
             }
 
-            // Right hero showcase
-            _splash = UIAssets.PlaceTexture(root, "HeroSplash", null, new Vector2(0.44f, 0.08f), new Vector2(0.92f, 0.90f));
+            // Name plate (top right)
+            var plate = UIFactory.Panel(root, "Badge", new Color(.04f, .06f, .12f, .55f), new Vector2(.70f, .84f), new Vector2(.99f, .975f));
+            _selRace = UIAssets.PlaceSprite(plate, "Faction", UIAssets.RaceSprite(1), new Vector2(.02f, .12f), new Vector2(.19f, .88f));
+            _selName = VoyageArt.Label(plate, "", 26, TextAnchor.LowerLeft).At(.21f, .46f, .70f, .97f);
+            _selName.resizeTextForBestFit = true;
+            _selName.resizeTextMinSize = 14;
+            _selName.resizeTextMaxSize = 26;
+            _selStars = VoyageArt.Label(plate, "", 22, TextAnchor.MiddleLeft, UIFactory.Gold).At(.21f, .05f, .70f, .45f);
+            _selRarity = VoyageArt.Label(plate, "", 38).At(.70f, .05f, .99f, .95f);
 
-            var badge = UIFactory.Panel(root, "Badge", UIAssets.NavyBar, new Vector2(0.68f, 0.75f), new Vector2(0.985f, 0.88f));
-            _selName = UIFactory.Label(badge, "", 24, TextAnchor.UpperLeft, Color.white).At(0.05f, 0.45f, 0.95f, 0.95f);
-            _selName.fontStyle = FontStyle.Bold;
-            _selMeta = UIFactory.Label(badge, "", 18, TextAnchor.LowerLeft, UIFactory.Gold).At(0.05f, 0.05f, 0.95f, 0.48f);
+            // Red bounty plate with crossed swords (the art already contains both).
+            var power = UIAssets.PlaceSprite(root, "PowerBadge", UIAssets.LoadSprite("Hero/power"),
+                new Vector2(.56f, .02f), new Vector2(.76f, .16f), false);
+            _selPower = VoyageArt.Label(power.transform, "", 34, color: new Color(1f, .93f, .62f)).At(.36f, .18f, .98f, .76f);
 
-            var pwr = UIFactory.Panel(root, "PowerBadge", new Color(0.12f, 0.08f, 0.06f, 0.82f), new Vector2(0.54f, 0.04f), new Vector2(0.76f, 0.12f));
-            _selPower = UIFactory.Label(pwr, "", 24, TextAnchor.MiddleCenter, UIFactory.Gold);
-            _selPower.fontStyle = FontStyle.Bold;
+            Shortcut(root, "Dàn trận", "Summon/formation", .262f, () => App.UI.Push(new FormationScreen()));
+            Shortcut(root, "Thư Viện", "Summon/convert", .142f, () => App.Toast("Thư viện tướng đang đồng bộ"));
+            var goDetail = UIFactory.Button(root, "Chi tiết", OpenDetail, Color.white, 34).At(.825f, .035f, .998f, .135f);
+            goDetail.image.sprite = UIAssets.LoadSprite("Hero/action");
+            if (goDetail.image.sprite == null) goDetail.image.color = new Color(.98f, .54f, .22f);
+            var detailLabel = goDetail.GetComponentInChildren<Text>();
+            detailLabel.fontStyle = FontStyle.Bold;
+            detailLabel.gameObject.AddComponent<Outline>().effectColor = new Color(.60f, .24f, .08f, .9f);
+        }
 
-            UIFactory.Button(root, "Dàn trận", () => App.UI.Push(new FormationScreen()), UIAssets.NavyBar, 18).At(0.87f, 0.30f, 0.985f, 0.40f);
-            UIFactory.Button(root, "Thư Viện", () => App.Toast("Thư viện tướng đang đồng bộ"), UIAssets.NavyBar, 18).At(0.87f, 0.18f, 0.985f, 0.28f);
-            var goDetail = UIFactory.Button(root, "Xem chi tiết", () => { if (_selectedUid > 0) App.UI.Push(new HeroDetailScreen(_selectedUid)); }, UIAssets.GoldBtn, 20)
-                .At(0.80f, 0.03f, 0.985f, 0.14f);
-            goDetail.GetComponentInChildren<Text>().color = UIAssets.InkDark;
-            goDetail.GetComponentInChildren<Text>().fontStyle = FontStyle.Bold;
+        /// <summary>Round icon with its caption underneath, stacked on the right edge.</summary>
+        private static void Shortcut(Transform root, string title, string art, float bottom, UnityEngine.Events.UnityAction click)
+        {
+            var button = UIFactory.Button(root, title, click, Color.clear, 25).At(.89f, bottom, .998f, bottom + .118f);
+            var icon = UIAssets.LoadSprite(art);
+            if (icon != null) UIAssets.PlaceSprite(button.transform, "Icon", icon, new Vector2(.2f, .34f), new Vector2(.8f, 1f));
+            var label = button.GetComponentInChildren<Text>();
+            label.fontStyle = FontStyle.Bold;
+            label.gameObject.AddComponent<Outline>().effectColor = new Color(.05f, .07f, .13f, .92f);
+            label.At(0f, 0f, 1f, .36f);
+            label.transform.SetAsLastSibling();
+        }
+
+        private void OpenDetail()
+        {
+            if (_selectedUid > 0) App.UI.Push(new HeroDetailScreen(_selectedUid));
         }
 
         public override void Refresh()
         {
             var all = App.State.Heroes.All.OrderByDescending(h => h.Power).ToList();
-            _countLabel.text = $"{all.Count}/175";
-            var filtered = _elementFilter == "All"
+            _countLabel.text = $"{all.Count} thẻ";
+            var filtered = _raceFilter == 0
                 ? all
-                : all.Where(h => App.Config.Heroes.TryGetValue(h.HeroId, out var c) && c.Element == _elementFilter).ToList();
+                : all.Where(h => App.Config.Heroes.TryGetValue(h.HeroId, out var c) && c.HeroRace == _raceFilter).ToList();
+            foreach (var pair in _filterGlows) pair.Value.enabled = pair.Key == _raceFilter;
+            _empty.gameObject.SetActive(filtered.Count == 0);
 
             if (_selectedUid == 0 || filtered.All(h => h.Uid != _selectedUid))
                 _selectedUid = filtered.FirstOrDefault()?.Uid ?? all.FirstOrDefault()?.Uid ?? 0;
@@ -79,52 +148,95 @@ namespace Game.Client.UI
             var sel = App.State.Heroes.Get(_selectedUid);
             if (sel != null)
             {
-                App.Config.Heroes.TryGetValue(sel.HeroId, out var scfg);
-                _splash.texture = UIAssets.HeroSplash(sel.HeroId);
-                _selName.text = $"{scfg?.Name ?? sel.HeroId.ToString()}  <color=#FF7844>{UIAssets.RarityTag(scfg?.Rarity ?? 4)}</color>";
-                _selMeta.text = $"{scfg?.Element} · {scfg?.Role} · {UIFactory.Stars(sel.Star)}";
-                _selPower.text = $"LC {sel.Power:N0}";
+                App.Config.Heroes.TryGetValue(sel.HeroId, out var spec);
+                int rarity = spec?.Rarity ?? 4;
+                _splash.texture = UIAssets.HeroArt(spec, sel.HeroId);
+                _splash.color = _splash.texture != null ? Color.white : Color.clear;
+                _selRace.sprite = UIAssets.RaceSprite(spec?.HeroRace ?? 0, spec?.Element);
+                _selName.text = App.HeroName(sel.HeroId);
+                _selStars.text = StarRow(sel.Star);
+                _selRarity.text = UIAssets.RarityTag(rarity);
+                _selRarity.color = UIAssets.RarityColor(rarity);
+                _selPower.text = sel.Power.ToString("N0");
             }
 
             UIFactory.ClearChildren(_grid);
             var lineup = new HashSet<long>(App.State.Formation.Slots.Select(s => s.HeroUid));
             for (int i = 0; i < filtered.Count; i += 3)
             {
-                var row = UIFactory.Row(_grid, 148, new Color(0, 0, 0, 0));
+                var row = UIFactory.Row(_grid, 214, Color.clear);
                 for (int col = 0; col < 3 && i + col < filtered.Count; col++)
-                {
-                    var h = filtered[i + col];
-                    App.Config.Heroes.TryGetValue(h.HeroId, out var cfg);
-                    float x0 = col * 0.335f;
-                    bool isSel = h.Uid == _selectedUid;
-                    var card = UIAssets.SpritePanel(row, "Card_" + h.Uid, UIAssets.CardFramePath(cfg?.Rarity ?? 4),
-                        new Vector2(x0, 0.02f), new Vector2(x0 + 0.32f, 0.98f), new Vector4(10, 10, 10, 10),
-                        isSel ? new Color(1f, 0.95f, 0.72f) : Color.white).rectTransform;
-                    UIAssets.PlaceTexture(card, "Port", UIAssets.HeroPortrait(h.HeroId), new Vector2(0.08f, 0.22f), new Vector2(0.92f, 0.86f));
-                    UIAssets.PlaceSprite(card, "Elem", UIAssets.ElementSprite(cfg?.Element), new Vector2(0.06f, 0.78f), new Vector2(0.28f, 0.96f));
-                    UIAssets.PlaceSprite(card, "Rarity", UIAssets.LoadSprite(UIAssets.RarityBadgePath(cfg?.Rarity ?? 4)), new Vector2(0.55f, 0.76f), new Vector2(0.96f, 0.96f));
-
-                    long uid = h.Uid;
-                    var selectBtn = UIFactory.Button(card, "", () => { _selectedUid = uid; Refresh(); }, new Color(0, 0, 0, 0), 14).At(0f, 0.22f, 1f, 1f);
-                    selectBtn.transition = Selectable.Transition.None;
-
-                    if (lineup.Contains(h.Uid))
-                    {
-                        var tag = UIFactory.Panel(card, "Lineup", new Color(0.18f, 0.45f, 0.85f, 0.92f), new Vector2(0.06f, 0.42f), new Vector2(0.68f, 0.58f));
-                        UIFactory.Label(tag, "Lineup", 13, TextAnchor.MiddleCenter, Color.white);
-                    }
-                    UIFactory.Label(card, $"Lv.{h.Level}", 15, TextAnchor.LowerLeft, UIAssets.InkDark).At(0.08f, 0.21f, 0.6f, 0.38f);
-                    var detBtn = UIAssets.SpriteButton(card, "Chi tiết", () => App.UI.Push(new HeroDetailScreen(uid)), "Sprites/btn_blue", new Vector4(10, 6, 10, 6), UIAssets.NavyBar, 14, Color.white)
-                        .At(0.05f, 0.03f, 0.95f, 0.20f);
-                }
+                    AddCard(row, filtered[i + col], col, lineup);
             }
         }
+
+        private void AddCard(Transform row, HeroInfo hero, int col, HashSet<long> lineup)
+        {
+            App.Config.Heroes.TryGetValue(hero.HeroId, out var spec);
+            int rarity = spec?.Rarity ?? 4;
+            float x = col / 3f;
+            var card = UIAssets.HeroCard(row, spec, hero.HeroId, rarity,
+                new Vector2(x + .008f, .015f), new Vector2(x + .325f, .985f));
+            if (hero.Uid == _selectedUid)
+            {
+                var glow = card.Find("Frame").gameObject.AddComponent<Outline>();
+                glow.effectColor = Glow;
+                glow.effectDistance = new Vector2(4f, 4f);
+            }
+
+            VoyageArt.Label(card, UIAssets.RarityTag(rarity), 19, TextAnchor.UpperRight, UIAssets.RarityColor(rarity))
+                .At(.40f, .81f, .98f, .98f);
+            if (lineup.Contains(hero.Uid))
+            {
+                var tag = UIFactory.Panel(card, "Lineup", new Color(.20f, .46f, .90f, .94f), new Vector2(-.02f, .40f), new Vector2(.70f, .53f));
+                var pill = UIAssets.LoadSprite("Hero/lineup");
+                if (pill != null)
+                {
+                    var plate = tag.GetComponent<Image>();
+                    plate.sprite = pill;
+                    plate.color = Color.white;
+                }
+                VoyageArt.Label(tag, "Lineup", 18);
+            }
+            VoyageArt.Label(card, hero.Level.ToString(), 23, TextAnchor.LowerRight).At(.40f, .205f, .95f, .36f);
+            AddCardStars(card, hero.Star);
+
+            // Tap selects; tapping the selected card again opens its detail.
+            long uid = hero.Uid;
+            var select = UIFactory.Button(card, "", () =>
+            {
+                if (_selectedUid == uid) { OpenDetail(); return; }
+                _selectedUid = uid;
+                Refresh();
+            }, Color.clear, 14);
+            select.name = "Card_" + uid;
+            UIFactory.Stretch((RectTransform)select.transform);
+            select.transition = Selectable.Transition.None;
+        }
+
+        private static void AddCardStars(Transform card, int star)
+        {
+            var sprite = UIAssets.LoadSprite("Hero/star");
+            if (sprite == null || star > 6)
+            {
+                VoyageArt.Label(card, StarRow(star), 17, color: UIFactory.Gold).At(-.03f, .05f, 1.03f, .21f);
+                return;
+            }
+            const float width = .19f, step = .15f;
+            float left = .5f - (width + step * (star - 1)) / 2f;
+            for (int i = 0; i < star; i++)
+                UIAssets.PlaceSprite(card, "Star", sprite, new Vector2(left + i * step, .06f),
+                    new Vector2(left + i * step + width, .20f));
+        }
+
+        private static string StarRow(int star) => star <= 6 ? new string('★', Mathf.Max(0, star)) : "★ x" + star;
     }
 
     /// <summary>07_hero_detail: Left hero strip, center hero splash + power, right stats/skills/gear + upgrade buttons.</summary>
     public sealed class HeroDetailScreen : UIScreen
     {
         private long _uid;
+        private Image _headerRace;
         private Text _headerText, _statsText, _skillsText, _costText, _powerText, _status;
         private RawImage _splash;
         private RectTransform _leftStrip;
@@ -145,6 +257,9 @@ namespace Game.Client.UI
 
             // Center hero splash + power + rebirth
             _splash = UIAssets.PlaceTexture(root, "Splash", null, new Vector2(0.11f, 0.12f), new Vector2(0.49f, 0.89f));
+            var splashFit = _splash.gameObject.AddComponent<AspectRatioFitter>();
+            splashFit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            splashFit.aspectRatio = 1f;
             var pwrBox = UIFactory.Panel(root, "PowerBox", new Color(0.10f, 0.08f, 0.06f, 0.82f), new Vector2(0.18f, 0.04f), new Vector2(0.36f, 0.12f));
             _powerText = UIFactory.Label(pwrBox, "", 24, TextAnchor.MiddleCenter, UIFactory.Gold);
             _powerText.fontStyle = FontStyle.Bold;
@@ -152,7 +267,9 @@ namespace Game.Client.UI
 
             // Right Info Panel (Stats + Skills + Gear)
             var infoCard = UIFactory.Panel(root, "InfoCard", UIAssets.NavyBar, new Vector2(0.50f, 0.04f), new Vector2(0.985f, 0.88f));
-            _headerText = UIFactory.Label(infoCard, "", 22, TextAnchor.UpperLeft, Color.white).At(0.03f, 0.82f, 0.97f, 0.97f);
+            _headerRace = UIAssets.PlaceSprite(infoCard, "Faction", UIAssets.RaceSprite(1),
+                new Vector2(.03f, .90f), new Vector2(.09f, .97f));
+            _headerText = UIFactory.Label(infoCard, "", 22, TextAnchor.UpperLeft, Color.white).At(.10f, .82f, .97f, .97f);
             _statsText = UIFactory.Label(infoCard, "", 20, TextAnchor.UpperLeft, Color.white).At(0.03f, 0.56f, 0.54f, 0.81f);
             _skillsText = UIFactory.Label(infoCard, "", 17, TextAnchor.UpperLeft, new Color(0.88f, 0.94f, 1f)).At(0.03f, 0.25f, 0.54f, 0.55f);
 
@@ -185,8 +302,9 @@ namespace Game.Client.UI
             foreach (var hero in App.State.Heroes.All.OrderByDescending(x => x.Power))
             {
                 long id = hero.Uid;
-                var row = UIFactory.Row(_leftStrip, 74, id == _uid ? UIAssets.GoldBtn : new Color(0.15f, 0.20f, 0.30f));
-                UIAssets.PlaceTexture(row, "P", UIAssets.HeroPortrait(hero.HeroId), new Vector2(0.06f, 0.22f), new Vector2(0.94f, 0.94f));
+                var row = UIFactory.Row(_leftStrip, 150, id == _uid ? UIAssets.GoldBtn : new Color(0.15f, 0.20f, 0.30f));
+                App.Config.Heroes.TryGetValue(hero.HeroId, out var spec);
+                UIAssets.HeroCard(row, spec, hero.HeroId, spec?.Rarity ?? 4, new Vector2(0.04f, 0.16f), new Vector2(0.96f, 0.98f));
                 UIFactory.Label(row, $"Lv.{hero.Level}", 13, TextAnchor.LowerCenter, Color.white).At(0.04f, 0.02f, 0.96f, 0.26f);
                 var b = UIFactory.Button(row, "", () => { _uid = id; Refresh(); }, new Color(0, 0, 0, 0), 12);
                 UIFactory.Stretch((RectTransform)b.transform);
@@ -194,12 +312,13 @@ namespace Game.Client.UI
             }
 
             var h = App.State.Heroes.Get(_uid);
-            if (h == null) { _headerText.text = "Không tìm thấy tướng"; return; }
+            if (h == null) { _headerRace.enabled = false; _headerText.text = "Không tìm thấy tướng"; return; }
             App.Config.Heroes.TryGetValue(h.HeroId, out var cfg);
             var p = App.Config.Progression;
             var s = h.Stats;
 
-            _splash.texture = UIAssets.HeroSplash(h.HeroId);
+            _splash.texture = UIAssets.HeroArt(cfg, h.HeroId);
+            _splash.color = _splash.texture != null ? Color.white : Color.clear;
             _powerText.text = $"LC {h.Power:N0}";
 
             int cap = ProgressionRules.LevelCap(p, h.BreakLv);
@@ -210,7 +329,12 @@ namespace Game.Client.UI
             int shardId = ItemIds.ShardOf(h.HeroId);
             long shards = App.State.Items.Count(shardId);
 
-            _headerText.text = $"<size=28><color=#FFD95A>{cfg?.Name}</color></size>   {UIAssets.RarityTag(cfg?.Rarity ?? 4)} · {cfg?.Element} · {cfg?.Role}\n" +
+            int race = cfg?.HeroRace ?? 0;
+            _headerRace.sprite = UIAssets.RaceSprite(race, cfg?.Element);
+            _headerRace.enabled = _headerRace.sprite != null;
+            string raceLabel = race == 0 ? cfg?.Element : HeroRaceFilters.Label(race);
+            string raceText = string.IsNullOrEmpty(raceLabel) ? "" : $" · {raceLabel}";
+            _headerText.text = $"<size=28><color=#FFD95A>{cfg?.Name}</color></size>   {UIAssets.RarityTag(cfg?.Rarity ?? 4)}{raceText} · {cfg?.Role}\n" +
                                $"Lv.{h.Level}/{cap}   Sao {UIFactory.Stars(h.Star)} ({h.Star}/{p.MaxStar})   Đột phá {h.BreakLv}/{ProgressionRules.MaxBreak(p)}" +
                                $"   Giải phóng {h.LibStep}/{ProgressionRules.MaxLibStep(p)}";
 
@@ -560,7 +684,7 @@ namespace Game.Client.UI
                 _cardPortraits[uid] = UIAssets.PlaceTexture(card.transform, "Portrait", UIAssets.HeroPortrait(hero.HeroId),
                     new Vector2(.07f, .065f), new Vector2(.93f, .89f), preserveAspect: false);
                 _cardPortraits[uid].uvRect = new Rect(.14f, .28f, .72f, .72f);
-                UIAssets.PlaceSprite(card.transform, "Element", UIAssets.ElementSprite(spec?.Element),
+                UIAssets.PlaceSprite(card.transform, "Faction", UIAssets.RaceSprite(spec?.HeroRace ?? 0, spec?.Element),
                     new Vector2(.08f, .75f), new Vector2(.33f, .97f));
                 UIAssets.PlaceSprite(card.transform, "Rarity", UIAssets.LoadSprite(UIAssets.RarityBadgePath(rarity)),
                     new Vector2(.48f, .76f), new Vector2(.96f, .97f));
@@ -589,29 +713,35 @@ namespace Game.Client.UI
             _filterLabel = filter.GetComponentInChildren<Text>();
             _filterLabel.enabled = filter.image.sprite == null;
             _filterMenu = UIFactory.Panel(root, "Roster Filter", new Color(.07f, .10f, .19f, .96f),
-                new Vector2(.017f, .221f), new Vector2(.22f, .49f));
-            var options = new[] { ("Tất cả", ""), ("Lửa", "Flame"), ("Nước", "Water"), ("Sắt", "Iron") };
+                new Vector2(.017f, .221f), new Vector2(.22f, .66f));
+            var options = HeroRaceFilters.Options;
             for (int i = 0; i < options.Length; i++)
             {
-                var (label, element) = options[i];
-                float top = .965f - i * .235f;
-                UIFactory.Button(_filterMenu, label, () => FilterRoster(label, element), UIAssets.BlueBtn, 17)
-                    .At(.045f, top - .20f, .955f, top);
+                int race = options[i];
+                float height = 1f / options.Length;
+                float top = 1f - i * height;
+                var option = UIFactory.Button(_filterMenu, HeroRaceFilters.Label(race), () => FilterRoster(race), UIAssets.BlueBtn, 17)
+                    .At(.045f, top - height + .01f, .955f, top - .01f);
+                if (race != 0)
+                    UIAssets.PlaceSprite(option.transform, "Faction", UIAssets.RaceSprite(race),
+                        new Vector2(.05f, .08f), new Vector2(.22f, .92f));
             }
             _filterMenu.gameObject.SetActive(false);
         }
 
-        private void FilterRoster(string label, string element)
+        private void FilterRoster(int race)
         {
             foreach (var card in _cardLayouts)
             {
                 var hero = App.State.Heroes.Get(card.Key);
-                bool show = string.IsNullOrEmpty(element) || (hero != null
-                    && App.Config.Heroes.TryGetValue(hero.HeroId, out var spec) && spec.Element == element);
+                bool show = race == 0 || (hero != null
+                    && App.Config.Heroes.TryGetValue(hero.HeroId, out var spec) && spec.HeroRace == race);
                 card.Value.gameObject.SetActive(show);
             }
-            _filterLabel.text = string.IsNullOrEmpty(element) ? "Filter" : label;
-            _filterLabel.enabled = !string.IsNullOrEmpty(element) || _filterLabel.GetComponentInParent<Button>().image.sprite == null;
+            var filterImage = _filterLabel.GetComponentInParent<Button>().image;
+            filterImage.sprite = race == 0 ? UIAssets.LoadSprite("Formation/filter") : UIAssets.RaceSprite(race);
+            _filterLabel.text = HeroRaceFilters.Label(race);
+            _filterLabel.enabled = filterImage.sprite == null;
             _filterMenu.gameObject.SetActive(false);
             _rosterScroll.StopMovement();
             LayoutRebuilder.ForceRebuildLayoutImmediate(_rosterScroll.content);

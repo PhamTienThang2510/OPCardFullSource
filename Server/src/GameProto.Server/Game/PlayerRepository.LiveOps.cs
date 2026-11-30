@@ -23,6 +23,15 @@ public sealed class WheelRow
     public long FreeDay = -1;
 }
 
+/// <summary>player_gold row (schema 8); Exists = false when the player has none yet (= Time claims).</summary>
+public sealed class GoldRow
+{
+    public bool Exists;
+    public int Left;
+    /// <summary>Unix seconds of the refresh mark the claims were last counted at.</summary>
+    public long Mark;
+}
+
 public sealed class MailRow
 {
     public long Id;
@@ -95,6 +104,24 @@ public sealed partial class PlayerRepository
             ON CONFLICT (player_id, wheel_type) DO UPDATE SET points = @pt, boxes_claimed = @b, free_day = @d, free_used = @u
             """, ("@p", w.PlayerId), ("@t", w.Type), ("@pt", w.Points), ("@b", System.Text.Json.JsonSerializer.Serialize(w.BoxesClaimed)),
             ("@d", w.FreeDay), ("@u", w.FreeUsed));
+        cmd.ExecuteNonQuery();
+    }
+
+    // ---- gold exchange ----
+
+    public GoldRow GetGold(long playerId, int packId)
+    {
+        using var cmd = Cmd("SELECT \"left\", mark FROM player_gold WHERE player_id = @p AND pack_id = @k", ("@p", playerId), ("@k", packId));
+        using var r = cmd.ExecuteReader();
+        return r.Read() ? new GoldRow { Exists = true, Left = I(r, 0), Mark = L(r, 1) } : new GoldRow();
+    }
+
+    public void SaveGold(long playerId, int packId, int left, long mark)
+    {
+        using var cmd = Cmd("""
+            INSERT INTO player_gold (player_id, pack_id, "left", mark) VALUES (@p, @k, @l, @m)
+            ON CONFLICT (player_id, pack_id) DO UPDATE SET "left" = @l, mark = @m
+            """, ("@p", playerId), ("@k", packId), ("@l", left), ("@m", mark));
         cmd.ExecuteNonQuery();
     }
 

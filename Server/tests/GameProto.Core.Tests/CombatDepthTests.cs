@@ -4,7 +4,7 @@ using GameProto.Core.Rules;
 
 namespace GameProto.Core.Tests;
 
-/// <summary>M7: element counters, dodge, buff chance / crowd control and passive skills (CONTRACT §3.1).</summary>
+/// <summary>M7: faction counters, dodge, buff chance / crowd control and passive skills (CONTRACT §3.1).</summary>
 public class CombatDepthTests
 {
     private const int Noop = 990001;   // normal, no damage
@@ -33,27 +33,57 @@ public class CombatDepthTests
     private static void AddEquip(Tables t, int id, int attrId, int value) =>
         t.Equips.Add(new EquipConfig { Id = id, Name = $"Eq{id}", Slot = EquipSlots.Accessory, Rarity = 3, Stats = [new EquipStat { AttrId = attrId, Value = value }] });
 
-    // ---------- Elements ----------
+    // ---------- Faction counters (TAB_RaceRestraint) ----------
 
+    // Freedom 1, Enthusiasm 2, Order 3, Creation 4, Doom 5, Roger/Shiki/Rayleigh 7, 0 = no faction.
     [Theory]
-    [InlineData("Water", "Flame", 961)]  // 769 * 1.25
-    [InlineData("Flame", "Water", 615)]  // 769 * 0.80
-    [InlineData("Iron", "Iron", 769)]    // no entry → neutral
-    public void ElementMultiplier_ScalesDamage(string attacker, string defender, long expected)
+    [InlineData(1, 2, 961)]  // Freedom > Enthusiasm: 769 * 12500 / 10000
+    [InlineData(2, 1, 769)]  // Enthusiasm > Freedom: no row, unchanged (no penalty)
+    [InlineData(4, 1, 884)]  // Creation > Freedom: 769 * 11500 / 10000
+    [InlineData(4, 5, 961)]  // Creation > Doom +25%
+    [InlineData(5, 4, 961)]  // Doom > Creation +25%
+    [InlineData(7, 1, 961)]  // faction 7 > Freedom +25%
+    [InlineData(1, 7, 769)]  // Freedom > faction 7: no row
+    [InlineData(6, 1, 769)]  // row 6>0 has Hurt 0
+    [InlineData(0, 2, 769)]  // no faction counters nobody
+    [InlineData(3, 0, 769)]  // nobody counters a hero without faction
+    public void RaceRestraint_ScalesDamage(int attacker, int target, long expected)
     {
         var t = NewTables();
-        t.AddHero(9001, 1_000_000, 1000, 0, 200, Hit).Element = attacker;
-        t.AddHero(9002, 1_000_000, 0, 100, 100, Noop).Element = defender;
+        t.AddHero(9001, 1_000_000, 1000, 0, 200, Hit).HeroRace = attacker;
+        t.AddHero(9002, 1_000_000, 0, 100, 100, Noop).HeroRace = target;
         Assert.Equal(expected, Casts(Run(t, [9001], [9002]), 1).First().Targets![0].Damage);
     }
 
     [Fact]
-    public void ElementMultipliers_FormACycle_InRealConfig()
+    public void RaceRestraint_AppliesBeforeCrit()
     {
-        var cfg = TestConfigs.Real();
-        var m = cfg.Battle.ElementMultipliers.ToDictionary(x => x.Attacker + ">" + x.Defender, x => x.Bp);
-        Assert.True(m["Water>Flame"] > 10000 && m["Flame>Iron"] > 10000 && m["Iron>Water"] > 10000);
-        Assert.True(m["Flame>Water"] < 10000 && m["Iron>Flame"] < 10000 && m["Water>Iron"] < 10000);
+        var t = NewTables();
+        t.SetCrit(10000, 15000);
+        t.AddHero(9001, 1_000_000, 1000, 0, 200, Hit).HeroRace = 1;
+        t.AddHero(9002, 1_000_000, 0, 100, 100, Noop).HeroRace = 2;
+        var target = Casts(Run(t, [9001], [9002]), 1).First().Targets![0];
+        Assert.True(target.IsCrit);
+        Assert.Equal(961L * 15000 / 10000, target.Damage);
+    }
+
+    [Fact]
+    public void ElementNoLongerAffectsDamage()
+    {
+        var t = NewTables();
+        t.AddHero(9001, 1_000_000, 1000, 0, 200, Hit).Element = "Water";
+        t.AddHero(9002, 1_000_000, 0, 100, 100, Noop).Element = "Flame";
+        Assert.Equal(769, Casts(Run(t, [9001], [9002]), 1).First().Targets![0].Damage);
+    }
+
+    [Fact]
+    public void RaceRestraint_RealConfig_FormsTheFactionCycle()
+    {
+        var m = TestConfigs.Real().Battle.RaceRestraint.ToDictionary(x => (x.Race, x.Restraint), x => x.Hurt);
+        Assert.Equal(17, m.Count);
+        Assert.Equal(2500, m[(1, 2)]); Assert.Equal(2500, m[(2, 3)]); Assert.Equal(2500, m[(3, 1)]);
+        Assert.Equal(2500, m[(4, 5)]); Assert.Equal(2500, m[(5, 4)]);
+        Assert.False(m.ContainsKey((2, 1)));
     }
 
     // ---------- Dodge ----------
@@ -234,22 +264,27 @@ public class CombatDepthTests
     // ---------- Validation ----------
 
     [Fact]
-    public void Validation_RejectsBadTriggersChancesAndElementPairs()
+    public void Validation_RejectsBadTriggersChancesAndRaceRestraint()
     {
         var t = TestConfigs.LoadTables();
         t.Skills.Add(new SkillConfig { Id = 990010, Name = "x", Type = SkillTypes.Passive, TargetRule = TargetRules.Self });
         t.Skills.Add(new SkillConfig { Id = 990011, Name = "y", Type = SkillTypes.Passive, TargetRule = TargetRules.Self, Trigger = SkillTriggers.HpBelow, TriggerValue = 0 });
         t.Skills.Add(new SkillConfig { Id = 990012, Name = "z", Type = SkillTypes.Normal, TargetRule = TargetRules.Self, Trigger = SkillTriggers.BattleStart });
         t.Buffs.Add(new BuffConfig { Id = 990103, Name = "b", Type = BuffTypes.Cc, Duration = 1, StackMax = 1, Chance = 0 });
-        t.Progression.Battle.ElementMultipliers.Add(new ElementMultiplier { Attacker = "Water", Defender = "Flame", Bp = 0 });
+        t.Progression.Battle.RaceRestraint.Add(new RaceRestraint { Race = 1, Restraint = 2, Hurt = 100 });   // duplicate of real row 1>2
+        t.Progression.Battle.RaceRestraint.Add(new RaceRestraint { Race = 3, Restraint = 4, Hurt = -1 });
+        t.Progression.Battle.RaceRestraint.Add(new RaceRestraint { Race = -1, Restraint = 2, Hurt = 0 });
+        t.AddHero(990200, 1000, 100, 100, 100, 990002).HeroRace = -1;
 
         var ex = Assert.Throws<ConfigException>(() => t.Build());
         Assert.Contains(ex.Errors, e => e.Contains("990010") && e.Contains("trigger"));
         Assert.Contains(ex.Errors, e => e.Contains("990011") && e.Contains("triggerValue"));
         Assert.Contains(ex.Errors, e => e.Contains("990012") && e.Contains("only passive"));
         Assert.Contains(ex.Errors, e => e.Contains("990103") && e.Contains("chance"));
-        Assert.Contains(ex.Errors, e => e.Contains("duplicate element pair Water>Flame"));
-        Assert.Contains(ex.Errors, e => e.Contains("Water>Flame must be >= 1"));
+        Assert.Contains(ex.Errors, e => e.Contains("duplicate raceRestraint pair 1>2"));
+        Assert.Contains(ex.Errors, e => e.Contains("3>4: Hurt must be >= 0"));
+        Assert.Contains(ex.Errors, e => e.Contains("-1>2: race must be >= 0"));
+        Assert.Contains(ex.Errors, e => e.Contains("heroes 990200: HeroRace must be >= 0"));
     }
 
     // ---------- Real chapter 1 ----------

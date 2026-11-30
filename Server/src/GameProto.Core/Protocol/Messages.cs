@@ -31,6 +31,8 @@ namespace GameProto.Core.Protocol
         public const int WheelInfo = 2101;
         public const int WheelSpin = 2102;
         public const int WheelBoxClaim = 2103;
+        public const int GoldInfo = 2201;
+        public const int GoldBuy = 2202;
     }
 
     /// <summary>docs/CONTRACT.md §1.</summary>

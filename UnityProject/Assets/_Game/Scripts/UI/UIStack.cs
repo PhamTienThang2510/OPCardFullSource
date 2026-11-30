@@ -8,6 +8,7 @@ namespace Game.Client.UI
     {
         protected GameApp App { get; private set; }
         public RectTransform Root { get; private set; }
+        internal virtual bool ShowsPreviousScreen => false;
 
         /// <summary>Background colour; transparent screens (e.g. the battle HUD) let the 3D scene show.</summary>
         protected virtual Color Background => UIFactory.PanelColor;
@@ -64,7 +65,7 @@ namespace Game.Client.UI
 
         public T Push<T>(T screen) where T : UIScreen
         {
-            if (Top != null) Top.Root.gameObject.SetActive(false);
+            if (Top != null && !screen.ShowsPreviousScreen) Top.Root.gameObject.SetActive(false);
             screen.Create(_app, _parent);
             _stack.Add(screen);
             screen.Refresh();

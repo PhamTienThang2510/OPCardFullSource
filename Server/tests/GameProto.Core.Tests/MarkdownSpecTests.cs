@@ -41,6 +41,8 @@ public class MarkdownSpecTests
             Assert.True(_cfg.Heroes.TryGetValue(id, out var h), $"hero {id} missing from Configs/heroes.json");
             Assert.Equal(v.GetProperty("s_Name").GetString(), h!.Name);
             Assert.Equal(v.GetProperty("InitialStar").GetInt32(), h.Rarity);
+            Assert.Equal(v.GetProperty("InitialStar").GetInt32(), h.InitialStar);
+            Assert.Equal(v.GetProperty("HeroRace").GetInt32(), h.HeroRace);
             Assert.Equal(row.Name, h.ModelKey);
 
             // NormalAttID first, then u_SkillID in order; each GroupID maps to its Level-1 TAB_Skill row (hero_skills.md).
@@ -66,6 +68,40 @@ public class MarkdownSpecTests
             Assert.Equal(G(v, "RacialDef"), h.GrowthStats.Def);
             Assert.Equal(G(v, "RacialSpeed"), h.GrowthStats.Spd);
         }
+    }
+
+    [Fact]
+    public void InitialStar_MatchesSpecDistribution_AndLegacyHeroesDefaultToOne()
+    {
+        var spec = SpecJson("heroes.md");
+        var byStar = spec.EnumerateObject().GroupBy(r => r.Value.GetProperty("InitialStar").GetInt32()).ToDictionary(g => g.Key, g => g.Count());
+        Assert.Equal(new Dictionary<int, int> { [5] = 65, [4] = 15, [3] = 5, [2] = 3, [1] = 3 }, byStar);
+        Assert.Equal(4, _cfg.Heroes[10360].InitialStar); // Ruffy
+        foreach (var id in new[] { 1001, 1002, 1003, 1004, 1005, 1006 }) Assert.Equal(1, _cfg.Heroes[id].InitialStar);
+        Assert.All(_cfg.HeroList, h => Assert.InRange(h.InitialStar, 1, _cfg.Progression.MaxStar));
+    }
+
+    [Fact]
+    public void HeroRace_MatchesSpecDistribution_AndLegacyHeroesHaveNoFaction()
+    {
+        var byRace = SpecJson("heroes.md").EnumerateObject().GroupBy(r => r.Value.GetProperty("HeroRace").GetInt32()).ToDictionary(g => g.Key, g => g.Count());
+        Assert.Equal(new Dictionary<int, int> { [1] = 14, [2] = 14, [3] = 14, [4] = 22, [5] = 24, [7] = 3 }, byRace);
+        foreach (var id in new[] { 1001, 1002, 1003, 1004, 1005, 1006 }) Assert.Equal(0, _cfg.Heroes[id].HeroRace);
+    }
+
+    [Fact]
+    public void RaceRestraint_MatchesTabRaceRestraint_Verbatim()
+    {
+        // race-restraint.md: the TAB_RaceRestraint section's ~~~json block (the first block is TAB_HeroRace).
+        var text = File.ReadAllText(Path.Combine(TestConfigs.RepoRoot, "markdown", "race-restraint.md"));
+        var section = text[text.IndexOf("## TAB_RaceRestraint", StringComparison.Ordinal)..];
+        var m = Regex.Match(section, @"~~~json\r?\n(.*?)\r?\n~~~", RegexOptions.Singleline);
+        Assert.True(m.Success);
+        var spec = JsonDocument.Parse(m.Groups[1].Value).RootElement.EnumerateObject()
+            .Select(r => (r.Value.GetProperty("Race").GetInt32(), r.Value.GetProperty("Restraint").GetInt32(), r.Value.GetProperty("Hurt").GetInt32(), r.Value.GetProperty("Hit").GetInt32()))
+            .ToList();
+        Assert.Equal(17, spec.Count);
+        Assert.Equal(spec, _cfg.Battle.RaceRestraint.Select(r => (r.Race, r.Restraint, r.Hurt, r.Hit)).ToList());
     }
 
     [Fact]

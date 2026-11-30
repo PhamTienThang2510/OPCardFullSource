@@ -258,7 +258,11 @@ namespace Game.Client.UI
             var panel = UIFactory.Panel(root, label, new Color(.04f, .06f, .15f, .55f),
                 new Vector2(left, .931f), new Vector2(right, .980f));
             UIAssets.PlaceSprite(panel, label, UIAssets.LoadSprite("Home/" + art), Vector2.zero, new Vector2(.23f, 1f));
-            var button = UIFactory.Button(panel, "+", () => App.UI.Push(new TopUpScreen()), Color.white, 19)
+            var button = UIFactory.Button(panel, "+", () =>
+            {
+                if (label == "Beli") App.UI.Push(new GoldExchangeScreen());
+                else App.UI.Push(new TopUpScreen());
+            }, Color.white, 19)
                 .At(.80f, 0f, 1f, 1f);
             var sprite = UIAssets.LoadSprite("Home/plus");
             if (sprite != null)
@@ -306,6 +310,17 @@ namespace Game.Client.UI
             text.fontStyle = FontStyle.Bold;
             text.gameObject.AddComponent<Outline>().effectColor = new Color(.05f, .07f, .13f, .92f);
             return text;
+        }
+
+        /// <summary>The original's compass-and-ribbon screen title, which is also the way back (hidden "&lt; Quay lại" label).</summary>
+        internal static Button TitleBack(Transform root, string title, UnityAction back)
+        {
+            var button = Button(root, "< Quay lại", "title", back, 15).At(0f, .89f, .18f, .998f);
+            button.GetComponentInChildren<Text>().enabled = false;
+            button.image.color = new Color(.34f, .50f, .74f); // the art is grey: the original shows it navy
+            var label = Label(button.transform, title, 32).At(.33f, .12f, 1f, .88f);
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            return button;
         }
 
         internal static Button Button(Transform root, string label, string art, UnityAction action, int size)

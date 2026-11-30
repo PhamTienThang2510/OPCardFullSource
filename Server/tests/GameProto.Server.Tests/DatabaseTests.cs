@@ -80,8 +80,8 @@ public class DatabaseTests
         using var f = new GameServerFactory();
         var db = f.Services.GetRequiredService<Database>();
         Assert.Equal(f.IsPostgres ? Database.PostgresProvider : Database.SqliteProvider, db.Provider);
-        db.Migrate();
-        db.Migrate();
+        db.Migrate(f.Services.GetRequiredService<GameProto.Core.Config.GameConfig>());
+        db.Migrate(f.Services.GetRequiredService<GameProto.Core.Config.GameConfig>());
         using var conn = db.Open();
         using var cmd = conn.CreateCommand();
         cmd.CommandText = db.IsPostgres ? "SELECT version FROM schema_info" : "PRAGMA user_version";

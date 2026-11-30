@@ -42,7 +42,7 @@ namespace Game.Client.Battle
         private HeroModelRig _model;
         private Transform _hpFill, _rageFill;
         private TextMesh _levelLabel;
-        private SpriteRenderer _elementBadge;
+        private SpriteRenderer _raceBadge;
         private Vector3 _home;
         private Color _bodyColor;
         private int _maxRage = 100;
@@ -88,10 +88,10 @@ namespace Game.Client.Battle
 
             if (_body == null) BuildParts(hero, font, preview);
             _levelLabel.text = Mathf.Max(1, info.Level).ToString();
-            var badge = Game.Client.UI.UIAssets.ElementSprite(hero?.Element);
-            _elementBadge.sprite = badge;
+            var badge = Game.Client.UI.UIAssets.RaceSprite(hero?.HeroRace ?? 0, hero?.Element);
+            _raceBadge.sprite = badge;
             if (badge != null)
-                _elementBadge.transform.localScale = Vector3.one * (0.29f / Mathf.Max(badge.bounds.size.x, badge.bounds.size.y));
+                _raceBadge.transform.localScale = Vector3.one * (0.29f / Mathf.Max(badge.bounds.size.x, badge.bounds.size.y));
             _bodyColor = ElementColor(hero?.Element);
             _body.localScale = Vector3.one;
             _body.localRotation = Quaternion.identity;
@@ -157,9 +157,9 @@ namespace Game.Client.Battle
                 _rageFill.gameObject.SetActive(false);
             }
 
-            _elementBadge = new GameObject("Element badge").AddComponent<SpriteRenderer>();
-            _elementBadge.transform.SetParent(bars, false);
-            _elementBadge.transform.localPosition = new Vector3(-0.79f, 0f, -0.015f);
+            _raceBadge = new GameObject("Faction badge").AddComponent<SpriteRenderer>();
+            _raceBadge.transform.SetParent(bars, false);
+            _raceBadge.transform.localPosition = new Vector3(-0.79f, 0f, -0.015f);
 
             var label = new GameObject("Level");
             label.transform.SetParent(bars, false);

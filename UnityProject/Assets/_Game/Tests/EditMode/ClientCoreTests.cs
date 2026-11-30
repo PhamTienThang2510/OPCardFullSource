@@ -34,7 +34,7 @@ namespace Game.Client.Tests
             Assert.AreEqual(Rows("equips.json"), cfg.EquipList.Count);
             Assert.AreEqual(Rows("attributes.json"), cfg.Attributes.Count);
             Assert.Greater(cfg.HeroList.Count, 6, "the markdown/ hero roster is loaded");
-            Assert.AreEqual(6, cfg.Battle.ElementMultipliers.Count);
+            Assert.AreEqual(17, cfg.Battle.RaceRestraint.Count);
             Assert.AreEqual("hp_below", cfg.Skills[100403].Trigger);
             Assert.AreEqual(4000, cfg.Buffs[204].Chance);
             Assert.AreEqual(10000, cfg.Buffs[201].Chance, "chance defaults to 100%");

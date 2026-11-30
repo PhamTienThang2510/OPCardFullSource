@@ -183,6 +183,10 @@ namespace GameProto.Core.Config
                 e.Add("progression: starMultipliers must have maxStar entries");
             if (p.StarUpShards == null || p.StarUpShards.Count != p.MaxStar - 1)
                 e.Add("progression: starUpShards must have maxStar - 1 entries");
+            foreach (var h in HeroList.Where(h => h.InitialStar < 1 || h.InitialStar > p.MaxStar))
+                e.Add($"heroes {h.Id}: InitialStar must be 1..maxStar ({p.MaxStar})");
+            foreach (var h in HeroList.Where(h => h.HeroRace < 0))
+                e.Add($"heroes {h.Id}: HeroRace must be >= 0");
             if (p.BreakMultipliers == null || p.BreakMultipliers.Count == 0) e.Add("progression: breakMultipliers empty");
             else
             {
@@ -204,12 +208,12 @@ namespace GameProto.Core.Config
             {
                 if (p.Battle.MaxRounds < 1) e.Add("progression.battle: maxRounds must be >= 1");
                 if (p.Battle.DefBase < 1) e.Add("progression.battle: defBase must be >= 1");
-                var pairs = new HashSet<string>();
-                foreach (var m in p.Battle.ElementMultipliers ?? new List<ElementMultiplier>())
+                var pairs = new HashSet<(int, int)>();
+                foreach (var r in p.Battle.RaceRestraint ?? new List<RaceRestraint>())
                 {
-                    if (string.IsNullOrEmpty(m.Attacker) || string.IsNullOrEmpty(m.Defender)) e.Add("progression.battle: elementMultipliers entry needs attacker and defender");
-                    else if (!pairs.Add(m.Attacker + ">" + m.Defender)) e.Add($"progression.battle: duplicate element pair {m.Attacker}>{m.Defender}");
-                    if (m.Bp < 1) e.Add($"progression.battle: element multiplier {m.Attacker}>{m.Defender} must be >= 1");
+                    if (r.Race < 0 || r.Restraint < 0) e.Add($"progression.battle: raceRestraint {r.Race}>{r.Restraint}: race must be >= 0");
+                    if (!pairs.Add((r.Race, r.Restraint))) e.Add($"progression.battle: duplicate raceRestraint pair {r.Race}>{r.Restraint}");
+                    if (r.Hurt < 0) e.Add($"progression.battle: raceRestraint {r.Race}>{r.Restraint}: Hurt must be >= 0");
                 }
             }
             if (p.NewAccount == null) e.Add("progression: newAccount missing");
@@ -363,6 +367,31 @@ namespace GameProto.Core.Config
             }
         }
 
+        private static void ValidateGoldExchange(ProgressionConfig p, List<string> e)
+        {
+            var g = p.GoldExchange;
+            if (g == null || g.Packs == null || g.Packs.Count == 0) { e.Add("progression.goldExchange: packs missing"); return; }
+            if (g.GoldPerMinute < 0) e.Add("progression.goldExchange: goldPerMinute must be >= 0");
+            var hours = g.RefreshHours ?? new List<int>();
+            if (hours.Count == 0) e.Add("progression.goldExchange: refreshHours missing");
+            for (int i = 0; i < hours.Count; i++)
+            {
+                if (hours[i] < 0 || hours[i] > 23) e.Add($"progression.goldExchange: refreshHours {hours[i]} must be within 0..23");
+                if (i > 0 && hours[i] <= hours[i - 1]) e.Add("progression.goldExchange: refreshHours must be strictly ascending");
+            }
+            var ids = new HashSet<int>();
+            foreach (var pack in g.Packs)
+            {
+                string at = $"progression.goldExchange pack {pack.ID}";
+                if (!ids.Add(pack.ID)) e.Add($"{at}: duplicate ID");
+                if (pack.Time < 1) e.Add($"{at}: Time must be >= 1");
+                if (pack.Profit < 0) e.Add($"{at}: Profit must be >= 0");
+                var c = pack.U_Consume ?? new List<long>();
+                if (c.Count != 0 && c.Count != 2) e.Add($"{at}: u_Consume must be [] or [itemId, price]");
+                else if (c.Count == 2 && c[1] < 1) e.Add($"{at}: u_Consume price must be >= 1");
+            }
+        }
+
         private void ValidateLiveOps(ProgressionConfig p, List<string> e)
         {
             if (p.DailyResetUtcOffsetMinutes <= -1440 || p.DailyResetUtcOffsetMinutes >= 1440)
@@ -398,6 +427,7 @@ namespace GameProto.Core.Config
 
             if (p.HeroDuplicateShards < 0) e.Add("progression: heroDuplicateShards must be >= 0");
             ValidateWheel(p, e);
+            ValidateGoldExchange(p, e);
 
             var mail = p.Mail;
             if (mail == null || mail.Welcome == null) e.Add("progression.mail: welcome mail missing");

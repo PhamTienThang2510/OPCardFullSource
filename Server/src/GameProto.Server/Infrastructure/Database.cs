@@ -2,6 +2,8 @@ using System.Data;
 using System.Data.Common;
 using Microsoft.Data.Sqlite;
 using Npgsql;
+using GameProto.Core.Config;
+using GameProto.Core.Rules;
 
 namespace GameProto.Server.Infrastructure;
 
@@ -12,7 +14,7 @@ namespace GameProto.Server.Infrastructure;
 public abstract class Database
 {
     /// <summary>Current schema version (SQLite: PRAGMA user_version, PostgreSQL: schema_info.version).</summary>
-    public const int SchemaVersion = 6;
+    public const int SchemaVersion = 8;
 
     public const string SqliteProvider = "sqlite";
     public const string PostgresProvider = "postgres";
@@ -29,7 +31,8 @@ public abstract class Database
     /// <summary>Starts the per-request write transaction.</summary>
     public abstract DbTransaction BeginWrite(DbConnection conn);
 
-    public abstract void Migrate();
+    /// <summary>Brings the schema to <see cref="SchemaVersion"/>. Version 7 needs the config (heroes' InitialStar).</summary>
+    public abstract void Migrate(GameConfig cfg);
 
     /// <summary>Round-trips a trivial query; throws if the database is unreachable or broken.</summary>
     public void Ping()
@@ -54,6 +57,50 @@ public abstract class Database
             default:
                 throw new InvalidOperationException($"Unknown Game:Db:Provider '{provider}' (use sqlite or postgres)");
         }
+    }
+
+    /// <summary>
+    /// Version 7 (CONTRACT "Sao khi nhận tướng"): owned heroes below their InitialStar are raised to it, no shard refund;
+    /// stored power is recomputed at the new star (equipment and liberation included).
+    /// </summary>
+    protected static int RaiseHeroesToInitialStar(DbConnection conn, DbTransaction? tx, GameConfig cfg)
+    {
+        int raised = 0;
+        foreach (var hero in cfg.HeroList.Where(h => h.InitialStar > 1))
+        {
+            var rows = new List<(long Uid, int Level, int BreakLv, int LibStep)>();
+            using (var q = Command(conn, tx, "SELECT uid, level, break_lv, lib_step FROM player_heroes WHERE hero_id = @h AND star < @s",
+                       ("@h", hero.Id), ("@s", hero.InitialStar)))
+            using (var rd = q.ExecuteReader())
+                while (rd.Read()) rows.Add((Convert.ToInt64(rd.GetValue(0)), Convert.ToInt32(rd.GetValue(1)), Convert.ToInt32(rd.GetValue(2)), Convert.ToInt32(rd.GetValue(3))));
+            foreach (var row in rows)
+            {
+                var equipIds = new List<int>();
+                using (var q = Command(conn, tx, "SELECT equip_id FROM player_equips WHERE equipped_hero_uid = @u", ("@u", row.Uid)))
+                using (var rd = q.ExecuteReader())
+                    while (rd.Read()) equipIds.Add(Convert.ToInt32(rd.GetValue(0)));
+                var stats = StatCalculator.Compute(cfg, hero, row.Level, hero.InitialStar, row.BreakLv, equipIds, row.LibStep);
+                using var u = Command(conn, tx, "UPDATE player_heroes SET star = @s, power = @pw WHERE uid = @u",
+                    ("@s", hero.InitialStar), ("@pw", StatCalculator.Power(cfg, stats)), ("@u", row.Uid));
+                raised += u.ExecuteNonQuery();
+            }
+        }
+        return raised;
+    }
+
+    private static DbCommand Command(DbConnection conn, DbTransaction? tx, string sql, params (string Name, object Value)[] args)
+    {
+        var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = sql;
+        foreach (var (name, value) in args)
+        {
+            var p = cmd.CreateParameter();
+            p.ParameterName = name;
+            p.Value = value;
+            cmd.Parameters.Add(p);
+        }
+        return cmd;
     }
 
     protected static object? Scalar(DbConnection conn, string sql, DbTransaction? tx = null)
@@ -106,7 +153,7 @@ public sealed class SqliteDatabase : Database
     // BEGIN IMMEDIATE: one writer at a time, so read-modify-write in a request never interleaves.
     public override DbTransaction BeginWrite(DbConnection conn) => ((SqliteConnection)conn).BeginTransaction(deferred: false);
 
-    public override void Migrate()
+    public override void Migrate(GameConfig cfg)
     {
         using var conn = (SqliteConnection)Open();
         int version = Convert.ToInt32(Scalar(conn, "PRAGMA user_version;"));
@@ -138,7 +185,22 @@ public sealed class SqliteDatabase : Database
                     PRIMARY KEY (player_id, wheel_type)
                 );
                 """);
-        Exec(conn, $"PRAGMA user_version = {SchemaVersion};");
+        // Version 8: gold exchange claims (CONTRACT §5).
+        if (version < 8)
+            Exec(conn, """
+                CREATE TABLE IF NOT EXISTS player_gold (
+                    player_id INTEGER NOT NULL REFERENCES players(id),
+                    pack_id   INTEGER NOT NULL,
+                    "left"    INTEGER NOT NULL,
+                    mark      INTEGER NOT NULL,
+                    PRIMARY KEY (player_id, pack_id)
+                );
+                """);
+        // Version 7: heroes start at InitialStar; the star raise and the version bump commit together.
+        using var tx = conn.BeginTransaction();
+        if (version < 7) RaiseHeroesToInitialStar(conn, tx, cfg);
+        Exec(conn, $"PRAGMA user_version = {SchemaVersion};", tx);
+        tx.Commit();
     }
 
     private static bool HasColumn(SqliteConnection conn, string table, string column)
@@ -285,7 +347,7 @@ public sealed class PostgresDatabase : Database
     // READ COMMITTED + row lock on the player (PlayerRepository.LockPlayer) — safe across several server instances.
     public override DbTransaction BeginWrite(DbConnection conn) => conn.BeginTransaction(IsolationLevel.ReadCommitted);
 
-    public override void Migrate()
+    public override void Migrate(GameConfig cfg)
     {
         using var conn = Open();
         Exec(conn, $"SELECT pg_advisory_lock({MigrationLockKey})");
@@ -315,6 +377,17 @@ public sealed class PostgresDatabase : Database
                         PRIMARY KEY (player_id, wheel_type)
                     );
                     """, tx);
+            if (version < 8)
+                Exec(conn, """
+                    CREATE TABLE IF NOT EXISTS player_gold (
+                        player_id BIGINT  NOT NULL REFERENCES players(id),
+                        pack_id   INTEGER NOT NULL,
+                        "left"    INTEGER NOT NULL,
+                        mark      BIGINT  NOT NULL,
+                        PRIMARY KEY (player_id, pack_id)
+                    );
+                    """, tx);
+            if (version < 7) RaiseHeroesToInitialStar(conn, tx, cfg);
             Exec(conn, "DELETE FROM schema_info", tx);
             Exec(conn, $"INSERT INTO schema_info (version) VALUES ({SchemaVersion})", tx);
             tx.Commit();

@@ -42,7 +42,7 @@ public sealed partial class GameService
                         {
                             if (owned.Add(heroId))
                             {
-                                var uid = repo.InsertHero(player.Id, heroId, 1, 1, PowerOf(heroId, 1, 1, 0));
+                                var uid = InsertNewHero(repo, player.Id, heroId);
                                 newHeroes?.Add(ToInfo(repo, repo.GetHero(player.Id, uid)!));
                             }
                             else if (P.HeroDuplicateShards > 0)
@@ -278,6 +278,65 @@ public sealed partial class GameService
         {
             Wheel = WheelStateOf(def, row), Rewards = Merge(box.Rewards), Player = Info(player), Items = Stacks(changed),
             NewEquips = newEquips, NewHeroes = newHeroes,
+        };
+    }
+
+    // ---------------------------------------------------------------- 2201 GOLD_INFO / 2202 GOLD_BUY
+
+    private GoldPackCount GoldCount(PlayerRepository repo, long pid, GoldPack pack)
+    {
+        var row = repo.GetGold(pid, pack.ID);
+        return GoldExchangeRules.Left(P, pack, row.Exists, row.Left, row.Mark, NowUnix);
+    }
+
+    private GoldPackState GoldStateOf(GoldPack pack, int left)
+    {
+        var (itemId, price) = GoldExchangeRules.Cost(pack);
+        return new GoldPackState
+        {
+            Id = pack.ID, Left = left, Max = pack.Time, CostItemId = itemId, Cost = price, Gold = GoldExchangeRules.Gold(P.GoldExchange, pack),
+        };
+    }
+
+    private List<GoldPackState> GoldStates(PlayerRepository repo, long pid) =>
+        P.GoldExchange.Packs.Select(pack => GoldStateOf(pack, GoldCount(repo, pid, pack).Left)).ToList();
+
+    private object GoldInfo(long pid, PlayerRepository repo) => new GoldInfoResp
+    {
+        Packs = GoldStates(repo, pid),
+        NextFreeAt = GoldExchangeRules.NextFreeAt(P, NowUnix),
+        ResetAt = LiveOpsRules.NextResetAt(P, NowUnix),
+    };
+
+    private object GoldBuy(long pid, PlayerRepository repo, GoldBuyReq req)
+    {
+        var pack = GoldExchangeRules.Pack(P, req.Id) ?? throw new GameException(ErrorCodes.InvalidParams, $"Unknown gold pack {req.Id}");
+        var count = GoldCount(repo, pid, pack);
+        if (count.Left <= 0) throw new GameException(ErrorCodes.LimitReached, $"Gold pack {pack.ID} has no claims left");
+
+        var player = LoadPlayer(repo, pid);
+        var changed = new SortedDictionary<int, long>();
+        var (itemId, price) = GoldExchangeRules.Cost(pack);
+        if (price > 0)
+        {
+            long have = itemId switch { ItemIds.Gold => player.Gold, ItemIds.Gem => player.Gem, _ => repo.GetItemCount(pid, itemId) };
+            if (have < price) throw new GameException(ErrorCodes.InsufficientCurrency, $"Need {price} x item {itemId}");
+            switch (itemId)
+            {
+                case ItemIds.Gold: player.Gold -= price; break;
+                case ItemIds.Gem: player.Gem -= price; break;
+                default: changed[itemId] = repo.AddItem(pid, itemId, -price); break;
+            }
+        }
+        long gold = GoldExchangeRules.Gold(P.GoldExchange, pack);
+        player.Gold += gold;
+        repo.SavePlayer(player);
+        repo.SaveGold(pid, pack.ID, count.Left - 1, count.Mark);
+        return new GoldBuyResp
+        {
+            Packs = GoldStates(repo, pid), Gold = gold,
+            NextFreeAt = GoldExchangeRules.NextFreeAt(P, NowUnix), ResetAt = LiveOpsRules.NextResetAt(P, NowUnix),
+            Player = Info(player), Items = Stacks(changed),
         };
     }
 

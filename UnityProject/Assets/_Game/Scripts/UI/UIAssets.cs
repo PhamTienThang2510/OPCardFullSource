@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GameProto.Core.Config;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -142,6 +143,12 @@ namespace Game.Client.UI
             }
         }
 
+        public static Sprite RaceSprite(int heroRace) =>
+            heroRace > 0 ? LoadSprite($"Sprites/race_{heroRace}") : null;
+
+        public static Sprite RaceSprite(int heroRace, string element) =>
+            RaceSprite(heroRace) ?? ElementSprite(element);
+
         public static string CardFramePath(int rarity) =>
             rarity >= 5 ? "Sprites/card_wanted_red" : rarity == 4 ? "Sprites/card_gold" : "Sprites/card_purple";
 
@@ -164,6 +171,38 @@ namespace Game.Client.UI
             if (tex != null) return tex;
             int fallback = AvailableHeroKeys[Mathf.Abs(heroId) % AvailableHeroKeys.Length];
             return LoadTexture("Heroes/splash_" + fallback);
+        }
+
+        /// <summary>Key of a hero's original art: heroes.json modelKey (the battle model), else the id.</summary>
+        private static string ArtKey(HeroConfig hero, int heroId) =>
+            !string.IsNullOrEmpty(hero?.ModelKey) ? hero.ModelKey : heroId.ToString();
+
+        /// <summary>Large hero art; null when the hero has none (never another hero's picture).</summary>
+        public static Texture2D HeroArt(HeroConfig hero, int heroId) => LoadTexture("Heroes/art_" + ArtKey(hero, heroId));
+
+        /// <summary>
+        /// Original hero card: quality frame (rarity - 1), bust and faction icon, kept at the frame's ratio
+        /// inside aMin..aMax. Returns the card so callers can add labels on it.
+        /// </summary>
+        public static RectTransform HeroCard(Transform parent, HeroConfig hero, int heroId, int rarity, Vector2 aMin, Vector2 aMax)
+        {
+            var slot = UIFactory.Rect(parent, "CardSlot", aMin, aMax);
+            var card = UIFactory.Rect(slot, "HeroCard", Vector2.zero, Vector2.one);
+            var fit = card.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            fit.aspectRatio = 172f / 262f;
+            PlaceSprite(card, "Frame", LoadSprite("Card/frame_" + Mathf.Clamp(rarity - 1, 0, 4)),
+                Vector2.zero, Vector2.one, false);
+            var bust = LoadSprite("Heroes/card_" + ArtKey(hero, heroId));
+            if (bust != null)
+                PlaceSprite(card, "Bust", bust, new Vector2(.05f, .17f), new Vector2(.95f, .96f));
+            else
+                UIFactory.Label(card, hero?.Name ?? heroId.ToString(), 16, TextAnchor.MiddleCenter, InkDark)
+                    .At(.05f, .35f, .95f, .75f);
+            var raceIcon = RaceSprite(hero?.HeroRace ?? 0);
+            if (raceIcon != null || !string.IsNullOrEmpty(hero?.Element))
+                PlaceSprite(card, "Faction", raceIcon ?? ElementSprite(hero.Element), new Vector2(.05f, .80f), new Vector2(.30f, .97f));
+            return card;
         }
 
         /// <summary>Places a full-bleed background texture (falling back to LoginArt if missing).</summary>

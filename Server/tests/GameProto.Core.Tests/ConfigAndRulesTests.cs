@@ -38,6 +38,12 @@ public class ConfigTests
     public void UnknownSkillOnHero_IsRejected() =>
         Assert.Contains(Invalid(t => t.Hero(1001).SkillIds.Add(424242)).Errors, e => e.Contains("unknown skill 424242"));
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(7)]
+    public void InitialStarOutsideOneToMaxStar_IsRejected(int star) =>
+        Assert.Contains(Invalid(t => t.Hero(10360).InitialStar = star).Errors, e => e.Contains("heroes 10360: InitialStar must be 1..maxStar"));
+
     [Fact]
     public void DuplicateHeroId_IsRejected() =>
         Assert.Contains(Invalid(t => t.AddHero(1001, 1, 1, 1, 1, 100101)).Errors, e => e.Contains("duplicate id 1001"));

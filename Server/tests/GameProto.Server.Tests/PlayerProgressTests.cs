@@ -107,8 +107,8 @@ public class MigrationTests
             }
 
             var db = new SqliteDatabase(path);
-            db.Migrate();
-            db.Migrate(); // idempotent
+            db.Migrate(TestConfig.Real);
+            db.Migrate(TestConfig.Real); // idempotent
 
             using var c2 = db.Open();
             using var q = c2.CreateCommand();

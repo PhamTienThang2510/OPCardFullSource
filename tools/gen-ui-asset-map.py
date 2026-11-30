@@ -7,6 +7,7 @@ texture's single sprite (fileID 21300000, type 3); .asset paths are standalone S
 
 Usage: python tools/gen-ui-asset-map.py
 """
+import json
 import os
 import sys
 
@@ -74,6 +75,11 @@ MAP = {
     "Home/mail": "UI/common/common_237.asset",
     "Home/friends": "UI/common/common_238.asset",
     "Home/plus": "UI/common/common_121.asset",
+    "GoldExchange/sanji": "UI/uigold/ui_gold_1.asset",
+    "GoldExchange/brook": "UI/uigold/ui_gold_2.asset",
+    "GoldExchange/nami": "UI/uigold/ui_gold_3.asset",
+    "GoldExchange/board": "UI/uigold/ui_gold_6.asset",
+    "GoldExchange/chopper": "UI/uigold/ui_gold_11.asset",
     "Home/beli": "UI/common/common_579.asset",
     "Home/gem": "UI/item/item_1001.asset",
     "Home/level": "UI/common/common_413.asset",
@@ -101,9 +107,13 @@ MAP = {
     # Summoning
     "Summon/near": "Texture/ui_call_36_en.png",
     "Summon/near_active": "Texture/ui_call_37_en.png",
+    "Hero/power": "UI/uimyhero/ui_myhero_74.asset",
+    "Hero/action": "UI/uimyhero/ui_myhero_82.asset",
+    "Hero/lineup": "UI/uimyhero/ui_myhero_card_2.asset",
+    "Hero/star": "UI/uimyhero/ui_myhero_73.asset",
     "Summon/far": "Texture/ui_call_41_en.png",
     "Summon/far_active": "Texture/ui_call_42_en.png",
-    "Summon/friendship": "Texture/ui_call_38_en.png",
+    "Summon/friendship": "Texture/ui_call_39_en.png",
     "Summon/friendship_active": "Texture/ui_call_40_en.png",
     "Summon/faction": "Texture/ui_call_43_en.png",
     "Summon/faction_active": "Texture/ui_call_44_en.png",
@@ -124,6 +134,13 @@ MAP = {
     "Summon/order": "UI/uicall/ui_call_49.asset",
     "Summon/passion": "UI/uicall/ui_call_47.asset",
     "Summon/chaos": "UI/uicall/ui_call_45.asset",
+    "Summon/wanted": "Texture/TongJiLing_01.png",
+    "Summon/more": "UI/images/uiobtain/obtain_bg_2.png",
+    "Summon/ring": "UI/uicall/ui_call_60.asset",
+    "Summon/wash_near": "UI/uicall/ui_call_16.asset",
+    "Summon/wash_friendship": "UI/uicall/ui_call_17.asset",
+    "Summon/wash_far": "UI/uicall/ui_call_18.asset",
+    "Summon/wash_faction": "UI/uicall/ui_call_19.asset",
     # Server picker
     "ServerPicker/panel": "UI/common_bg/common_bg_173.png",
     "ServerPicker/recommended": "Texture/ui_loginserver_6_en.png",
@@ -159,7 +176,14 @@ MAP = {
     "Sprites/card_wanted_red": "UI/heroquality/quality_item_5.asset",
     "Sprites/elem_flame": "UI/race/race_2.asset",
     "Sprites/elem_water": "UI/race/race_3.asset",
-    "Sprites/elem_iron": "UI/race/race_6.asset",
+    "Sprites/elem_iron": "UI/race/race_1.asset",
+    "Sprites/elem_all": "UI/race/race_6.asset",
+    "Sprites/race_1": "UI/race/race_1.asset",
+    "Sprites/race_2": "UI/race/race_2.asset",
+    "Sprites/race_3": "UI/race/race_3.asset",
+    "Sprites/race_4": "UI/race/race_4.asset",
+    "Sprites/race_5": "UI/race/race_5.asset",
+    "Sprites/race_7": "UI/race/race_27.asset",
     "Sprites/island_skypiea": "UI/uiadventuremap/ui_adventuremap_1.asset",
     "Sprites/island_impel": "UI/uiadventuremap/ui_adventuremap_3.asset",
     "Sprites/island_wano": "UI/uiadventuremap/ui_adventuremap_5.asset",
@@ -211,6 +235,23 @@ for name in sorted(os.listdir(os.path.join(AR, "UI", "herocutsee"))):
 for h in HEROES:
     MAP[f"Heroes/portrait_{h}"] = f"UI/heroportrait/HeroPortrait_{h}0.png"
     MAP[f"Heroes/splash_{h}"] = f"UI/images/herobigmove/herobigmove_{h}0.png"
+
+
+# Card bust and large art for every configured hero, keyed like the client does: modelKey, else id.
+with open(os.path.join(ROOT, "Configs", "heroes.json"), encoding="utf-8") as fh:
+    _heroes = json.load(fh)
+for hero in (_heroes if isinstance(_heroes, list) else _heroes["heroes"]):
+    art = str(hero.get("modelKey") or hero["id"])
+    for key, rel in ((f"Heroes/card_{art}", f"UI/heroheadbig/heroheadbig_{art}.asset"),
+                     (f"Heroes/art_{art}", f"UI/images/herobigmove/herobigmove_{art}.png")):
+        if os.path.exists(os.path.join(AR, rel)):
+            MAP[key] = rel
+# Original hero card frames: 0 gray, 1 green, 2 blue, 3 purple, 4 gold (frame = star rarity - 1).
+# Summon result card frames (callcard: same order as the hero frames).
+for q in range(7):
+    MAP[f"Summon/card_{q}"] = f"UI/callcard/quality_{q}.asset"
+for q in range(5):
+    MAP[f"Card/frame_{q}"] = f"UI/heroquality/quality_{q}.asset"
 
 
 def meta_guid(path):

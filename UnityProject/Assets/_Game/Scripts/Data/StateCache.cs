@@ -275,6 +275,13 @@ namespace Game.Client.Data
         }
 
         /// <summary>Bought today for <paramref name="shopId"/> (0 when unknown).</summary>
+        public void ApplyGoldBuy(GoldBuyResp r)
+        {
+            SetPlayer(r.Player);
+            Items.Merge(r.Items);
+            Changed?.Invoke();
+        }
+
         public int ShopBought(int shopId) => ShopGoods.FirstOrDefault(g => g.ShopId == shopId)?.Bought ?? 0;
 
         public void ApplyArenaInfo(ArenaInfoResp r)

@@ -14,10 +14,10 @@ var configDir = builder.Configuration["Game:ConfigDir"]
 builder.Services.AddSingleton(_ => ConfigLoader.LoadFromDirectory(configDir));
 
 // ---- Database: Game:Db:Provider = sqlite (default, Game:DbPath) | postgres (Game:Db:ConnectionString) ----
-builder.Services.AddSingleton(_ =>
+builder.Services.AddSingleton(sp =>
 {
     var db = Database.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath);
-    db.Migrate();
+    db.Migrate(sp.GetRequiredService<GameProto.Core.Config.GameConfig>());
     return db;
 });
 

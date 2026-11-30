@@ -181,6 +181,12 @@ namespace Game.Client.Network
         public void ShopBuy(int shopId, int count, Action<Response> done) =>
             Call<ShopBuyResp>(MsgIds.ShopBuy, new ShopBuyReq { ShopId = shopId, Count = count }, _state.ApplyShopBuy, done);
 
+        public void GoldInfo(Action<Response> done) =>
+            _net.Request(MsgIds.GoldInfo, new GoldInfoReq(), done);
+
+        public void GoldBuy(int id, Action<Response> done) =>
+            Call<GoldBuyResp>(MsgIds.GoldBuy, new GoldBuyReq { Id = id }, _state.ApplyGoldBuy, done);
+
         public void ArenaInfo(Action<Response> done) =>
             Call<ArenaInfoResp>(MsgIds.ArenaInfo, new ArenaInfoReq(), _state.ApplyArenaInfo, done);
 

@@ -41,8 +41,15 @@ namespace GameProto.Core.Config
         public int Id { get; set; }
         public string Name { get; set; }
         public string Role { get; set; }
+        /// <summary>Kept for display only; no longer affects battle (faction counters use <see cref="HeroRace"/>).</summary>
         public string Element { get; set; }
         public int Rarity { get; set; }
+        /// <summary>Faction, original field name of markdown/heroes.md: 1 Freedom, 2 Enthusiasm, 3 Order, 4 Creation, 5 Doom,
+        /// 7 Roger/Shiki/Rayleigh; 0 (default) = no faction, counters nobody. Looked up in progression.battle.raceRestraint.</summary>
+        public int HeroRace { get; set; }
+        /// <summary>Star a player's hero starts at when first obtained (new account, gacha, hero gift); 1..maxStar, default 1.
+        /// Keeps the original field name of markdown/heroes.md (CONTRACT §4). Monsters and arena bots do not use it.</summary>
+        public int InitialStar { get; set; } = 1;
         public StatBlock BaseStats { get; set; }
         public StatBlock GrowthStats { get; set; }
         public List<int> SkillIds { get; set; } = new List<int>();
@@ -303,11 +310,15 @@ namespace GameProto.Core.Config
         public int Shards { get; set; }
     }
 
-    public class ElementMultiplier
+    /// <summary>One TAB_RaceRestraint row (markdown/race-restraint.md), original field names.</summary>
+    public class RaceRestraint
     {
-        public string Attacker { get; set; }
-        public string Defender { get; set; }
-        public int Bp { get; set; }
+        public int Race { get; set; }
+        public int Restraint { get; set; }
+        /// <summary>Bonus damage in bp when a <see cref="Race"/> attacker hits a <see cref="Restraint"/> target.</summary>
+        public int Hurt { get; set; }
+        /// <summary>Kept from the source table; not used yet (meaning unconfirmed).</summary>
+        public int Hit { get; set; }
     }
 
     public class BattleRules
@@ -319,8 +330,8 @@ namespace GameProto.Core.Config
         public int DefBase { get; set; }
         public int DefFactor { get; set; }
         public int StaminaCost { get; set; }
-        /// <summary>Damage multiplier by (attacker element, defender element); missing pair = 10000.</summary>
-        public List<ElementMultiplier> ElementMultipliers { get; set; } = new List<ElementMultiplier>();
+        /// <summary>Faction counters (TAB_RaceRestraint): base damage * (10000 + Hurt) / 10000; no row = unchanged.</summary>
+        public List<RaceRestraint> RaceRestraint { get; set; } = new List<RaceRestraint>();
     }
 
     public class ProgressionConfig
@@ -354,6 +365,7 @@ namespace GameProto.Core.Config
         /// <summary>Shards (1000 + heroId) given instead of a hero reward the player already owns.</summary>
         public int HeroDuplicateShards { get; set; }
         public WheelConfig Wheel { get; set; }
+        public GoldExchangeConfig GoldExchange { get; set; }
     }
 
     public class RarityRate

@@ -18,7 +18,7 @@ namespace GameProto.Core.Battle
 
         private readonly GameConfig _cfg;
         private readonly BattleRules _rules;
-        private readonly Dictionary<string, int> _elementBp = new Dictionary<string, int>();
+        private readonly Dictionary<(int, int), int> _raceHurt = new Dictionary<(int, int), int>();
 
         private List<BattleUnit> _units;
         private List<BattleEvent> _events;
@@ -30,8 +30,8 @@ namespace GameProto.Core.Battle
         {
             _cfg = cfg;
             _rules = cfg.Battle;
-            foreach (var m in _rules.ElementMultipliers ?? new List<ElementMultiplier>())
-                _elementBp[m.Attacker + ">" + m.Defender] = m.Bp;
+            foreach (var r in _rules.RaceRestraint ?? new List<RaceRestraint>())
+                _raceHurt[(r.Race, r.Restraint)] = r.Hurt;
         }
 
         public BattleReport Run(BattleSetup setup, ulong seed, string battleId)
@@ -167,7 +167,7 @@ namespace GameProto.Core.Battle
         }
 
         /// <summary>
-        /// Casts <paramref name="skill"/>: targets, damage (element, dodge, crit, shields), buffs,
+        /// Casts <paramref name="skill"/>: targets, damage (faction counter, dodge, crit, shields), buffs,
         /// caster rage/cooldown (not for passives), one CAST_SKILL / PASSIVE event, then deaths.
         /// </summary>
         private void Resolve(BattleUnit u, SkillConfig skill, bool passive)
@@ -186,7 +186,7 @@ namespace GameProto.Core.Battle
                 {
                     long def = t.Def;
                     long dmg = (long)u.Atk * coeffBp * _rules.DefBase / (10000L * (_rules.DefBase + def * _rules.DefFactor));
-                    dmg = dmg * ElementBp(u.Hero.Element, t.Hero.Element) / 10000;
+                    dmg = dmg * (10000 + RaceHurt(u.Hero.HeroRace, t.Hero.HeroRace)) / 10000;
                     int dodge = t.Dodge;
                     if (dodge > 0 && _rng.Next(10000) < dodge)
                     {
@@ -320,8 +320,9 @@ namespace GameProto.Core.Battle
             }
         }
 
-        private int ElementBp(string attacker, string defender) =>
-            attacker != null && defender != null && _elementBp.TryGetValue(attacker + ">" + defender, out var bp) ? bp : 10000;
+        /// <summary>TAB_RaceRestraint bonus (bp) for attacker faction vs target faction; no row or faction 0 = 0.</summary>
+        private int RaceHurt(int attacker, int target) =>
+            attacker > 0 && _raceHurt.TryGetValue((attacker, target), out var hurt) ? hurt : 0;
 
         private SkillConfig SelectSkill(BattleUnit u)
         {

@@ -103,16 +103,16 @@ namespace Game.Client.UI
             {
                 var hero = owned[i];
                 App.Config.Heroes.TryGetValue(hero.HeroId, out var spec);
-                AddCard(i, hero.HeroId, hero.Level, hero.Star, spec?.Rarity ?? 4, spec?.Element);
+                AddCard(i, hero.HeroId, hero.Level, hero.Star, spec?.Rarity ?? 4, spec?.HeroRace ?? 0, spec?.Element);
             }
             if (_fallbackHero != null && owned.Count > 0)
                 _fallbackHero.texture = UIAssets.HeroSplash(owned[0].HeroId);
             if (App.HubPreviewWorld != null)
                 for (int i = 0; i < 5; i++)
-                    AddCard(i, 1001 + i % 4, 1, 1, i == 0 ? 5 : 4, "Iron");
+                    AddCard(i, 1001 + i % 4, 1, 1, i == 0 ? 5 : 4, 0, "Iron");
         }
 
-        private void AddCard(int index, int heroId, int level, int stars, int rarity, string element)
+        private void AddCard(int index, int heroId, int level, int stars, int rarity, int heroRace, string element)
         {
             float left = index % 3 * .348f;
             float top = 1f - index / 3 * .515f;
@@ -121,7 +121,7 @@ namespace Game.Client.UI
             var portrait = UIAssets.PlaceTexture(card.transform, "Portrait", UIAssets.HeroPortrait(heroId),
                 new Vector2(.045f, .055f), new Vector2(.955f, .96f), false);
             portrait.uvRect = new Rect(.12f, .20f, .76f, .80f);
-            UIAssets.PlaceSprite(card.transform, "Element", UIAssets.ElementSprite(element),
+            UIAssets.PlaceSprite(card.transform, "Faction", UIAssets.RaceSprite(heroRace, element),
                 new Vector2(.05f, .79f), new Vector2(.31f, .98f));
             Art(card.transform, UIAssets.RarityBadgePath(rarity), .46f, .80f, .96f, .98f);
             VoyageArt.Label(card.transform, level.ToString(), 17, TextAnchor.LowerRight).At(.51f, .19f, .95f, .40f);
@@ -134,7 +134,9 @@ namespace Game.Client.UI
             Art(bar, label == "Beli" ? "Home/beli" : "Home/gem", 0f, 0f, .21f, 1f);
             IconButton(bar, "+", "Home/plus", () =>
             {
-                if (App.HubPreviewWorld == null) App.UI.Push(new TopUpScreen());
+                if (App.HubPreviewWorld != null) return;
+                if (label == "Beli") App.UI.Push(new GoldExchangeScreen());
+                else App.UI.Push(new TopUpScreen());
             }, showLabel: false).At(.80f, 0f, 1f, 1f);
             return VoyageArt.Label(bar, "—", 20).At(.20f, 0f, .81f, 1f);
         }

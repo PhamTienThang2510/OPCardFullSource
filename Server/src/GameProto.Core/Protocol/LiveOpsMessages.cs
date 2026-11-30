@@ -127,6 +127,46 @@ namespace GameProto.Core.Protocol
         public List<HeroInfo> NewHeroes { get; set; } = new List<HeroInfo>();
     }
 
+    // ---- 2201 GOLD_INFO / 2202 GOLD_BUY ----
+    public class GoldPackState
+    {
+        /// <summary>TAB_Gold ID.</summary>
+        public int Id { get; set; }
+        public int Left { get; set; }
+        /// <summary>= Time.</summary>
+        public int Max { get; set; }
+        /// <summary>Item paid per claim (8002 mapped to 2 = Gem); 0 for the free pack.</summary>
+        public int CostItemId { get; set; }
+        public long Cost { get; set; }
+        /// <summary>Gold one claim gives now (goldPerMinute × Profit).</summary>
+        public long Gold { get; set; }
+    }
+
+    public class GoldInfoReq { }
+
+    public class GoldInfoResp
+    {
+        public List<GoldPackState> Packs { get; set; } = new List<GoldPackState>();
+        public long NextFreeAt { get; set; }
+        public long ResetAt { get; set; }
+    }
+
+    public class GoldBuyReq
+    {
+        public int Id { get; set; }
+    }
+
+    public class GoldBuyResp
+    {
+        public List<GoldPackState> Packs { get; set; } = new List<GoldPackState>();
+        /// <summary>Gold just received.</summary>
+        public long Gold { get; set; }
+        public long NextFreeAt { get; set; }
+        public long ResetAt { get; set; }
+        public PlayerInfo Player { get; set; }
+        public List<ItemStack> Items { get; set; } = new List<ItemStack>();
+    }
+
     // ---- 1701 MAIL_LIST / 1702 MAIL_CLAIM ----
     public class MailInfo
     {

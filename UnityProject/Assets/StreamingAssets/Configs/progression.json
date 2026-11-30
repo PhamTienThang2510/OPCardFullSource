@@ -447,13 +447,24 @@
     "defBase": 1000,
     "defFactor": 3,
     "staminaCost": 6,
-    "elementMultipliers": [
-      { "attacker": "Water", "defender": "Flame", "bp": 12500 },
-      { "attacker": "Flame", "defender": "Iron", "bp": 12500 },
-      { "attacker": "Iron", "defender": "Water", "bp": 12500 },
-      { "attacker": "Flame", "defender": "Water", "bp": 8000 },
-      { "attacker": "Iron", "defender": "Flame", "bp": 8000 },
-      { "attacker": "Water", "defender": "Iron", "bp": 8000 }
+    "raceRestraint": [
+      { "Race": 1, "Restraint": 2, "Hurt": 2500, "Hit": 2000 },
+      { "Race": 2, "Restraint": 3, "Hurt": 2500, "Hit": 2000 },
+      { "Race": 3, "Restraint": 1, "Hurt": 2500, "Hit": 2000 },
+      { "Race": 4, "Restraint": 5, "Hurt": 2500, "Hit": 2000 },
+      { "Race": 4, "Restraint": 1, "Hurt": 1500, "Hit": 1200 },
+      { "Race": 4, "Restraint": 2, "Hurt": 1500, "Hit": 1200 },
+      { "Race": 4, "Restraint": 3, "Hurt": 1500, "Hit": 1200 },
+      { "Race": 5, "Restraint": 4, "Hurt": 2500, "Hit": 2000 },
+      { "Race": 5, "Restraint": 1, "Hurt": 1500, "Hit": 1200 },
+      { "Race": 5, "Restraint": 2, "Hurt": 1500, "Hit": 1200 },
+      { "Race": 5, "Restraint": 3, "Hurt": 1500, "Hit": 1200 },
+      { "Race": 6, "Restraint": 0, "Hurt": 0, "Hit": 0 },
+      { "Race": 7, "Restraint": 1, "Hurt": 2500, "Hit": 2000 },
+      { "Race": 7, "Restraint": 2, "Hurt": 2500, "Hit": 2000 },
+      { "Race": 7, "Restraint": 3, "Hurt": 2500, "Hit": 2000 },
+      { "Race": 7, "Restraint": 4, "Hurt": 1500, "Hit": 1200 },
+      { "Race": 7, "Restraint": 5, "Hurt": 1500, "Hit": 1200 }
     ]
   },
   "dailyResetUtcOffsetMinutes": 420,
@@ -679,6 +690,15 @@
           { "score": 1000, "rewards": [{ "itemId": 2010090, "count": 1 }] }
         ]
       }
+    ]
+  },
+  "goldExchange": {
+    "goldPerMinute": 377,
+    "refreshHours": [0, 9, 19],
+    "packs": [
+      { "ID": 1, "u_Consume": [], "Time": 3, "Profit": 60, "ActivityTime": 0 },
+      { "ID": 2, "u_Consume": [8002, 20], "Time": 10, "Profit": 120, "ActivityTime": 5 },
+      { "ID": 3, "u_Consume": [8002, 50], "Time": 10, "Profit": 300, "ActivityTime": 5 }
     ]
   },
   "arena": {
