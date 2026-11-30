@@ -109,8 +109,8 @@ namespace Game.Client.Tests
 
             Click(app, "Tướng");
             Assert.IsInstanceOf<HeroListScreen>(app.UI.Top);
-            Assert.AreEqual(3, app.UI.Top.Root.GetComponentsInChildren<Button>().Count(b => b.GetComponentInChildren<Text>().text == "Chi tiết"));
-            Click(app, "Chi tiết");
+            Assert.AreEqual(3, app.UI.Top.Root.GetComponentsInChildren<Button>().Count(b => b.name.StartsWith("Card_", StringComparison.Ordinal)), "one card per owned hero");
+            Click(app, "Phát");
             Assert.IsInstanceOf<HeroDetailScreen>(app.UI.Top);
             long heroExp = app.State.Items.Count(GameProto.Core.Rules.ItemIds.HeroExpMaterial);
             Click(app, "Lên 10 cấp");
@@ -143,8 +143,12 @@ namespace Game.Client.Tests
             Click(app, "Triệu hồi x1");
             yield return WaitUntil(() => app.State.Player.Info.Gem == 900, 10, "gacha");
             yield return WaitUntil(() => app.UI.Top.Root.GetComponentsInChildren<Text>()
-                .Any(t => t.text.Contains("Mảnh") || t.text.Contains("MỚI")), 5, "gacha result row");
-            Click(app, "< Quay lại");
+                .Any(t => t.text.Contains("Mảnh") || t.text.Contains("MỚI")), 15, "gacha result row");
+            // Results can still be animating: their back button unlocks when the reveal ends.
+            yield return WaitUntil(() => FindButton(app, "< Quay lại").interactable, 15, "gacha reveal finished");
+            Click(app, "< Quay lại"); // results → banner
+            Click(app, "< Quay lại"); // banner → hub
+            Assert.IsInstanceOf<MainHubScreen>(app.UI.Top);
 
             // Formation: save the current team
             Click(app, "Đội hình");

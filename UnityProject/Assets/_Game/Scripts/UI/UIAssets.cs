@@ -20,7 +20,6 @@ namespace Game.Client.UI
 
         private static readonly Dictionary<string, Texture2D> Textures = new Dictionary<string, Texture2D>();
         private static readonly Dictionary<string, Sprite> Sprites = new Dictionary<string, Sprite>();
-        private static readonly int[] AvailableHeroKeys = { 1001, 1002, 1003, 1004, 1011, 1020 };
 
         private static UIAssetMap _map;
         private static bool _mapLoaded;
@@ -157,21 +156,10 @@ namespace Game.Client.UI
 
         public static Texture2D Bg(string name) => LoadTexture("Bg/" + name);
 
-        public static Texture2D HeroPortrait(int heroId)
-        {
-            var tex = LoadTexture("Heroes/portrait_" + heroId);
-            if (tex != null) return tex;
-            int fallback = AvailableHeroKeys[Mathf.Abs(heroId) % AvailableHeroKeys.Length];
-            return LoadTexture("Heroes/portrait_" + fallback);
-        }
+        /// <summary>Fixed decorative art (banners, placeholders) by map key; not for showing a given hero.</summary>
+        public static Texture2D DecorPortrait(int artId) => LoadTexture("Heroes/portrait_" + artId);
 
-        public static Texture2D HeroSplash(int heroId)
-        {
-            var tex = LoadTexture("Heroes/splash_" + heroId);
-            if (tex != null) return tex;
-            int fallback = AvailableHeroKeys[Mathf.Abs(heroId) % AvailableHeroKeys.Length];
-            return LoadTexture("Heroes/splash_" + fallback);
-        }
+        public static Texture2D DecorSplash(int artId) => LoadTexture("Heroes/splash_" + artId);
 
         /// <summary>Key of a hero's original art: heroes.json modelKey (the battle model), else the id.</summary>
         private static string ArtKey(HeroConfig hero, int heroId) =>
@@ -179,6 +167,9 @@ namespace Game.Client.UI
 
         /// <summary>Large hero art; null when the hero has none (never another hero's picture).</summary>
         public static Texture2D HeroArt(HeroConfig hero, int heroId) => LoadTexture("Heroes/art_" + ArtKey(hero, heroId));
+
+        /// <summary>Portrait of a hero, the same bust as its card; null when it has none (never another hero's).</summary>
+        public static Sprite HeroBust(HeroConfig hero, int heroId) => LoadSprite("Heroes/card_" + ArtKey(hero, heroId));
 
         /// <summary>
         /// Original hero card: quality frame (rarity - 1), bust and faction icon, kept at the frame's ratio
@@ -193,7 +184,7 @@ namespace Game.Client.UI
             fit.aspectRatio = 172f / 262f;
             PlaceSprite(card, "Frame", LoadSprite("Card/frame_" + Mathf.Clamp(rarity - 1, 0, 4)),
                 Vector2.zero, Vector2.one, false);
-            var bust = LoadSprite("Heroes/card_" + ArtKey(hero, heroId));
+            var bust = HeroBust(hero, heroId);
             if (bust != null)
                 PlaceSprite(card, "Bust", bust, new Vector2(.05f, .17f), new Vector2(.95f, .96f));
             else

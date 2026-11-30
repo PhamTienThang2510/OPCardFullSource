@@ -34,7 +34,7 @@ namespace Game.Client.UI
             if (_harbor == null)
             {
                 UIAssets.PlaceBg(root, "profile_bg");
-                _fallbackHero = UIAssets.PlaceTexture(root, "Showcase", UIAssets.HeroSplash(1001),
+                _fallbackHero = UIAssets.PlaceTexture(root, "Showcase", UIAssets.DecorSplash(1001),
                     new Vector2(.49f, -.10f), new Vector2(.89f, .87f));
             }
 
@@ -106,7 +106,11 @@ namespace Game.Client.UI
                 AddCard(i, hero.HeroId, hero.Level, hero.Star, spec?.Rarity ?? 4, spec?.HeroRace ?? 0, spec?.Element);
             }
             if (_fallbackHero != null && owned.Count > 0)
-                _fallbackHero.texture = UIAssets.HeroSplash(owned[0].HeroId);
+            {
+                App.Config.Heroes.TryGetValue(owned[0].HeroId, out var lead);
+                _fallbackHero.texture = UIAssets.HeroArt(lead, owned[0].HeroId);
+                _fallbackHero.enabled = _fallbackHero.texture != null;
+            }
             if (App.HubPreviewWorld != null)
                 for (int i = 0; i < 5; i++)
                     AddCard(i, 1001 + i % 4, 1, 1, i == 0 ? 5 : 4, 0, "Iron");
@@ -118,9 +122,9 @@ namespace Game.Client.UI
             float top = 1f - index / 3 * .515f;
             var card = UIAssets.SpritePanel(_cards, $"Featured {index + 1}", UIAssets.CardFramePath(rarity),
                 new Vector2(left, top - .48f), new Vector2(left + .305f, top), Vector4.zero);
-            var portrait = UIAssets.PlaceTexture(card.transform, "Portrait", UIAssets.HeroPortrait(heroId),
-                new Vector2(.045f, .055f), new Vector2(.955f, .96f), false);
-            portrait.uvRect = new Rect(.12f, .20f, .76f, .80f);
+            App.Config.Heroes.TryGetValue(heroId, out var spec);
+            UIAssets.PlaceSprite(card.transform, "Portrait", UIAssets.HeroBust(spec, heroId),
+                new Vector2(.045f, .055f), new Vector2(.955f, .96f));
             UIAssets.PlaceSprite(card.transform, "Faction", UIAssets.RaceSprite(heroRace, element),
                 new Vector2(.05f, .79f), new Vector2(.31f, .98f));
             Art(card.transform, UIAssets.RarityBadgePath(rarity), .46f, .80f, .96f, .98f);

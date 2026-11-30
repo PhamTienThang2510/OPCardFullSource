@@ -1,4 +1,3 @@
-using System.Linq;
 using UnityEngine;
 
 namespace Game.Client.UI
@@ -11,10 +10,13 @@ namespace Game.Client.UI
         private Vector3 _fromPosition, _toPosition, _fromActor, _toActor;
         private Quaternion _fromRotation, _toRotation;
         private float _fromFov, _toFov, _time;
+        private float _duration = MoveDuration;
+        private bool _lookingAtSky;
         private const float MoveDuration = .52f;
 
         internal void Select(int index, bool instant = false)
         {
+            _lookingAtSky = false;
             var cameraTransform = view.transform;
             _fromPosition = cameraTransform.localPosition;
             _fromRotation = cameraTransform.localRotation;
@@ -41,16 +43,35 @@ namespace Game.Client.UI
                     _toActor = new Vector3(0f, index == 0 ? .04f : -.03f, 0f);
                     break;
             }
-            _time = instant ? MoveDuration : 0f;
+            _duration = MoveDuration;
+            _time = instant ? _duration : 0f;
             AnimateActor(index switch { 1 => "Far", 3 => "Faction", _ => "Near" }, instant);
             if (instant) Apply(1f);
         }
 
-        internal float Reveal(int index)
+        internal void LookAtSky(bool instant)
         {
-            string state = index switch { 1 => "RevealFar", 3 => "RevealFaction", _ => "RevealNear" };
-            if (!AnimateActor(state, false)) return 0f;
-            return 2.4f;
+            if (_lookingAtSky)
+            {
+                if (instant)
+                {
+                    _time = _duration;
+                    Apply(1f);
+                }
+                return;
+            }
+            _lookingAtSky = true;
+            _fromPosition = view.transform.localPosition;
+            _fromRotation = view.transform.localRotation;
+            _fromFov = view.fieldOfView;
+            _fromActor = _toActor = actorOffset.localPosition;
+            _toPosition = _fromPosition + Vector3.up * 4f;
+            // Look away from the ship so the result cards sit on open sky (above -40 deg the skydome cap shows).
+            _toRotation = Quaternion.Euler(-14f, _fromRotation.eulerAngles.y + 180f, 0f);
+            _toFov = 44f;
+            _duration = .58f;
+            _time = instant ? _duration : 0f;
+            if (instant) Apply(1f);
         }
 
         private bool AnimateActor(string state, bool instant)
@@ -64,9 +85,9 @@ namespace Game.Client.UI
 
         private void LateUpdate()
         {
-            if (_time >= MoveDuration) return;
-            _time = Mathf.Min(_time + Time.unscaledDeltaTime, MoveDuration);
-            Apply(Mathf.SmoothStep(0f, 1f, _time / MoveDuration));
+            if (_time >= _duration) return;
+            _time = Mathf.Min(_time + Time.unscaledDeltaTime, _duration);
+            Apply(Mathf.SmoothStep(0f, 1f, _time / _duration));
         }
 
         private void Apply(float blend)

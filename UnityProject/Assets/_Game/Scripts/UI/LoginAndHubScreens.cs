@@ -786,7 +786,7 @@ namespace Game.Client.UI
             var world = _worldVisibility.Bind(App.HubPreviewWorld, App.transform);
             _luffy = world != null ? world.transform.Find("Luffy")?.gameObject : null;
             if (world == null) UIAssets.PlaceBg(root, "home_bg");
-            _showcase = UIAssets.PlaceTexture(root, "HeroShowcase", UIAssets.HeroSplash(1001),
+            _showcase = UIAssets.PlaceTexture(root, "HeroShowcase", UIAssets.DecorSplash(1001),
                 new Vector2(0.24f, 0f), new Vector2(0.55f, 0.89f));
             _showcase.enabled = _luffy == null;
             ArtButton(root, "Đổi tướng", "cycle", CycleShowcase).At(.347f, .328f, .402f, .424f);
@@ -984,7 +984,15 @@ namespace Game.Client.UI
             var hasSelection = _showcaseIdx >= 0 && _showcaseIdx < heroes.Count;
             if (_luffy != null) _luffy.SetActive(!hasSelection);
             _showcase.enabled = hasSelection || _luffy == null;
-            _showcase.texture = UIAssets.HeroSplash(hasSelection ? heroes[_showcaseIdx].HeroId : 1001);
+            if (!hasSelection)
+            {
+                _showcase.texture = UIAssets.DecorSplash(1001);
+                return;
+            }
+            int heroId = heroes[_showcaseIdx].HeroId;
+            App.Config.Heroes.TryGetValue(heroId, out var spec);
+            _showcase.texture = UIAssets.HeroArt(spec, heroId);
+            _showcase.enabled = _showcase.texture != null;
         }
 
         /// <summary>Small red badge; shown by <see cref="Refresh"/> when something is waiting (sign-in, mail).</summary>

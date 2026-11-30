@@ -19,7 +19,7 @@ namespace Game.Client.UI
             UIAssets.TopBar(root, "Cửa Hàng", App);
 
             var banner = UIFactory.Panel(root, "Banner", new Color(0.12f, 0.16f, 0.28f, 0.85f), new Vector2(0.03f, 0.75f), new Vector2(0.97f, 0.88f));
-            UIAssets.PlaceTexture(banner, "ShopHero", UIAssets.HeroSplash(1003), new Vector2(0.01f, 0f), new Vector2(0.18f, 1f));
+            UIAssets.PlaceTexture(banner, "ShopHero", UIAssets.DecorSplash(1003), new Vector2(0.01f, 0f), new Vector2(0.18f, 1f));
             UIFactory.Label(banner, "<b>Cửa Hàng Hằng Ngày</b>\n<size=17>Mỗi mặt hàng có giới hạn lượt mua, làm mới lúc 00:00.</size>", 24, TextAnchor.MiddleLeft, Color.white)
                 .At(0.20f, 0.05f, 0.70f, 0.95f);
             _reset = UIFactory.Label(banner, "", 18, TextAnchor.MiddleRight, UIFactory.Gold).At(0.70f, 0.05f, 0.98f, 0.95f);
@@ -122,7 +122,8 @@ namespace Game.Client.UI
             UIFactory.Label(card, $"<b>{o.Name}</b>\n<size=17>Lv.{o.Level} · {o.Points:N0} điểm</size>", 22, TextAnchor.UpperCenter, UIAssets.InkDark)
                 .At(0.04f, 0.80f, 0.96f, 0.97f);
             int lead = o.Heroes.Count > 0 ? o.Heroes[0].HeroId : 1001;
-            UIAssets.PlaceTexture(card, "Art", UIAssets.HeroSplash(lead), new Vector2(0.06f, 0.36f), new Vector2(0.94f, 0.79f));
+            App.Config.Heroes.TryGetValue(lead, out var leadSpec);
+            UIAssets.PlaceTexture(card, "Art", UIAssets.HeroArt(leadSpec, lead), new Vector2(0.06f, 0.36f), new Vector2(0.94f, 0.79f));
             var team = string.Join("\n", o.Heroes.Select(h => $"{App.HeroName(h.HeroId)}  Lv.{h.Level} {UIFactory.Stars(h.Star)}"));
             UIFactory.Label(card, $"Lực chiến {o.Power:N0}\n<size=15>{team}</size>", 17, TextAnchor.UpperCenter, UIAssets.InkDark).At(0.04f, 0.14f, 0.96f, 0.35f);
             long id = o.Id;
@@ -460,7 +461,7 @@ namespace Game.Client.UI
 
         protected override void Build(RectTransform root)
         {
-            UIAssets.PlaceTexture(root, "FeaturedHero", UIAssets.HeroSplash(1004), new Vector2(0.02f, 0.02f), new Vector2(0.56f, 0.98f));
+            UIAssets.PlaceTexture(root, "FeaturedHero", UIAssets.DecorSplash(1004), new Vector2(0.02f, 0.02f), new Vector2(0.56f, 0.98f));
             UIFactory.Button(root, "X", () => App.UI.Pop(), UIFactory.DangerColor, 22).At(0.93f, 0.89f, 0.985f, 0.97f);
 
             var title = UIFactory.Label(root, "<b>Top up 980 Diamonds in total</b>\n<size=22>Claim SSR+ AoE Burst Hero Grand Admiral</size>", 32, TextAnchor.MiddleCenter, Color.white)
@@ -473,7 +474,7 @@ namespace Game.Client.UI
                 var box = UIFactory.Panel(root, "Tier_" + i, UIAssets.Parchment, new Vector2(x0, 0.36f), new Vector2(x0 + 0.18f, 0.64f));
                 var head = UIFactory.Panel(box, "Head", new Color(0.28f, 0.44f, 0.78f), new Vector2(0f, 0.72f), Vector2.one);
                 UIFactory.Label(head, "Nhận miễn phí", 18, TextAnchor.MiddleCenter, Color.white);
-                UIAssets.PlaceTexture(box, "Icon", UIAssets.HeroPortrait(1004 - i), new Vector2(0.18f, 0.16f), new Vector2(0.82f, 0.68f));
+                UIAssets.PlaceTexture(box, "Icon", UIAssets.DecorPortrait(1004 - i), new Vector2(0.18f, 0.16f), new Vector2(0.82f, 0.68f));
             }
 
             var pay = UIFactory.Button(root, "Nạp Tiền", () => App.Toast("Tính năng Nạp Tiền đang ở chế độ demo"), UIAssets.GoldBtn, 24)

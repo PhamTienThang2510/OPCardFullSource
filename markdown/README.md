@@ -32,4 +32,5 @@ Các bảng tra nhanh giữ tên trường gốc. Khối JSON và Lua giữ nộ
 | [Sân đấu](arena.md) | ArenaRankAward 13, ArenaUpAward 11, ArenaRandom 24, ArenaMonster 1. |
 | [Thư hệ thống](mail.md) | Mail 142. |
 | [Đổi Vàng](gold-exchange.md) | Gold 3. Đối chiếu ảnh, giờ làm mới và tốc độ Vàng treo máy. |
+| [Câu cá ra trang bị](fishing.md) | Turntable 16 ô, 112 dòng nhóm rơi và 27 ID trang bị gốc. |
 | [Sao tướng](hero-stars.md) | ElevateStar 1.501, HeroLiberation 450, Star 6 (đối chứng). Ánh xạ 91 tướng. |
