@@ -1,0 +1,101 @@
+{
+  "updatedAt": "2026-12-02T17:04:00+07:00",
+  "updatedBy": "Quan ly du an OPCard",
+  "roles": ["Kien truc su", "Server", "UI Dung", "Kiem thu"],
+  "statusLegend": {
+    "done": "Xong",
+    "doing": "Dang lam",
+    "todo": "Chua bat dau",
+    "blocked": "Bi chan"
+  },
+  "packages": [
+    {
+      "id": 1,
+      "name": "Bo The luc / VIP / Danh nhanh",
+      "note": "Da merge vao main (commit d3b80bc + 3c16486)",
+      "status": {
+        "Kien truc su": "done",
+        "Server": "done",
+        "UI Dung": "done",
+        "Kiem thu": "done"
+      }
+    },
+    {
+      "id": 2,
+      "name": "Kinh te",
+      "note": "Server dang code, chua bao xong",
+      "status": {
+        "Kien truc su": "done",
+        "Server": "doing",
+        "UI Dung": "done",
+        "Kiem thu": "todo"
+      }
+    },
+    {
+      "id": 3,
+      "name": "Ai cot truyen + cap nguoi choi 200",
+      "note": "BLOCKED: cho chu du an quyet dinh cach scale quai theo cap nguoi choi",
+      "status": {
+        "Kien truc su": "done",
+        "Server": "blocked",
+        "UI Dung": "done",
+        "Kiem thu": "todo"
+      }
+    },
+    {
+      "id": 4,
+      "name": "Trang bi goc (4 o / 68 mon / ghep bo)",
+      "note": "Diem nghen: Server chua bat dau",
+      "status": {
+        "Kien truc su": "done",
+        "Server": "todo",
+        "UI Dung": "done",
+        "Kiem thu": "done"
+      }
+    },
+    {
+      "id": 5,
+      "name": "Impel Down 626 tang",
+      "note": "Diem nghen: Server chua bat dau",
+      "status": {
+        "Kien truc su": "done",
+        "Server": "todo",
+        "UI Dung": "done",
+        "Kiem thu": "done"
+      }
+    },
+    {
+      "id": 6,
+      "name": "Nhiem vu ngay",
+      "note": "UI Dung chua bao xong; Server chua bat dau",
+      "status": {
+        "Kien truc su": "done",
+        "Server": "todo",
+        "UI Dung": "doing",
+        "Kiem thu": "done"
+      }
+    },
+    {
+      "id": 7,
+      "name": "Sua chi phi len cap tuong",
+      "note": "Da merge vao main (commit d3b80bc + 3c16486)",
+      "status": {
+        "Kien truc su": "done",
+        "Server": "done",
+        "UI Dung": "done",
+        "Kiem thu": "done"
+      }
+    },
+    {
+      "id": 8,
+      "name": "Dot pha tuong theo goc",
+      "note": "UI Dung hoan dung UI, giu placeholder cho breakId; Server xep cuoi hang cho; Kiem thu da viet TC14 nhung chua chay",
+      "status": {
+        "Kien truc su": "done",
+        "Server": "todo",
+        "UI Dung": "doing",
+        "Kiem thu": "doing"
+      }
+    }
+  ]
+}
