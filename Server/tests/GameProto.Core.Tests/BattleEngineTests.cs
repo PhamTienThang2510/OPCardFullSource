@@ -318,7 +318,7 @@ public class BattleEngineTests
     [Fact]
     public void StrongTeam_ClearsStage101WithThreeStars()
     {
-        var r = RealStage(101, 40, 7);
+        var r = RealStage(101, 200, 7);
         Assert.True(r.Win);
         Assert.Equal(3, r.Stars);
     }

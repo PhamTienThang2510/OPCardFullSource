@@ -1,3 +1,4 @@
+using GameProto.Core.Battle;
 using GameProto.Core.Config;
 using GameProto.Core.Rules;
 
@@ -109,14 +110,44 @@ public class AdventureRulesTests
     }
 
     [Fact]
-    public void Enemies_OriginalSlotsInOrderTakeSlots1To5_AsHeroAtMonsterLevel()
+    public void Enemies_OriginalSlotsInOrderTakeSlots1To5_WithFixedMonsterStats()
     {
         var team = new List<List<int>> { new() { 20015, 6 }, new() { 20011, 1 }, new() { 20014, 5 }, new() { 20012, 2 }, new() { 20013, 3 } };
         var e = AdventureRules.Enemies(T, team);
         Assert.Equal([1, 2, 3, 4, 5], e.Select(x => x.Slot));
-        Assert.Equal(new[] { 20011, 20012, 20013, 20014, 20015 }.Select(id => T.Monsters[id].RoleShapesID), e.Select(x => x.HeroId));
-        Assert.All(e, x => Assert.Equal((1, 0), (x.Star, x.BreakLv)));
-        Assert.Equal(T.Monsters[20011].Level, e[0].Level);
+        Assert.Equal(new int?[] { 20011, 20012, 20013, 20014, 20015 }, e.Select(x => x.MonsterId));
+    }
+
+    [Fact]
+    public void BaratieMonster_EntersBattleWithFixedStats()
+    {
+        var cfg = Cfg.Value;
+        var ally = new BattleUnitSpec { Slot = 1, HeroId = 1001, Level = 1 };
+        var setup = new BattleSetup { StageId = 0 };
+        setup.Allies.Add(ally);
+        setup.Enemies.AddRange(AdventureRules.Enemies(T, new List<List<int>> { new() { 20011, 1 } }));
+        var report = new BattleEngine(cfg).Run(setup, seed: 1, battleId: "baratie_monster_test");
+        var unit = report.InitialUnits.Single(u => u.Team == BattleEngine.EnemyTeam);
+        Assert.Equal(1267, unit.MaxHp);
+        Assert.Equal(254, unit.Atk);
+        Assert.Equal(81, unit.Def);
+        Assert.Equal(136, unit.Spd);
+    }
+
+    [Fact]
+    public void ImpelDownMonster_EntersBattleWithFixedStats()
+    {
+        var cfg = Cfg.Value;
+        var ally = new BattleUnitSpec { Slot = 1, HeroId = 1001, Level = 1 };
+        var setup = new BattleSetup { StageId = 0 };
+        setup.Allies.Add(ally);
+        setup.Enemies.AddRange(AdventureRules.Enemies(T, new List<List<int>> { new() { 33011, 1 } }));
+        var report = new BattleEngine(cfg).Run(setup, seed: 1, battleId: "impel_down_monster_test");
+        var unit = report.InitialUnits.Single(u => u.Team == BattleEngine.EnemyTeam);
+        Assert.Equal(1622, unit.MaxHp);
+        Assert.Equal(314, unit.Atk);
+        Assert.Equal(125, unit.Def);
+        Assert.Equal(166, unit.Spd);
     }
 
     [Fact]

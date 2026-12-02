@@ -246,11 +246,43 @@ namespace GameProto.Core.Config
         public int Id { get; set; }
         public string Name { get; set; }
         public int Chapter { get; set; }
+        public int OpenLevel { get; set; } = 1;
         public int PlayerExp { get; set; }
+        /// <summary>Player EXP granted only the first time this stage is won (markdown/campaign.md: TAB_Drop DropItemID 8004 of the firstClear group), on top of PlayerExp.</summary>
+        public int FirstClearPlayerExp { get; set; }
         public List<StageEnemy> Enemies { get; set; } = new List<StageEnemy>();
         public List<ItemStack> FirstRewards { get; set; } = new List<ItemStack>();
         public List<ItemStack> DropRewards { get; set; } = new List<ItemStack>();
         public List<EquipDrop> EquipDrops { get; set; } = new List<EquipDrop>();
+    }
+
+    /// <summary>One TAB_Monster row (markdown/monsters.md), used by stages to build PvE enemies with fixed stats
+    /// (u_InitialAttribute) instead of the hero level-growth formula. HeroId only supplies skills/appearance.</summary>
+    public class MonsterConfig
+    {
+        public int Id { get; set; }
+        /// <summary>Display only; does not affect stats.</summary>
+        public int Level { get; set; }
+        public int HeroId { get; set; }
+        public long FightValue { get; set; }
+        public MonsterStats Stats { get; set; } = new MonsterStats();
+        public long Hp => Stats.Hp;
+        public int Atk => Stats.Atk;
+        public int Def => Stats.Def;
+        public int Spd => Stats.Spd;
+    }
+
+    /// <summary>u_InitialAttribute codes 2/3/4/5; CritRate/CritDmg/Dodge are not modeled separately by the battle
+    /// engine yet (BattleEngine.CreateMonsterUnit uses the engine's default baselines instead).</summary>
+    public class MonsterStats
+    {
+        public long Hp { get; set; }
+        public int Atk { get; set; }
+        public int Def { get; set; }
+        public int Spd { get; set; }
+        public int CritRate { get; set; }
+        public int CritDmg { get; set; }
+        public int Dodge { get; set; }
     }
 
     public class NewAccountConfig

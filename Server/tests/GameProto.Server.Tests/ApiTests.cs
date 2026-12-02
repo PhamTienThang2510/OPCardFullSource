@@ -515,18 +515,18 @@ public class BattleTests(GameServerFactory f) : IClassFixture<GameServerFactory>
     }
 
     [Fact]
-    public async Task StarterTeam_ClearsStage101_AsInTheGoldenVector()
+    public async Task StarterTeam_ClearsStage1_AsInTheGoldenVector()
     {
         f.Random.Seed = 1;
         var (c, _) = await f.LoginAsync();
         using var _c = c;
-        var r = await c.CallOkAsync(MsgIds.BattleStart, new { stageId = 101 });
+        var r = await c.CallOkAsync(MsgIds.BattleStart, new { stageId = 1 });
 
         var report = r.GetProperty("report");
         Assert.True(report.GetProperty("win").GetBoolean());
-        Assert.Equal(60, r.L("expGained"));
+        Assert.Equal(200, r.L("expGained"));
         // Same simulation as the golden vector, end to end through the wire format.
-        Assert.Equal(VectorDigest("starter_team_stage101"), BattleDigest.Sha256(report.As<BattleReport>()));
+        Assert.Equal(VectorDigest("starter_team_stage1"), BattleDigest.Sha256(report.As<BattleReport>()));
     }
 
     [Fact]
@@ -538,7 +538,7 @@ public class BattleTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         var mystic = login.A("heroes").Single(h => h.I("heroId") == 1003).L("uid");
         await c.CallOkAsync(MsgIds.FormationSet, new { slots = new[] { new { slot = 1, heroUid = mystic } } });
 
-        var r = await c.CallOkAsync(MsgIds.BattleStart, new { stageId = 101 });
+        var r = await c.CallOkAsync(MsgIds.BattleStart, new { stageId = 1 });
         var report = r.GetProperty("report");
         Assert.False(report.GetProperty("win").GetBoolean());
         Assert.Equal(0, report.I("stars"));
@@ -549,36 +549,53 @@ public class BattleTests(GameServerFactory f) : IClassFixture<GameServerFactory>
     }
 
     [Fact]
-    public async Task Win_GrantsFirstAndDropRewards_OnlyOnceForFirst_AndUnlocksNextStage()
+    public async Task Win_GrantsFirstRewards_OnlyOnceForFirst_AndUnlocksNextStage()
     {
         f.Random.Seed = 424242;
         var (c, login) = await f.LoginAsync();
         using var _c = c;
         f.Sql("UPDATE player_heroes SET level = 20 WHERE player_id = @p", ("@p", Pid(login)));
 
-        Assert.Equal(ErrorCodes.StageLocked, await c.CallErrAsync(MsgIds.BattleStart, new { stageId = 102 }));
+        Assert.Equal(ErrorCodes.StageLocked, await c.CallErrAsync(MsgIds.BattleStart, new { stageId = 2 }));
 
-        var first = await c.CallOkAsync(MsgIds.BattleStart, new { stageId = 101 });
+        var first = await c.CallOkAsync(MsgIds.BattleStart, new { stageId = 1 });
         var report = first.GetProperty("report");
         Assert.True(report.GetProperty("win").GetBoolean());
         Assert.Equal(3, report.I("stars"));
-        Assert.Equal(VectorDigest("lv20_stage101"), BattleDigest.Sha256(report.As<BattleReport>()));
-        Assert.Equal([(1, 500L), (8001, 500L), (2, 300L)], report.A("rewards").Select(x => (x.I("itemId"), x.L("count"))));
+        Assert.Equal(VectorDigest("lv20_stage1"), BattleDigest.Sha256(report.As<BattleReport>()));
+        Assert.Equal([(1, 200000L), (1001, 1L), (8001, 500L)], report.A("rewards").Select(x => (x.I("itemId"), x.L("count"))));
         var p = first.GetProperty("player");
-        Assert.Equal(10500, p.L("gold"));
-        Assert.Equal(1300, p.L("gem"));
+        Assert.Equal(210000, p.L("gold"));
+        Assert.Equal(1000, p.L("gem"));
         var stage = Assert.Single(first.A("stages"));
-        Assert.Equal((101, 3), (stage.I("stageId"), stage.I("stars")));
+        Assert.Equal((1, 3), (stage.I("stageId"), stage.I("stars")));
 
-        var second = await c.CallOkAsync(MsgIds.BattleStart, new { stageId = 101 });
-        Assert.Equal([(1, 500L), (8001, 500L)], second.GetProperty("report").A("rewards").Select(x => (x.I("itemId"), x.L("count"))));
-        Assert.Equal(1300, second.GetProperty("player").L("gem"));
+        // stages.json has no repeat-clear (dropRewards) data yet for the 395-stage campaign (gói 3): a replay grants nothing.
+        var second = await c.CallOkAsync(MsgIds.BattleStart, new { stageId = 1 });
+        Assert.Empty(second.GetProperty("report").A("rewards"));
+        Assert.Equal(1000, second.GetProperty("player").L("gem"));
 
-        // Stage 102 is now open.
-        Assert.Equal(0, (await c.CallAsync(MsgIds.BattleStart, new { stageId = 102 })).Code);
+        // Stage 2 is now open.
+        Assert.Equal(0, (await c.CallAsync(MsgIds.BattleStart, new { stageId = 2 })).Code);
     }
 
     [Fact]
+    public async Task BattleStart_RejectsStageBelowOpenLevel_UntilPlayerLevelsUp()
+    {
+        var (c, login) = await f.LoginAsync();
+        using var _c = c;
+        var pid = Pid(login);
+        f.Sql("INSERT INTO player_stages (player_id, stage_id, stars, cleared_at) VALUES (@p, 205, 3, 0)", ("@p", pid));
+
+        // stage 206 requires player level 65; a fresh account starts at level 1.
+        Assert.Equal(ErrorCodes.StageLocked, await c.CallErrAsync(MsgIds.BattleStart, new { stageId = 206 }));
+
+        f.Sql("UPDATE players SET level = 65 WHERE id = @p", ("@p", pid));
+        var r = await c.CallAsync(MsgIds.BattleStart, new { stageId = 206 });
+        Assert.NotEqual(ErrorCodes.StageLocked, r.Code);
+    }
+
+    [Fact(Skip = "Gói 3: 395 ải cốt truyện regenerated chưa có ải nào phát mảnh tướng trong firstRewards (chưa xác nhận, hỏi GD/PM trước khi sinh dữ liệu này)")]
     public async Task Stage102FirstClear_GrantsHeroShards()
     {
         f.Random.Seed = 5;
@@ -604,7 +621,7 @@ public class BattleTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         Assert.Equal(ErrorCodes.InvalidParams, await c.CallErrAsync(MsgIds.BattleStart, new { stageId = 999 }));
 
         f.Sql("DELETE FROM player_formations WHERE player_id = @p", ("@p", pid));
-        Assert.Equal(ErrorCodes.InvalidParams, await c.CallErrAsync(MsgIds.BattleStart, new { stageId = 101 }));
+        Assert.Equal(ErrorCodes.InvalidParams, await c.CallErrAsync(MsgIds.BattleStart, new { stageId = 1 }));
     }
 
     [Fact]
@@ -612,13 +629,13 @@ public class BattleTests(GameServerFactory f) : IClassFixture<GameServerFactory>
     {
         var (c, _) = await f.LoginAsync();
         using var _c = c;
-        var report = (await c.CallOkAsync(MsgIds.BattleStart, new { stageId = 101 })).GetProperty("report");
+        var report = (await c.CallOkAsync(MsgIds.BattleStart, new { stageId = 1 })).GetProperty("report");
 
         Assert.StartsWith("b_", report.S("battleId"));
-        Assert.Equal(101, report.I("stageId"));
+        Assert.Equal(1, report.I("stageId"));
         Assert.True(report.GetProperty("seed").ValueKind == JsonValueKind.Number);
         var units = report.A("initialUnits");
-        Assert.Equal([1, 2, 3, 101, 102], units.Select(u => u.I("uid")));
+        Assert.Equal([1, 2, 3, 101, 102, 103], units.Select(u => u.I("uid")));
         Assert.All(units, u => Assert.True(u.L("maxHp") > 0 && u.L("power") > 0));
 
         var cast = report.A("events").First(e => e.S("type") == "CAST_SKILL");

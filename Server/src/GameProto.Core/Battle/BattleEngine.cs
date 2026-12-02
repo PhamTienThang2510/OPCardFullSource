@@ -89,6 +89,8 @@ namespace GameProto.Core.Battle
 
         private BattleUnit CreateUnit(BattleUnitSpec spec, int team)
         {
+            if (spec.MonsterId.HasValue) return CreateMonsterUnit(spec, team);
+
             if (!_cfg.Heroes.TryGetValue(spec.HeroId, out var hero))
                 throw new ArgumentException($"Unknown hero {spec.HeroId}");
             var stats = StatCalculator.Compute(_cfg, hero, spec.Level, spec.Star, spec.BreakLv, spec.EquipIds, spec.LibStep);
@@ -99,6 +101,44 @@ namespace GameProto.Core.Battle
                 Slot = spec.Slot,
                 Hero = hero,
                 Level = spec.Level,
+                Star = spec.Star,
+                MaxHp = stats.Hp,
+                Hp = stats.Hp,
+                BaseAtk = stats.Atk,
+                BaseDef = stats.Def,
+                BaseSpd = stats.Spd,
+                BaseCritRate = stats.CritRate,
+                BaseCritDmg = stats.CritDmg,
+                BaseDodge = stats.Dodge,
+                Power = StatCalculator.Power(_cfg, stats),
+            };
+        }
+
+        /// <summary>Gói 9: TAB_Monster enemies fight with fixed u_InitialAttribute stats, not the hero
+        /// level-growth formula. HeroId only supplies the hero used for skills/appearance.</summary>
+        private BattleUnit CreateMonsterUnit(BattleUnitSpec spec, int team)
+        {
+            if (!_cfg.Monsters.TryGetValue(spec.MonsterId.Value, out var monster))
+                throw new ArgumentException($"Unknown monster {spec.MonsterId}");
+            if (!_cfg.Heroes.TryGetValue(monster.HeroId, out var hero))
+                throw new ArgumentException($"Unknown hero {monster.HeroId}");
+            var stats = new HeroStats
+            {
+                Hp = monster.Hp,
+                Atk = monster.Atk,
+                Def = monster.Def,
+                Spd = monster.Spd,
+                CritRate = _cfg.StartValue(AttrIds.CritRate),
+                CritDmg = _cfg.StartValue(AttrIds.CritDmg),
+                Dodge = _cfg.StartValue(AttrIds.Dodge),
+            };
+            return new BattleUnit
+            {
+                Uid = team == AllyTeam ? spec.Slot : 100 + spec.Slot,
+                Team = team,
+                Slot = spec.Slot,
+                Hero = hero,
+                Level = monster.Level,
                 Star = spec.Star,
                 MaxHp = stats.Hp,
                 Hp = stats.Hp,

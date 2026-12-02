@@ -85,6 +85,10 @@ namespace GameProto.Core.Battle
         public int LibStep { get; set; }
         /// <summary>Config ids of worn equipment (flat stat bonuses).</summary>
         public List<int> EquipIds { get; set; } = new List<int>();
+        /// <summary>When set, this unit is a TAB_Monster enemy: stats come fixed from GameConfig.Monsters
+        /// (u_InitialAttribute), not the hero level-growth formula, via that monster's own HeroId
+        /// (skills/appearance only); HeroId/Level/Star/BreakLv/EquipIds/LibStep on this spec are ignored.</summary>
+        public int? MonsterId { get; set; }
     }
 
     public class BattleSetup
@@ -93,13 +97,14 @@ namespace GameProto.Core.Battle
         public List<BattleUnitSpec> Allies { get; set; } = new List<BattleUnitSpec>();
         public List<BattleUnitSpec> Enemies { get; set; } = new List<BattleUnitSpec>();
 
-        /// <summary>Enemies come from the stage: monsterId refers to heroes.json, star 1, break 0 (CONTRACT §3.1.12).</summary>
+        /// <summary>Enemies come from the stage: monsterId is a TAB_Monster id (Configs/monsters.json, gói 9);
+        /// stats are fixed from GameConfig.Monsters, not the hero level-growth formula (CONTRACT §3.1.12).</summary>
         public static BattleSetup ForStage(StageConfig stage, IEnumerable<BattleUnitSpec> allies)
         {
             var setup = new BattleSetup { StageId = stage.Id };
             setup.Allies.AddRange(allies);
             foreach (var e in stage.Enemies)
-                setup.Enemies.Add(new BattleUnitSpec { Slot = e.Slot, HeroId = e.MonsterId, Level = e.Level, Star = 1, BreakLv = 0 });
+                setup.Enemies.Add(new BattleUnitSpec { Slot = e.Slot, MonsterId = e.MonsterId });
             return setup;
         }
     }

@@ -106,14 +106,10 @@ namespace GameProto.Core.Rules
 
         /// <summary>
         /// Enemy team of a u_Monster list: monsters ordered by their original slot (1..6) take OPCard slots 1..5 in that
-        /// order; each fights as hero RoleShapesID at the monster's Level, star 1, break 0 (same as stage enemies).
+        /// order; stats are fixed from GameConfig.Monsters (u_InitialAttribute, gói 9), not a hero formula.
         /// </summary>
         public static List<BattleUnitSpec> Enemies(AdventureTables t, List<List<int>> uMonster) =>
-            uMonster.OrderBy(m => m[1]).Select((m, i) =>
-            {
-                var mon = t.Monsters[m[0]];
-                return new BattleUnitSpec { Slot = i + 1, HeroId = mon.RoleShapesID, Level = mon.Level, Star = 1, BreakLv = 0 };
-            }).ToList();
+            uMonster.OrderBy(m => m[1]).Select((m, i) => new BattleUnitSpec { Slot = i + 1, MonsterId = m[0] }).ToList();
 
         // ---- Baratie ----
 

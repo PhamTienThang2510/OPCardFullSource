@@ -88,15 +88,15 @@ public class SignInAndIdleTests(GameServerFactory f) : IClassFixture<GameServerF
         Assert.Equal(750, r.L("heroExp"));
         Assert.Equal([(8001, 5750L)], r.A("items").Select(x => (x.I("itemId"), x.L("count"))));
 
-        var battle = await c.CallOkAsync(MsgIds.BattleStart, new { stageId = 101 });
+        var battle = await c.CallOkAsync(MsgIds.BattleStart, new { stageId = 1 });
         Assert.True(battle.GetProperty("report").GetProperty("win").GetBoolean());
         f.Time.Advance(TimeSpan.FromHours(20));
         r = await c.CallOkAsync(MsgIds.IdleClaim);
-        Assert.Equal((43200L, 7200L, 360L), (r.L("seconds"), r.L("gold"), r.L("expGained"))); // stage 101: 600/h, 30/h, 12 h cap
-        Assert.Equal(600, r.GetProperty("idle").L("goldPerHour"));
-        Assert.Equal(600, r.GetProperty("idle").L("heroExpPerHour"));
-        Assert.Equal(7200, r.L("heroExp"));
-        Assert.Equal(5750 + 500 + 7200, r.A("items").Single().L("count")); // + stage 101 drop of 500
+        Assert.Equal((43200L, 144000L, 7200L), (r.L("seconds"), r.L("gold"), r.L("expGained"))); // stage 1: 12000/h gold, 600/h exp, 12 h cap
+        Assert.Equal(12000, r.GetProperty("idle").L("goldPerHour"));
+        Assert.Equal(1620, r.GetProperty("idle").L("heroExpPerHour"));
+        Assert.Equal(19440, r.L("heroExp"));
+        Assert.Equal(5750 + 500 + 19440, r.A("items").Single().L("count")); // + stage 1 first-clear reward of 500
     }
 }
 

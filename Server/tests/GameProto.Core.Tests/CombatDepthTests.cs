@@ -300,12 +300,11 @@ public class CombatDepthTests
     }
 
     [Fact]
-    public void Chapter1_HasFiveStages_WithRisingDifficulty()
+    public void Chapter1_HasEightStages_WithKnownMonsters()
     {
         var cfg = TestConfigs.Real();
         var ch1 = cfg.StageList.Where(s => s.Chapter == 1).ToList();
-        Assert.Equal(5, ch1.Count);
-        var levels = ch1.Select(s => s.Enemies.Max(e => e.Level)).ToList();
-        Assert.Equal(levels.OrderBy(x => x), levels);
+        Assert.Equal(8, ch1.Count);
+        Assert.All(ch1, s => Assert.All(s.Enemies, e => Assert.True(cfg.Monsters.ContainsKey(e.MonsterId))));
     }
 }

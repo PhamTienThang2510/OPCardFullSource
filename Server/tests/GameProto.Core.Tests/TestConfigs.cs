@@ -15,8 +15,9 @@ public sealed class Tables
     public ProgressionConfig Progression = new();
     public List<EquipConfig> Equips = [];
     public AdventureConfig? Adventure;
+    public List<MonsterConfig> Monsters = [];
 
-    public GameConfig Build() => new(Attributes, Heroes, Skills, Buffs, Stages, Banners, Progression, Equips, Adventure);
+    public GameConfig Build() => new(Attributes, Heroes, Skills, Buffs, Stages, Banners, Progression, Equips, Adventure, Monsters);
 
     public HeroConfig Hero(int id) => Heroes.Single(h => h.Id == id);
     public SkillConfig Skill(int id) => Skills.Single(s => s.Id == id);
@@ -74,6 +75,7 @@ public static class TestConfigs
         Progression = Read<ProgressionConfig>("progression.json"),
         Equips = Read<List<EquipConfig>>("equips.json"),
         Adventure = Read<AdventureConfig>("adventure.json"),
+        Monsters = Read<List<MonsterConfig>>("monsters.json"),
     };
 
     public static GameConfig Real() => LoadTables().Build();

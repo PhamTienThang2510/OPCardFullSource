@@ -9,15 +9,16 @@ public class PlayerRulesTests
 {
     private readonly ProgressionConfig _p = TestConfigs.Real().Progression; // max 60, +1 / 300 s
 
+    // docs/gdd/tham-khao/cap-nguoi-choi-goc.txt: level 1->2 needs 120, 2->3 needs 360, 3->4 needs 740.
     [Fact]
     public void AddExp_LevelsUpAndCarriesOverflow()
     {
-        var s = PlayerRules.AddExp(_p, 1, 80, 60); // 140 vs 100 to reach Lv2
+        var s = PlayerRules.AddExp(_p, 1, 80, 60); // 140 vs 120 to reach Lv2
         Assert.Equal(2, s.Level);
-        Assert.Equal(40, s.Exp);
+        Assert.Equal(20, s.Exp);
         Assert.Equal(1, s.LevelsGained);
 
-        var multi = PlayerRules.AddExp(_p, 1, 0, 100 + 150 + 200 + 5);
+        var multi = PlayerRules.AddExp(_p, 1, 0, 120 + 360 + 740 + 5);
         Assert.Equal(4, multi.Level);
         Assert.Equal(5, multi.Exp);
     }
@@ -25,10 +26,22 @@ public class PlayerRulesTests
     [Fact]
     public void AddExp_StopsAtMaxLevel()
     {
-        var s = PlayerRules.AddExp(_p, 29, 0, 1_000_000);
-        Assert.Equal(30, s.Level);
+        var s = PlayerRules.AddExp(_p, 199, 0, 100_000_000);
+        Assert.Equal(200, s.Level);
         Assert.Equal(0, s.Exp);
-        Assert.Equal(0, PlayerRules.ExpToNext(_p, 30));
+        Assert.Equal(0, PlayerRules.ExpToNext(_p, 200));
+    }
+
+    // docs/gdd/tham-khao/cap-nguoi-choi-goc.txt (TAB_RoleExp): 200 levels, level 1 needs 120 exp,
+    // cumulative exp to reach level 71 is 22,932,300, and to reach level 200 (the cap) is 1,284,948,300.
+    [Fact]
+    public void PlayerExpToNext_MatchesTabRoleExp()
+    {
+        Assert.Equal(200, _p.PlayerMaxLevel);
+        Assert.Equal(199, _p.PlayerExpToNext.Count);
+        Assert.Equal(120, _p.PlayerExpToNext[0]);
+        Assert.Equal(22_932_300, _p.PlayerExpToNext.Take(70).Sum());
+        Assert.Equal(1_284_948_300, _p.PlayerExpToNext.Sum());
     }
 
     [Fact]

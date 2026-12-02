@@ -13,7 +13,7 @@ public class ConfigTests
         Assert.Equal(97, cfg.HeroList.Count);
         Assert.Equal(2425, cfg.SkillList.Count);
         Assert.Equal(2018, cfg.BuffList.Count);
-        Assert.Equal(27, cfg.StageList.Count);
+        Assert.Equal(395, cfg.StageList.Count);
         Assert.Single(cfg.BannerList);
         Assert.Equal(15, cfg.Battle.MaxRounds);
         Assert.Equal(3000, cfg.Buffs[202].Value);
@@ -23,8 +23,8 @@ public class ConfigTests
     public void PreviousStage_FollowsIdOrder()
     {
         var cfg = TestConfigs.Real();
-        Assert.Null(cfg.PreviousStage(101));
-        Assert.Equal(101, cfg.PreviousStage(102)!.Id);
+        Assert.Null(cfg.PreviousStage(1));
+        Assert.Equal(1, cfg.PreviousStage(2)!.Id);
     }
 
     private static ConfigException Invalid(Action<Tables> mutate)
