@@ -38,19 +38,19 @@ public class LiveOpsRulesTests
     public void Idle_RateFollowsHighestClearedStage()
     {
         Assert.Equal(300, LiveOpsRules.IdleRateFor(P, Array.Empty<int>()).GoldPerHour);
-        Assert.Equal(900, LiveOpsRules.IdleRateFor(P, new[] { 101, 102 }).GoldPerHour);
-        Assert.Equal(1800, LiveOpsRules.IdleRateFor(P, new[] { 101, 102, 103, 104, 105 }).GoldPerHour);
+        Assert.Equal(12000, LiveOpsRules.IdleRateFor(P, new[] { 1, 2 }).GoldPerHour);
+        Assert.Equal(12600, LiveOpsRules.IdleRateFor(P, new[] { 1, 2, 3, 4, 5 }).GoldPerHour);
     }
 
     [Fact]
     public void Idle_WorkedExamplesFromDocs()
     {
-        var rate = LiveOpsRules.IdleRateFor(P, new[] { 101, 102 });
+        var rate = LiveOpsRules.IdleRateFor(P, new[] { 1, 2 });
         var y = LiveOpsRules.IdleYield(P, rate, 0, 9000, vip: 0); // 2 h 30 min
-        Assert.Equal((9000, 2250, 100), (y.Seconds, y.Gold, y.Exp));
+        Assert.Equal((9000, 30000, 1500), (y.Seconds, y.Gold, y.Exp));
 
         y = LiveOpsRules.IdleYield(P, rate, 0, 20 * 3600, vip: 0); // capped at 12 h (VIP0)
-        Assert.Equal((43200, 10800, 480), (y.Seconds, y.Gold, y.Exp));
+        Assert.Equal((43200, 144000, 7200), (y.Seconds, y.Gold, y.Exp));
 
         Assert.False(LiveOpsRules.CanClaimIdle(P, 1000, 1059));
         Assert.True(LiveOpsRules.CanClaimIdle(P, 1000, 1060));

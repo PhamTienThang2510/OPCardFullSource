@@ -175,7 +175,7 @@ namespace GameProto.Core.Config
                 if (st.Enemies == null || st.Enemies.Count == 0) { e.Add($"stages {st.Id}: no enemies"); continue; }
                 foreach (var en in st.Enemies)
                 {
-                    if (!Heroes.ContainsKey(en.MonsterId)) e.Add($"stages {st.Id}: unknown monsterId {en.MonsterId}");
+                    if (!Monsters.ContainsKey(en.MonsterId)) e.Add($"stages {st.Id}: unknown monsterId {en.MonsterId}");
                     if (en.Slot < 1 || en.Slot > 5) e.Add($"stages {st.Id}: slot {en.Slot} out of 1..5");
                     if (en.Level < 1) e.Add($"stages {st.Id}: level must be >= 1");
                 }

@@ -59,11 +59,11 @@ def parse_monsters_md(path):
 
 
 def build_enemies(monster_list, monsters_data):
-    kept = sorted(((code, pos) for code, pos in monster_list if pos != 4), key=lambda cp: cp[1])
+    kept = sorted(monster_list, key=lambda cp: cp[1])
     enemies = []
     for slot, (code, pos) in enumerate(kept, start=1):
         mon = monsters_data[str(code)]
-        enemies.append({"slot": slot, "monsterId": mon["RoleShapesID"], "level": mon["Level"]})
+        enemies.append({"slot": slot, "monsterId": code, "level": mon["Level"]})
     return enemies
 
 

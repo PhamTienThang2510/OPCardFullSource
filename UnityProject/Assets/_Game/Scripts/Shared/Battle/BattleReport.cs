@@ -97,16 +97,14 @@ namespace GameProto.Core.Battle
         public List<BattleUnitSpec> Allies { get; set; } = new List<BattleUnitSpec>();
         public List<BattleUnitSpec> Enemies { get; set; } = new List<BattleUnitSpec>();
 
-        /// <summary>Enemies come from the stage: monsterId refers to heroes.json, star 1, break 0 (CONTRACT §3.1.12).
-        /// NOTE: stages.json's current 395 rows still store a HeroId here (pre-gói-9 scheme), not a TAB_Monster id
-        /// from Configs/monsters.json — switching this to BattleUnitSpec.MonsterId must wait for gói A to
-        /// regenerate stages.json with real monster ids; doing it now breaks every campaign stage's config load.</summary>
+        /// <summary>Enemies come from the stage: monsterId is a TAB_Monster id (Configs/monsters.json, gói 9);
+        /// stats are fixed from GameConfig.Monsters, not the hero level-growth formula (CONTRACT §3.1.12).</summary>
         public static BattleSetup ForStage(StageConfig stage, IEnumerable<BattleUnitSpec> allies)
         {
             var setup = new BattleSetup { StageId = stage.Id };
             setup.Allies.AddRange(allies);
             foreach (var e in stage.Enemies)
-                setup.Enemies.Add(new BattleUnitSpec { Slot = e.Slot, HeroId = e.MonsterId, Level = e.Level, Star = 1, BreakLv = 0 });
+                setup.Enemies.Add(new BattleUnitSpec { Slot = e.Slot, MonsterId = e.MonsterId });
             return setup;
         }
     }

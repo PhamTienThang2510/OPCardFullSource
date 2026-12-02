@@ -13,7 +13,7 @@ public class EquipAndBreakRulesTests
     {
         Assert.Equal(8, _cfg.EquipList.Count);
         Assert.Equal(EquipSlots.Weapon, _cfg.Equips[3001].Slot);
-        Assert.Equal(3, _cfg.Stages[101].EquipDrops.Count);
+        Assert.Empty(_cfg.Stages[101].EquipDrops);
     }
 
     [Fact]
