@@ -59,7 +59,9 @@ def parse_monsters_md(path):
 
 
 def build_enemies(monster_list, monsters_data):
-    kept = sorted(monster_list, key=lambda cp: cp[1])
+    # vị trí gốc 4 không dùng (campaign.md "Giả định / ghi chú"; adventure.md giả định 2); monsterId là mã
+    # TAB_Monster thật (không phải RoleShapesID, dùng để lấy chiêu/ngoại hình bên trong BattleEngine).
+    kept = sorted((cp for cp in monster_list if cp[1] != 4), key=lambda cp: cp[1])
     enemies = []
     for slot, (code, pos) in enumerate(kept, start=1):
         mon = monsters_data[str(code)]

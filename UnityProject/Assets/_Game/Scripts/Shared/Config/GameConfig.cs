@@ -198,8 +198,13 @@ namespace GameProto.Core.Config
                 if (m.Level < 1) e.Add($"monsters {m.Id}: level must be >= 1");
                 if (m.Hp < 1 || m.Atk < 0 || m.Def < 0 || m.Spd < 0) e.Add($"monsters {m.Id}: hp must be >= 1, atk/def/spd must be >= 0");
             }
-            foreach (var id in Adventure.Monsters.Keys)
-                if (!Monsters.ContainsKey(id)) e.Add($"adventure.monsters {id}: no matching monsters.json entry (fixed PvE stats, goi 9)");
+            foreach (var kv in Adventure.Monsters)
+            {
+                var (id, am) = (kv.Key, kv.Value);
+                if (!Monsters.TryGetValue(id, out var mon)) { e.Add($"adventure.monsters {id}: no matching monsters.json entry (fixed PvE stats, goi 9)"); continue; }
+                if (am.RoleShapesID != mon.HeroId) e.Add($"adventure.monsters {id}: RoleShapesID {am.RoleShapesID} does not match monsters.json HeroId {mon.HeroId}");
+                if (am.Level != mon.Level) e.Add($"adventure.monsters {id}: Level {am.Level} does not match monsters.json Level {mon.Level}");
+            }
 
             var p = Progression;
             if (p == null) { e.Add("progression: missing"); return; }
