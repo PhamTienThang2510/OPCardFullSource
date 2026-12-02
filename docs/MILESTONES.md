@@ -63,7 +63,7 @@ Theo quy tắc 1 trong `CLAUDE.md`, các mục dưới đây sẽ được **b�
 | # | Thiếu sót | Đề xuất |
 |---|---|---|
 | G1 | Chưa có field `payload` cho từng Req/Resp | Định nghĩa chi tiết ở mục 1.1 bên dưới. |
-| G2 | Chưa có bảng ID vật phẩm | `1` = Gold, `2` = Gem, `3` = Stamina, `1000 + heroId` = mảnh tướng (vd `2001` = mảnh Vanguard Knight — khớp ví dụ `rewards` trong Contract). |
+| G2 | Chưa có bảng ID vật phẩm | `1` = Gold, `2` = Gem, `3` = Stamina (**đã bỏ Thể lực 2026-12-02**, xem `docs/gdd/handoff/2026-12-02-bo-the-luc-vip-danh-nhanh.md`), `1000 + heroId` = mảnh tướng (vd `2001` = mảnh Vanguard Knight — khớp ví dụ `rewards` trong Contract). |
 | G3 | `StarMultiplier`, `BreakMultiplier`, chi phí lên cấp/lên sao chưa có số | Thêm `Configs/progression.json`: `maxLevel` 100, `levelUpGold(level) = 100 * level`, `starMultipliers` [1.0, 1.1, 1.25, 1.45, 1.7, 2.0] (sao 1–6), `starUpShards` [10, 20, 40, 80, 120], `breakMultipliers` [1.0, …] (chưa dùng vì chưa có MSGID Break). |
 | G4 | Chưa có cấu hình banner gacha / tỉ lệ / pity | Thêm `Configs/gacha.json`: banner `1`, giá 1 lượt 100 Gem, x10 = 900 Gem; pool 3 tướng theo `rarity` (5★ 10%, 4★ 90%); pity bảo đảm 5★ ở lượt thứ 50. Tướng trùng → 10 mảnh `1000 + heroId`. |
 | G5 | Burn (202) / Regeneration (203) có `statMods` rỗng → không biết lượng sát thương/hồi máu | Thêm field `value` (basis point, 10000 = 100%) vào `buffs.json`: Burn = 3000 × ATK người gây mỗi stack/lượt; Regen = 800 × MaxHP người nhận/lượt. |
@@ -73,8 +73,8 @@ Theo quy tắc 1 trong `CLAUDE.md`, các mục dưới đây sẽ được **b�
 | G9 | Thứ tự lượt "theo SPD" chưa cụ thể | Mỗi `round`, mọi unit còn sống hành động theo SPD giảm dần; hoà SPD → team 1 trước, rồi slot nhỏ trước. Tối đa **15 round**; hết round mà chưa diệt hết địch = thua. |
 | G10 | `targetRule` | `front_single` = địch còn sống có slot nhỏ nhất; `all_enemies`; `all_allies`. Skill `dmgCoeff = 0` không gây sát thương, chỉ gắn buff. |
 | G11 | Stage dùng `monsterId: 1001` nhưng chưa có bảng monster | Coi `monsterId` tham chiếu `heroes.json`, sao 1, chỉ số theo `level` của stage. |
-| G12 | Luật sao trận đấu | Thắng & không mất tướng = 3★; mất 1 tướng = 2★; còn lại = 1★. `firstRewards` chỉ cấp lần đầu clear; `dropRewards` mỗi lần thắng. Chi phí 6 Stamina/trận. |
-| G13 | Tài khoản khởi tạo | `LOGIN_REQ{deviceId, name}` → tạo mới nếu chưa có: 10 000 Gold, 1 000 Gem, 60 Stamina, 3 tướng 1001/1002/1003 cấp 1 sao 1, đội hình mặc định 3 slot. |
+| G12 | Luật sao trận đấu | Thắng & không mất tướng = 3★; mất 1 tướng = 2★; còn lại = 1★. `firstRewards` chỉ cấp lần đầu clear; `dropRewards` mỗi lần thắng. Chi phí 6 Stamina/trận. (**Đã bỏ 2026-12-02:** không còn tốn gì để đánh; không còn `dropRewards` lặp lại, chỉ còn `firstRewards`.) |
+| G13 | Tài khoản khởi tạo | `LOGIN_REQ{deviceId, name}` → tạo mới nếu chưa có: 10 000 Gold, 1 000 Gem, 60 Stamina, 3 tướng 1001/1002/1003 cấp 1 sao 1, đội hình mặc định 3 slot. (**Đã bỏ Stamina 2026-12-02**, thêm `vip` mặc định 0.) |
 | G14 | Thứ tự trong 1 lượt | Theo ARCHITECTURE: `TickStartBuffs` (DoT/HoT) → `CheckControl` (chưa có buff cc trong config → bỏ qua) → `SelectSkill` → `SelectTargets` → `CalcDamage` → `ApplyBuffs` → `CheckDeath` → `TickEndBuffs` (giảm duration). Thêm event type: `CAST_SKILL`, `BUFF_TICK`, `BUFF_EXPIRE`, `DEATH`. |
 | G15 | Phiên bản Unity | `UnityProject/` dùng ProjectSettings Unity **6000.3.12f1** có sẵn của repo OPCardFullSource. Đường dẫn Editor trên máy: `C:\Program Files\Unity\Hub\Editor\6000.3.12f1\Editor\Unity.exe` (không có `D:\Unity\...`). |
 
@@ -173,7 +173,7 @@ Nguồn: phần ARCHITECTURE đã mô tả nhưng chưa làm, cộng với các 
 ## M5 — Nền tảng dự án: CI + cân bằng vòng chơi đầu — ✅ Xong (2026-11-27)
 - **GitHub Actions:** mỗi push/PR chạy `dotnet test Server` + kiểm tra `node tools/sync-client.mjs` không tạo thay đổi. (Unity CI cần license riêng → để tuỳ chọn, ghi hướng dẫn.)
 - **Cân bằng onboarding:** đội khởi đầu cấp 1 hiện thua ải 1-1. Đã hạ quái ải 1-1 xuống Lv2: đội khởi đầu thắng 100% (200 seed) nhưng 0% đạt 3 sao — còn động lực nâng cấp; test `OnboardingBalanceTests` giữ ngưỡng ≥ 90%.
-- **Hồi Thể lực theo thời gian** (ARCHITECTURE §3 Player Service): +1 / 5 phút, tối đa 60, tính lười khi đọc player; thêm `staminaUpdatedAt` vào `PlayerInfo`.
+- **Hồi Thể lực theo thời gian** (ARCHITECTURE §3 Player Service): +1 / 5 phút, tối đa 60, tính lười khi đọc player; thêm `staminaUpdatedAt` vào `PlayerInfo`. (**M-stamina — đã bỏ hoàn toàn Thể lực 2026-12-02:** không còn `staminaUpdatedAt`/hồi Thể lực; đánh ải không tốn gì. Xem `docs/gdd/handoff/2026-12-02-bo-the-luc-vip-danh-nhanh.md`.)
 - **EXP người chơi:** thắng trận cộng EXP, lên cấp người chơi theo bảng trong `progression.json`.
 
 ## M6 — Đột phá tướng + Trang bị (HeroBreak / EquipItem) — ✅ Xong (2026-11-27)
@@ -245,8 +245,8 @@ Nguồn: phần ARCHITECTURE đã mô tả nhưng chưa làm, cộng với các 
 - **Server/Contract:** `1603 IDLE_TIME_CLAIM`, `2101 WHEEL_INFO`, `2102 WHEEL_SPIN { type, multi }`, `2103 WHEEL_BOX_CLAIM { type, index }`, lỗi mới `2010 POINTS_REQUIRED`. `IdleState` thêm `totalSeconds`, `timeClaimed`. Phần thưởng `2000000 + heroId` = tặng tướng (đã có → `heroDuplicateShards = 10` mảnh). Lược đồ DB 6 (`player_wheel`, 2 cột mới ở `player_activity`).
 - **Giữ nguyên số gốc:** chi phí `u_ItemNum` (`[1,1004,1]`, `[15,1004,12]` / `[1,1005,1]`, `[10,1005,10]`), `GetPoint = 10`, mốc rương 100/300/500/700/1000, trọng số 8 ô = `Weight1` / `Weight2` của `TAB_LuckyTurntable`, mốc thời gian `TAB_HangupTime` (`Time` 30 … 14 290 phút), vé = mồi câu `1004` / `1005` (id gốc).
 - **Giả định (đề xuất, chỉnh trong `Configs/progression.json`):**
-  - Danh sách ô thưởng của game gốc do server gốc cấp (không có trong config client) và id vật phẩm của `TAB_LuckyTurnreward` không tồn tại trong `TAB_Item` → **phần thưởng từng ô do dự án tự đặt** theo hệ vật phẩm hiện có (Vàng, Kim cương, Thể lực, EXP tướng `8001`, mảnh, mồi câu); ô hiếm nhất của Biển Đặc Biệt (trọng số 500) = tướng Whitebeard (10630).
-  - Rương mốc điểm: quy đổi drop gốc (`13001`…`13105`): Biển Thường 50 KC / 60 Thể lực / 100 KC / 1 mồi cao cấp (`1005`, như gốc) / 10 mảnh Ember Striker; Biển Đặc Biệt 10 mồi thường (`1004` ×10, như gốc) / 100 / 200 / 300 KC (thay "Rare pointer" ×1/2/3) / tướng Jinbe (thay "rương tướng ngẫu nhiên").
+  - Danh sách ô thưởng của game gốc do server gốc cấp (không có trong config client) và id vật phẩm của `TAB_LuckyTurnreward` không tồn tại trong `TAB_Item` → **phần thưởng từng ô do dự án tự đặt** theo hệ vật phẩm hiện có (Vàng, Kim cương, Thể lực, EXP tướng `8001`, mảnh, mồi câu); ô hiếm nhất của Biển Đặc Biệt (trọng số 500) = tướng Whitebeard (10630). (**Đã bỏ Thể lực 2026-12-02** — xem `markdown/fishing.md`; các ô từng ra Thể lực đổi sang EXP tướng `8001`.)
+  - Rương mốc điểm: quy đổi drop gốc (`13001`…`13105`): Biển Thường 50 KC / 60 Thể lực (**đã bỏ 2026-12-02 → đổi thành 6 000 EXP tướng `8001`**) / 100 KC / 1 mồi cao cấp (`1005`, như gốc) / 10 mảnh Ember Striker; Biển Đặc Biệt 10 mồi thường (`1004` ×10, như gốc) / 100 / 200 / 300 KC (thay "Rare pointer" ×1/2/3) / tướng Jinbe (thay "rương tướng ngẫu nhiên").
   - Nhận rương mốc cuối → sang vòng điểm mới (điểm − 1000, các rương mở lại).
   - Lượt miễn phí: Biển Thường 1 lượt quay đơn/ngày, Biển Đặc Biệt 0.
   - Nguồn vé: tài khoản mới 10 mồi + 2 mồi cao cấp; Cửa hàng `shopId 7` mồi 20 KC (10/ngày), `shopId 8` mồi cao cấp 100 KC (3/ngày).
@@ -289,7 +289,7 @@ Nguồn: các màn hình đang là giao diện giả (Khoang tàu, Thư, Cửa h
   |---|---|
   | 1 | 5 000 Vàng |
   | 2 | 50 Kim cương |
-  | 3 | 30 Thể lực |
+  | 3 | 30 Thể lực (**đã bỏ 2026-12-02 → đổi thành 3 000 EXP tướng `8001`**, tỉ lệ 1 Thể lực = 100 EXP) |
   | 4 | 10 000 Vàng |
   | 5 | 10 mảnh Ember Striker (`2002`) |
   | 6 | 100 Kim cương |
@@ -318,7 +318,7 @@ Nguồn: các màn hình đang là giao diện giả (Khoang tàu, Thư, Cửa h
 
   | shopId | Hàng | Giá | Lượt/ngày |
   |---|---|---|---|
-  | 1 | 30 Thể lực | 50 Kim cương | 3 |
+  | 1 | 30 Thể lực | 50 Kim cương | 3 *(đã bỏ 2026-12-02, xoá hẳn món id 1)* |
   | 2 | 20 000 Vàng | 100 Kim cương | 5 |
   | 3 | 5 mảnh Vanguard Knight (`2001`) | 5 000 Vàng | 2 |
   | 4 | 5 mảnh Frost Warden (`2004`) | 8 000 Vàng | 2 |

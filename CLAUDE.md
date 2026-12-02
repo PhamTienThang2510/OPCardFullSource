@@ -17,7 +17,6 @@ Dự án phát triển game Turn-Based / Auto-Battle RPG gốc theo kiến trúc
 4. **Kiểm tra sau mỗi milestone:**
    - Server: chạy toàn bộ unit test và test API trước khi kết thúc task.
    - Unity: kiểm tra compile sạch qua batchmode (`Unity.exe -batchmode -quit -nographics -projectPath UnityProject -logFile ...`).
-5. **Nhánh:** làm và commit thẳng trên `main`, không cần tách nhánh feature.
 
 ## Thông số gameplay chuẩn (`markdown/`)
 Thư mục `markdown/` là nguồn sự thật về **giá trị** và **cơ chế** gameplay. Code, config và test phải bám theo:
