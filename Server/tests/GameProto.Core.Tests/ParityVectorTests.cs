@@ -57,7 +57,9 @@ public class ParityVectorTests
         BattleUnitSpec Eq(BattleUnitSpec u, params int[] equipIds) { u.EquipIds = equipIds.ToList(); return u; }
         return
         [
+            new() { Name = "starter_team_stage1", StageId = 1, Seed = 1, Allies = [U(1, 1001, 1, 1), U(2, 1002, 1, 1), U(3, 1003, 1, 1)] },
             new() { Name = "starter_team_stage101", StageId = 101, Seed = 1, Allies = [U(1, 1001, 1, 1), U(2, 1002, 1, 1), U(3, 1003, 1, 1)] },
+            new() { Name = "lv20_stage1", StageId = 1, Seed = 424242, Allies = [U(1, 1001, 20, 1), U(2, 1002, 20, 1), U(3, 1003, 20, 1)] },
             new() { Name = "lv20_stage101", StageId = 101, Seed = 424242, Allies = [U(1, 1001, 20, 1), U(2, 1002, 20, 1), U(3, 1003, 20, 1)] },
             new() { Name = "mixed_stars_stage102", StageId = 102, Seed = 9007199254740991, Allies = [U(1, 1001, 30, 3), U(2, 1002, 25, 2), U(3, 1003, 28, 1)] },
             new() { Name = "solo_striker_stage102", StageId = 102, Seed = 77, Allies = [U(2, 1002, 50, 6)] },

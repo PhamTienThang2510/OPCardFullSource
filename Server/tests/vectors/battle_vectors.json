@@ -1,5 +1,57 @@
 [
   {
+    "name": "starter_team_stage1",
+    "stageId": 1,
+    "seed": 1,
+    "allies": [
+      {
+        "slot": 1,
+        "heroId": 1001,
+        "level": 1,
+        "star": 1,
+        "breakLv": 0,
+        "libStep": 0,
+        "equipIds": [],
+        "monsterId": null
+      },
+      {
+        "slot": 2,
+        "heroId": 1002,
+        "level": 1,
+        "star": 1,
+        "breakLv": 0,
+        "libStep": 0,
+        "equipIds": [],
+        "monsterId": null
+      },
+      {
+        "slot": 3,
+        "heroId": 1003,
+        "level": 1,
+        "star": 1,
+        "breakLv": 0,
+        "libStep": 0,
+        "equipIds": [],
+        "monsterId": null
+      }
+    ],
+    "expected": {
+      "win": true,
+      "stars": 3,
+      "rounds": 12,
+      "eventCount": 77,
+      "power": {
+        "1": 3184,
+        "2": 3111,
+        "3": 2986,
+        "101": 616,
+        "102": 616,
+        "103": 18948
+      },
+      "digest": "33132e4662b719b079e78f066b38df710fbf8f032a36c8fc3407117594619394"
+    }
+  },
+  {
     "name": "starter_team_stage101",
     "stageId": 101,
     "seed": 1,
@@ -11,7 +63,8 @@
         "star": 1,
         "breakLv": 0,
         "libStep": 0,
-        "equipIds": []
+        "equipIds": [],
+        "monsterId": null
       },
       {
         "slot": 2,
@@ -20,7 +73,8 @@
         "star": 1,
         "breakLv": 0,
         "libStep": 0,
-        "equipIds": []
+        "equipIds": [],
+        "monsterId": null
       },
       {
         "slot": 3,
@@ -29,22 +83,78 @@
         "star": 1,
         "breakLv": 0,
         "libStep": 0,
-        "equipIds": []
+        "equipIds": [],
+        "monsterId": null
       }
     ],
     "expected": {
-      "win": true,
-      "stars": 2,
-      "rounds": 7,
-      "eventCount": 52,
+      "win": false,
+      "stars": 0,
+      "rounds": 1,
+      "eventCount": 7,
       "power": {
         "1": 3184,
         "2": 3111,
         "3": 2986,
-        "101": 3327,
-        "102": 3250
+        "101": 9001,
+        "102": 9572,
+        "103": 9651,
+        "104": 11130,
+        "105": 11754
       },
-      "digest": "81b5a3a8df09a16f5188911426de89c37f7894a0fea8cfa87883b63f2e6ab9f4"
+      "digest": "4af15a7f6065e7b9948954f14b9ae9bd6168119d803448e74b57d966a6780d63"
+    }
+  },
+  {
+    "name": "lv20_stage1",
+    "stageId": 1,
+    "seed": 424242,
+    "allies": [
+      {
+        "slot": 1,
+        "heroId": 1001,
+        "level": 20,
+        "star": 1,
+        "breakLv": 0,
+        "libStep": 0,
+        "equipIds": [],
+        "monsterId": null
+      },
+      {
+        "slot": 2,
+        "heroId": 1002,
+        "level": 20,
+        "star": 1,
+        "breakLv": 0,
+        "libStep": 0,
+        "equipIds": [],
+        "monsterId": null
+      },
+      {
+        "slot": 3,
+        "heroId": 1003,
+        "level": 20,
+        "star": 1,
+        "breakLv": 0,
+        "libStep": 0,
+        "equipIds": [],
+        "monsterId": null
+      }
+    ],
+    "expected": {
+      "win": true,
+      "stars": 3,
+      "rounds": 7,
+      "eventCount": 40,
+      "power": {
+        "1": 5908,
+        "2": 5755,
+        "3": 5420,
+        "101": 616,
+        "102": 616,
+        "103": 18948
+      },
+      "digest": "fcbfc2fefd30b0cdabb95206ac9cd86e57b5dddc248e2b41de6098c3ef198d11"
     }
   },
   {
@@ -59,7 +169,8 @@
         "star": 1,
         "breakLv": 0,
         "libStep": 0,
-        "equipIds": []
+        "equipIds": [],
+        "monsterId": null
       },
       {
         "slot": 2,
@@ -68,7 +179,8 @@
         "star": 1,
         "breakLv": 0,
         "libStep": 0,
-        "equipIds": []
+        "equipIds": [],
+        "monsterId": null
       },
       {
         "slot": 3,
@@ -77,22 +189,26 @@
         "star": 1,
         "breakLv": 0,
         "libStep": 0,
-        "equipIds": []
+        "equipIds": [],
+        "monsterId": null
       }
     ],
     "expected": {
-      "win": true,
-      "stars": 3,
-      "rounds": 4,
-      "eventCount": 19,
+      "win": false,
+      "stars": 0,
+      "rounds": 2,
+      "eventCount": 15,
       "power": {
         "1": 5908,
         "2": 5755,
         "3": 5420,
-        "101": 3327,
-        "102": 3250
+        "101": 9001,
+        "102": 9572,
+        "103": 9651,
+        "104": 11130,
+        "105": 11754
       },
-      "digest": "49d362ee70d52d13e116f0c35b60a9252bace6bae4bc38db1473024cdb86c2db"
+      "digest": "b6df0d75027b5a433c8025a8708a0f9ff0e2e29a6de78d283db07b4579136fc8"
     }
   },
   {
@@ -107,7 +223,8 @@
         "star": 3,
         "breakLv": 0,
         "libStep": 0,
-        "equipIds": []
+        "equipIds": [],
+        "monsterId": null
       },
       {
         "slot": 2,
@@ -116,7 +233,8 @@
         "star": 2,
         "breakLv": 0,
         "libStep": 0,
-        "equipIds": []
+        "equipIds": [],
+        "monsterId": null
       },
       {
         "slot": 3,
@@ -125,23 +243,26 @@
         "star": 1,
         "breakLv": 0,
         "libStep": 0,
-        "equipIds": []
+        "equipIds": [],
+        "monsterId": null
       }
     ],
     "expected": {
-      "win": true,
-      "stars": 3,
-      "rounds": 6,
-      "eventCount": 35,
+      "win": false,
+      "stars": 0,
+      "rounds": 5,
+      "eventCount": 34,
       "power": {
         "1": 9097,
         "2": 7061,
         "3": 6444,
-        "101": 4474,
-        "102": 4139,
-        "103": 4363
+        "101": 9743,
+        "102": 9572,
+        "103": 8876,
+        "104": 9636,
+        "105": 9526
       },
-      "digest": "491d09fcb0ac4809171af59906ef81fe3828820921a7bda30b01e006a7b7cdff"
+      "digest": "d75a345cf066041d25f2dddba3e27051f848a73595ee7e72a154bcfcce562053"
     }
   },
   {
@@ -156,21 +277,24 @@
         "star": 6,
         "breakLv": 0,
         "libStep": 0,
-        "equipIds": []
+        "equipIds": [],
+        "monsterId": null
       }
     ],
     "expected": {
       "win": true,
       "stars": 3,
-      "rounds": 3,
-      "eventCount": 12,
+      "rounds": 6,
+      "eventCount": 41,
       "power": {
         "2": 19549,
-        "101": 4474,
-        "102": 4139,
-        "103": 4363
+        "101": 9743,
+        "102": 9572,
+        "103": 8876,
+        "104": 9636,
+        "105": 9526
       },
-      "digest": "925f96cb7e27b6fb546a0be5a183dfe8239b067bee4c7d94d7f3763467acd821"
+      "digest": "32f97bc7c102446f3b881ccdfbf7e7256b43442a5732e0043f86a6c9ade156bd"
     }
   },
   {
@@ -185,7 +309,8 @@
         "star": 2,
         "breakLv": 0,
         "libStep": 0,
-        "equipIds": []
+        "equipIds": [],
+        "monsterId": null
       },
       {
         "slot": 2,
@@ -194,7 +319,8 @@
         "star": 2,
         "breakLv": 0,
         "libStep": 0,
-        "equipIds": []
+        "equipIds": [],
+        "monsterId": null
       },
       {
         "slot": 3,
@@ -203,23 +329,26 @@
         "star": 2,
         "breakLv": 0,
         "libStep": 0,
-        "equipIds": []
+        "equipIds": [],
+        "monsterId": null
       }
     ],
     "expected": {
-      "win": true,
-      "stars": 3,
-      "rounds": 9,
-      "eventCount": 80,
+      "win": false,
+      "stars": 0,
+      "rounds": 6,
+      "eventCount": 54,
       "power": {
         "1": 7425,
         "2": 7085,
         "3": 6545,
-        "101": 5621,
-        "102": 5502,
-        "103": 5104
+        "101": 9956,
+        "102": 9976,
+        "103": 9858,
+        "104": 9785,
+        "105": 11347
       },
-      "digest": "14b934d105523f785411bba2ed3463fb5d66c7bf7b042572533b833f9f3abb9e"
+      "digest": "60eeec64e0f9ab72cc8f52aebc7f293e0240ff822d1f9491bcbb81e48512ac48"
     }
   },
   {
@@ -237,7 +366,8 @@
         "equipIds": [
           3203,
           3102
-        ]
+        ],
+        "monsterId": null
       },
       {
         "slot": 2,
@@ -248,7 +378,8 @@
         "libStep": 0,
         "equipIds": [
           3101
-        ]
+        ],
+        "monsterId": null
       },
       {
         "slot": 3,
@@ -260,7 +391,8 @@
         "equipIds": [
           3003,
           3203
-        ]
+        ],
+        "monsterId": null
       },
       {
         "slot": 4,
@@ -269,7 +401,8 @@
         "star": 2,
         "breakLv": 0,
         "libStep": 0,
-        "equipIds": []
+        "equipIds": [],
+        "monsterId": null
       },
       {
         "slot": 5,
@@ -280,26 +413,28 @@
         "libStep": 0,
         "equipIds": [
           3203
-        ]
+        ],
+        "monsterId": null
       }
     ],
     "expected": {
       "win": true,
-      "stars": 3,
-      "rounds": 7,
-      "eventCount": 92,
+      "stars": 1,
+      "rounds": 13,
+      "eventCount": 168,
       "power": {
         "1": 10513,
         "2": 8363,
         "3": 9828,
         "4": 7823,
         "5": 7303,
-        "101": 6637,
-        "102": 6482,
-        "103": 5857,
-        "104": 6336
+        "101": 10110,
+        "102": 9296,
+        "103": 9957,
+        "104": 11510,
+        "105": 12159
       },
-      "digest": "b31dd0d34fcc51032d459d6cb34f1fe12eb00a5575feb4bd252e1ec1b9fc7ce0"
+      "digest": "632f8726fc20fd8f2660d97ae24ac35f4b2bb5e2f516981828519bcdbaa6e6f1"
     }
   }
 ]
