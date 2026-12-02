@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Game.Client.UI
@@ -29,6 +30,16 @@ namespace Game.Client.UI
         private Vector3 _basePosition, _hubHeroPosition;
         private Quaternion _baseRotation, _hubHeroRotation;
         private Material _sunRays;
+        private Transform _captain;
+        private Vector3 _captainPosition, _captainHubPosition;
+        private Quaternion _captainRotation, _captainHubRotation;
+        private GameObject _picked;
+        private string _pickedKey;
+        private readonly List<Material> _pickedMaterials = new List<Material>();
+        private const float CaptainHead = 1.73f;
+        private float _headHeight = CaptainHead;
+        // Other heroes keep their own stance, so they only lean back a little.
+        private const float PickedLean = 5f;
 
         internal GameObject Bind(GameObject previewWorld, Transform host, string resourcesPath = "UI/MainHubWorld")
         {
@@ -64,6 +75,72 @@ namespace Game.Client.UI
             _body = hero.GetComponent<HubArmFollow>();
             if (_body != null) _body.headNod = HubHeadNod;
             hero.SetPositionAndRotation(_hubHeroPosition, _hubHeroRotation);
+            _captain = hero;
+            _captainPosition = _basePosition;
+            _captainRotation = _baseRotation;
+            _captainHubPosition = _hubHeroPosition;
+            _captainHubRotation = _hubHeroRotation;
+        }
+
+        /// <summary>Puts the picked hero where the captain stands; the default key brings the captain back.</summary>
+        internal void ShowHero(string key)
+        {
+            if (_captain == null || _profileOpen || _move != null) return;
+            if (key == HeroPickerScreen.DefaultKey || string.IsNullOrEmpty(key)) key = null;
+            if (key == _pickedKey) return;
+            var camera = _world.GetComponentInChildren<Camera>(true);
+
+            GameObject picked = null;
+            var materials = new List<Material>();
+            float height = 0f;
+            if (key != null)
+            {
+                picked = HubHeroModel.Create(key, _captain.gameObject.layer, _captain.parent, materials, out height);
+                if (picked == null) return;
+            }
+            RemovePicked();
+            _pickedKey = key;
+            _picked = picked;
+            _pickedMaterials.AddRange(materials);
+            _captain.gameObject.SetActive(picked == null);
+
+            if (picked == null)
+            {
+                _posed = _captain;
+                _basePosition = _captainPosition;
+                _baseRotation = _captainRotation;
+                _hubHeroPosition = _captainHubPosition;
+                _hubHeroRotation = _captainHubRotation;
+                _body = _captain.GetComponent<HubArmFollow>();
+                if (_body != null) _body.headNod = HubHeadNod;
+                _headHeight = CaptainHead;
+            }
+            else
+            {
+                _posed = picked.transform;
+                _basePosition = _captainPosition;
+                var toCamera = camera != null
+                    ? Vector3.ProjectOnPlane(camera.transform.position - _basePosition, Vector3.up).normalized
+                    : _captain.forward;
+                _baseRotation = Quaternion.LookRotation(toCamera);
+                _hubHeroPosition = _captainHubPosition;
+                _hubHeroRotation = Quaternion.AngleAxis(-PickedLean, Vector3.Cross(Vector3.up, toCamera)) * _baseRotation;
+                _body = null;
+                _headHeight = height - .12f;
+            }
+            _posed.SetPositionAndRotation(_hubHeroPosition, _hubHeroRotation);
+        }
+
+        private void RemovePicked()
+        {
+            if (_picked != null)
+            {
+                _picked.SetActive(false);
+                Destroy(_picked);
+                _picked = null;
+            }
+            foreach (var material in _pickedMaterials) Destroy(material);
+            _pickedMaterials.Clear();
         }
 
         // A full-screen quad just in front of the harbour camera carries the sun-ray flare.
@@ -89,13 +166,14 @@ namespace Game.Client.UI
         {
             if (_world == null) return false;
             var camera = _world.GetComponentInChildren<Camera>();
-            var hero = _world.transform.Find("Luffy");
+            // Whoever stands on the hub now: the captain or the picked hero.
+            var hero = _posed != null ? _posed : _world.transform.Find("Luffy");
             if (camera == null || hero == null) return false;
             _app = app;
+            _hero = hero;
             if (_camera == null)
             {
                 _camera = camera;
-                _hero = hero;
                 _hubPosition = camera.transform.position;
                 _hubRotation = camera.transform.rotation;
                 _hubFov = camera.fieldOfView;
@@ -107,8 +185,8 @@ namespace Game.Client.UI
             const float depth = 1.62f;
             const float fov = 43f;
             float halfHeight = depth * Mathf.Tan(fov * .5f * Mathf.Deg2Rad);
-            // The profile frames the captain standing upright.
-            var head = (_posed != null ? _basePosition : hero.position) + Vector3.up * 1.73f;
+            // The profile frames the hero standing upright.
+            var head = (_posed != null ? _basePosition : hero.position) + Vector3.up * _headHeight;
             var offset = new Vector3(.34f * halfHeight * camera.aspect, .60f * halfHeight, depth);
             MoveCamera(head - _hubRotation * offset, _hubRotation, fov);
             return true;
@@ -188,6 +266,7 @@ namespace Game.Client.UI
                 _camera.fieldOfView = _hubFov;
                 if (_hero != null) _hero.gameObject.SetActive(_heroWasActive);
             }
+            RemovePicked();
             if (_ownsWorld && _world != null) Destroy(_world);
             if (_sunRays != null) Destroy(_sunRays);
         }

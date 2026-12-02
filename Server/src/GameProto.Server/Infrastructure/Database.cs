@@ -14,7 +14,7 @@ namespace GameProto.Server.Infrastructure;
 public abstract class Database
 {
     /// <summary>Current schema version (SQLite: PRAGMA user_version, PostgreSQL: schema_info.version).</summary>
-    public const int SchemaVersion = 8;
+    public const int SchemaVersion = 9;
 
     public const string SqliteProvider = "sqlite";
     public const string PostgresProvider = "postgres";
@@ -194,6 +194,35 @@ public sealed class SqliteDatabase : Database
                     "left"    INTEGER NOT NULL,
                     mark      INTEGER NOT NULL,
                     PRIMARY KEY (player_id, pack_id)
+                );
+                """);
+        if (version < 9)
+            Exec(conn, """
+                CREATE TABLE IF NOT EXISTS player_baratie (
+                    player_id  INTEGER NOT NULL REFERENCES players(id),
+                    dish_type  INTEGER NOT NULL,
+                    level      INTEGER NOT NULL,
+                    day        INTEGER NOT NULL,
+                    free_used  INTEGER NOT NULL,
+                    bought     INTEGER NOT NULL,
+                    PRIMARY KEY (player_id, dish_type)
+                );
+                CREATE TABLE IF NOT EXISTS player_tower (
+                    player_id  INTEGER NOT NULL PRIMARY KEY REFERENCES players(id),
+                    floor      INTEGER NOT NULL,
+                    day        INTEGER NOT NULL,
+                    free_used  INTEGER NOT NULL,
+                    bought     INTEGER NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS tower_records (
+                    floor      INTEGER NOT NULL,
+                    kind       INTEGER NOT NULL,
+                    player_id  INTEGER NOT NULL REFERENCES players(id),
+                    name       TEXT    NOT NULL,
+                    power      INTEGER NOT NULL,
+                    rounds     INTEGER NOT NULL,
+                    at         INTEGER NOT NULL,
+                    PRIMARY KEY (floor, kind)
                 );
                 """);
         // Version 7: heroes start at InitialStar; the star raise and the version bump commit together.
@@ -385,6 +414,35 @@ public sealed class PostgresDatabase : Database
                         "left"    INTEGER NOT NULL,
                         mark      BIGINT  NOT NULL,
                         PRIMARY KEY (player_id, pack_id)
+                    );
+                    """, tx);
+            if (version < 9)
+                Exec(conn, """
+                    CREATE TABLE IF NOT EXISTS player_baratie (
+                        player_id  BIGINT  NOT NULL REFERENCES players(id),
+                        dish_type  INTEGER NOT NULL,
+                        level      INTEGER NOT NULL,
+                        day        BIGINT  NOT NULL,
+                        free_used  INTEGER NOT NULL,
+                        bought     INTEGER NOT NULL,
+                        PRIMARY KEY (player_id, dish_type)
+                    );
+                    CREATE TABLE IF NOT EXISTS player_tower (
+                        player_id  BIGINT  NOT NULL PRIMARY KEY REFERENCES players(id),
+                        floor      INTEGER NOT NULL,
+                        day        BIGINT  NOT NULL,
+                        free_used  INTEGER NOT NULL,
+                        bought     INTEGER NOT NULL
+                    );
+                    CREATE TABLE IF NOT EXISTS tower_records (
+                        floor      INTEGER NOT NULL,
+                        kind       INTEGER NOT NULL,
+                        player_id  BIGINT  NOT NULL REFERENCES players(id),
+                        name       TEXT    NOT NULL,
+                        power      BIGINT  NOT NULL,
+                        rounds     INTEGER NOT NULL,
+                        at         BIGINT  NOT NULL,
+                        PRIMARY KEY (floor, kind)
                     );
                     """, tx);
             if (version < 7) RaiseHeroesToInitialStar(conn, tx, cfg);

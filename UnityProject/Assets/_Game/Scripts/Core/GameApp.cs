@@ -218,6 +218,28 @@ namespace Game.Client
             });
         }
 
+        /// <summary>Baratie / Impel Down fight: server command, then the usual playback + result flow.</summary>
+        internal void StartAdventureFight(Action<Action<Response>> send, StageConfig stage, Action exit, Action<string> onError)
+        {
+            if (_battleRunning)
+            {
+                onError?.Invoke("Đang vào trận");
+                return;
+            }
+
+            _battleRunning = true;
+            send(r =>
+            {
+                if (!r.Ok)
+                {
+                    _battleRunning = false;
+                    onError?.Invoke(r.Message);
+                    return;
+                }
+                StartCoroutine(BattleFlow(stage, false, "Quay lại", exit));
+            });
+        }
+
         private IEnumerator BattleFlow(StageConfig stage, bool returnToCampaign, string backLabel = null, Action exit = null)
         {
             var report = State.LastBattle;

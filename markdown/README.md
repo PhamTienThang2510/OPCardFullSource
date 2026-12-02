@@ -34,3 +34,11 @@ Các bảng tra nhanh giữ tên trường gốc. Khối JSON và Lua giữ nộ
 | [Đổi Vàng](gold-exchange.md) | Gold 3. Đối chiếu ảnh, giờ làm mới và tốc độ Vàng treo máy. |
 | [Câu cá ra trang bị](fishing.md) | Turntable 16 ô, 112 dòng nhóm rơi và 27 ID trang bị gốc. |
 | [Sao tướng](hero-stars.md) | ElevateStar 1.501, HeroLiberation 450, Star 6 (đối chứng). Ánh xạ 91 tướng. |
+
+## Phiêu lưu (Baratie, Impel Down) chờ duyệt
+
+| Nhóm | Bảng nguồn và số bản ghi |
+| --- | --- |
+| [Phiêu lưu: mở khoá, nguồn, quy đổi](adventure.md) | AdventureOpen 6, Vip 478 (dùng 10021/10022/10031/10032). Danh sách giả định. |
+| [Baratie](baratie.md) | Instance 54 (6 món × 9 cấp), Source 6, PurchaseTimes 6. |
+| [Impel Down](impel-down.md) | ClimbTower 300 tầng đầu trong 1.980, Drop 985 dòng, Monster 1.725. |

@@ -65,6 +65,14 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
             MsgIds.WheelBoxClaim => Run(repo => WheelBoxClaim(pid, repo, Parse<WheelBoxClaimReq>(payload)), pid),
             MsgIds.GoldInfo => Run(repo => GoldInfo(pid, repo), pid),
             MsgIds.GoldBuy => Run(repo => GoldBuy(pid, repo, Parse<GoldBuyReq>(payload)), pid),
+            MsgIds.BaratieInfo => Run(repo => BaratieInfo(pid, repo), pid),
+            MsgIds.BaratieFight => Run(repo => BaratieFight(pid, repo, Parse<BaratieFightReq>(payload)), pid),
+            MsgIds.BaratieSweep => Run(repo => BaratieSweep(pid, repo, Parse<BaratieSweepReq>(payload)), pid),
+            MsgIds.BaratieSweepFree => Run(repo => BaratieSweepFree(pid, repo), pid),
+            MsgIds.TowerInfo => Run(repo => TowerInfo(pid, repo), pid),
+            MsgIds.TowerFight => Run(repo => TowerFight(pid, repo), pid),
+            MsgIds.TowerRaid => Run(repo => TowerRaid(pid, repo), pid),
+            MsgIds.TowerRank => Run(repo => TowerRank(repo, Parse<TowerRankReq>(payload)), pid),
             _ => throw new GameException(ErrorCodes.InvalidParams, $"Unknown msgId {msgId}"),
         };
     }

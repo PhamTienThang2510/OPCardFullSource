@@ -32,6 +32,20 @@ namespace Game.Client.Core
             set { PlayerPrefs.SetString(NameKey, value ?? ""); PlayerPrefs.Save(); }
         }
 
+        /// <summary>modelKey of the hero standing on the hub; empty = default captain. Kept on this device only.</summary>
+        public static string HubHeroKey
+        {
+            get => PlayerPrefs.GetString("gp.hubHeroKey", "");
+            set { PlayerPrefs.SetString("gp.hubHeroKey", value ?? ""); PlayerPrefs.Save(); }
+        }
+
+        /// <summary>Hero picker: tapping an owned portrait swaps at once.</summary>
+        public static bool QuickSelect
+        {
+            get => PlayerPrefs.GetInt("gp.quickSelect", 1) == 1;
+            set { PlayerPrefs.SetInt("gp.quickSelect", value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+
         public static string ServerUrl
         {
             get

@@ -284,6 +284,80 @@ namespace Game.Client.Data
 
         public int ShopBought(int shopId) => ShopGoods.FirstOrDefault(g => g.ShopId == shopId)?.Bought ?? 0;
 
+        // ---- Adventure: Baratie / Impel Down ----
+
+        public BaratieInfoResp Baratie { get; private set; }
+        public TowerState Tower { get; private set; }
+
+        public void ApplyBaratieInfo(BaratieInfoResp r)
+        {
+            Baratie = r;
+            Changed?.Invoke();
+        }
+
+        public void ApplyBaratieFight(BaratieFightResp r)
+        {
+            KeepReport(r.Report, r.Rewards);
+            SetDish(r.Dish);
+            Grant(r.Player, r.Items);
+        }
+
+        public void ApplyBaratieSweep(BaratieSweepResp r)
+        {
+            SetDish(r.Dish);
+            Grant(r.Player, r.Items);
+        }
+
+        public void ApplyBaratieSweepFree(BaratieSweepFreeResp r)
+        {
+            if (r.Dishes != null)
+                foreach (var dish in r.Dishes) SetDish(dish);
+            Grant(r.Player, r.Items);
+        }
+
+        public void ApplyTowerInfo(TowerInfoResp r)
+        {
+            Tower = r.Tower;
+            Changed?.Invoke();
+        }
+
+        public void ApplyTowerFight(TowerFightResp r)
+        {
+            KeepReport(r.Report, r.Rewards);
+            Tower = r.Tower ?? Tower;
+            Grant(r.Player, r.Items);
+        }
+
+        public void ApplyTowerRaid(TowerRaidResp r)
+        {
+            Tower = r.Tower ?? Tower;
+            Grant(r.Player, r.Items);
+        }
+
+        private void KeepReport(BattleReport report, List<ItemStack> rewards)
+        {
+            LevelBeforeLastBattle = Player.Info?.Level ?? 0;
+            LastBattle = report;
+            LastExpGained = 0;
+            if (report != null && rewards != null && (report.Rewards == null || report.Rewards.Count == 0))
+                report.Rewards = rewards;
+        }
+
+        private void SetDish(BaratieDishState dish)
+        {
+            if (dish == null || Baratie == null) return;
+            int index = Baratie.Dishes.FindIndex(d => d.Type == dish.Type);
+            if (index >= 0) Baratie.Dishes[index] = dish;
+            else Baratie.Dishes.Add(dish);
+        }
+
+        private void Grant(PlayerInfo player, List<ItemStack> items)
+        {
+            if (player != null) SetPlayer(player);
+            if (items != null) Items.Merge(items);
+            Changed?.Invoke();
+        }
+
         public void ApplyArenaInfo(ArenaInfoResp r)
         {
             Arena = r;
@@ -407,6 +481,8 @@ namespace Game.Client.Data
             ShopGoods = new List<ShopGoodState>();
             Arena = null;
             LastArenaFight = null;
+            Baratie = null;
+            Tower = null;
             Changed?.Invoke();
         }
     }

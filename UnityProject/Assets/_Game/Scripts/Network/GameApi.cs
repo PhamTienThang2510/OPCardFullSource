@@ -193,6 +193,30 @@ namespace Game.Client.Network
         public void ArenaFight(long opponentId, Action<Response> done) =>
             Call<ArenaFightResp>(MsgIds.ArenaFight, new ArenaFightReq { OpponentId = opponentId }, _state.ApplyArenaFight, done);
 
+        public void BaratieInfo(Action<Response> done) =>
+            Call<BaratieInfoResp>(MsgIds.BaratieInfo, new BaratieInfoReq(), _state.ApplyBaratieInfo, done);
+
+        public void BaratieFight(int type, Action<Response> done) =>
+            Call<BaratieFightResp>(MsgIds.BaratieFight, new BaratieFightReq { Type = type }, _state.ApplyBaratieFight, done);
+
+        public void BaratieSweep(int type, Action<Response> done) =>
+            Call<BaratieSweepResp>(MsgIds.BaratieSweep, new BaratieSweepReq { Type = type }, _state.ApplyBaratieSweep, done);
+
+        public void BaratieSweepFree(Action<Response> done) =>
+            Call<BaratieSweepFreeResp>(MsgIds.BaratieSweepFree, new BaratieSweepFreeReq(), _state.ApplyBaratieSweepFree, done);
+
+        public void TowerInfo(Action<Response> done) =>
+            Call<TowerInfoResp>(MsgIds.TowerInfo, new TowerInfoReq(), _state.ApplyTowerInfo, done);
+
+        public void TowerFight(Action<Response> done) =>
+            Call<TowerFightResp>(MsgIds.TowerFight, new TowerFightReq(), _state.ApplyTowerFight, done);
+
+        public void TowerRaid(Action<Response> done) =>
+            Call<TowerRaidResp>(MsgIds.TowerRaid, new TowerRaidReq(), _state.ApplyTowerRaid, done);
+
+        public void TowerRank(int floor, Action<Response> done) =>
+            Call<TowerRankResp>(MsgIds.TowerRank, new TowerRankReq { Floor = floor }, _ => { }, done);
+
         public void IdleTimeClaim(Action<Response> done) =>
             Call<IdleTimeClaimResp>(MsgIds.IdleTimeClaim, new IdleTimeClaimReq(), _state.ApplyIdleTime, done);
 

@@ -775,7 +775,6 @@ namespace Game.Client.UI
         private RawImage _showcase;
         private HubWorldVisibility _worldVisibility;
         private GameObject _luffy;
-        private int _showcaseIdx = -1;
         private float _nextTimerUpdate;
 
         protected override Color Background => Color.clear;
@@ -789,7 +788,7 @@ namespace Game.Client.UI
             _showcase = UIAssets.PlaceTexture(root, "HeroShowcase", UIAssets.DecorSplash(1001),
                 new Vector2(0.24f, 0f), new Vector2(0.55f, 0.89f));
             _showcase.enabled = _luffy == null;
-            ArtButton(root, "Đổi tướng", "cycle", CycleShowcase).At(.347f, .328f, .402f, .424f);
+            ArtButton(root, "Đổi tướng", "cycle", () => App.UI.Push(new HeroPickerScreen(ShowPickedHero))).At(.347f, .328f, .402f, .424f);
 
             var profile = UIFactory.Rect(root, "Profile", new Vector2(.042f, .875f), new Vector2(.257f, .974f));
             var profileStrip = UIAssets.LoadSprite("Home/profile_strip");
@@ -969,30 +968,18 @@ namespace Game.Client.UI
             return button;
         }
 
-        private void CycleShowcase()
+        // The hero picked on this device, while the signed-in player still owns it.
+        private void ShowPickedHero()
         {
-            var heroes = App.State.Heroes.All.ToList();
-            if (heroes.Count == 0) return;
-            _showcaseIdx++;
-            if (_showcaseIdx >= heroes.Count) _showcaseIdx = -1;
-            UpdateShowcase();
-        }
-
-        private void UpdateShowcase()
-        {
-            var heroes = App.State.Heroes.All.ToList();
-            var hasSelection = _showcaseIdx >= 0 && _showcaseIdx < heroes.Count;
-            if (_luffy != null) _luffy.SetActive(!hasSelection);
-            _showcase.enabled = hasSelection || _luffy == null;
-            if (!hasSelection)
+            var key = ClientSettings.HubHeroKey;
+            var spec = App.Config.Heroes.Values.FirstOrDefault(x => x.ModelKey == key && App.State.Heroes.OwnsHero(x.Id));
+            if (_luffy != null) _worldVisibility.ShowHero(spec != null ? key : null);
+            else
             {
-                _showcase.texture = UIAssets.DecorSplash(1001);
-                return;
+                var art = spec != null ? UIAssets.HeroArt(spec, spec.Id) : UIAssets.DecorSplash(1001);
+                _showcase.texture = art;
+                _showcase.enabled = art != null;
             }
-            int heroId = heroes[_showcaseIdx].HeroId;
-            App.Config.Heroes.TryGetValue(heroId, out var spec);
-            _showcase.texture = UIAssets.HeroArt(spec, heroId);
-            _showcase.enabled = _showcase.texture != null;
         }
 
         /// <summary>Small red badge; shown by <see cref="Refresh"/> when something is waiting (sign-in, mail).</summary>
@@ -1015,7 +1002,7 @@ namespace Game.Client.UI
             _expFill.anchorMax = new Vector2(p.ExpToNext > 0 ? Mathf.Clamp01((float)p.Exp / p.ExpToNext) : 1f, 1f);
             long power = App.State.Formation.Slots.Sum(s => App.State.Heroes.Get(s.HeroUid)?.Power ?? 0);
             _teamPower.text = $"{power:N0}";
-            UpdateShowcase();
+            ShowPickedHero();
 
             var nextStage = App.Config.StageList.FirstOrDefault(s => App.State.Stages.IsUnlocked(App.Config, s.Id) && App.State.Stages.Stars(s.Id) == 0)
                             ?? App.Config.StageList.LastOrDefault();

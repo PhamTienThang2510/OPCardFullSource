@@ -23,7 +23,8 @@ public static class ConfigLoader
             Read<List<StageConfig>>(dir, "stages.json"),
             Read<List<GachaBannerConfig>>(dir, "gacha.json"),
             Read<ProgressionConfig>(dir, "progression.json"),
-            Read<List<EquipConfig>>(dir, "equips.json"));
+            Read<List<EquipConfig>>(dir, "equips.json"),
+            File.Exists(Path.Combine(dir, "adventure.json")) ? Read<AdventureConfig>(dir, "adventure.json") : null);
     }
 
     /// <summary>Finds the repo's Configs/ folder by walking up from <paramref name="start"/>.</summary>

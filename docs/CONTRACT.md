@@ -40,6 +40,7 @@ Tài liệu này quy định các message trao đổi giữa Client (Unity C#) v
   - `2010`: `POINTS_REQUIRED` — chưa đủ điểm vòng quay để mở rương mốc điểm.
   - `3001`: `STAGE_LOCKED`
   - `3002`: `OPPONENT_NOT_FOUND` — đối thủ Sân đấu không nằm trong danh sách đối thủ hiện tại.
+  - `3003`: `FEATURE_LOCKED` — tính năng/món Phiêu lưu chưa mở theo cấp người chơi (`adventure.json`).
   - `5000`: `INTERNAL_ERROR` — lỗi không lường trước phía server (đã ghi log).
 
 ---
@@ -74,6 +75,14 @@ Tài liệu này quy định các message trao đổi giữa Client (Unity C#) v
 | 2103 | `WHEEL_BOX_CLAIM_REQ` / `RESP` | C ↔ S | Nhận rương mốc điểm của một vòng quay |
 | 2201 | `GOLD_INFO_REQ` / `RESP` | C ↔ S | Trạng thái 3 gói Đổi Vàng (Straw Hat Work Crew, mở từ nút + cạnh Vàng) |
 | 2202 | `GOLD_BUY_REQ` / `RESP` | C ↔ S | Nhận 1 lượt một gói Đổi Vàng |
+| 2301 | `BARATIE_INFO_REQ` / `RESP` | C ↔ S | Trạng thái Baratie: 6 món, cấp, lượt hôm nay (`markdown/baratie.md`) |
+| 2302 | `BARATIE_FIGHT_REQ` / `RESP` | C ↔ S | Đánh cấp kế của 1 món, trả về `BattleReport` |
+| 2303 | `BARATIE_SWEEP_REQ` / `RESP` | C ↔ S | "Ăn tối": nhận thưởng cấp hiện tại của 1 món, dùng 1 lượt |
+| 2304 | `BARATIE_SWEEP_FREE_REQ` / `RESP` | C ↔ S | Quét nhanh miễn phí: dùng hết lượt miễn phí của mọi món |
+| 2401 | `TOWER_INFO_REQ` / `RESP` | C ↔ S | Trạng thái Impel Down: tầng, tầng kế, lượt quét (`markdown/impel-down.md`) |
+| 2402 | `TOWER_FIGHT_REQ` / `RESP` | C ↔ S | Đánh tầng kế, trả về `BattleReport` |
+| 2403 | `TOWER_RAID_REQ` / `RESP` | C ↔ S | Quét: nhận thưởng tầng cao nhất đã qua, dùng 1 lượt |
+| 2404 | `TOWER_RANK_REQ` / `RESP` | C ↔ S | Kỷ lục 1 tầng (lực chiến thấp nhất, nhanh nhất) |
 
 ### 2.1 Kiểu dữ liệu dùng chung
 
@@ -101,6 +110,15 @@ MailInfo      = { id, title, body, attachments: ItemStack[], createdAt, claimed 
 ShopGoodState = { shopId, bought }                               // bought: số lượt đã mua hôm nay
 ArenaHero     = { heroId, level, star }
 ArenaOpponent = { id, name, level, points, power, heroes: ArenaHero[] }   // id < 0: đội máy
+AttemptState  = { freeLeft, freeMax, buysLeft, buyMax, nextPrice }
+                // lượt hôm nay; nextPrice: giá Kim cương lượt mua kế (0 khi hết lượt mua)
+BaratieDishState = { type, open, needPlayerLv, level, maxLevel, attempts: AttemptState, rewards: ItemStack[], nextFightValue }
+                // level: cấp đã qua 0..maxLevel (9); rewards: thưởng "Ăn tối" ở cấp hiện tại (level 0: thưởng cấp 1, đã quy đổi);
+                // nextFightValue: FightValueRecommend của cấp kế (0 khi đã max)
+TowerFloorInfo = { floor, fightValueRecommend, firstRewards: ItemStack[], raidRewards: ItemStack[] }   // đã quy đổi
+TowerState    = { open, openLevel, floor, maxFloor, next: TowerFloorInfo | null, raids: AttemptState, raidRewards: ItemStack[], resetAt }
+                // floor: tầng cao nhất đã qua (0 = chưa); next = null khi đã qua tầng cuối; raidRewards: thưởng 1 lượt quét hiện tại
+TowerRecord   = { playerId, name, power, rounds, at }            // at: unix giây lập kỷ lục
 ```
 
 ### 2.2 Payload từng message
@@ -133,6 +151,14 @@ ArenaOpponent = { id, name, level, points, power, heroes: ArenaHero[] }   // id 
 | 2103 | `{ type, index }` (`index` 0-based trong `boxes`) | `{ wheel: WheelState, rewards: ItemStack[], player: PlayerInfo, items: ItemStack[], newEquips: EquipInfo[], newHeroes: HeroInfo[] }` | `1001`, `1002`, `2006`, `2010` |
 | 2201 | `{}` | `{ packs: GoldPackState[], nextFreeAt, resetAt }` | `1001` |
 | 2202 | `{ id }` | `{ packs: GoldPackState[], gold, nextFreeAt, resetAt, player: PlayerInfo, items: ItemStack[] }` (`gold` = Vàng vừa nhận) | `1001`, `1002`, `2001`, `2008` |
+| 2301 | `{}` | `{ open, openLevel, dishes: BaratieDishState[] (theo Sort), resetAt }` | `1001` |
+| 2302 | `{ type }` | `{ report: BattleReport, dish: BaratieDishState, gemSpent, rewards: ItemStack[], player: PlayerInfo, items: ItemStack[] }` | `1001`, `1002`, `2001`, `2003`, `2008`, `3003` |
+| 2303 | `{ type }` | `{ dish: BaratieDishState, gemSpent, rewards: ItemStack[], player: PlayerInfo, items: ItemStack[] }` | `1001`, `1002`, `2001`, `2008`, `3001`, `3003` |
+| 2304 | `{}` | `{ dishes: BaratieDishState[], rewards: ItemStack[], player: PlayerInfo, items: ItemStack[] }` | `1001`, `2008`, `3003` |
+| 2401 | `{}` | `{ tower: TowerState }` | `1001` |
+| 2402 | `{}` | `{ report: BattleReport, tower: TowerState, rewards: ItemStack[], player: PlayerInfo, items: ItemStack[] }` | `1001`, `1002`, `2003`, `3003` |
+| 2403 | `{}` | `{ tower: TowerState, gemSpent, rewards: ItemStack[], player: PlayerInfo, items: ItemStack[] }` | `1001`, `2001`, `2008`, `3001`, `3003` |
+| 2404 | `{ floor }` | `{ floor, lowestPower: TowerRecord | null, fastest: TowerRecord | null }` | `1001`, `1002` |
 
 `GachaReward = { heroId, rarity, isNew, heroUid, shardItemId, shardCount }` — tướng mới: `isNew = true`, `heroUid` là uid mới, `shardCount = 0`; tướng trùng: `isNew = false`, `heroUid = 0`, nhận `shardCount` mảnh `shardItemId`. `items` trong Resp 1301/1401/1601/1702/1802 là các stack vật phẩm trong `player_items` có thay đổi (số lượng sau cập nhật). `unclaimedMails` trong LOGIN = số thư chưa nhận. `resetAt` = unix giây của mốc reset ngày kế tiếp.
 
@@ -165,6 +191,10 @@ ArenaOpponent = { id, name, level, points, power, heroes: ArenaHero[] }   // id 
 - **Sân đấu:** người chơi có điểm `arena.startPoints` từ lần đầu vào Sân đấu (ARENA_INFO/ARENA_FIGHT). Đối thủ = `arena.opponentCount` ứng viên có `|điểm − điểm mình|` nhỏ nhất (hoà → id nhỏ trước), lấy trong số người chơi khác đã vào Sân đấu và có đội hình, cộng các đội máy `arena.bots` (id âm). ARENA_FIGHT chỉ nhận đối thủ trong danh sách tính tại lúc gọi (ngoài danh sách → `3002`), tốn 1 vé (`arena.ticketsPerDay` mỗi ngày, hết → `2008`). Server mô phỏng bằng Battle Engine: đồng minh = đội hình của mình, địch = đội hình hiện tại của đối thủ (cấp, sao, đột phá, trang bị) hoặc đội máy (sao/cấp theo config, đột phá 0, không trang bị); `report.stageId = 0`, không tốn Thể lực, `report.stars` không dùng. Thắng: `+arena.winPoints`, thưởng `arena.winRewards`; thua: `−arena.losePoints` (không dưới 0), thưởng `arena.loseRewards`. Đối thủ thật thua mất `arena.defenderLosePoints` (không dưới 0); đội máy không đổi điểm. Hạng = số người chơi thật có điểm cao hơn + 1.
 - **Hạng Sân đấu (`markdown/stages.md`):** `arena.tiers` = 22 dòng của `stages.md` (giữ tên trường gốc, `ID` = bậc 1..22). Người chơi bắt đầu ở bậc `1`, `tierExp = 0`. Sau mỗi ARENA_FIGHT người tấn công nhận `WinExp` (thắng) hoặc `LoseExp` (thua) của dòng bậc hiện tại (`tierExpGained`); khi `tierExp ≥ StageExp` của bậc hiện tại và chưa ở bậc cuối thì trừ `StageExp` và lên bậc (lặp lại; `tierUp = true` nếu lên ít nhất 1 bậc). Ở bậc cuối EXP tiếp tục cộng dồn. Người phòng thủ không đổi bậc. Chưa dùng (ý nghĩa/bảng thưởng chưa có trong `markdown/`): `CushionExp`, `StageNum`, `WinNum`, `LoseNum`, `WinReward`, `LoseReward`, `FirstReward`, `StageReward`, `InheritStage`, `InheritScore`; thưởng trận vẫn theo `arena.winRewards`/`loseRewards`.
 - **Thưởng hạng Sân đấu hằng ngày:** request LOGIN / ARENA_INFO / ARENA_FIGHT đầu tiên sau mốc reset chốt bảng xếp hạng của ngày trước đúng 1 lần (bảng `arena_settlements`), gửi thư thưởng theo `arena.dailyRankRewards` cho mọi người đã vào Sân đấu.
+- **Phiêu lưu (`adventure.json`, `markdown/adventure.md`; chờ chủ dự án duyệt):** Baratie mở ở cấp người chơi `open[ID=1].u_OpenLv[0]`, Impel Down ở `open[ID=2].u_OpenLv[0]` (đều 15); chưa đủ → `3003`. Trận Baratie/Impel Down dùng đội hình đã lưu (rỗng → `1002`), không tốn Thể lực, không cộng EXP người chơi, `report.stageId = 0`, `report.stars` không dùng. Địch: mỗi `u_Monster[i] = [monsterId, ô gốc]` → tướng `monsters[monsterId].RoleShapesID` ở `Level` của quái, sao 1, đột phá 0, không trang bị; xếp theo ô gốc tăng dần vào slot 1..5. Thưởng = các dòng `drops` có `DropID` tương ứng (đều cố định), quy đổi qua `itemMap` (`to = 0` → không phát) rồi phát theo "Phát thưởng chung". Lượt: `free` lượt miễn phí, rồi `buy` lượt mua giá `u_Price[k]` Kim cương (lượt mua thứ `k+1`, giá cuối lặp lại); dùng lượt luôn dùng lượt miễn phí trước, mua là ngầm (không có lệnh mua riêng); hết cả hai → `2008`, thiếu Kim cương → `2001` (không trừ gì). Lượt reset ở mốc reset ngày; `gemSpent` = Kim cương vừa trừ.
+- **BARATIE_FIGHT `{ type }`:** `type` không có → `1002`; món chưa mở (`NeedPlayerLv`) → `3003`; `level = 9` → `2003`; đánh cấp `level + 1`. Thắng: dùng 1 lượt (`baratie.freePerDay`/`buyPerDay`), `level + 1`, nhận `ResDrop` của cấp mới. Thua: không dùng lượt, không trừ Kim cương (vẫn cần còn lượt để vào trận). `FightValueRecommend` không chặn.
+- **BARATIE_SWEEP `{ type }`:** lỗi `1002`/`3003` như trên; `level = 0` → `3001`; dùng 1 lượt, nhận `ResDrop` của cấp `level`. **BARATIE_SWEEP_FREE:** mọi món đã mở có `level ≥ 1` dùng hết lượt miễn phí còn lại, nhận `ResDrop × số lượt`; không món nào dùng được → `2008`.
+- **TOWER_FIGHT:** đánh tầng `floor + 1` (đã qua tầng cuối → `2003`), không tốn lượt. Thắng: `floor + 1`, nhận `FirstDrop` + `ResDrop` của tầng đó, cập nhật kỷ lục tầng: lực chiến thấp nhất (`power` = tổng `power` phe ta trong `report.initialUnits`) và nhanh nhất (`report.rounds` nhỏ nhất); chỉ thay khi tốt hơn hẳn (bằng nhau giữ người cũ). **TOWER_RAID:** `floor = 0` → `3001`; dùng 1 lượt (`tower.freeRaidsPerDay`/`buyPerDay`/`u_Price`), nhận `ResDrop` của tầng `floor`. **TOWER_RANK `{ floor }`:** `floor` ngoài 1..`maxFloor` → `1002`.
 
 ### 2.4 Bảng ID vật phẩm
 
@@ -176,6 +206,7 @@ ArenaOpponent = { id, name, level, points, power, heroes: ArenaHero[] }   // id 
 | `1000 + heroId` | Mảnh tướng (vd `2001` = mảnh tướng 1001), lưu trong `player_items` |
 | `8001` | Nguyên liệu EXP tướng (`hero_exp.md`, `u_Sacrifice` trong `heroes.md`), lưu trong `player_items`. Mọi `itemId` xuất hiện trong `progression.heroExp[].u_Consume` là nguyên liệu hợp lệ; config bị từ chối nếu trùng mảnh của một tướng có thật. |
 | `1004`, `1005` | Mồi câu / Mồi câu cao cấp (vé vòng quay thường / cao cấp, giữ id gốc `TAB_Item`), lưu trong `player_items`. Mọi `itemId` trong `wheel.wheels[].u_ItemNum` là vật phẩm hợp lệ; config bị từ chối nếu trùng mảnh của một tướng có thật. |
+| `1001`, `1012`, `1050`, `8028` | Ascension Crystal / Analysis Magnifier / Memory Card Material / Dial Powder (thưởng Phiêu lưu, giữ id gốc `TAB_Item`), lưu trong `player_items`, chưa có công dụng. Mọi `DropItemID` của `adventure.json → drops` sau quy đổi `itemMap` là vật phẩm hợp lệ; config bị từ chối nếu trùng mảnh của một tướng có thật. |
 | `2000000 + heroId` | Tặng một tướng (chỉ xuất hiện trong phần thưởng; xem "Phát thưởng chung"). |
 | `1000000 + equipId` | Một món trang bị (chỉ xuất hiện trong `rewards`/đính kèm thư; món thật lưu trong `player_equips`). Đổi từ `10000 + equipId` (2026-11-28) vì mảnh của tướng id ≥ 9000 (vd `11010` = mảnh tướng 10010) rơi vào dải cũ. Config bị từ chối nếu `heroId ≥ 999000`. |
 
@@ -298,6 +329,20 @@ ArenaOpponent = { id, name, level, points, power, heroes: ArenaHero[] }   // id 
                        WinReward, LoseReward, FirstReward, StageReward, InheritStage, InheritScore }] } }   // nguyên văn markdown/stages.md
   ```
 - `gacha.json`: `[{ id, name, costGem1, costGem10, pityPulls, duplicateShards, rarityRates: [{ rarity, rate }], heroIds: [] }]`
+- `adventure.json` (object, tuỳ chọn: không có tệp → mọi tính năng Phiêu lưu khoá; bảng gốc giữ tên trường, `markdown/adventure.md`):
+  ```text
+  { _source: { <bảng>: { hash, files } },                        // biến thể băm Lua gốc, chỉ để tra
+    open: [{ ID, s_BtnName, s_Name, s_OpenUI, u_OpenLv: [cấp, ...], WorldDay }],            // TAB_AdventureOpen
+    itemMap: [{ from, to, name }],                                // id gốc → id OPCard lúc phát; to = 0: không phát
+    baratie: { freePerDay, buyPerDay,
+               dishes: [{ Type, s_TypeName, Sort, NeedPlayerLv, u_Price: [giá Kim cương],
+                          levels: [{ ID, s_Name, Difficulty 1..9, Formationid, u_Monster: [[monsterId, ô gốc]], FightValueRecommend, ResDrop }] }] },
+    tower: { freeRaidsPerDay, buyPerDay, u_Price: [giá Kim cương],
+             floors: [{ ID, Level 1..N liên tục, Formationid, u_Monster, FightValueRecommend, FirstDrop, ResDrop }] },   // TAB_ClimbTower Type 1
+    monsters: [{ ID, Level, RoleShapesID (heroId có thật), MonsterFightValue }],         // TAB_Monster (cột dùng tới)
+    drops: [{ DropID, DropGroupID, DropType = 2, DropItemID, MinDropNum = MaxDropNum, Weight = 10000 }] }   // TAB_Drop, chỉ dòng cố định
+  ```
+  Kiểm tra khi nạp: mỗi món đủ `Difficulty` 1..9, tầng `Level` 1..N, mỗi đội 1..5 quái có trong `monsters`, ô gốc không trùng, mọi `ResDrop`/`FirstDrop` có trong `drops`, `u_Price` không rỗng, giá ≥ 0, `NeedPlayerLv` ≥ 1, `u_OpenLv[0]` ≥ 1.
 
 ### 4.1 Công thức chỉ số & lực chiến
 
@@ -320,4 +365,5 @@ Theo `ARCHITECTURE.md §3`, bổ sung: `players.device_id` (UNIQUE), `players.se
 - Phiên bản lược đồ 5: thêm cột `player_heroes.lib_step INTEGER NOT NULL DEFAULT 0`.
 - Phiên bản lược đồ 6: thêm cột `player_activity.idle_total_seconds` và `player_activity.idle_time_claimed` (INTEGER NOT NULL DEFAULT 0); bảng `player_wheel (player_id, wheel_type, points, boxes_claimed TEXT = JSON int[], free_day, free_used, PK(player_id, wheel_type))`.
 - Phiên bản lược đồ 8: bảng `player_gold (player_id, pack_id, left, mark, PK(player_id, pack_id))` — `mark` = unix giây của mốc làm mới đã tính gần nhất (gói miễn phí: mốc `refreshHours`; gói trả phí: mốc reset ngày). Không có dòng = đủ `Time` lượt. Khi đọc: gói miễn phí `left = min(Time, left + số mốc đã qua kể từ mark)`; gói trả phí sang mốc reset ngày mới thì `left = Time`.
+- Phiên bản lược đồ 9: bảng `player_baratie (player_id, dish_type, level, day, free_used, bought, PK(player_id, dish_type))`, `player_tower (player_id PK, floor, day, free_used, bought)`, `tower_records (floor, kind, player_id, name, power, rounds, at, PK(floor, kind))` — `level`/`floor` = cấp/tầng cao nhất đã qua; `day` = số ngày của `free_used`/`bought` (khác ngày hiện tại → coi như 0; `-1` = chưa dùng lượt); `kind` 1 = lực chiến thấp nhất, 2 = ít hiệp nhất; `at` unix giây. Không có dòng = cấp/tầng 0, đủ lượt.
 - Migration chạy khi khởi động, idempotent; PostgreSQL chạy dưới `pg_advisory_lock` để nhiều instance khởi động cùng lúc không đụng nhau.

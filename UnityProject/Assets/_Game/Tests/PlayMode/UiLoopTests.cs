@@ -125,6 +125,7 @@ namespace Game.Client.Tests
 
             Click(app, "Túi đồ");
             Assert.IsInstanceOf<InventoryScreen>(app.UI.Top);
+            Click(app, "Trang bị");
             Assert.IsTrue(app.UI.Top.Root.GetComponentsInChildren<Text>().Any(t => t.text.Contains("đang mặc")), "worn item listed");
             Click(app, "< Quay lại");
 

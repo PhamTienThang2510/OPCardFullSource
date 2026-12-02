@@ -600,96 +600,6 @@ namespace Game.Client.UI
         }
     }
 
-    /// <summary>09_inventory: Left tabs, center grid/list (keeps "đang mặc" for UiLoopTests), right parchment detail card.</summary>
-    public sealed class InventoryScreen : UIScreen
-    {
-        private RectTransform _equipList, _itemList;
-        private Text _detailTitle, _detailBody;
-        private RawImage _detailIcon;
-        private string _tab = "All";
-
-        protected override void Build(RectTransform root)
-        {
-            UIAssets.PlaceBg(root, "inventory_bg");
-            UIAssets.TopBar(root, "Hành trang", App);
-
-            // Left category tabs (real bag left panel)
-            var tabs = UIAssets.SpritePanel(root, "Tabs", "Sprites/bag_left_panel", new Vector2(0.01f, 0.04f), new Vector2(0.14f, 0.88f), new Vector4(8, 8, 8, 8)).rectTransform;
-            string[] tabIds = { "All", "Equip", "Item" };
-            string[] tabLabels = { "Tất cả", "Trang bị", "Vật phẩm" };
-            for (int i = 0; i < tabIds.Length; i++)
-            {
-                string id = tabIds[i];
-                float y1 = 0.96f - i * 0.14f;
-                UIFactory.Button(tabs, tabLabels[i], () => { _tab = id; Refresh(); }, UIAssets.GoldBtn, 18)
-                    .At(0.06f, y1 - 0.12f, 0.94f, y1)
-                    .GetComponentInChildren<Text>().color = UIAssets.InkDark;
-            }
-
-            // Center list
-            _equipList = UIFactory.ScrollList(root, new Vector2(0.15f, 0.28f), new Vector2(0.64f, 0.88f), 6f);
-            _itemList = UIFactory.ScrollList(root, new Vector2(0.15f, 0.04f), new Vector2(0.64f, 0.27f), 6f);
-
-            // Right parchment detail card
-            var card = UIFactory.Panel(root, "DetailCard", UIAssets.Parchment, new Vector2(0.655f, 0.04f), new Vector2(0.985f, 0.88f));
-            var head = UIFactory.Panel(card, "Head", new Color(0.84f, 0.42f, 0.30f, 1f), new Vector2(0f, 0.72f), Vector2.one);
-            _detailIcon = UIAssets.PlaceTexture(head, "Icon", UIAssets.DecorPortrait(1001), new Vector2(0.05f, 0.12f), new Vector2(0.32f, 0.88f));
-            _detailTitle = UIFactory.Label(head, "Chọn vật phẩm", 22, TextAnchor.MiddleLeft, Color.white).At(0.35f, 0.1f, 0.96f, 0.9f);
-            _detailTitle.fontStyle = FontStyle.Bold;
-            _detailBody = UIFactory.Label(card, "Nhấn vào trang bị hoặc vật phẩm để xem chi tiết.", 19, TextAnchor.UpperLeft, UIAssets.InkDark)
-                .At(0.06f, 0.18f, 0.94f, 0.68f);
-            var useBtn = UIFactory.Button(card, "Sử dụng", () => App.Toast("Hãy vào Chi tiết Tướng để trang bị!"), UIAssets.GoldBtn, 20)
-                .At(0.22f, 0.04f, 0.78f, 0.14f);
-            useBtn.GetComponentInChildren<Text>().color = UIAssets.InkDark;
-            useBtn.GetComponentInChildren<Text>().fontStyle = FontStyle.Bold;
-        }
-
-        public override void Refresh()
-        {
-            UIFactory.ClearChildren(_equipList);
-            if (_tab == "All" || _tab == "Equip")
-            {
-                foreach (var e in App.State.Equips.All.OrderBy(e => e.HeroUid == 0 ? 1 : 0).ThenBy(e => e.EquipId))
-                {
-                    App.Config.Equips.TryGetValue(e.EquipId, out var cfg);
-                    var owner = e.HeroUid == 0 ? "<color=#99AABB>trong túi</color>"
-                        : "đang mặc: " + App.HeroName(App.State.Heroes.Get(e.HeroUid)?.HeroId ?? 0);
-                    var row = UIFactory.Row(_equipList, 66, cfg != null && cfg.Rarity >= 4 ? new Color(0.28f, 0.22f, 0.44f, 0.95f) : UIAssets.NavyBar);
-                    string title = App.EquipName(e.EquipId);
-                    string stats = App.EquipStatsText(e.EquipId);
-                    UIFactory.Label(row, $"{title}  <size=17>({GameApp.SlotName(cfg?.Slot)} · {cfg?.Rarity}*)  {owner}</size>\n<size=17>{stats}</size>", 20)
-                        .At(0.03f, 0f, 0.97f, 1f);
-                    var btn = UIFactory.Button(row, "", () => ShowDetail(title, $"Loại: {GameApp.SlotName(cfg?.Slot)}\nChỉ số: {stats}\nTrạng thái: {owner}"), new Color(0, 0, 0, 0), 14);
-                    UIFactory.Stretch((RectTransform)btn.transform);
-                    btn.transition = Selectable.Transition.None;
-                }
-                if (App.State.Equips.Count == 0) UIFactory.Label(UIFactory.Row(_equipList, 48), "<color=#888888>Chưa có trang bị</color>", 18, TextAnchor.MiddleCenter);
-            }
-
-            UIFactory.ClearChildren(_itemList);
-            if (_tab == "All" || _tab == "Item")
-            {
-                foreach (var kv in App.State.Items.All.Where(kv => kv.Value > 0).OrderBy(kv => kv.Key))
-                {
-                    var row = UIFactory.Row(_itemList, 44, UIAssets.NavyBar);
-                    string itemName = App.ItemName(kv.Key);
-                    long cnt = kv.Value;
-                    UIFactory.Label(row, $"{itemName}  x{cnt:N0}", 19).At(0.04f, 0f, 0.96f, 1f);
-                    var btn = UIFactory.Button(row, "", () => ShowDetail(itemName, $"Số lượng: {cnt:N0}\nDùng để nâng sao hoặc đột phá tướng."), new Color(0, 0, 0, 0), 14);
-                    UIFactory.Stretch((RectTransform)btn.transform);
-                    btn.transition = Selectable.Transition.None;
-                }
-                if (!App.State.Items.All.Any(kv => kv.Value > 0)) UIFactory.Label(UIFactory.Row(_itemList, 44), "<color=#888888>Trống</color>", 18, TextAnchor.MiddleCenter);
-            }
-        }
-
-        private void ShowDetail(string title, string body)
-        {
-            _detailTitle.text = title;
-            _detailBody.text = body;
-        }
-    }
-
     /// <summary>08_formation / 14_prebattle: Ship deck 5-slot formation + bottom hero strip + Save & Quick Arrange.</summary>
     public sealed class FormationScreen : UIScreen
     {
@@ -707,6 +617,15 @@ namespace Game.Client.UI
         internal bool IsCampaign => _stage != null;
 
         public FormationScreen() { }
+
+        private readonly System.Action<System.Action<string>> _fight;
+
+        /// <summary>Same screen for a fight that is not a campaign stage; <paramref name="fight"/> sends it.</summary>
+        internal FormationScreen(GameProto.Core.Config.StageConfig stage, System.Action<System.Action<string>> fight)
+        {
+            _stage = stage;
+            _fight = fight;
+        }
 
         internal FormationScreen(GameProto.Core.Config.StageConfig stage) => _stage = stage;
 
@@ -1031,12 +950,14 @@ namespace Game.Client.UI
                 }
                 else if (enterBattle)
                 {
-                    App.StartBattle(_stage.Id, error =>
+                    System.Action<string> failed = error =>
                     {
                         if (Root == null) return;
                         _status.text = error;
                         _controls.interactable = true;
-                    });
+                    };
+                    if (_fight != null) _fight(failed);
+                    else App.StartBattle(_stage.Id, failed);
                 }
                 else App.Toast("Đã lưu đội hình");
             });

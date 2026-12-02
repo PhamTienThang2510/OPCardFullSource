@@ -136,41 +136,6 @@ namespace Game.Client.UI
         }
     }
 
-    /// <summary>12_adventure: World map with 6 iconic islands.</summary>
-    public sealed class AdventureMapScreen : UIScreen
-    {
-        protected override void Build(RectTransform root)
-        {
-            UIAssets.PlaceBg(root, "adventure_bg");
-            UIAssets.TopBar(root, "Phiêu lưu", App);
-
-            int lv = App.State.Player.Info?.Level ?? 1;
-            Island(root, "Đảo Trên Trời", "Mở khóa ở Lv.30", "Sprites/island_skypiea", new Vector2(0.08f, 0.54f), lv >= 30);
-            Island(root, "Pháo Đài Biển Sâu", "Sẵn sàng thám hiểm", "Sprites/island_impel", new Vector2(0.39f, 0.54f), true);
-            Island(root, "Hoa Quốc", "Yêu cầu Lv.105", "Sprites/island_wano", new Vector2(0.71f, 0.54f), lv >= 105);
-            Island(root, "Nước 7", "Mở khóa ở Lv.25", "Sprites/island_water7", new Vector2(0.08f, 0.10f), lv >= 25);
-            Island(root, "Nhà Hàng Nổi", "Sẵn sàng ra khơi!", "Sprites/icon_arena", new Vector2(0.39f, 0.10f), true);
-            Island(root, "Đảo Khoa Học", "Mở khóa ở Lv.78", "Sprites/island_egghead", new Vector2(0.71f, 0.10f), lv >= 78);
-        }
-
-        private void Island(Transform parent, string name, string sub, string spritePath, Vector2 pos, bool open)
-        {
-            var box = UIFactory.Rect(parent, "Island_" + name, pos, new Vector2(pos.x + 0.22f, pos.y + 0.30f));
-            var artBtn = UIFactory.Button(box, "", () =>
-            {
-                if (open) App.UI.Push(new CampaignMapScreen());
-                else App.Toast($"{name}: {sub}");
-            }, new Color(0, 0, 0, 0), 14).At(0f, 0.20f, 1f, 1f);
-            artBtn.transition = Selectable.Transition.None;
-            UIAssets.PlaceSprite(artBtn.transform, "Art", UIAssets.LoadSprite(spritePath), new Vector2(0.05f, 0f), new Vector2(0.95f, 1f));
-
-            var plate = UIAssets.SpritePanel(box, "Plate", "Sprites/island_plate", new Vector2(0.08f, 0.08f), new Vector2(0.92f, 0.26f), new Vector4(16, 8, 16, 8)).rectTransform;
-            UIFactory.Label(plate, $"<b>{name}</b>", 18, TextAnchor.MiddleCenter, Color.white);
-            var subTxt = UIFactory.Label(box, sub, 14, TextAnchor.MiddleCenter, open ? UIFactory.Gold : new Color(0.92f, 0.92f, 0.92f)).At(0f, 0f, 1f, 0.09f);
-            subTxt.gameObject.AddComponent<Outline>().effectColor = Color.black;
-        }
-    }
-
     /// <summary>
     /// 17_cabin: idle rewards (IDLE_CLAIM) accumulating from the highest cleared stage, capped at idle.maxSeconds,
     /// plus total-idle-time milestones (IDLE_TIME_CLAIM, TAB_HangupTime).

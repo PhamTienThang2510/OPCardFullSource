@@ -140,7 +140,7 @@ public class GoldExchangeMigrationTests
             db.Migrate(cfg); // idempotent
 
             using var c2 = db.Open();
-            Assert.Equal(8, Database.SchemaVersion);
+            Assert.True(Database.SchemaVersion >= 8);
             Assert.Equal(Database.SchemaVersion, Convert.ToInt32(Scalar(c2, "PRAGMA user_version")));
             Assert.Equal(0, Convert.ToInt32(Scalar(c2, "SELECT COUNT(*) FROM player_gold"))); // no row = full Time
             Assert.Equal(123, Convert.ToInt64(Scalar(c2, "SELECT gold FROM players WHERE device_id = 'old'")));

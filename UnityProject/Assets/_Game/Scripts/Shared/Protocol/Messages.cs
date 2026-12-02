@@ -33,6 +33,14 @@ namespace GameProto.Core.Protocol
         public const int WheelBoxClaim = 2103;
         public const int GoldInfo = 2201;
         public const int GoldBuy = 2202;
+        public const int BaratieInfo = 2301;
+        public const int BaratieFight = 2302;
+        public const int BaratieSweep = 2303;
+        public const int BaratieSweepFree = 2304;
+        public const int TowerInfo = 2401;
+        public const int TowerFight = 2402;
+        public const int TowerRaid = 2403;
+        public const int TowerRank = 2404;
     }
 
     /// <summary>docs/CONTRACT.md §1.</summary>
@@ -54,6 +62,8 @@ namespace GameProto.Core.Protocol
         public const int PointsRequired = 2010;
         public const int StageLocked = 3001;
         public const int OpponentNotFound = 3002;
+        /// <summary>Feature not open yet at the player level.</summary>
+        public const int FeatureLocked = 3003;
         public const int InternalError = 5000;
     }
 
