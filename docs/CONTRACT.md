@@ -28,14 +28,14 @@ Tài liệu này quy định các message trao đổi giữa Client (Unity C#) v
   - `1001`: `INVALID_SESSION` — gửi request (khác `LOGIN`) khi kết nối chưa đăng nhập, hoặc `token` không hợp lệ.
   - `1002`: `INVALID_PARAMS` — JSON sai, `msgId` không tồn tại, tham số không hợp lệ.
   - `1003`: `RATE_LIMITED` — gửi quá nhanh (vượt `Game:Limits:MessagesPerSecond` / `Burst` của kết nối); request bị bỏ qua, kết nối vẫn mở, client thử lại sau.
-  - `2001`: `INSUFFICIENT_CURRENCY` — thiếu Gold/Gem/Stamina/mảnh tướng.
+  - `2001`: `INSUFFICIENT_CURRENCY` — thiếu Gold/Gem/mảnh tướng.
   - `2002`: `HERO_NOT_FOUND`
   - `2003`: `MAX_LEVEL_REACHED` — đã đạt cấp tối đa (của mốc đột phá hiện tại), sao tối đa hoặc đột phá tối đa.
   - `2004`: `BREAK_LEVEL_REQUIRED` — muốn đột phá phải đạt cấp tối đa của mốc hiện tại.
   - `2005`: `EQUIP_NOT_FOUND`
   - `2006`: `ALREADY_CLAIMED` — đã nhận hôm nay / thư đã nhận / chưa có gì để nhận (treo máy dưới `idle.minClaimSeconds`).
   - `2007`: `MAIL_NOT_FOUND`
-  - `2008`: `LIMIT_REACHED` — hết lượt mua trong ngày ở Cửa hàng, hết vé Sân đấu hoặc hết lượt gói Đổi Vàng.
+  - `2008`: `LIMIT_REACHED` — hết lượt mua trong ngày ở Cửa hàng, hết vé Sân đấu, hết lượt gói Đổi Vàng hoặc hết lượt Đánh nhanh.
   - `2009`: `STAR_REQUIRED` — tướng chưa đạt sao cần thiết (giải phóng cần `maxStar`).
   - `2010`: `POINTS_REQUIRED` — chưa đủ điểm vòng quay để mở rương mốc điểm.
   - `3001`: `STAGE_LOCKED`
@@ -64,6 +64,8 @@ Tài liệu này quy định các message trao đổi giữa Client (Unity C#) v
 | 1601 | `SIGNIN_CLAIM_REQ` / `RESP` | C ↔ S | Nhận thưởng điểm danh hôm nay (vòng 7 ngày) |
 | 1602 | `IDLE_CLAIM_REQ` / `RESP` | C ↔ S | Nhận Vàng + EXP treo máy (Khoang tàu) |
 | 1603 | `IDLE_TIME_CLAIM_REQ` / `RESP` | C ↔ S | Nhận các mốc thưởng tổng thời gian treo máy (`TAB_HangupTime`) |
+| 1604 | `IDLE_QUICK_INFO_REQ` / `RESP` | C ↔ S | Trạng thái lượt Đánh nhanh hôm nay (miễn phí/mua) |
+| 1605 | `IDLE_QUICK_REQ` / `RESP` | C ↔ S | Đánh nhanh: nhận ngay thưởng treo máy 120 phút, dùng 1 lượt |
 | 1701 | `MAIL_LIST_REQ` / `RESP` | C ↔ S | Danh sách thư |
 | 1702 | `MAIL_CLAIM_REQ` / `RESP` | C ↔ S | Nhận quà đính kèm của 1 thư hoặc tất cả |
 | 1801 | `SHOP_LIST_REQ` / `RESP` | C ↔ S | Hàng trong Cửa hàng + số lượt đã mua hôm nay |
@@ -83,12 +85,13 @@ Tài liệu này quy định các message trao đổi giữa Client (Unity C#) v
 | 2402 | `TOWER_FIGHT_REQ` / `RESP` | C ↔ S | Đánh tầng kế, trả về `BattleReport` |
 | 2403 | `TOWER_RAID_REQ` / `RESP` | C ↔ S | Quét: nhận thưởng tầng cao nhất đã qua, dùng 1 lượt |
 | 2404 | `TOWER_RANK_REQ` / `RESP` | C ↔ S | Kỷ lục 1 tầng (lực chiến thấp nhất, nhanh nhất) |
+| 9001 | `ADMIN_SET_VIP_REQ` / `RESP` | C ↔ S | Đặt cấp VIP (chỉ QA/test — bản thử chưa có nạp) |
 
 ### 2.1 Kiểu dữ liệu dùng chung
 
 ```text
-PlayerInfo    = { id, name, level, exp, expToNext, gold, gem, stamina, staminaMax, nextStaminaAt, serverTime }
-                // expToNext: EXP cần để lên cấp kế (0 khi max cấp); nextStaminaAt: unix giây khi +1 Thể lực (0 khi đầy);
+PlayerInfo    = { id, name, level, exp, expToNext, gold, gem, vip, serverTime }
+                // expToNext: EXP cần để lên cấp kế (0 khi max cấp); vip: 0..22 (TAB_Vip VIPType 30000; bản thử chưa có nạp, đặt qua ADMIN_SET_VIP để test);
                 // serverTime: unix giây lúc server trả lời (client dùng để bù lệch đồng hồ khi đếm ngược)
 HeroStats     = { hp, atk, def, spd, critRate, critDmg, dodge }   // critRate/critDmg/dodge: bp
 HeroInfo      = { uid, heroId, level, star, breakLv, libStep, exp, stats: HeroStats, power }   // libStep: số bước giải phóng đã làm, 0..8
@@ -98,8 +101,10 @@ StageProgress = { stageId, stars }
 EquipInfo     = { uid, equipId, level, heroUid }                 // heroUid = 0 khi chưa mặc
 SignInState   = { day, claimedToday, nextResetAt }               // day 1..N: mốc nhận kế tiếp (= mốc đã nhận hôm nay nếu claimedToday)
 IdleState     = { since, goldPerHour, expPerHour, heroExpPerHour, maxSeconds, totalSeconds, timeClaimed }
-                // since: unix giây bắt đầu tích luỹ; totalSeconds: tổng giây treo máy đã nhận từ trước tới nay;
+                // since: unix giây bắt đầu tích luỹ; maxSeconds = idle.vipMaxHours[vip] × 3600 (theo VIP hiện tại);
+                // totalSeconds: tổng giây treo máy đã nhận từ trước tới nay;
                 // timeClaimed: số mốc idle.timeRewards đã nhận (các mốc nhận theo thứ tự)
+QuickAttempts = { freeLeft, buysLeft, nextPrice }                // lượt Đánh nhanh hôm nay; nextPrice: giá Kim cương lượt mua kế (0 khi hết lượt mua)
 WheelState    = { type, points, boxesClaimed: int[], freeLeft, nextFreeAt }
                 // boxesClaimed: chỉ số (0-based) các rương mốc điểm đã nhận trong vòng điểm hiện tại;
                 // freeLeft: lượt quay miễn phí còn lại hôm nay; nextFreeAt: unix giây mốc reset kế tiếp
@@ -140,6 +145,8 @@ TowerRecord   = { playerId, name, power, rounds, at }            // at: unix gi�
 | 1601 | `{}` | `{ signIn: SignInState, rewards: ItemStack[], player: PlayerInfo, items: ItemStack[], newEquips: EquipInfo[] }` | `1001`, `2006` |
 | 1602 | `{}` | `{ idle: IdleState, gold, expGained, heroExp, seconds, player: PlayerInfo, items: ItemStack[] }` | `1001`, `2006` |
 | 1603 | `{}` | `{ idle: IdleState, rewards: ItemStack[], player: PlayerInfo, items: ItemStack[], newEquips: EquipInfo[], newHeroes: HeroInfo[] }` | `1001`, `2006` |
+| 1604 | `{}` | `{ attempts: QuickAttempts }` | `1001` |
+| 1605 | `{}` | `{ attempts: QuickAttempts, gemSpent, gold, heroExp, player: PlayerInfo, items: ItemStack[] }` | `1001`, `2001`, `2008` |
 | 1701 | `{}` | `{ mails: MailInfo[] }` (mới nhất trước) | `1001` |
 | 1702 | `{ mailId }` (`0` = tất cả thư chưa nhận) | `{ mails: MailInfo[], rewards: ItemStack[], player: PlayerInfo, items: ItemStack[], newEquips: EquipInfo[] }` | `1001`, `2006`, `2007` |
 | 1801 | `{}` | `{ goods: ShopGoodState[], resetAt }` | `1001` |
@@ -159,6 +166,7 @@ TowerRecord   = { playerId, name, power, rounds, at }            // at: unix gi�
 | 2402 | `{}` | `{ report: BattleReport, tower: TowerState, rewards: ItemStack[], player: PlayerInfo, items: ItemStack[] }` | `1001`, `1002`, `2003`, `3003` |
 | 2403 | `{}` | `{ tower: TowerState, gemSpent, rewards: ItemStack[], player: PlayerInfo, items: ItemStack[] }` | `1001`, `2001`, `2008`, `3001`, `3003` |
 | 2404 | `{ floor }` | `{ floor, lowestPower: TowerRecord | null, fastest: TowerRecord | null }` | `1001`, `1002` |
+| 9001 | `{ vip }` (`vip` ∈ 0..22) | `{ player: PlayerInfo }` | `1001`, `1002` |
 
 `GachaReward = { heroId, rarity, isNew, heroUid, shardItemId, shardCount }` — tướng mới: `isNew = true`, `heroUid` là uid mới, `shardCount = 0`; tướng trùng: `isNew = false`, `heroUid = 0`, nhận `shardCount` mảnh `shardItemId`. `items` trong Resp 1301/1401/1601/1702/1802 là các stack vật phẩm trong `player_items` có thay đổi (số lượng sau cập nhật). `unclaimedMails` trong LOGIN = số thư chưa nhận. `resetAt` = unix giây của mốc reset ngày kế tiếp.
 
@@ -175,12 +183,13 @@ TowerRecord   = { playerId, name, power, rounds, at }            // at: unix gi�
 - **Rơi trang bị:** khi thắng, mỗi mục `stage.equipDrops[{ equipId, chance }]` được quay độc lập (`chance` bp, RNG phía server, tách khỏi RNG trận đấu); món rơi được thêm vào `report.rewards` dưới dạng `itemId = 1000000 + equipId` và trả về trong `newEquips`.
 - **FORMATION_SET:** 1–5 slot, `slot` ∈ 1..5 không trùng, `heroUid` không trùng và thuộc người chơi (không thuộc → `2002`). Ghi đè toàn bộ đội hình cũ.
 - **GACHA_PULL:** giá `costGem1` (x1) / `costGem10` (x10). Mỗi lượt: nếu `pity + 1 ≥ pityPulls` thì chắc chắn ra độ hiếm cao nhất; ngược lại quay độ hiếm theo `rarityRates` (bp), rồi chọn đều một tướng trong `heroIds` có độ hiếm đó. Ra độ hiếm cao nhất → `pity = 0`, ngược lại `pity + 1`. RNG: crypto RNG phía server.
-- **BATTLE_START:** stage đầu tiên (id nhỏ nhất) luôn mở; stage khác mở khi stage liền trước (theo thứ tự id) đã clear. Đội hình rỗng → `1002`. Tốn `battle.staminaCost` Stamina mỗi trận (cả khi thua). Thắng: nhận `dropRewards`; lần clear đầu tiên nhận thêm `firstRewards`. `stars` của stage lưu giá trị lớn nhất từng đạt. Thắng cộng `stage.playerExp` EXP người chơi (`expGained`, 0 khi thua).
+- **BATTLE_START:** stage đầu tiên (id nhỏ nhất) luôn mở; stage khác mở khi stage liền trước (theo thứ tự id) đã clear. Đội hình rỗng → `1002`. Không tốn gì để vào trận (đã bỏ Thể lực). Thắng: nhận `dropRewards`; lần clear đầu tiên nhận thêm `firstRewards`. `stars` của stage lưu giá trị lớn nhất từng đạt. Thắng cộng `stage.playerExp` EXP người chơi (`expGained`, 0 khi thua).
 - **EXP người chơi:** cấp `L` cần `playerExpToNext[L-1]` EXP để lên `L+1`; EXP dư chuyển sang cấp sau; tối đa `playerMaxLevel` (khi đạt max, EXP giữ ở 0).
-- **Hồi Thể lực:** khi `stamina < staminaMax`, cứ mỗi `staminaRegenSeconds` giây hồi 1, không vượt `staminaMax` (tính khi server đọc người chơi, không cần tiến trình nền). Thể lực từ phần thưởng có thể vượt `staminaMax`; khi đó ngừng hồi. Bắt đầu đếm từ lúc Thể lực rơi xuống dưới `staminaMax`.
+- **VIP:** `player.vip` 0..22 (`TAB_Vip` VIPType `30000`), quyết định trần thời gian treo máy `idle.vipMaxHours[vip]` (giờ); chưa có cơ chế nạp để tăng VIP trong bản thử, đặt qua `ADMIN_SET_VIP` (chỉ QA/test). `vip` ngoài 0..22 → `1002`.
+- **IDLE_QUICK_INFO / IDLE_QUICK (Đánh nhanh):** nhận ngay thưởng treo máy `idle.quickMinutes` phút (Vàng + EXP tướng, cùng công thức/tốc độ `IDLE_CLAIM`), không đổi `since`/`totalSeconds` của treo máy thường. Lượt: `idle.quickFreePerDay` lượt miễn phí mỗi ngày, rồi mua thêm tối đa `idle.quickBuyPerDay` lượt giá `idle.quickBuyPrices[k]` Kim cương (lượt mua thứ `k+1`, giá cuối lặp lại); dùng lượt miễn phí trước; hết cả hai → `2008`; thiếu Kim cương → `2001` (không trừ gì). Lượt reset ở mốc reset ngày. Chưa triển khai: `idle.quickDropRolls` lượt quay thưởng phụ ngẫu nhiên (chờ cơ chế rơi đồ của Phiêu lưu/treo máy).
 
 - **Ngày & reset ngày:** "ngày" của một thời điểm = `floor((unixGiây + dailyResetUtcOffsetMinutes × 60) / 86400)`; mốc reset = 00:00 theo múi giờ đó (mặc định UTC+7). Điểm danh, lượt mua Cửa hàng và vé Sân đấu reset ở mốc này.
-- **Phát thưởng chung** (điểm danh, thư, cửa hàng, sân đấu, vòng quay, mốc treo máy): `itemId` 1/2/3 cộng vào Vàng/Kim cương/Thể lực (Thể lực được vượt `staminaMax`), `1000000 + equipId` tạo trang bị mới (trả trong `newEquips`), `2000000 + heroId` tặng tướng (chưa có → tướng mới cấp 1, sao = `InitialStar` của tướng, trả trong `newHeroes`; đã có → `heroDuplicateShards` mảnh `1000 + heroId` mỗi tướng), còn lại cộng vào `player_items`.
+- **Phát thưởng chung** (điểm danh, thư, cửa hàng, sân đấu, vòng quay, mốc treo máy): `itemId` 1/2 cộng vào Vàng/Kim cương, `1000000 + equipId` tạo trang bị mới (trả trong `newEquips`), `2000000 + heroId` tặng tướng (chưa có → tướng mới cấp 1, sao = `InitialStar` của tướng, trả trong `newHeroes`; đã có → `heroDuplicateShards` mảnh `1000 + heroId` mỗi tướng), còn lại cộng vào `player_items`.
 - **SIGNIN_CLAIM:** mỗi ngày nhận 1 lần (lần thứ 2 → `2006`). Mốc nhận = `(số lần đã nhận % số mốc) + 1`, thưởng `signIn.rewards[mốc − 1]`; bỏ ngày không mất chuỗi.
 - **IDLE_CLAIM:** `seconds = min(now − since, idle.maxSeconds)`; nhận `goldPerHour × seconds / 3600` Vàng, `expPerHour × seconds / 3600` EXP người chơi và `heroExpPerHour × seconds / 3600` nguyên liệu EXP tướng `8001` (`heroExp`, chia nguyên); `since = now`. Tốc độ lấy theo dòng `idle.rates` có `stageId` lớn nhất trong số ải đã clear (`stageId = 0` = chưa clear ải nào) tại lúc nhận. `now − since < idle.minClaimSeconds` → `2006`. Mốc `since` khởi tạo khi server tạo dữ liệu hoạt động của người chơi (tài khoản mới: lúc tạo; tài khoản có từ trước: lần đầu đăng nhập sau khi nâng cấp).
 - **IDLE_CLAIM** cộng `seconds` vào `totalSeconds`. **IDLE_TIME_CLAIM:** nhận một lượt mọi mốc `idle.timeRewards[k]` (theo thứ tự, `k ≥ timeClaimed`) có `Time × 60 ≤ totalSeconds` (`Time` tính bằng phút, như `TAB_HangupTime`), rồi `timeClaimed` = số mốc đã nhận; không có mốc nào đạt → `2006`.
@@ -202,7 +211,7 @@ TowerRecord   = { playerId, name, power, rounds, at }            // at: unix gi�
 |---:|---|
 | 1 | Gold (cột `players.gold`) |
 | 2 | Gem (cột `players.gem`) |
-| 3 | Stamina (cột `players.stamina`) |
+| 3 | *(không dùng — Thể lực đã bỏ khỏi gameplay; cột `players.stamina` còn lại trong DB nhưng không còn đường nào đọc/ghi)* |
 | `1000 + heroId` | Mảnh tướng (vd `2001` = mảnh tướng 1001), lưu trong `player_items` |
 | `8001` | Nguyên liệu EXP tướng (`hero_exp.md`, `u_Sacrifice` trong `heroes.md`), lưu trong `player_items`. Mọi `itemId` xuất hiện trong `progression.heroExp[].u_Consume` là nguyên liệu hợp lệ; config bị từ chối nếu trùng mảnh của một tướng có thật. |
 | `1004`, `1005` | Mồi câu / Mồi câu cao cấp (vé vòng quay thường / cao cấp, giữ id gốc `TAB_Item`), lưu trong `player_items`. Mọi `itemId` trong `wheel.wheels[].u_ItemNum` là vật phẩm hợp lệ; config bị từ chối nếu trùng mảnh của một tướng có thật. |
@@ -301,18 +310,21 @@ TowerRecord   = { playerId, name, power, rounds, at }            // at: unix gi�
   { maxLevel, maxStar,
     heroExp: [{ Level, Exp, u_Consume: [[itemId, count], ...] }],   // nguyên văn markdown/hero_exp.md, phải có đủ Level 1..maxLevel−1
     starMultipliers: [bp theo sao 1..maxStar], breakMultipliers: [bp theo breakLv 0..maxBreak],
-    breakLevelCaps: [cấp tối đa theo breakLv 0..maxBreak], breakCosts: [{ gold, shards } cho breakLv 0→1, 1→2, ...],
+    breakLevelCaps: [cấp tối đa theo breakLv 0..maxBreak], breakCosts: [{ gold, crystal } cho breakLv 0→1, 1→2, ...],   // crystal = Ascension Crystal (itemId 1001)
     starUpShards: [số mảnh lên sao 1→2, 2→3, ...],
-    liberation: { goldItemId: 1001, shardItemId: 1032, growthBonusBp: 1000,
+    liberation: { crystalItemId: 1001, shardItemId: 1032, growthBonusBp: 1000,
                   steps: [{ StarLevel, StarStep, s_StepDesc, RacialLifeMultiple, RacialAttMultiple, u_Attribute, u_Consume2, u_NeedStar, s_Explain }] },
-    playerMaxLevel, playerExpToNext: [EXP lên cấp 1→2, 2→3, ...], staminaMax, staminaRegenSeconds,
-    newAccount: { name, gold, gem, stamina, heroIds: [], formation: [heroId theo slot 1..], equipIds: [trang bị tặng kèm], items: ItemStack[] },
-    battle: { maxRounds, maxRage, rageOnAttack, rageOnHit, defBase, defFactor, staminaCost,
+    playerMaxLevel, playerExpToNext: [EXP lên cấp 1→2, 2→3, ...],
+    newAccount: { name, gold, gem, heroIds: [], formation: [heroId theo slot 1..], equipIds: [trang bị tặng kèm], items: ItemStack[] },
+    battle: { maxRounds, maxRage, rageOnAttack, rageOnHit, defBase, defFactor,
               raceRestraint: [{ Race, Restraint, Hurt, Hit }] },   // 17 dòng TAB_RaceRestraint nguyên văn; vd Freedom(1)→Enthusiasm(2) Hurt 2500
     dailyResetUtcOffsetMinutes,
     signIn: { rewards: [ItemStack[] theo mốc 1..N] },
-    idle: { maxSeconds, minClaimSeconds, offlinePopupSeconds, rates: [{ stageId, goldPerHour, expPerHour, heroExpPerHour }],
-            timeRewards: [{ Time (phút, tăng dần), rewards: ItemStack[] }] },          // TAB_HangupTime, vật phẩm quy đổi (MILESTONES M16)
+    idle: { vipMaxHours: [giờ theo VIP 0..22, TAB_Vip VIPType 30000], minClaimSeconds, offlinePopupSeconds,
+            rates: [{ stageId, goldPerHour, expPerHour, heroExpPerHour }],
+            timeRewards: [{ Time (phút, tăng dần), rewards: ItemStack[] }],            // TAB_HangupTime, vật phẩm quy đổi (MILESTONES M16)
+            quickFreePerDay, quickBuyPerDay, quickBuyPrices: [giá Kim cương lượt mua 1, 2, ...], quickMinutes, quickDropRolls },
+                                                                                        // Đánh nhanh: quickDropRolls (lượt quay thưởng phụ) chưa triển khai
     heroDuplicateShards,                                                           // mảnh nhận khi được tặng tướng đã có
     wheel: { wheels: [{ type, name, freePerDay, GetPoint, Refresh, u_ItemNum: [[sốLượt, itemId, giá] × 2],
                         slots: [{ place 1..8, itemId, count, weight }], boxes: [{ score (tăng dần), rewards: ItemStack[] }] }] },
@@ -355,7 +367,7 @@ TowerRecord   = { playerId, name, power, rounds, at }            // at: unix gi�
 
 ## 5. Lược đồ Database (SQLite / PostgreSQL)
 
-Theo `ARCHITECTURE.md §3`, bổ sung: `players.device_id` (UNIQUE), `players.session_token`, `players.stamina_updated_at` (unix giây, mốc tính hồi Thể lực). Phiên bản lược đồ: SQLite lưu ở `PRAGMA user_version`, PostgreSQL lưu ở bảng `schema_info(version)`. `player_heroes.uid` là khoá tự tăng toàn cục.
+Theo `ARCHITECTURE.md §3`, bổ sung: `players.device_id` (UNIQUE), `players.session_token`, `players.vip` (0..22), `player_activity.quick_day`/`quick_free_used`/`quick_bought` (lượt Đánh nhanh hôm nay). `players.stamina`/`stamina_updated_at` còn lại trong lược đồ cũ nhưng không còn đường nào đọc/ghi (Thể lực đã bỏ khỏi gameplay). Phiên bản lược đồ: SQLite lưu ở `PRAGMA user_version`, PostgreSQL lưu ở bảng `schema_info(version)`. `player_heroes.uid` là khoá tự tăng toàn cục.
 
 **Provider** chọn bằng `Game:Db:Provider` = `sqlite` (mặc định, file `Game:DbPath`) hoặc `postgres` (chuỗi kết nối `Game:Db:ConnectionString`). Hai provider dùng cùng tên bảng/cột và cùng ngữ nghĩa:
 - Kiểu cột: số nguyên → `INTEGER` (SQLite) / `INTEGER` hoặc `BIGINT` cho khoá, tiền tệ, số lượng, EXP (PostgreSQL); khoá tự tăng → `AUTOINCREMENT` / `GENERATED BY DEFAULT AS IDENTITY`; thời điểm → `TEXT` ISO-8601 UTC ở cả hai.

@@ -11,9 +11,9 @@ public sealed class PlayerRow
     public string DeviceId = "";
     public string Name = "";
     public int Level;
-    public long Exp, Gold, Gem, Stamina;
-    /// <summary>Unix seconds the stamina regen clock counts from.</summary>
-    public long StaminaUpdatedAt;
+    public long Exp, Gold, Gem;
+    /// <summary>0..22 (TAB_Vip VIPType 30000).</summary>
+    public int Vip;
 }
 
 public sealed class EquipRow
@@ -95,12 +95,12 @@ public sealed partial class PlayerRepository
 
     // ---- players ----
 
-    private const string PlayerCols = "id, device_id, name, level, exp, gold, gem, stamina, stamina_updated_at";
+    private const string PlayerCols = "id, device_id, name, level, exp, gold, gem, vip";
 
     private static PlayerRow ReadPlayer(DbDataReader r) => new()
     {
         Id = L(r, 0), DeviceId = r.GetString(1), Name = r.GetString(2), Level = I(r, 3),
-        Exp = L(r, 4), Gold = L(r, 5), Gem = L(r, 6), Stamina = L(r, 7), StaminaUpdatedAt = L(r, 8),
+        Exp = L(r, 4), Gold = L(r, 5), Gem = L(r, 6), Vip = I(r, 7),
     };
 
     private PlayerRow? QueryPlayer(string where, params (string, object?)[] args)
@@ -114,13 +114,13 @@ public sealed partial class PlayerRepository
     public PlayerRow? FindPlayerByDevice(string deviceId) => QueryPlayer("device_id = @d", ("@d", deviceId));
     public PlayerRow? FindPlayerByToken(string token) => QueryPlayer("session_token = @t", ("@t", token));
 
-    public long InsertPlayer(string deviceId, string name, long gold, long gem, long stamina, long staminaUpdatedAt)
+    public long InsertPlayer(string deviceId, string name, long gold, long gem)
     {
         using var cmd = Cmd("""
-            INSERT INTO players (device_id, name, level, exp, gold, gem, stamina, stamina_updated_at, updated_at)
-            VALUES (@d, @n, 1, 0, @g, @gem, @s, @su, @u)
+            INSERT INTO players (device_id, name, level, exp, gold, gem, vip, updated_at)
+            VALUES (@d, @n, 1, 0, @g, @gem, 0, @u)
             RETURNING id;
-            """, ("@d", deviceId), ("@n", name), ("@g", gold), ("@gem", gem), ("@s", stamina), ("@su", staminaUpdatedAt), ("@u", Now()));
+            """, ("@d", deviceId), ("@n", name), ("@g", gold), ("@gem", gem), ("@u", Now()));
         return ScalarLong(cmd)!.Value;
     }
 
@@ -131,13 +131,13 @@ public sealed partial class PlayerRepository
         cmd.ExecuteNonQuery();
     }
 
-    /// <summary>Saves level, EXP, currencies and the stamina clock.</summary>
+    /// <summary>Saves level, EXP, currencies and VIP.</summary>
     public void SavePlayer(PlayerRow p)
     {
         using var cmd = Cmd("""
-            UPDATE players SET level = @l, exp = @e, gold = @g, gem = @gem, stamina = @s, stamina_updated_at = @su, updated_at = @u
+            UPDATE players SET level = @l, exp = @e, gold = @g, gem = @gem, vip = @vip, updated_at = @u
             WHERE id = @id
-            """, ("@l", p.Level), ("@e", p.Exp), ("@g", p.Gold), ("@gem", p.Gem), ("@s", p.Stamina), ("@su", p.StaminaUpdatedAt),
+            """, ("@l", p.Level), ("@e", p.Exp), ("@g", p.Gold), ("@gem", p.Gem), ("@vip", p.Vip),
             ("@u", Now()), ("@id", p.Id));
         cmd.ExecuteNonQuery();
     }

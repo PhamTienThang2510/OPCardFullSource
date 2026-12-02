@@ -12,6 +12,9 @@ public sealed class ActivityRow
     /// <summary>Total idle seconds claimed so far, and idle.timeRewards rows claimed.</summary>
     public long IdleTotalSeconds;
     public int IdleTimeClaimed;
+    /// <summary>Day number <see cref="QuickFreeUsed"/>/<see cref="QuickBought"/> count for, -1 before the first use.</summary>
+    public long QuickDay = -1;
+    public int QuickFreeUsed, QuickBought;
 }
 
 public sealed class WheelRow
@@ -58,10 +61,17 @@ public sealed partial class PlayerRepository
 
     public ActivityRow? GetActivity(long playerId)
     {
-        using var cmd = Cmd("SELECT player_id, signin_count, signin_last_day, idle_since, idle_total_seconds, idle_time_claimed FROM player_activity WHERE player_id = @p", ("@p", playerId));
+        using var cmd = Cmd("""
+            SELECT player_id, signin_count, signin_last_day, idle_since, idle_total_seconds, idle_time_claimed, quick_day, quick_free_used, quick_bought
+            FROM player_activity WHERE player_id = @p
+            """, ("@p", playerId));
         using var r = cmd.ExecuteReader();
         return r.Read()
-            ? new ActivityRow { PlayerId = L(r, 0), SignInCount = I(r, 1), SignInLastDay = L(r, 2), IdleSince = L(r, 3), IdleTotalSeconds = L(r, 4), IdleTimeClaimed = I(r, 5) }
+            ? new ActivityRow
+            {
+                PlayerId = L(r, 0), SignInCount = I(r, 1), SignInLastDay = L(r, 2), IdleSince = L(r, 3), IdleTotalSeconds = L(r, 4), IdleTimeClaimed = I(r, 5),
+                QuickDay = L(r, 6), QuickFreeUsed = I(r, 7), QuickBought = I(r, 8),
+            }
             : null;
     }
 
@@ -75,9 +85,12 @@ public sealed partial class PlayerRepository
     public void SaveActivity(ActivityRow a)
     {
         using var cmd = Cmd("""
-            UPDATE player_activity SET signin_count = @c, signin_last_day = @d, idle_since = @i, idle_total_seconds = @t, idle_time_claimed = @k
+            UPDATE player_activity
+            SET signin_count = @c, signin_last_day = @d, idle_since = @i, idle_total_seconds = @t, idle_time_claimed = @k,
+                quick_day = @qd, quick_free_used = @qf, quick_bought = @qb
             WHERE player_id = @p
-            """, ("@c", a.SignInCount), ("@d", a.SignInLastDay), ("@i", a.IdleSince), ("@t", a.IdleTotalSeconds), ("@k", a.IdleTimeClaimed), ("@p", a.PlayerId));
+            """, ("@c", a.SignInCount), ("@d", a.SignInLastDay), ("@i", a.IdleSince), ("@t", a.IdleTotalSeconds), ("@k", a.IdleTimeClaimed),
+            ("@qd", a.QuickDay), ("@qf", a.QuickFreeUsed), ("@qb", a.QuickBought), ("@p", a.PlayerId));
         cmd.ExecuteNonQuery();
     }
 

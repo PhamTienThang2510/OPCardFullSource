@@ -133,12 +133,12 @@ public class ProgressionRulesTests
     [Fact]
     public void LevelUpCost_IsSumOfHeroExpRows()
     {
-        // markdown/hero_exp.md: Level 1, 2, 3 → u_Consume [[8001,53]], [[8001,60]], [[8001,74]].
+        // markdown/hero_exp.md Level 1, 2, 3: Exp [12,15,19] (hero EXP material), u_Consume [53,60,74] (gold).
         var plan = ProgressionRules.PlanLevelUp(_p, 1, 3, breakLv: 0);
         Assert.Equal(4, plan.NewLevel);
-        Assert.Equal(53 + 60 + 74, plan.CostOf(ItemIds.HeroExpMaterial));
-        Assert.Single(plan.Costs);
-        Assert.Equal(0, plan.CostOf(ItemIds.Gold));
+        Assert.Equal(12 + 15 + 19, plan.CostOf(ItemIds.HeroExpMaterial));
+        Assert.Equal(53 + 60 + 74, plan.CostOf(ItemIds.Gold));
+        Assert.Equal(2, plan.Costs.Count);
     }
 
     [Fact]
@@ -146,7 +146,21 @@ public class ProgressionRulesTests
     {
         var plan = ProgressionRules.PlanLevelUp(_p, 99, 5, breakLv: 3);
         Assert.Equal(100, plan.NewLevel);
-        Assert.Equal(117269, plan.CostOf(ItemIds.HeroExpMaterial)); // Level 99 row only
+        Assert.Equal(73263, plan.CostOf(ItemIds.HeroExpMaterial)); // Level 99 row only, Exp column
+        Assert.Equal(117269, plan.CostOf(ItemIds.Gold)); // Level 99 row only, u_Consume column
+    }
+
+    // markdown/hero_exp.md: Level L's row charges Exp (hero EXP material) and u_Consume (gold) to reach L+1.
+    [Theory]
+    [InlineData(1, 1, 12, 53)]      // 1 -> 2
+    [InlineData(1, 9, 401, 1438)]   // 1 -> 10 (times = 9)
+    [InlineData(10, 1, 136, 449)]   // 10 -> 11
+    public void LevelUpCost_MatchesHeroExpRows(int fromLevel, int times, long expCost, long goldCost)
+    {
+        var plan = ProgressionRules.PlanLevelUp(_p, fromLevel, times, breakLv: 0);
+        Assert.Equal(fromLevel + times, plan.NewLevel);
+        Assert.Equal(expCost, plan.CostOf(ItemIds.HeroExpMaterial));
+        Assert.Equal(goldCost, plan.CostOf(ItemIds.Gold));
     }
 
     [Theory]

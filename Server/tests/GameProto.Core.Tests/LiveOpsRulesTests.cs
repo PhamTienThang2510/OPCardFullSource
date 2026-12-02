@@ -46,10 +46,10 @@ public class LiveOpsRulesTests
     public void Idle_WorkedExamplesFromDocs()
     {
         var rate = LiveOpsRules.IdleRateFor(P, new[] { 101, 102 });
-        var y = LiveOpsRules.IdleYield(P, rate, 0, 9000); // 2 h 30 min
+        var y = LiveOpsRules.IdleYield(P, rate, 0, 9000, vip: 0); // 2 h 30 min
         Assert.Equal((9000, 2250, 100), (y.Seconds, y.Gold, y.Exp));
 
-        y = LiveOpsRules.IdleYield(P, rate, 0, 20 * 3600); // capped at 12 h
+        y = LiveOpsRules.IdleYield(P, rate, 0, 20 * 3600, vip: 0); // capped at 12 h (VIP0)
         Assert.Equal((43200, 10800, 480), (y.Seconds, y.Gold, y.Exp));
 
         Assert.False(LiveOpsRules.CanClaimIdle(P, 1000, 1059));

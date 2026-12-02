@@ -19,7 +19,7 @@ public sealed partial class GameService
     // ---------------------------------------------------------------- rewards
 
     /// <summary>
-    /// Grants <paramref name="rewards"/>: Gold/Gem/Stamina onto <paramref name="player"/> (caller saves it), equipment items
+    /// Grants <paramref name="rewards"/>: Gold/Gem onto <paramref name="player"/> (caller saves it), equipment items
     /// as new equipment, anything else into player_items. Changed stacks/new equipment are collected for the response.
     /// </summary>
     private void Grant(PlayerRepository repo, PlayerRow player, IEnumerable<ItemStack> rewards,
@@ -32,7 +32,6 @@ public sealed partial class GameService
             {
                 case ItemIds.Gold: player.Gold += r.Count; break;
                 case ItemIds.Gem: player.Gem += r.Count; break;
-                case ItemIds.Stamina: player.Stamina += r.Count; break;
                 default:
                     if (ItemIds.IsHeroItem(r.ItemId))
                     {
@@ -104,13 +103,13 @@ public sealed partial class GameService
     private IdleRate IdleRateOf(PlayerRepository repo, long pid) =>
         LiveOpsRules.IdleRateFor(P, repo.GetStages(pid).Where(s => s.Stars > 0).Select(s => s.StageId));
 
-    private IdleState IdleStateOf(PlayerRepository repo, ActivityRow a)
+    private IdleState IdleStateOf(PlayerRepository repo, ActivityRow a, int vip)
     {
         var rate = IdleRateOf(repo, a.PlayerId);
         return new IdleState
         {
             Since = a.IdleSince, GoldPerHour = rate?.GoldPerHour ?? 0, ExpPerHour = rate?.ExpPerHour ?? 0, HeroExpPerHour = rate?.HeroExpPerHour ?? 0,
-            MaxSeconds = P.Idle.MaxSeconds, TotalSeconds = a.IdleTotalSeconds, TimeClaimed = a.IdleTimeClaimed,
+            MaxSeconds = (int)LiveOpsRules.IdleMaxSeconds(P, vip), TotalSeconds = a.IdleTotalSeconds, TimeClaimed = a.IdleTimeClaimed,
         };
     }
 
@@ -151,8 +150,8 @@ public sealed partial class GameService
         if (!LiveOpsRules.CanClaimIdle(P, a.IdleSince, now))
             throw new GameException(ErrorCodes.AlreadyClaimed, $"Idle rewards need at least {P.Idle.MinClaimSeconds} s");
 
-        var y = LiveOpsRules.IdleYield(P, IdleRateOf(repo, pid), a.IdleSince, now);
         var player = LoadPlayer(repo, pid);
+        var y = LiveOpsRules.IdleYield(P, IdleRateOf(repo, pid), a.IdleSince, now, player.Vip);
         player.Gold += y.Gold;
         var lv = PlayerRules.AddExp(P, player.Level, player.Exp, y.Exp);
         (player.Level, player.Exp) = (lv.Level, lv.Exp);
@@ -165,7 +164,7 @@ public sealed partial class GameService
         repo.SaveActivity(a);
         return new IdleClaimResp
         {
-            Idle = IdleStateOf(repo, a), Gold = y.Gold, ExpGained = y.Exp, HeroExp = y.HeroExp, Seconds = y.Seconds,
+            Idle = IdleStateOf(repo, a, player.Vip), Gold = y.Gold, ExpGained = y.Exp, HeroExp = y.HeroExp, Seconds = y.Seconds,
             Player = Info(player), Items = items,
         };
     }
@@ -189,9 +188,64 @@ public sealed partial class GameService
         repo.SaveActivity(a);
         return new IdleTimeClaimResp
         {
-            Idle = IdleStateOf(repo, a), Rewards = Merge(rewards), Player = Info(player), Items = Stacks(changed),
+            Idle = IdleStateOf(repo, a, player.Vip), Rewards = Merge(rewards), Player = Info(player), Items = Stacks(changed),
             NewEquips = newEquips, NewHeroes = newHeroes,
         };
+    }
+
+    // ---------------------------------------------------------------- 1604 IDLE_QUICK_INFO / 1605 IDLE_QUICK
+
+    private DailyAttempts QuickAttempts(ActivityRow a) =>
+        AdventureRules.Attempts(P.Idle.QuickFreePerDay, P.Idle.QuickBuyPerDay, P.Idle.QuickBuyPrices, a.QuickDay, a.QuickFreeUsed, a.QuickBought, Today);
+
+    private static IdleQuickInfoResp QuickInfoOf(DailyAttempts a) =>
+        new() { FreeLeft = a.FreeLeft, BuysLeft = a.BuysLeft, NextPrice = a.NextPrice };
+
+    private object IdleQuickInfo(long pid, PlayerRepository repo)
+    {
+        var a = EnsureActivity(repo, pid);
+        return QuickInfoOf(QuickAttempts(a));
+    }
+
+    private object IdleQuick(long pid, PlayerRepository repo)
+    {
+        var a = EnsureActivity(repo, pid);
+        var (after, price) = AdventureRules.Use(QuickAttempts(a), P.Idle.QuickFreePerDay, P.Idle.QuickBuyPerDay, P.Idle.QuickBuyPrices)
+                              ?? throw new GameException(ErrorCodes.LimitReached, "No Quick Battle attempts left today");
+
+        var player = LoadPlayer(repo, pid);
+        if (price > 0)
+        {
+            if (player.Gem < price) throw new GameException(ErrorCodes.InsufficientCurrency, $"Need {price} gem");
+            player.Gem -= price;
+        }
+
+        var y = LiveOpsRules.QuickYield(P, IdleRateOf(repo, pid));
+        player.Gold += y.Gold;
+        repo.SavePlayer(player);
+        var items = new List<ItemStack>();
+        if (y.HeroExp > 0) items.Add(new ItemStack(ItemIds.HeroExpMaterial, repo.AddItem(pid, ItemIds.HeroExpMaterial, y.HeroExp)));
+
+        a.QuickDay = Today;
+        a.QuickFreeUsed = after.FreeUsed;
+        a.QuickBought = after.Bought;
+        repo.SaveActivity(a);
+
+        return new IdleQuickResp
+        {
+            Attempts = QuickInfoOf(after), GemSpent = price, Gold = y.Gold, HeroExp = y.HeroExp, Items = items, Player = Info(player),
+        };
+    }
+
+    // ---------------------------------------------------------------- 9001 ADMIN_SET_VIP
+
+    private object AdminSetVip(long pid, PlayerRepository repo, AdminSetVipReq req)
+    {
+        if (req.Vip < 0 || req.Vip > 22) throw new GameException(ErrorCodes.InvalidParams, "vip must be 0..22");
+        var player = LoadPlayer(repo, pid);
+        player.Vip = req.Vip;
+        repo.SavePlayer(player);
+        return new AdminSetVipResp { Player = Info(player) };
     }
 
     // ---------------------------------------------------------------- 2101 WHEEL_INFO / 2102 WHEEL_SPIN / 2103 WHEEL_BOX_CLAIM

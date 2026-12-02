@@ -1,3 +1,4 @@
+using System.Linq;
 using GameProto.Core.Battle;
 using GameProto.Core.Config;
 using GameProto.Core.Rules;
@@ -7,58 +8,6 @@ namespace GameProto.Core.Tests;
 public class PlayerRulesTests
 {
     private readonly ProgressionConfig _p = TestConfigs.Real().Progression; // max 60, +1 / 300 s
-
-    private static StaminaState S(long stamina, long updatedAt) => new() { Stamina = stamina, UpdatedAt = updatedAt };
-
-    [Fact]
-    public void Regen_AddsOnePerInterval_AndKeepsTheRemainder()
-    {
-        var s = PlayerRules.Regen(_p, S(50, 1000), 1000 + 3 * 300 + 120);
-        Assert.Equal(53, s.Stamina);
-        Assert.Equal(1000 + 3 * 300, s.UpdatedAt); // the partial 120 s still counts toward the next point
-        Assert.Equal(1000 + 4 * 300, PlayerRules.NextStaminaAt(_p, s));
-    }
-
-    [Fact]
-    public void Regen_DoesNothingBeforeOneInterval()
-    {
-        var s = PlayerRules.Regen(_p, S(50, 1000), 1299);
-        Assert.Equal(50, s.Stamina);
-        Assert.Equal(1000, s.UpdatedAt);
-    }
-
-    [Fact]
-    public void Regen_CapsAtMax_AndStopsTheClock()
-    {
-        var s = PlayerRules.Regen(_p, S(10, 0), 1_000_000);
-        Assert.Equal(60, s.Stamina);
-        Assert.Equal(0, PlayerRules.NextStaminaAt(_p, s));
-    }
-
-    [Fact]
-    public void Regen_NeverReducesStaminaAboveMax()
-    {
-        var s = PlayerRules.Regen(_p, S(75, 0), 1_000_000);
-        Assert.Equal(75, s.Stamina);
-        Assert.Equal(0, PlayerRules.NextStaminaAt(_p, s));
-    }
-
-    [Fact]
-    public void Spend_FromFull_StartsTheClockNow()
-    {
-        var s = PlayerRules.Spend(_p, S(60, 5), 6, 9000);
-        Assert.Equal(54, s.Stamina);
-        Assert.Equal(9000, s.UpdatedAt);
-        Assert.Equal(9300, PlayerRules.NextStaminaAt(_p, s));
-    }
-
-    [Fact]
-    public void Spend_WhileRegenerating_KeepsTheRunningClock()
-    {
-        var s = PlayerRules.Spend(_p, S(40, 8800), 6, 9000);
-        Assert.Equal(34, s.Stamina);
-        Assert.Equal(8800, s.UpdatedAt);
-    }
 
     [Fact]
     public void AddExp_LevelsUpAndCarriesOverflow()
@@ -87,10 +36,10 @@ public class PlayerRulesTests
     {
         var t = TestConfigs.LoadTables();
         t.Progression.PlayerExpToNext.RemoveAt(0);
-        t.Progression.StaminaRegenSeconds = 0;
+        t.Progression.Idle.MinClaimSeconds = -1;
         var ex = Assert.Throws<ConfigException>(() => t.Build());
         Assert.Contains(ex.Errors, e => e.Contains("playerExpToNext"));
-        Assert.Contains(ex.Errors, e => e.Contains("staminaRegenSeconds"));
+        Assert.Contains(ex.Errors, e => e.Contains("minClaimSeconds"));
     }
 }
 

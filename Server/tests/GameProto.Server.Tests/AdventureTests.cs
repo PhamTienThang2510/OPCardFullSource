@@ -383,7 +383,7 @@ public class AdventureMigrationTests
             db.Migrate(cfg); // idempotent
 
             using var c2 = db.Open();
-            Assert.Equal(9, Database.SchemaVersion);
+            Assert.Equal(10, Database.SchemaVersion);
             Assert.Equal(Database.SchemaVersion, Convert.ToInt32(Scalar(c2, "PRAGMA user_version")));
             foreach (var t in new[] { "player_baratie", "player_tower", "tower_records" })
                 Assert.Equal(0, Convert.ToInt32(Scalar(c2, $"SELECT COUNT(*) FROM {t}")));

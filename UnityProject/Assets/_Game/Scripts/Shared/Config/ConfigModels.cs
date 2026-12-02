@@ -258,7 +258,6 @@ namespace GameProto.Core.Config
         public string Name { get; set; }
         public long Gold { get; set; }
         public long Gem { get; set; }
-        public long Stamina { get; set; }
         public List<int> HeroIds { get; set; } = new List<int>();
         public List<int> Formation { get; set; } = new List<int>();
         public List<int> EquipIds { get; set; } = new List<int>();
@@ -268,9 +267,9 @@ namespace GameProto.Core.Config
 
     public class LiberationConfig
     {
-        /// <summary>u_Consume2 item paid with Gold.</summary>
-        public int GoldItemId { get; set; }
-        /// <summary>u_Consume2 item paid with the hero's own shards.</summary>
+        /// <summary>u_Consume2 item paid as Ascension Crystal (original id 1001, not player.Gold despite the old field name).</summary>
+        public int CrystalItemId { get; set; }
+        /// <summary>u_Consume2 item paid as the fixed liberation material (id 1032); not hero-specific, unlike ItemIds.ShardOf.</summary>
         public int ShardItemId { get; set; }
         /// <summary>Growth bonus per step (bp) for each stat whose Racial*Multiple is above 0 (s_Explain: "Wachstum: 10%").</summary>
         public int GrowthBonusBp { get; set; }
@@ -298,16 +297,17 @@ namespace GameProto.Core.Config
     public class HeroExpRow
     {
         public int Level { get; set; }
-        /// <summary>Not used yet: its meaning is unconfirmed in markdown/game-features-and-architecture.md.</summary>
+        /// <summary>Hero EXP material (ItemIds.HeroExpMaterial) spent to go from Level to Level + 1.</summary>
         public long Exp { get; set; }
-        /// <summary>[[itemId, count], ...] spent to go from Level to Level + 1.</summary>
+        /// <summary>[[itemId, count], ...] spent to go from Level to Level + 1 (itemId already remapped to OPCard space, e.g. Gold = 1).</summary>
         public List<List<long>> U_Consume { get; set; } = new List<List<long>>();
     }
 
     public class BreakCost
     {
         public long Gold { get; set; }
-        public int Shards { get; set; }
+        /// <summary>Ascension Crystal (ItemIds.AscensionCrystal), markdown/breakthrough.md u_NeedItem id 1001.</summary>
+        public int Crystal { get; set; }
     }
 
     /// <summary>One TAB_RaceRestraint row (markdown/race-restraint.md), original field names.</summary>
@@ -329,7 +329,6 @@ namespace GameProto.Core.Config
         public int RageOnHit { get; set; }
         public int DefBase { get; set; }
         public int DefFactor { get; set; }
-        public int StaminaCost { get; set; }
         /// <summary>Faction counters (TAB_RaceRestraint): base damage * (10000 + Hurt) / 10000; no row = unchanged.</summary>
         public List<RaceRestraint> RaceRestraint { get; set; } = new List<RaceRestraint>();
     }
@@ -351,8 +350,6 @@ namespace GameProto.Core.Config
         public List<int> StarUpShards { get; set; } = new List<int>();
         public int PlayerMaxLevel { get; set; } = 1;
         public List<int> PlayerExpToNext { get; set; } = new List<int>();
-        public int StaminaMax { get; set; }
-        public int StaminaRegenSeconds { get; set; }
         public NewAccountConfig NewAccount { get; set; }
         public BattleRules Battle { get; set; }
         /// <summary>Time zone of the daily reset, in minutes east of UTC (420 = 00:00 in Vietnam).</summary>

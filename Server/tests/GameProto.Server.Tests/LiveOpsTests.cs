@@ -40,7 +40,7 @@ public class SignInAndIdleTests(GameServerFactory f) : IClassFixture<GameServerF
         f.Time.Advance(TimeSpan.FromDays(4)); // skipped days do not break the cycle: day 3 is next
         r = await c.CallOkAsync(MsgIds.SignInClaim);
         Assert.Equal(3, r.GetProperty("signIn").GetProperty("day").GetInt32());
-        Assert.Equal(90, r.GetProperty("player").L("stamina")); // 60 + 30, above staminaMax
+        Assert.Equal(5000 + 15000, r.GetProperty("items").Item(8001)); // starter 5000 + day 3 reward (hero EXP material ×500)
 
         NextDay(); await c.CallOkAsync(MsgIds.SignInClaim);  // day 4
         NextDay();
@@ -171,22 +171,22 @@ public class ShopTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         var (c, login) = await f.LoginAsync();
         using var _c = c;
         var list = await c.CallOkAsync(MsgIds.ShopList);
-        Assert.Equal(8, list.GetProperty("goods").GetArrayLength());
+        Assert.Equal(7, list.GetProperty("goods").GetArrayLength());
         Assert.All(list.GetProperty("goods").EnumerateArray(), g => Assert.Equal(0, g.GetProperty("bought").GetInt32()));
         Assert.Equal(login.GetProperty("signIn").L("nextResetAt"), list.L("resetAt"));
 
-        var r = await c.CallOkAsync(MsgIds.ShopBuy, new { shopId = 1, count = 2 }); // 2 × (30 stamina for 50 gem)
-        Assert.Equal(login.Gem() - 100, r.Gem());
-        Assert.Equal(120, r.GetProperty("player").L("stamina"));
-        Assert.Equal(2, r.GetProperty("goods")[0].GetProperty("bought").GetInt32());
-        Assert.Equal(ErrorCodes.LimitReached, await c.CallErrAsync(MsgIds.ShopBuy, new { shopId = 1, count = 2 }));
-        await c.CallOkAsync(MsgIds.ShopBuy, new { shopId = 1, count = 1 });
-        Assert.Equal(ErrorCodes.LimitReached, await c.CallErrAsync(MsgIds.ShopBuy, new { shopId = 1, count = 1 }));
+        var r = await c.CallOkAsync(MsgIds.ShopBuy, new { shopId = 2, count = 4 }); // 4 × (20000 gold for 100 gem), dailyLimit 5
+        Assert.Equal(login.Gem() - 400, r.Gem());
+        Assert.Equal(login.Gold() + 80000, r.Gold());
+        Assert.Equal(4, r.GetProperty("goods")[0].GetProperty("bought").GetInt32());
+        Assert.Equal(ErrorCodes.LimitReached, await c.CallErrAsync(MsgIds.ShopBuy, new { shopId = 2, count = 2 }));
+        await c.CallOkAsync(MsgIds.ShopBuy, new { shopId = 2, count = 1 });
+        Assert.Equal(ErrorCodes.LimitReached, await c.CallErrAsync(MsgIds.ShopBuy, new { shopId = 2, count = 1 }));
 
         f.Time.Advance(TimeSpan.FromDays(1));
         var after = await c.CallOkAsync(MsgIds.ShopList);
         Assert.Equal(0, after.GetProperty("goods")[0].GetProperty("bought").GetInt32());
-        await c.CallOkAsync(MsgIds.ShopBuy, new { shopId = 1, count = 1 });
+        await c.CallOkAsync(MsgIds.ShopBuy, new { shopId = 2, count = 1 });
     }
 
     [Fact]
@@ -227,7 +227,7 @@ public class ArenaTests(GameServerFactory f) : IClassFixture<GameServerFactory>
 
         Assert.Equal(ErrorCodes.OpponentNotFound, await a.CallErrAsync(MsgIds.ArenaFight, new { opponentId = 123456789 }));
 
-        // One fight against a bot: ±points, gold reward, one ticket, no stamina, stageId 0.
+        // One fight against a bot: ±points, gold reward, one ticket, stageId 0.
         var fight = await a.CallOkAsync(MsgIds.ArenaFight, new { opponentId = -2 });
         bool won = fight.GetProperty("report").GetProperty("win").GetBoolean();
         Assert.Equal(0, fight.GetProperty("report").GetProperty("stageId").GetInt32());
@@ -235,7 +235,6 @@ public class ArenaTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         Assert.Equal(1000 + (won ? 20 : -10), fight.L("points"));
         Assert.Equal(loginA.Gold() + (won ? 2000 : 500), fight.Gold());
         Assert.Equal(4, fight.L("tickets"));
-        Assert.Equal(60, fight.GetProperty("player").L("stamina"));
         Assert.Equal(won ? 1 : 0, fight.L("wins"));
         // stages.md tier 1: StageExp 30, WinExp 40, LoseExp 15 → a win moves up to tier 2 with 10 EXP left.
         Assert.Equal(won ? (2L, 10L, 40L, true) : (1L, 15L, 15L, false),

@@ -47,7 +47,9 @@ public class DatabaseTests
             uid = r.A("heroes")[0].L("uid");
         }
 
-        // 5 000 hero EXP material, level L→L+1 costs hero_exp.md row L: exactly 14 level-ups fit (4 877) whatever the interleaving.
+        // Starting gold (10 000) caps it at 17 level-ups whatever the interleaving: cumulative u_Consume (gold)
+        // through level 17 is 8 825, level 18 needs 1 735 more; 5 000 hero EXP material (cumulative Exp
+        // through level 17 is 2 844) is not the binding constraint.
         var results = await Task.WhenAll(clients.Select(async c =>
         {
             var codes = new List<int>();
@@ -55,12 +57,13 @@ public class DatabaseTests
             return codes;
         }));
 
-        Assert.Equal(14, results.SelectMany(x => x).Count(code => code == 0));
+        Assert.Equal(17, results.SelectMany(x => x).Count(code => code == 0));
         Assert.All(results.SelectMany(x => x), code => Assert.True(code is 0 or ErrorCodes.InsufficientCurrency, $"code {code}"));
 
         var (check, login) = await f.LoginAsync(device);
-        Assert.Equal(15, login.A("heroes").Single(h => h.L("uid") == uid).I("level"));
-        Assert.Equal(5000 - 4877, login.A("items").Single(x => x.I("itemId") == 8001).L("count"));
+        Assert.Equal(18, login.A("heroes").Single(h => h.L("uid") == uid).I("level"));
+        Assert.Equal(5000 - 2844, login.A("items").Single(x => x.I("itemId") == 8001).L("count"));
+        Assert.Equal(10000 - 8825, login.GetProperty("player").L("gold"));
         foreach (var c in clients.Append(check)) c.Dispose();
     }
 

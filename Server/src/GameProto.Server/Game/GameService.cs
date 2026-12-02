@@ -54,6 +54,8 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
             MsgIds.SignInClaim => Run(repo => SignInClaim(pid, repo), pid),
             MsgIds.IdleClaim => Run(repo => IdleClaim(pid, repo), pid),
             MsgIds.IdleTimeClaim => Run(repo => IdleTimeClaim(pid, repo), pid),
+            MsgIds.IdleQuickInfo => Run(repo => IdleQuickInfo(pid, repo), pid),
+            MsgIds.IdleQuick => Run(repo => IdleQuick(pid, repo), pid),
             MsgIds.MailList => Run(repo => MailList(pid, repo), pid),
             MsgIds.MailClaim => Run(repo => MailClaim(pid, repo, Parse<MailClaimReq>(payload)), pid),
             MsgIds.ShopList => Run(repo => ShopList(pid, repo), pid),
@@ -73,6 +75,7 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
             MsgIds.TowerFight => Run(repo => TowerFight(pid, repo), pid),
             MsgIds.TowerRaid => Run(repo => TowerRaid(pid, repo), pid),
             MsgIds.TowerRank => Run(repo => TowerRank(repo, Parse<TowerRankReq>(payload)), pid),
+            MsgIds.AdminSetVip => Run(repo => AdminSetVip(pid, repo, Parse<AdminSetVipReq>(payload)), pid),
             _ => throw new GameException(ErrorCodes.InvalidParams, $"Unknown msgId {msgId}"),
         };
     }
@@ -123,7 +126,7 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
             repo.LockPlayer(player.Id);
         }
 
-        player = LoadPlayer(repo, player.Id); // applies stamina regen
+        player = LoadPlayer(repo, player.Id);
         var token = RandomNumberGenerator.GetHexString(32, lowercase: true);
         repo.SetToken(player.Id, token);
         session.PlayerId = player.Id;
@@ -140,7 +143,7 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
             Formation = repo.GetFormation(player.Id),
             Stages = repo.GetStages(player.Id),
             SignIn = SignInStateOf(activity),
-            Idle = IdleStateOf(repo, activity),
+            Idle = IdleStateOf(repo, activity, player.Vip),
             UnclaimedMails = repo.CountUnclaimedMails(player.Id),
         };
     }
@@ -151,7 +154,7 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
         var name = string.IsNullOrWhiteSpace(requestedName) ? na.Name : requestedName.Trim();
         if (name.Length > 24) name = name[..24];
 
-        var id = repo.InsertPlayer(deviceId, name, na.Gold, na.Gem, na.Stamina, NowUnix);
+        var id = repo.InsertPlayer(deviceId, name, na.Gold, na.Gem);
         var uidByHero = new Dictionary<int, long>();
         foreach (var heroId in na.HeroIds)
             uidByHero[heroId] = InsertNewHero(repo, id, heroId);
@@ -179,14 +182,21 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
 
         // Cost: progression.heroExp u_Consume per level (CONTRACT §2.3), all or nothing.
         var plan = ProgressionRules.PlanLevelUp(p, hero.Level, req.Times, hero.BreakLv);
+        var player = LoadPlayer(repo, pid);
         foreach (var c in plan.Costs)
-            if (repo.GetItemCount(pid, c.ItemId) < c.Count)
-                throw new GameException(ErrorCodes.InsufficientCurrency, $"Need {c.Count} of item {c.ItemId}");
+        {
+            long have = c.ItemId == ItemIds.Gold ? player.Gold : repo.GetItemCount(pid, c.ItemId);
+            if (have < c.Count) throw new GameException(ErrorCodes.InsufficientCurrency, $"Need {c.Count} of item {c.ItemId}");
+        }
 
         var left = new List<ItemStack>();
-        foreach (var c in plan.Costs) left.Add(new ItemStack(c.ItemId, repo.AddItem(pid, c.ItemId, -c.Count)));
+        foreach (var c in plan.Costs)
+        {
+            if (c.ItemId == ItemIds.Gold) { player.Gold -= c.Count; left.Add(new ItemStack(c.ItemId, player.Gold)); }
+            else left.Add(new ItemStack(c.ItemId, repo.AddItem(pid, c.ItemId, -c.Count)));
+        }
         hero.Level = plan.NewLevel;
-        var player = LoadPlayer(repo, pid);
+        repo.SavePlayer(player);
         return new HeroLevelUpResp { Hero = SaveHero(repo, hero), Gold = player.Gold, Items = left };
     }
 
@@ -218,15 +228,14 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
         if (hero.Level < cap) throw new GameException(ErrorCodes.BreakLevelRequired, $"Reach level {cap} first");
 
         var player = LoadPlayer(repo, pid);
-        int shardId = ItemIds.ShardOf(hero.HeroId);
-        if (player.Gold < cost.Gold || repo.GetItemCount(pid, shardId) < cost.Shards)
-            throw new GameException(ErrorCodes.InsufficientCurrency, $"Need {cost.Gold} gold and {cost.Shards} shards of item {shardId}");
+        if (player.Gold < cost.Gold || repo.GetItemCount(pid, ItemIds.AscensionCrystal) < cost.Crystal)
+            throw new GameException(ErrorCodes.InsufficientCurrency, $"Need {cost.Gold} gold and {cost.Crystal} of item {ItemIds.AscensionCrystal}");
 
         player.Gold -= cost.Gold;
-        long left = repo.AddItem(pid, shardId, -cost.Shards);
+        long left = repo.AddItem(pid, ItemIds.AscensionCrystal, -cost.Crystal);
         hero.BreakLv++;
         repo.SavePlayer(player);
-        return new HeroBreakResp { Hero = SaveHero(repo, hero), Gold = player.Gold, Items = [new ItemStack(shardId, left)] };
+        return new HeroBreakResp { Hero = SaveHero(repo, hero), Gold = player.Gold, Items = [new ItemStack(ItemIds.AscensionCrystal, left)] };
     }
 
     // ---------------------------------------------------------------- 1105 HERO_LIBERATE
@@ -239,17 +248,16 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
                   ?? throw new GameException(ErrorCodes.MaxLevelReached, "Hero is fully liberated");
         if (hero.Star < p.MaxStar) throw new GameException(ErrorCodes.StarRequired, $"Reach {p.MaxStar} stars first");
 
-        var (gold, shards) = ProgressionRules.LiberationCost(p, row);
-        var player = LoadPlayer(repo, pid);
-        int shardId = ItemIds.ShardOf(hero.HeroId);
-        if (player.Gold < gold || repo.GetItemCount(pid, shardId) < shards)
-            throw new GameException(ErrorCodes.InsufficientCurrency, $"Need {gold} gold and {shards} shards of item {shardId}");
+        var (crystal, shards) = ProgressionRules.LiberationCost(p, row);
+        int shardId = p.Liberation.ShardItemId;
+        if (repo.GetItemCount(pid, ItemIds.AscensionCrystal) < crystal || repo.GetItemCount(pid, shardId) < shards)
+            throw new GameException(ErrorCodes.InsufficientCurrency, $"Need {crystal} of item {ItemIds.AscensionCrystal} and {shards} of item {shardId}");
 
-        player.Gold -= gold;
+        long leftCrystal = repo.AddItem(pid, ItemIds.AscensionCrystal, -crystal);
         long left = repo.AddItem(pid, shardId, -shards);
         hero.LibStep++;
-        repo.SavePlayer(player);
-        return new HeroLiberateResp { Hero = SaveHero(repo, hero), Gold = player.Gold, Items = [new ItemStack(shardId, left)] };
+        var player = LoadPlayer(repo, pid);
+        return new HeroLiberateResp { Hero = SaveHero(repo, hero), Gold = player.Gold, Items = [new ItemStack(ItemIds.AscensionCrystal, leftCrystal), new ItemStack(shardId, left)] };
     }
 
     // ---------------------------------------------------------------- 1502 / 1503 EQUIPMENT
@@ -377,10 +385,6 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
         if (formation.Count == 0) throw new GameException(ErrorCodes.InvalidParams, "Formation is empty");
 
         var player = LoadPlayer(repo, pid);
-        int staminaCost = cfg.Battle.StaminaCost;
-        if (player.Stamina < staminaCost) throw new GameException(ErrorCodes.InsufficientCurrency, $"Need {staminaCost} stamina");
-        var spent = PlayerRules.Spend(cfg.Progression, Stamina(player), staminaCost, NowUnix);
-        (player.Stamina, player.StaminaUpdatedAt) = (spent.Stamina, spent.UpdatedAt);
 
         var heroes = repo.GetHeroes(pid).ToDictionary(h => h.Uid);
         var allies = formation.Select(f =>
@@ -411,7 +415,6 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
                 {
                     case ItemIds.Gold: player.Gold += r.Count; break;
                     case ItemIds.Gem: player.Gem += r.Count; break;
-                    case ItemIds.Stamina: player.Stamina += r.Count; break;
                     default: changedItems[r.ItemId] = repo.AddItem(pid, r.ItemId, r.Count); break;
                 }
             }
@@ -445,28 +448,14 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
 
     // ---------------------------------------------------------------- helpers
 
-    private static StaminaState Stamina(PlayerRow p) => new() { Stamina = p.Stamina, UpdatedAt = p.StaminaUpdatedAt };
-
-    /// <summary>Reads the player and applies stamina regen up to now (CONTRACT §2.3), saving it if it changed.</summary>
-    private PlayerRow LoadPlayer(PlayerRepository repo, long pid)
-    {
-        var p = repo.FindPlayerById(pid) ?? throw new GameException(ErrorCodes.InvalidSession, "Player not found");
-        var s = PlayerRules.Regen(cfg.Progression, Stamina(p), NowUnix);
-        if (s.Stamina != p.Stamina || s.UpdatedAt != p.StaminaUpdatedAt)
-        {
-            (p.Stamina, p.StaminaUpdatedAt) = (s.Stamina, s.UpdatedAt);
-            repo.SavePlayer(p);
-        }
-        return p;
-    }
+    private PlayerRow LoadPlayer(PlayerRepository repo, long pid) =>
+        repo.FindPlayerById(pid) ?? throw new GameException(ErrorCodes.InvalidSession, "Player not found");
 
     private PlayerInfo Info(PlayerRow p) => new()
     {
         Id = p.Id, Name = p.Name, Level = p.Level, Exp = p.Exp,
         ExpToNext = PlayerRules.ExpToNext(cfg.Progression, p.Level),
-        Gold = p.Gold, Gem = p.Gem, Stamina = p.Stamina,
-        StaminaMax = cfg.Progression.StaminaMax,
-        NextStaminaAt = PlayerRules.NextStaminaAt(cfg.Progression, Stamina(p)),
+        Gold = p.Gold, Gem = p.Gem, Vip = p.Vip,
         ServerTime = NowUnix,
     };
 

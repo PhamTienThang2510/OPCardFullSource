@@ -22,13 +22,13 @@ public class LiberationRulesTests
     }
 
     [Fact]
-    public void Costs_MapItem1001ToGold_And1032ToOwnShards()
+    public void Costs_MapItem1001ToCrystal_And1032ToLiberationMaterial()
     {
         Assert.Equal((7500L, 10L), ProgressionRules.LiberationCost(P, ProgressionRules.NextLiberation(P, 0)!)); // 13/1
         Assert.Equal((10000L, 15L), ProgressionRules.LiberationCost(P, ProgressionRules.NextLiberation(P, 4)!)); // 14/1
         Assert.Equal((8000L, 10L), ProgressionRules.LiberationCost(P, ProgressionRules.NextLiberation(P, 7)!)); // 14/4
-        long totalGold = Enumerable.Range(0, 8).Sum(k => ProgressionRules.LiberationCost(P, ProgressionRules.NextLiberation(P, k)!).Gold);
-        Assert.Equal(4 * 7500 + 2 * 10000 + 2 * 8000, totalGold);
+        long totalCrystal = Enumerable.Range(0, 8).Sum(k => ProgressionRules.LiberationCost(P, ProgressionRules.NextLiberation(P, k)!).Crystal);
+        Assert.Equal(4 * 7500 + 2 * 10000 + 2 * 8000, totalCrystal);
     }
 
     [Fact]
