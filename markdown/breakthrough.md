@@ -219,9 +219,15 @@ Nguồn dataen/TAB_HeroMaxLv_1.lua.bytes. Khối JSON có **10 bản ghi**.
 
 Tra theo cặp (BreakID, BreakLv). Mỗi giá trị gốc trong bảng đối chiếu ghi kèm các BreakID áp dụng. TAB_Item xác định 1001 = Ascension Crystal và 8001 = Belly. Các cặp u_NeedItem được đọc theo dạng [ID vật phẩm, số lượng]. HeroMaxLv dùng AdvanceLv nên được ghi riêng.
 
-## Chưa xác nhận
+## Luật OPCard (chốt 2026-12-02)
 
-Chưa xác nhận u_NeedItem được tính ở bậc hiện có hay bậc đích, quy mô/công thức của LifeMultiple và AtkMultiple, cách cộng u_AddAbility, và thứ tự ưu tiên giữa MaxLevel, Maxlv, HeroMaxLv và trần theo sao. Cần xác nhận cách xử lý 999, [[]] và Unlock = 0.
+Theo quyết định Q27 A / Q28 B / Q29 A (chủ dự án duyệt 2026-12-02, handoff `docs/gdd/handoff/2026-12-02-dot-pha.md`):
+
+1. `u_NeedItem` lấy ở **mốc hiện tại** (theo code gốc `UIMyHero`), không lấy ở mốc đích.
+2. `LifeMultiple` / `AtkMultiple` là bp, nhân **chỉ phần tăng theo cấp** của HP / ATK (xem `markdown/mechanics.md`). Phần base và DEF/SPD không nhân.
+3. `u_AddAbility` của dòng mốc mới được cộng phẳng và **cộng dồn** qua các lần đột phá (giả định của GD, gốc chưa xác nhận).
+4. Trần cấp = `MaxLevel` của mốc hiện tại. Riêng giá trị gốc `999` được OPCard thay bằng **200** (bằng trần cấp người chơi, số do GD đặt). `Maxlv`, `HeroMaxLv` và `Unlock` chưa dùng.
+5. `[[]]` (u_NeedItem rỗng) đánh dấu **mốc cuối** của thang riêng theo BreakID — không đột phá tiếp được nữa.
 
 ## So với bản hiện tại
 
@@ -248,3 +254,4 @@ Chưa xác nhận u_NeedItem được tính ở bậc hiện có hay bậc đíc
 | breakLevelCaps[6] | — | 999 (1005, 1105, 1205) |
 | breakCosts[6] | — | [[]] (1005, 1105, 1205) |
 | breakMultipliers[6] | — | [11670,11670] (1005, 1105, 1205) |
+| (toàn bộ bảng trên) | 1 thang chung (`breakLevelCaps`/`breakCosts`/`breakMultipliers`) | Đã thay bằng dữ liệu gốc, xem mục "Luật OPCard" — `Configs/progression.json` dùng bảng `breakTables` theo từng `breakId` (1001/1002/1003/1004/1005/1105/1205), không còn 1 thang chung |

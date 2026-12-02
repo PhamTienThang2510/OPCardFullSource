@@ -1,5 +1,5 @@
 {
-  "maxLevel": 100,
+  "maxLevel": 200,
   "maxStar": 6,
   "heroExp": [
     {
@@ -4003,47 +4003,892 @@
       ]
     }
   ],
-  "starMultipliers": [
-    10000,
-    11000,
-    12500,
-    14500,
-    17000,
-    20000
-  ],
-  "breakMultipliers": [
-    10000,
-    11500,
-    13000,
-    15000
-  ],
-  "breakLevelCaps": [
-    20,
-    40,
-    60,
-    100
-  ],
-  "breakCosts": [
-    {
-      "gold": 10000,
-      "crystal": 50
-    },
-    {
-      "gold": 20000,
-      "crystal": 100
-    },
-    {
-      "gold": 40000,
-      "crystal": 200
-    }
-  ],
-  "starUpShards": [
-    10,
-    20,
-    40,
-    80,
-    120
-  ],
+  "starMultipliers": [10000, 11000, 12500, 14500, 17000, 20000],
+  "breakTables": {
+    "1001": [
+      {
+        "breakLv": 0,
+        "levelCap": 30,
+        "lifeMultiple": 4761,
+        "atkMultiple": 4761,
+        "addAbility": [],
+        "cost": {
+          "crystal": 50,
+          "gold": 10000
+        }
+      },
+      {
+        "breakLv": 1,
+        "levelCap": 40,
+        "lifeMultiple": 5523,
+        "atkMultiple": 5523,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": null
+      }
+    ],
+    "1002": [
+      {
+        "breakLv": 0,
+        "levelCap": 30,
+        "lifeMultiple": 4761,
+        "atkMultiple": 4761,
+        "addAbility": [],
+        "cost": {
+          "crystal": 50,
+          "gold": 10000
+        }
+      },
+      {
+        "breakLv": 1,
+        "levelCap": 40,
+        "lifeMultiple": 5523,
+        "atkMultiple": 5523,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 100,
+          "gold": 20000
+        }
+      },
+      {
+        "breakLv": 2,
+        "levelCap": 50,
+        "lifeMultiple": 6407,
+        "atkMultiple": 6407,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": null
+      }
+    ],
+    "1003": [
+      {
+        "breakLv": 0,
+        "levelCap": 30,
+        "lifeMultiple": 4761,
+        "atkMultiple": 4761,
+        "addAbility": [],
+        "cost": {
+          "crystal": 50,
+          "gold": 10000
+        }
+      },
+      {
+        "breakLv": 1,
+        "levelCap": 40,
+        "lifeMultiple": 5523,
+        "atkMultiple": 5523,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 100,
+          "gold": 20000
+        }
+      },
+      {
+        "breakLv": 2,
+        "levelCap": 50,
+        "lifeMultiple": 6407,
+        "atkMultiple": 6407,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 200,
+          "gold": 40000
+        }
+      },
+      {
+        "breakLv": 3,
+        "levelCap": 60,
+        "lifeMultiple": 7432,
+        "atkMultiple": 7432,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": null
+      }
+    ],
+    "1004": [
+      {
+        "breakLv": 0,
+        "levelCap": 30,
+        "lifeMultiple": 4761,
+        "atkMultiple": 4761,
+        "addAbility": [],
+        "cost": {
+          "crystal": 50,
+          "gold": 10000
+        }
+      },
+      {
+        "breakLv": 1,
+        "levelCap": 40,
+        "lifeMultiple": 5523,
+        "atkMultiple": 5523,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 100,
+          "gold": 20000
+        }
+      },
+      {
+        "breakLv": 2,
+        "levelCap": 50,
+        "lifeMultiple": 6407,
+        "atkMultiple": 6407,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 200,
+          "gold": 40000
+        }
+      },
+      {
+        "breakLv": 3,
+        "levelCap": 60,
+        "lifeMultiple": 7432,
+        "atkMultiple": 7432,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 500,
+          "gold": 100000
+        }
+      },
+      {
+        "breakLv": 4,
+        "levelCap": 80,
+        "lifeMultiple": 8621,
+        "atkMultiple": 8621,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 1000,
+          "gold": 200000
+        }
+      },
+      {
+        "breakLv": 5,
+        "levelCap": 100,
+        "lifeMultiple": 10000,
+        "atkMultiple": 10000,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": null
+      }
+    ],
+    "1005": [
+      {
+        "breakLv": 0,
+        "levelCap": 30,
+        "lifeMultiple": 4761,
+        "atkMultiple": 4761,
+        "addAbility": [],
+        "cost": {
+          "crystal": 50,
+          "gold": 10000
+        }
+      },
+      {
+        "breakLv": 1,
+        "levelCap": 40,
+        "lifeMultiple": 5523,
+        "atkMultiple": 5523,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 100,
+          "gold": 20000
+        }
+      },
+      {
+        "breakLv": 2,
+        "levelCap": 50,
+        "lifeMultiple": 6407,
+        "atkMultiple": 6407,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 200,
+          "gold": 40000
+        }
+      },
+      {
+        "breakLv": 3,
+        "levelCap": 60,
+        "lifeMultiple": 7432,
+        "atkMultiple": 7432,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 500,
+          "gold": 100000
+        }
+      },
+      {
+        "breakLv": 4,
+        "levelCap": 80,
+        "lifeMultiple": 8621,
+        "atkMultiple": 8621,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 1000,
+          "gold": 200000
+        }
+      },
+      {
+        "breakLv": 5,
+        "levelCap": 100,
+        "lifeMultiple": 10000,
+        "atkMultiple": 10000,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 2000,
+          "gold": 500000
+        }
+      },
+      {
+        "breakLv": 6,
+        "levelCap": 200,
+        "lifeMultiple": 11670,
+        "atkMultiple": 11670,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": null
+      }
+    ],
+    "1105": [
+      {
+        "breakLv": 0,
+        "levelCap": 30,
+        "lifeMultiple": 4761,
+        "atkMultiple": 4761,
+        "addAbility": [],
+        "cost": {
+          "crystal": 50,
+          "gold": 10000
+        }
+      },
+      {
+        "breakLv": 1,
+        "levelCap": 40,
+        "lifeMultiple": 5523,
+        "atkMultiple": 5523,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 100,
+          "gold": 20000
+        }
+      },
+      {
+        "breakLv": 2,
+        "levelCap": 50,
+        "lifeMultiple": 6407,
+        "atkMultiple": 6407,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 200,
+          "gold": 40000
+        }
+      },
+      {
+        "breakLv": 3,
+        "levelCap": 60,
+        "lifeMultiple": 7432,
+        "atkMultiple": 7432,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 500,
+          "gold": 100000
+        }
+      },
+      {
+        "breakLv": 4,
+        "levelCap": 80,
+        "lifeMultiple": 8621,
+        "atkMultiple": 8621,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 1000,
+          "gold": 200000
+        }
+      },
+      {
+        "breakLv": 5,
+        "levelCap": 100,
+        "lifeMultiple": 10000,
+        "atkMultiple": 10000,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 2000,
+          "gold": 500000
+        }
+      },
+      {
+        "breakLv": 6,
+        "levelCap": 200,
+        "lifeMultiple": 11670,
+        "atkMultiple": 11670,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": null
+      }
+    ],
+    "1205": [
+      {
+        "breakLv": 0,
+        "levelCap": 30,
+        "lifeMultiple": 4761,
+        "atkMultiple": 4761,
+        "addAbility": [],
+        "cost": {
+          "crystal": 50,
+          "gold": 10000
+        }
+      },
+      {
+        "breakLv": 1,
+        "levelCap": 40,
+        "lifeMultiple": 5523,
+        "atkMultiple": 5523,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 100,
+          "gold": 20000
+        }
+      },
+      {
+        "breakLv": 2,
+        "levelCap": 50,
+        "lifeMultiple": 6407,
+        "atkMultiple": 6407,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 200,
+          "gold": 40000
+        }
+      },
+      {
+        "breakLv": 3,
+        "levelCap": 60,
+        "lifeMultiple": 7432,
+        "atkMultiple": 7432,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 500,
+          "gold": 100000
+        }
+      },
+      {
+        "breakLv": 4,
+        "levelCap": 80,
+        "lifeMultiple": 8621,
+        "atkMultiple": 8621,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 1000,
+          "gold": 200000
+        }
+      },
+      {
+        "breakLv": 5,
+        "levelCap": 165,
+        "lifeMultiple": 10000,
+        "atkMultiple": 10000,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": {
+          "crystal": 2000,
+          "gold": 500000
+        }
+      },
+      {
+        "breakLv": 6,
+        "levelCap": 200,
+        "lifeMultiple": 11670,
+        "atkMultiple": 11670,
+        "addAbility": [
+          [
+            1,
+            200
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            4,
+            10
+          ]
+        ],
+        "cost": null
+      }
+    ]
+  },
+  "starUpShards": [10, 20, 40, 80, 120],
   "liberation": {
     "crystalItemId": 1001,
     "shardItemId": 1032,

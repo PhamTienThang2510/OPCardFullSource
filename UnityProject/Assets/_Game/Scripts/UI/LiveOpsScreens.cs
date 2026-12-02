@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using GameProto.Core.Protocol;
+using GameProto.Core.Rules;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -135,6 +137,170 @@ namespace Game.Client.UI
             claim.name = "MailClaim";
             claim.interactable = !mail.Claimed;
             claim.GetComponentInChildren<Text>().color = UIAssets.InkDark;
+        }
+    }
+
+    /// <summary>
+    /// Nhiệm vụ ngày + điểm năng động (handoff 2026-12-02-nhiem-vu-ngay.md mục 4). CONTRACT (danh sách/nhận
+    /// nhiệm vụ/mở rương) và các sự kiện đếm (login, gacha_pull, arena_fight…) chưa chốt, nên tiến độ/điểm/rương
+    /// ở đây là state cục bộ trên máy (<see cref="DailyMissionData"/>), không gọi App.Api — demo đúng luật hiển
+    /// thị/thứ tự/3-trạng-thái nút, chờ Kiến trúc sư+Server nối dây thật rồi thay state này bằng App.State.
+    /// </summary>
+    public sealed class DailyMissionScreen : UIScreen
+    {
+        private RectTransform _fill, _chests, _list;
+        private Text _points, _reset;
+
+        protected override void Build(RectTransform root)
+        {
+            UIAssets.PlaceBg(root, "inventory_bg");
+            UIAssets.TopBar(root, "Nhiệm Vụ Ngày", App);
+
+            var board = UIFactory.Panel(root, "Board", UIAssets.NavyBar, new Vector2(0.03f, 0.05f), new Vector2(0.97f, 0.87f));
+            UIFactory.Label(board, "Điểm năng động", 18, TextAnchor.MiddleLeft, Color.white).At(0.03f, 0.89f, 0.40f, 0.97f);
+            _reset = UIFactory.Label(board, "", 16, TextAnchor.MiddleRight, UIFactory.Gold).At(0.40f, 0.89f, 0.97f, 0.97f);
+
+            var track = UIFactory.Panel(board, "ScoreTrack", new Color(0f, 0f, 0f, 0.35f), new Vector2(0.03f, 0.80f), new Vector2(0.97f, 0.87f));
+            _fill = UIFactory.Panel(track, "Fill", UIFactory.Gold, Vector2.zero, new Vector2(0f, 1f));
+            _points = UIFactory.Label(board, "", 15, TextAnchor.MiddleCenter, UIAssets.InkDark).At(0.03f, 0.80f, 0.97f, 0.87f);
+            _chests = UIFactory.Rect(board, "Chests", new Vector2(0.03f, 0.785f), new Vector2(0.97f, 0.885f));
+
+            _list = UIFactory.ScrollList(board, new Vector2(0.015f, 0.02f), new Vector2(0.985f, 0.76f), 6f);
+        }
+
+        private void ClaimMission(int id)
+        {
+            var m = DailyMissionData.Missions.First(x => x.Id == id);
+            if (DailyMissionData.Claimed.Contains(id) || m.Progress < m.Need) return;
+            DailyMissionData.Claimed.Add(id);
+            App.Toast("Đã nhận: " + m.Reward);
+            Refresh();
+        }
+
+        private void OpenChest(int index)
+        {
+            int threshold = DailyMissionData.ChestThresholds[index];
+            if (DailyMissionData.ChestOpened[index]) { App.Toast("Đã mở rương này."); return; }
+            if (DailyMissionData.TotalPoints() < threshold) { App.Toast("Chưa đủ điểm."); return; }
+            DailyMissionData.ChestOpened[index] = true;
+            App.Toast($"Đã mở rương {threshold}: {DailyMissionData.ChestRewards[index]}");
+            Refresh();
+        }
+
+        private void GoTo(DailyMissionData.Mission m)
+        {
+            if (m.OpenScreen != null) App.UI.Push(m.OpenScreen());
+        }
+
+        public override void Refresh()
+        {
+            if (_list == null) return;
+            int level = App.State.Player.Info?.Level ?? 1;
+            int points = DailyMissionData.TotalPoints();
+            _fill.anchorMax = new Vector2(Mathf.Clamp01(points / 100f), 1f);
+            _points.text = $"{points}/135 điểm";
+
+            UIFactory.ClearChildren(_chests);
+            for (int i = 0; i < DailyMissionData.ChestThresholds.Length; i++)
+            {
+                int threshold = DailyMissionData.ChestThresholds[i];
+                bool opened = DailyMissionData.ChestOpened[i];
+                bool reached = points >= threshold;
+                float cx = 0.1f + 0.8f * (threshold / 100f);
+                int index = i;
+                var chest = UIFactory.Button(_chests, opened ? "<b>✓</b>" : threshold.ToString(), () => OpenChest(index),
+                    opened ? UIFactory.DisabledColor : reached ? UIAssets.GoldBtn : UIAssets.NavyBar, 16)
+                    .At(cx - 0.05f, 0f, cx + 0.05f, 1f);
+                chest.interactable = reached && !opened;
+            }
+
+            UIFactory.ClearChildren(_list);
+            var ordered = DailyMissionData.Missions
+                .Where(m => m.OpenLevel <= level)
+                .OrderBy(m => DailyMissionData.Claimed.Contains(m.Id) ? 2 : m.Progress >= m.Need ? 0 : 1);
+            foreach (var m in ordered)
+            {
+                var row = UIFactory.Row(_list, 78, UIFactory.CardColor);
+                bool claimed = DailyMissionData.Claimed.Contains(m.Id);
+                bool ready = !claimed && m.Progress >= m.Need;
+                UIFactory.Label(row, $"<b>{m.Name}</b>\n<size=15><color=#CFCFCF>{Math.Min(m.Progress, m.Need)}/{m.Need} · +{m.Points} điểm</color></size>",
+                    18, TextAnchor.MiddleLeft, Color.white).At(0.03f, 0f, 0.56f, 1f);
+                UIFactory.Label(row, m.Reward, 15, TextAnchor.MiddleLeft, UIFactory.Gold).At(0.57f, 0f, 0.79f, 1f);
+                var def = m;
+                string label = claimed ? "Đã nhận" : ready ? "Nhận" : "Đi tới";
+                Color color = claimed ? UIFactory.DisabledColor : ready ? UIAssets.GoldBtn : UIAssets.BlueBtn;
+                UnityEngine.Events.UnityAction onClick = claimed ? null : ready ? (UnityEngine.Events.UnityAction)(() => ClaimMission(def.Id)) : () => GoTo(def);
+                var btn = UIFactory.Button(row, label, onClick, color, 15).At(0.81f, 0.16f, 0.97f, 0.84f);
+                btn.interactable = !claimed;
+            }
+        }
+
+        public override void Tick()
+        {
+            if (_reset == null) return;
+            long now = App.State.ServerNow;
+            long next = LiveOpsRules.NextResetAt(App.Config.Progression, now);
+            _reset.text = "Reset sau " + UIFactory.Countdown(Math.Max(0, next - now));
+        }
+    }
+
+    /// <summary>
+    /// Mock local state cho nhiệm vụ ngày — chờ CONTRACT (list/claim/open-chest) và các sự kiện đếm
+    /// (login, gacha_pull, arena_fight…) từ Kiến trúc sư+Server. Dữ liệu 13 nhiệm vụ/5 rương lấy đúng theo
+    /// handoff mục 1 (Q24 B: #4 cần 1 lần). <see cref="Mission.Progress"/> không tự tăng (không có sự kiện
+    /// thật để nghe) trừ #1 "Đăng nhập", coi như đã xảy ra vì người chơi đang ở trong phiên đăng nhập này.
+    /// </summary>
+    internal static class DailyMissionData
+    {
+        public static readonly int[] ChestThresholds = { 20, 40, 60, 80, 100 };
+
+        public static readonly string[] ChestRewards =
+        {
+            "20 Kim cương + 10.000 Vàng",
+            "30 Kim cương + 2 Log Pose",
+            "50 Kim cương + 1 Mồi câu",
+            "100 Kim cương + 30.000 Vàng",
+            "100 Kim cương + 30.000 Vàng",
+        };
+
+        public static readonly bool[] ChestOpened = new bool[5];
+
+        public sealed class Mission
+        {
+            public int Id, OpenLevel, Need, Points, Progress;
+            public string Name, Reward;
+            public Func<UIScreen> OpenScreen;
+        }
+
+        public static readonly List<Mission> Missions = new List<Mission>
+        {
+            new Mission { Id = 1, Name = "Đăng nhập", OpenLevel = 6, Need = 1, Points = 5, Reward = "20 Kim cương", Progress = 1 },
+            new Mission { Id = 2, Name = "Triệu hồi 3 lần", OpenLevel = 6, Need = 3, Points = 10, Reward = "20 Kim cương", OpenScreen = () => new GachaScreen() },
+            new Mission { Id = 3, Name = "Đánh Sân đấu 3 trận", OpenLevel = 8, Need = 3, Points = 15, Reward = "2 Vé Sân đấu", OpenScreen = () => new ArenaScreen() },
+            new Mission { Id = 4, Name = "Đánh nhanh 1 lần", OpenLevel = 6, Need = 1, Points = 15, Reward = "30 Kim cương", OpenScreen = () => new QuickBattleScreen() },
+            new Mission { Id = 5, Name = "Câu cá 3 lần", OpenLevel = 16, Need = 3, Points = 15, Reward = "30 Pha lê thăng cấp", OpenScreen = () => new WheelScreen() },
+            new Mission { Id = 6, Name = "Impel Down: thắng hoặc quét 3 lần", OpenLevel = 18, Need = 3, Points = 15, Reward = "30.000 Vàng", OpenScreen = () => new ImpelDownScreen() },
+            new Mission { Id = 7, Name = "Đổi Vàng 1 lần", OpenLevel = 18, Need = 1, Points = 10, Reward = "1 Log Pose", OpenScreen = () => new GoldExchangeScreen() },
+            new Mission { Id = 8, Name = "Nâng cấp tướng 1 lần", OpenLevel = 25, Need = 1, Points = 10, Reward = "1 Mồi câu", OpenScreen = () => new HeroListScreen() },
+            new Mission { Id = 9, Name = "Đánh ải cốt truyện 1 lần", OpenLevel = 12, Need = 1, Points = 10, Reward = "30.000 Vàng", OpenScreen = () => new CampaignMapScreen() },
+            new Mission { Id = 10, Name = "Baratie 2 lần", OpenLevel = 15, Need = 2, Points = 10, Reward = "1 Mồi câu", OpenScreen = () => new BaratieScreen() },
+            new Mission { Id = 11, Name = "Ghép trang bị 1 lần", OpenLevel = 6, Need = 1, Points = 10, Reward = "30.000 Vàng", OpenScreen = () => new InventoryScreen() },
+            new Mission { Id = 12, Name = "Nhận thưởng treo máy 2 lần", OpenLevel = 6, Need = 2, Points = 5, Reward = "30.000 Vàng", OpenScreen = () => new CabinScreen() },
+            new Mission { Id = 13, Name = "Mua 1 món ở Cửa hàng", OpenLevel = 6, Need = 1, Points = 5, Reward = "30.000 Vàng", OpenScreen = () => new ShopScreen() },
+        };
+
+        public static readonly HashSet<int> Claimed = new HashSet<int>();
+
+        public static int TotalPoints() => Missions.Where(m => Claimed.Contains(m.Id)).Sum(m => m.Points);
+
+        /// <summary>True when the hub red dot should show: a done-unclaimed mission, or a reachable-unopened chest.</summary>
+        public static bool HasPending(int level)
+        {
+            if (Missions.Any(m => m.OpenLevel <= level && !Claimed.Contains(m.Id) && m.Progress >= m.Need)) return true;
+            int points = TotalPoints();
+            for (int i = 0; i < ChestThresholds.Length; i++)
+                if (!ChestOpened[i] && points >= ChestThresholds[i]) return true;
+            return false;
         }
     }
 }

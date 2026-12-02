@@ -11,21 +11,26 @@ namespace Game.Client.UI
 {
     public sealed class CampaignMapScreen : UIScreen
     {
-        private static readonly Vector2[] Passage =
+        // Chương chưa mở hiện "Cần cấp X" theo bảng ở handoff 2026-12-02-noi-dung-ai-cot-truyen-cap-nguoi-choi.md.
+        // StageConfig không có trường OpenLevel thật (chỉ Chương + thứ tự), nên đây là bảng tĩnh dùng để HIỂN THỊ
+        // số cấp cần; việc khoá/mở ải vẫn dùng IsUnlocked (chỉ xét thứ tự) như code gốc — khi Kiến trúc sư/Server
+        // đưa OpenLevel thật theo từng ải (395 ải) vào Shared/Config thì thay bảng này bằng dữ liệu thật.
+        private static readonly Dictionary<int, int> ChapterOpenLevel = new Dictionary<int, int>
         {
-            new Vector2(.410f, .674f), new Vector2(.483f, .552f), new Vector2(.568f, .567f),
-            new Vector2(.670f, .519f), new Vector2(.760f, .509f), new Vector2(.821f, .454f),
-            new Vector2(.884f, .500f),
+            { 1, 1 }, { 2, 1 }, { 3, 3 }, { 4, 9 }, { 5, 17 }, { 6, 27 },
+            { 7, 41 }, { 8, 53 }, { 9, 67 }, { 10, 81 }, { 11, 97 }, { 12, 111 },
         };
 
-        private readonly Dictionary<int, Button> _nodes = new Dictionary<int, Button>();
-        private GameObject _marker;
+        private readonly Dictionary<int, (Button Button, Image Bg, Text Status)> _stageRows = new Dictionary<int, (Button, Image, Text)>();
+        private readonly Dictionary<int, Button> _chapterButtons = new Dictionary<int, Button>();
+        private RectTransform _chapterStrip, _stageList;
         private Button _start;
-        private Text _stage, _progress, _gold, _gem, _stamina, _voyageProgress, _idleStatus;
+        private Text _stage, _progress, _gold, _gem, _voyageProgress, _idleStatus;
         private GameObject _idleMax, _idleAura;
         private bool _claimingIdle;
         private RectTransform _progressFill;
-        private int _selectedStageId, _page;
+        private int _selectedStageId, _selectedChapter;
+        private List<int> _chapters;
         private List<StageConfig> _stages;
 
         protected override Color Background => Color.clear;
@@ -37,17 +42,20 @@ namespace Game.Client.UI
                 UIFactory.Panel(root, "Sea", new Color(.08f, .10f, .24f), Vector2.zero, Vector2.one);
 
             _stages = App.Config.StageList.ToList();
+            _chapters = _stages.Select(s => s.Chapter).Distinct().OrderBy(c => c).ToList();
             var next = _stages.FindIndex(s => App.State.Stages.IsUnlocked(App.Config, s.Id) && App.State.Stages.Stars(s.Id) == 0);
             if (next < 0) next = Mathf.Max(0, _stages.FindLastIndex(s => App.State.Stages.IsUnlocked(App.Config, s.Id)));
-            _page = next / Passage.Length;
-            if (_stages.Count > 0) _selectedStageId = _stages[next].Id;
+            if (_stages.Count > 0)
+            {
+                _selectedStageId = _stages[next].Id;
+                _selectedChapter = _stages[next].Chapter;
+            }
 
             var title = VoyageArt.Button(root, "‹   Cất cánh", "title", () => App.UI.Pop(), 36)
                 .At(0f, .894f, .201f, .981f);
             title.image.preserveAspect = false;
             _gold = Currency(root, "Beli", "beli", .716f, .845f);
             _gem = Currency(root, "Kim cương", "gem", .855f, .992f);
-            _stamina = VoyageArt.Label(root, "", 14, TextAnchor.MiddleRight).At(.76f, .894f, .98f, .936f);
 
             VoyageArt.Art(root, "banner", 0f, .678f, .46f, .775f, false);
             VoyageArt.Art(root, "reward", .031f, .673f, .106f, .785f);
@@ -115,39 +123,63 @@ namespace Game.Client.UI
             _start = VoyageArt.Button(root, "Bắt đầu", "start", OpenPreparation, 34)
                 .At(.765f, .015f, 1f, .146f);
             _start.image.preserveAspect = false;
-            if (_stages.Count > Passage.Length)
+
+            // Chapter strip (12 chương, không cuộn — đủ chỗ) + danh sách ải cuộn được (thay cho sơ đồ hải trình
+            // cố định 7 nút cũ). "Chương" đã là trường thật trong StageConfig; danh sách ải vẫn lấy từ
+            // App.Config.StageList nên tự mở rộng khi Kiến trúc sư đổi Configs/stages.json lên 395 ải.
+            var stripPanel = UIFactory.Panel(root, "ChapterStrip", new Color(.04f, .06f, .15f, .55f), new Vector2(.10f, .60f), new Vector2(.89f, .665f));
+            _chapterStrip = stripPanel;
+            float chapterW = _chapters.Count > 0 ? .99f / _chapters.Count : .99f;
+            for (int i = 0; i < _chapters.Count; i++)
             {
-                UIFactory.Button(root, "‹", () => ChangePage(-1), UIAssets.NavyBar, 22).At(.443f, .045f, .479f, .099f);
-                UIFactory.Button(root, "›", () => ChangePage(1), UIAssets.NavyBar, 22).At(.525f, .045f, .561f, .099f);
+                int chapter = _chapters[i];
+                var btn = UIFactory.Button(stripPanel, "", () => SelectChapter(chapter), UIAssets.NavyBar, 13)
+                    .At(i * chapterW, .02f, (i + 1) * chapterW - .005f, .98f);
+                _chapterButtons[chapter] = btn;
             }
 
-            var marker = UIFactory.Rect(root, "SelectedStage", Vector2.zero, Vector2.one);
-            VoyageArt.Art(marker, "selected", 0f, 0f, 1f, 1f);
-            UIAssets.PlaceSprite(marker, "Portrait", UIAssets.LoadSprite("Home/avatar"),
-                new Vector2(.19f, .30f), new Vector2(.81f, .91f));
-            _marker = marker.gameObject;
-            BuildNodes();
+            var listPanel = UIFactory.Panel(root, "StageListPanel", new Color(.03f, .05f, .12f, .55f), new Vector2(.10f, .17f), new Vector2(.89f, .59f));
+            _stageList = UIFactory.ScrollList(listPanel, new Vector2(.02f, .02f), new Vector2(.98f, .98f), 4f);
+
+            BuildStageRows();
         }
 
-        private void BuildNodes()
+        private void SelectChapter(int chapter)
         {
-            foreach (var node in _nodes.Values)
+            if (_selectedChapter == chapter) return;
+            _selectedChapter = chapter;
+            BuildStageRows();
+            Refresh();
+        }
+
+        private void BuildStageRows()
+        {
+            UIFactory.ClearChildren(_stageList);
+            _stageRows.Clear();
+            foreach (var stage in _stages.Where(s => s.Chapter == _selectedChapter))
             {
-                node.gameObject.SetActive(false);
-                Object.Destroy(node.gameObject);
+                var row = UIFactory.Row(_stageList, 46, UIFactory.CardColor);
+                var bg = row.GetComponent<Image>();
+                UIFactory.Label(row, stage.Name, 16, TextAnchor.MiddleLeft, Color.white).At(.03f, 0f, .60f, 1f);
+                var statusLabel = UIFactory.Label(row, "", 14, TextAnchor.MiddleRight, Color.white).At(.60f, 0f, .96f, 1f);
+                int stageId = stage.Id;
+                var hit = UIFactory.Button(row, "", () => Select(stageId), new Color(0, 0, 0, 0), 12);
+                UIFactory.Stretch((RectTransform)hit.transform);
+                hit.transition = Selectable.Transition.None;
+                _stageRows[stageId] = (hit, bg, statusLabel);
+                UpdateStageRow(stage, hit, bg, statusLabel);
             }
-            _nodes.Clear();
-            for (int i = 0; i < Passage.Length && _page * Passage.Length + i < _stages.Count; i++)
-            {
-                var stage = _stages[_page * Passage.Length + i];
-                var position = Passage[i];
-                var button = VoyageArt.Button(Root, stage.Name, "node", () => Select(stage.Id), 16)
-                    .At(position.x - .022f, position.y - .025f, position.x + .022f, position.y + .025f);
-                button.name = "Stage " + stage.Id;
-                button.GetComponentInChildren<Text>().enabled = false;
-                _nodes.Add(stage.Id, button);
-            }
-            _marker.transform.SetAsLastSibling();
+        }
+
+        private void UpdateStageRow(StageConfig stage, Button button, Image bg, Text status)
+        {
+            bool cleared = App.State.Stages.Stars(stage.Id) > 0;
+            bool open = App.State.Stages.IsUnlocked(App.Config, stage.Id);
+            bool selected = stage.Id == _selectedStageId;
+            bg.color = selected ? UIFactory.Gold : cleared ? new Color(.18f, .32f, .20f) : open ? UIFactory.CardColor : new Color(.15f, .15f, .17f);
+            status.text = cleared ? "Đã qua" : open ? "Chưa qua"
+                : ChapterOpenLevel.TryGetValue(stage.Chapter, out int lv) ? $"Cần cấp {lv}" : "Chưa mở";
+            button.interactable = open;
         }
 
         private void Select(int id)
@@ -159,10 +191,14 @@ namespace Game.Client.UI
         private void SelectNext()
         {
             var next = _stages.FindIndex(s => App.State.Stages.IsUnlocked(App.Config, s.Id) && App.State.Stages.Stars(s.Id) == 0);
-            if (next < 0) return;
-            _page = next / Passage.Length;
-            BuildNodes();
-            Select(_stages[next].Id);
+            if (next < 0)
+            {
+                App.Toast("Đã qua hết ải hiện có.");
+                return;
+            }
+            var stage = _stages[next];
+            if (stage.Chapter != _selectedChapter) { _selectedChapter = stage.Chapter; BuildStageRows(); }
+            Select(stage.Id);
         }
 
         /// <summary>Idle seconds accumulated now (capped), and whether they can be claimed (CONTRACT IDLE_CLAIM).</summary>
@@ -205,15 +241,6 @@ namespace Game.Client.UI
             });
         }
 
-        private void ChangePage(int direction)
-        {
-            int page = Mathf.Clamp(_page + direction, 0, (_stages.Count - 1) / Passage.Length);
-            if (page == _page) return;
-            _page = page;
-            BuildNodes();
-            Select(_stages[page * Passage.Length].Id);
-        }
-
         public override void Refresh()
         {
             if (_start == null) return;
@@ -222,7 +249,6 @@ namespace Game.Client.UI
             {
                 _gold.text = player.Gold >= 1000 ? $"{player.Gold / 1000.0:0.#}K" : player.Gold.ToString();
                 _gem.text = $"{player.Gem:N0}";
-                _stamina.text = $"TL {player.Stamina}/{player.StaminaMax}";
             }
 
             int cleared = _stages.Count(s => App.State.Stages.Stars(s.Id) > 0);
@@ -230,20 +256,24 @@ namespace Game.Client.UI
             float fraction = _stages.Count == 0 ? 0f : (float)cleared / _stages.Count;
             _progressFill.anchorMax = new Vector2(Mathf.Lerp(.126f, .430f, fraction), .711f);
 
-            foreach (var entry in _nodes)
+            foreach (var chapterEntry in _chapterButtons)
             {
-                bool open = App.State.Stages.IsUnlocked(App.Config, entry.Key);
-                entry.Value.image.sprite = VoyageArt.Sprite(App.State.Stages.Stars(entry.Key) > 0 ? "cleared" : "node");
-                entry.Value.interactable = open;
+                bool isCurrent = chapterEntry.Key == _selectedChapter;
+                bool chapterOpen = _stages.Where(s => s.Chapter == chapterEntry.Key).OrderBy(s => s.Id)
+                    .Select(s => (bool?)App.State.Stages.IsUnlocked(App.Config, s.Id)).FirstOrDefault() ?? false;
+                chapterEntry.Value.image.color = isCurrent ? UIFactory.Gold : chapterOpen ? UIAssets.NavyBar : UIFactory.DisabledColor;
+                string label = chapterOpen || !ChapterOpenLevel.TryGetValue(chapterEntry.Key, out int lv)
+                    ? $"Chương {chapterEntry.Key}"
+                    : $"Chương {chapterEntry.Key}\n<color=#AAAAAA>Cần cấp {lv}</color>";
+                chapterEntry.Value.GetComponentInChildren<Text>().text = label;
             }
-            _marker.SetActive(_nodes.TryGetValue(_selectedStageId, out var selected));
-            if (selected != null)
-            {
-                var point = ((RectTransform)selected.transform).anchorMin + new Vector2(.022f, .025f);
-                _marker.transform.At(point.x - .025f, point.y, point.x + .025f, point.y + .125f);
-            }
-            if (App.Config.Stages.TryGetValue(_selectedStageId, out var stage))
-                _stage.text = stage.Name;
+
+            foreach (var stage in _stages.Where(s => s.Chapter == _selectedChapter))
+                if (_stageRows.TryGetValue(stage.Id, out var row))
+                    UpdateStageRow(stage, row.Button, row.Bg, row.Status);
+
+            if (App.Config.Stages.TryGetValue(_selectedStageId, out var stage2))
+                _stage.text = stage2.Name;
             _start.interactable = _selectedStageId != 0 && App.State.Stages.IsUnlocked(App.Config, _selectedStageId);
         }
 

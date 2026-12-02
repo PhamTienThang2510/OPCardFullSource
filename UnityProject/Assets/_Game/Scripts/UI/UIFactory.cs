@@ -201,5 +201,15 @@ namespace Game.Client.UI
 
         // ASCII only: the built-in font has no ★ glyph on WebGL.
         public static string Stars(int n) => n <= 0 ? "-" : new string('*', Math.Min(n, 6));
+
+        /// <summary>K/M/B abbreviation for large numbers (period-decimal, matches the codebase's existing "K" convention).</summary>
+        public static string Abbreviate(long n)
+        {
+            long abs = Math.Abs(n);
+            if (abs < 1000) return n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (abs < 1000000L) return (n / 1000.0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "K";
+            if (abs < 1000000000L) return (n / 1000000.0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "M";
+            return (n / 1000000000.0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "B";
+        }
     }
 }

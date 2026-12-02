@@ -34,7 +34,8 @@ Nguồn: Lua gốc (chỉ đọc) `D:\GameProto\GameProto\ClientLua\lua\`. Bản
 ## Quy đổi vật phẩm gốc
 
 Phần thưởng gốc (`TAB_Drop`) giữ nguyên ID trong config; server quy đổi qua `itemMap` lúc phát. ID không có trong bảng giữ nguyên
-(`1001` Ascension Crystal, `1012` Analysis Magnifier, `1050` Memory Card Material, `8028` Dial Powder → vào `player_items`).
+(`1001` Ascension Crystal — tên OPCard: **Đá đột phá**, dùng cho đột phá tướng (`breakthrough.md`) và rơi khi treo máy (`idle-income.md`) —,
+`1012` Analysis Magnifier, `1050` Memory Card Material, `8028` Dial Powder → vào `player_items`).
 
 | ID gốc | Tên gốc | ID OPCard |
 | --- | --- | --- |
@@ -53,10 +54,17 @@ Mọi dòng `TAB_Drop` dùng ở đây đều cố định: `DropType = 2`, `Wei
 
 1. **Quy đổi vật phẩm:** Belly `8001` → Vàng `1`, Diamond `8002` → Kim cương `2`, Hero EXP `8005` → nguyên liệu EXP tướng OPCard `8001`
    (theo `hero_exp.md`; lưu ý `8001` ở game gốc là Belly). Mũ (`1400108`, `1400109`) và mảnh ngẫu nhiên (`1600036/46/56`) chưa có
-   tương đương nên **không phát**.
-2. **Đội quái:** mỗi quái (`u_Monster` = `[monsterId, ô gốc 1..6]`) đánh như tướng `RoleShapesID` ở `Level` của quái, sao 1, đột phá 0
-   (giống quái ải). Chỉ số riêng của `TAB_Monster` và `MonsterFightValue` không dùng trong trận. Ô gốc 1,2,3,5,6 được xếp theo thứ tự
-   vào ô OPCard 1..5 (ô gốc 3 thành hàng sau).
-3. **Không có VIP:** số lượt mua theo `TAB_Vip` lấy cố định ở mức VIP của video (xem từng tính năng). Quét nhanh toàn bộ Baratie
-   (`all = 1`, cần VIP3) không dựng.
-4. Cấp tối đa người chơi OPCard hiện là `playerMaxLevel = 30`, nên món Canned Black Tea (`NeedPlayerLv = 70`) chưa mở được.
+   tương đương nên **không phát**. Quy tắc Belly `8001` → Vàng `1` áp dụng cho mọi bảng gốc khác dùng `u_Consume`/`u_NeedItem`
+   với mã `8001`, kể cả khi đi kèm cột lượng khác (ví dụ `hero_exp.md`: cột `Exp` = lượng nguyên liệu EXP tướng phải trả, cột
+   `u_Consume` = `[[8001, giá]]` là Vàng phải trả — lên cấp tướng tốn **cả hai**, không chỉ một; `breakthrough.md`: `u_NeedItem`
+   = `[[1001, số]]` Đá đột phá + `[[8001, số]]` Vàng).
+2. **Đội quái:** mỗi quái (`u_Monster` = `[monsterId, ô gốc 1..6]`) dùng chiêu và ngoại hình của tướng `RoleShapesID`, nhưng
+   **chỉ số trận = `u_InitialAttribute` của dòng `TAB_Monster`** (2 = HP, 3 = ATK, 4 = DEF, 5 = SPD), không qua công thức tướng
+   (không cấp, sao, đột phá). `Level` chỉ hiển thị; `MonsterFightValue` là lực chiến hiển thị. Ô gốc 1,2,3,5,6 được xếp theo thứ tự
+   vào ô OPCard 1..5 (ô gốc 3 thành hàng sau). (Q30 A, chủ dự án duyệt 2026-12-02, xem
+   `docs/gdd/handoff/2026-12-02-chi-so-quai-pve.md`; bảng quái `Configs/monsters.json` sinh từ `monsters.md` bằng `tools/gen-monsters.mjs`.)
+3. **Impel Down — đã đối chiếu `TAB_Vip` gốc:** mã đúng là `90011` (2 lượt quét miễn phí/ngày) và `90012` (3 lượt mua/ngày);
+   cả hai đều `Type = 0`, giá trị cố định cho **mọi** cấp VIP (không tăng theo VIP). Mã `10021`/`10022` không phải của Impel Down —
+   `10022` thực ra thuộc tính năng khác (Wild Beast Hell Raid). Quét nhanh toàn bộ Baratie (`all = 1`, cần VIP3) không dựng.
+4. Cấp tối đa người chơi OPCard hiện là `playerMaxLevel = 200` (theo gói nâng cấp người chơi đã chốt), nên món Canned Black Tea
+   (`NeedPlayerLv = 70`) đã mở được ở cấp 70.

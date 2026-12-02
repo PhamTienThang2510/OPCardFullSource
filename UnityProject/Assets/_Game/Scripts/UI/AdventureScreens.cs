@@ -335,28 +335,25 @@ namespace Game.Client.UI
 
             // Name plates fade in one after another (times from the original UIAdventureMap animation).
             var t = App.Config.Adventure;
-            var sky = Island(view, 1.25f, "SkyIsland", "Đảo Trên Trời", 283, 265, 307, 155, 235, 187, PlayerLevel >= 30,
-                () => Locked("Đảo Trên Trời", 30));
+            // Q6 = A (chủ dự án duyệt 2026-12-02): bản đầu chỉ dựng Baratie + Impel Down. 4 đảo còn lại khóa
+            // vĩnh viễn, không theo cấp người chơi — chữ "Sắp ra mắt", không hiện "Cần cấp X".
+            var sky = Island(view, 1.25f, "SkyIsland", "Đảo Trên Trời", 283, 265, 307, 155, 235, 187, false, ComingSoon);
             var impel = Island(view, 1.333f, "ImpelDown", "Ngục Impel\nDown", 631, 308, 621, 210, 215, 160,
                 AdventureRules.IsOpen(t, AdventureIds.ImpelDown, PlayerLevel), OpenImpel);
-            var wano = Island(view, 1.5f, "Wano", "Hoa Quốc", 1062, 262, 1036, 151, 217, 178, false,
-                () => App.Toast("Yêu cầu mở khóa: Cấp 105 và Cấp Thế giới 110"));
-            var water = Island(view, 1.167f, "Water7", "Water 7", 206, 598, 200, 478, 205, 200, PlayerLevel >= 25,
-                () => Locked("Water 7", 25));
+            var wano = Island(view, 1.5f, "Wano", "Hoa Quốc", 1062, 262, 1036, 151, 217, 178, false, ComingSoon);
+            var water = Island(view, 1.167f, "Water7", "Water 7", 206, 598, 200, 478, 205, 200, false, ComingSoon);
             var baratie = Island(view, 1.417f, "Baratie", "Baratie", 677, 602, 682, 455, 272, 240,
                 AdventureRules.IsOpen(t, AdventureIds.Baratie, PlayerLevel), OpenBaratie);
-            var egghead = Island(view, 1f, "Egghead", "Egghead", 1086, 574, 1080, 455, 215, 215, PlayerLevel >= 78,
-                () => Locked("Egghead", 78));
+            var egghead = Island(view, 1f, "Egghead", "Egghead", 1086, 574, 1080, 455, 215, 215, false, ComingSoon);
 
-            Unlock(sky, "Mở khóa ở Lv.30", 283, 317, PlayerLevel >= 30);
-            Write(wano, "Yêu cầu mở khóa: Cấp 105\nvà Cấp Thế giới 110", 1068, 314, 290, 52, 18,
-                new Color(1f, .88f, .45f), TextAnchor.MiddleCenter, false, true);
-            Unlock(water, "Mở khóa ở Lv.25", 206, 649, PlayerLevel >= 25);
+            Unlock(sky, "Sắp ra mắt", 283, 317, false);
+            Unlock(wano, "Sắp ra mắt", 1068, 314, false);
+            Unlock(water, "Sắp ra mắt", 206, 649, false);
             Unlock(baratie, "Mở khóa ở Lv." + AdventureRules.OpenLevel(t, AdventureIds.Baratie), 677, 649,
                 AdventureRules.IsOpen(t, AdventureIds.Baratie, PlayerLevel));
             Unlock(impel, "Mở khóa ở Lv." + AdventureRules.OpenLevel(t, AdventureIds.ImpelDown), 631, 355,
                 AdventureRules.IsOpen(t, AdventureIds.ImpelDown, PlayerLevel));
-            Unlock(egghead, "Mở khóa ở Lv.78", 1086, 624, PlayerLevel >= 78);
+            Unlock(egghead, "Sắp ra mắt", 1086, 624, false);
 
             _baratieMark = Pic(baratie, "Home/notice", 777, 577, 26, 26).gameObject;
             _baratieMark.SetActive(false);
@@ -414,10 +411,7 @@ namespace Game.Client.UI
             if (!open) Write(layer, value, cx, cy, 240, 24, 14, new Color(1f, .93f, .70f), TextAnchor.MiddleCenter, false, true);
         }
 
-        private void Locked(string name, int level)
-        {
-            App.Toast(PlayerLevel < level ? $"{name}: Mở khóa ở Lv.{level}" : $"{name} chưa có trong bản này.");
-        }
+        private static void ComingSoon() => App.Toast("Sắp ra mắt");
 
         private void OpenBaratie()
         {
@@ -807,7 +801,8 @@ namespace Game.Client.UI
 
             Write(_side, "Công suất khuyến nghị", 1002, 140, 300, 30, 20, Cream, TextAnchor.MiddleLeft);
             long recommend = tower.Next?.FightValueRecommend ?? 0;
-            Write(_side, tower.Next == null ? "Đã vượt hết các tầng" : recommend.ToString(), 1002, 180, 300, 40, 28, Orange, TextAnchor.MiddleLeft, true, true);
+            Write(_side, tower.Next == null ? "Đã chinh phục toàn bộ Impel Down" : UIFactory.Abbreviate(recommend), 1002, 180, 300, 40, 28,
+                Orange, TextAnchor.MiddleLeft, true, true);
 
             Write(_side, "Clearance Info", 1002, 229, 300, 30, 20, Cream, TextAnchor.MiddleLeft);
             var rank = _rank != null && _rank.Floor == floor ? _rank : null;
@@ -878,7 +873,7 @@ namespace Game.Client.UI
             if (tower == null || _busy) return;
             if (tower.Next == null)
             {
-                App.Toast("Bạn đã vượt hết các tầng.");
+                App.Toast("Đã chinh phục toàn bộ Impel Down.");
                 return;
             }
             var spec = AdventureRules.Floor(App.Config.Adventure, tower.Next.Floor);

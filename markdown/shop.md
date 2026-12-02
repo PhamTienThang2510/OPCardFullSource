@@ -4709,7 +4709,6 @@ Chưa xác nhận cách đổi ID vật phẩm của OPCard, ý nghĩa các cờ
 
 | Hạng mục | Configs hiện tại | Dữ liệu gốc |
 | --- | --- | --- |
-| 1 · Thể lực | {"id":1,"itemId":3,"count":30,"costItemId":2,"cost":50,"dailyLimit":3} | Chưa có ánh xạ sản phẩm được xác nhận |
 | 2 · Vàng | {"id":2,"itemId":1,"count":20000,"costItemId":2,"cost":100,"dailyLimit":5} | Goods ID 14, 15, 115, 116, 216, 217, 317, 318, 418, 419, 519, 520, 4200601, 4300301, 4400801, 70100801 (cùng vật phẩm, tra giá/gói ở bảng trên) |
 | 3 · Mảnh 2001 | {"id":3,"itemId":2001,"count":5,"costItemId":1,"cost":5000,"dailyLimit":2} | Chưa có ánh xạ sản phẩm được xác nhận |
 | 4 · Mảnh 2004 | {"id":4,"itemId":2004,"count":5,"costItemId":1,"cost":8000,"dailyLimit":2} | Chưa có ánh xạ sản phẩm được xác nhận |

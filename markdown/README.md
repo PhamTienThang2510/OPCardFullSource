@@ -12,8 +12,12 @@ Các bảng tra nhanh giữ tên trường gốc. Khối JSON và Lua giữ nộ
 | [Thuộc tính](attributes.md) | 52 |
 | [Kinh nghiệm tướng](hero_exp.md) | 400 |
 | [Giải phóng tướng](hero_liberation.md) | 450 |
-| [Quái và đối thủ PvE](monsters.md) | 2001 |
-| [Hạng và phần thưởng](stages.md) | 22 |
+| [Quái và đối thủ PvE](monsters.md) | 5356 |
+| [Hạng và phần thưởng PvP](stages.md) | 22 |
+| [Ải cốt truyện (Campaign)](campaign.md) | 395 |
+| [Cấp người chơi (TAB_RoleExp)](player-level.md) | 200 |
+| [Tốc độ treo máy theo ải](idle-income.md) | 600 |
+| [Nhiệm vụ ngày + điểm năng động](daily-mission.md) | DailyMission 13, DailyActive 5. Có 1 vật phẩm (Log Pose `1002`) chưa chốt. |
 
 - [Chiêu của tướng (ánh xạ tướng → chiêu, giải mã từ Lua)](hero_skills.md)
 - [Hiệu ứng chiến đấu](effects.md)

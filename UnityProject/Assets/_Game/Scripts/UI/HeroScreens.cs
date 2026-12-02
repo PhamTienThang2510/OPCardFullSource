@@ -347,12 +347,21 @@ namespace Game.Client.UI
     {
         private long _uid;
         private Image _headerRace;
-        private Text _headerText, _statsText, _skillsText, _costText, _powerText, _status;
+        private Text _headerText, _statsText, _skillsText, _costExp, _costGold, _powerText, _status;
         private RawImage _splash;
         private RectTransform _leftStrip;
         private Button _lv1, _lv10, _star, _break, _liberate;
         private readonly Dictionary<string, Text> _slotLabels = new Dictionary<string, Text>();
         private readonly Dictionary<string, Button> _slotTakeOff = new Dictionary<string, Button>();
+
+        // UI-only cosmetic rename to the new 4-slot naming (Mũ/Áo/Giày/La bàn); the 3 real Shared/Config
+        // slots (weapon/armor/accessory) are kept functionally as-is until Kiến trúc sư remaps them.
+        private static readonly Dictionary<string, string> GearSlotLabel = new Dictionary<string, string>
+        {
+            { GameProto.Core.Config.EquipSlots.Weapon, "Mũ" },
+            { GameProto.Core.Config.EquipSlots.Armor, "Áo" },
+            { GameProto.Core.Config.EquipSlots.Accessory, "Giày" },
+        };
 
         public HeroDetailScreen(long uid) { _uid = uid; }
 
@@ -384,19 +393,43 @@ namespace Game.Client.UI
             _skillsText = UIFactory.Label(infoCard, "", 17, TextAnchor.UpperLeft, new Color(0.88f, 0.94f, 1f)).At(0.03f, 0.25f, 0.54f, 0.55f);
 
             // Gear Panel (side by side inside InfoCard so "Đổi" and "Tháo" are always visible & clickable)
+            // 4 display slots (Mũ/Áo/Giày/La bàn) per the equipment-rework handoff; Shared/Config today only
+            // has 3 real slots (weapon/armor/accessory) and no 4th "la bàn" slot — the 4th row is a visual
+            // placeholder until Kiến trúc sư adds the real slot + Configs/equips.json 68-item set.
             var gear = UIFactory.Panel(infoCard, "Gear", new Color(0.05f, 0.08f, 0.15f, 0.85f), new Vector2(0.56f, 0.25f), new Vector2(0.98f, 0.81f));
-            UIFactory.Label(gear, "Trang bị", 20, TextAnchor.MiddleCenter, UIFactory.Gold).At(0.03f, 0.88f, 0.97f, 0.99f);
-            var slots = GameProto.Core.Config.EquipSlots.All;
-            for (int i = 0; i < slots.Length; i++)
+            UIFactory.Label(gear, "Trang bị", 18, TextAnchor.MiddleCenter, UIFactory.Gold).At(0.03f, 0.91f, 0.97f, 1f);
+            var realSlots = GameProto.Core.Config.EquipSlots.All;
+            for (int i = 0; i < 4; i++)
             {
-                string slot = slots[i];
-                float yMax = 0.86f - i * 0.28f, yMin = yMax - 0.26f;
-                _slotLabels[slot] = UIFactory.Label(gear, "", 16, TextAnchor.UpperLeft, Color.white).At(0.04f, yMin + 0.10f, 0.96f, yMax);
-                UIFactory.Button(gear, "Đổi", () => CycleEquip(slot), UIAssets.BlueBtn, 16).At(0.04f, yMin, 0.50f, yMin + 0.10f);
-                _slotTakeOff[slot] = UIFactory.Button(gear, "Tháo", () => TakeOff(slot), UIFactory.DangerColor, 16).At(0.52f, yMin, 0.96f, yMin + 0.10f);
+                float yMax = 0.89f - i * 0.125f, yMin = yMax - 0.11f;
+                if (i < realSlots.Length)
+                {
+                    string slot = realSlots[i];
+                    _slotLabels[slot] = UIFactory.Label(gear, "", 14, TextAnchor.UpperLeft, Color.white).At(0.04f, yMin + 0.045f, 0.96f, yMax);
+                    UIFactory.Button(gear, "Đổi", () => CycleEquip(slot), UIAssets.BlueBtn, 13).At(0.04f, yMin, 0.50f, yMin + 0.045f);
+                    _slotTakeOff[slot] = UIFactory.Button(gear, "Tháo", () => TakeOff(slot), UIFactory.DangerColor, 13).At(0.52f, yMin, 0.96f, yMin + 0.045f);
+                }
+                else
+                {
+                    UIFactory.Label(gear, "La bàn: <color=#888888>chưa hỗ trợ (chờ thêm ô thứ 4)</color>", 13, TextAnchor.UpperLeft, Color.white)
+                        .At(0.04f, yMin, 0.96f, yMax);
+                }
             }
 
-            _costText = UIFactory.Label(infoCard, "", 18, TextAnchor.MiddleCenter, UIFactory.Gold).At(0.03f, 0.17f, 0.97f, 0.24f);
+            // Set-bonus frame: 3 milestones (2/3/4 món). No real TAB_EquipSuite data in Shared/Config yet,
+            // so this is a documented static placeholder until Kiến trúc sư/Server add the set-bonus table.
+            var setBonus = UIFactory.Panel(gear, "SetBonus", new Color(0.03f, 0.05f, 0.10f, 0.6f), new Vector2(0.02f, 0.0f), new Vector2(0.98f, 0.385f));
+            UIFactory.Label(setBonus, "Bộ trang bị", 14, TextAnchor.MiddleCenter, UIFactory.Gold).At(0.02f, 0.80f, 0.98f, 1f);
+            string[] milestoneNames = { "2 món", "3 món", "4 món" };
+            for (int i = 0; i < 3; i++)
+            {
+                float yMax = 0.78f - i * 0.26f, yMin = yMax - 0.24f;
+                UIFactory.Label(setBonus, $"{milestoneNames[i]}: <color=#888888>chưa có dữ liệu bộ (chờ bảng TAB_EquipSuite)</color>", 12, TextAnchor.UpperLeft, Color.white)
+                    .At(0.03f, yMin, 0.97f, yMax);
+            }
+
+            _costExp = UIFactory.Label(infoCard, "", 16, TextAnchor.MiddleCenter, UIFactory.Gold).At(0.03f, 0.205f, 0.97f, 0.24f);
+            _costGold = UIFactory.Label(infoCard, "", 16, TextAnchor.MiddleCenter, UIFactory.Gold).At(0.03f, 0.17f, 0.97f, 0.205f);
             _lv1 = UIFactory.Button(infoCard, "Lên 1 cấp", () => LevelUp(1), UIAssets.BlueBtn, 15).At(0.03f, 0.06f, 0.21f, 0.16f);
             _lv10 = UIFactory.Button(infoCard, "Lên 10 cấp", () => LevelUp(10), UIAssets.GoldBtn, 15).At(0.22f, 0.06f, 0.40f, 0.16f);
             _lv10.GetComponentInChildren<Text>().color = UIAssets.InkDark;
@@ -432,8 +465,15 @@ namespace Game.Client.UI
             _powerText.text = $"LC {h.Power:N0}";
 
             int cap = ProgressionRules.LevelCap(p, h.BreakLv);
-            long cost1 = ProgressionRules.PlanLevelUp(p, h.Level, 1, h.BreakLv).CostOf(ItemIds.HeroExpMaterial);
+            var plan1 = ProgressionRules.PlanLevelUp(p, h.Level, 1, h.BreakLv);
+            long cost1Exp = plan1.CostOf(ItemIds.HeroExpMaterial);
+            // Gold cost is itemId-generic (CostOf is not tied to one bucket) so this is real wiring, not a
+            // placeholder — it reads 0 today only because Shared/Config's u_Consume table has no Gold rows
+            // yet (pending Kiến trúc sư's Exp→EXP tướng / u_Consume→Vàng remap in the economy handoff).
+            long cost1Gold = plan1.CostOf(ItemIds.Gold);
             var plan10 = ProgressionRules.PlanLevelUp(p, h.Level, 10, h.BreakLv);
+            long cost10Exp = plan10.CostOf(ItemIds.HeroExpMaterial);
+            long cost10Gold = plan10.CostOf(ItemIds.Gold);
             var breakCost = ProgressionRules.NextBreakCost(p, h.BreakLv);
             int shardCost = ProgressionRules.StarUpShardCost(p, h.Star);
             int shardId = ItemIds.ShardOf(h.HeroId);
@@ -461,12 +501,22 @@ namespace Game.Client.UI
             _skillsText.text = "<b>Kỹ năng Anh hùng</b>\n" + skills;
 
             long heroExp = App.State.Items.Count(ItemIds.HeroExpMaterial);
-            _costText.text = $"EXP tướng: {heroExp:N0}    Beli: {App.State.Player.Info?.Gold:N0}    Mảnh: {shards}" + (shardCost > 0 ? $"/{shardCost}" : "");
+            long gold = App.State.Player.Info?.Gold ?? 0;
+            _costExp.text = CostLine("EXP tướng", cost1Exp, heroExp);
+            _costGold.text = CostLine("Vàng", cost1Gold, gold) + $"    Mảnh: {shards}" + (shardCost > 0 ? $"/{shardCost}" : "");
 
             bool maxLv = h.Level >= cap;
             string capText = cap < p.MaxLevel ? "Cần đột phá" : "Cấp tối đa";
-            UIFactory.SetButton(_lv1, maxLv ? capText : $"Lên 1 cấp ({cost1:N0} EXP)", !maxLv);
-            UIFactory.SetButton(_lv10, maxLv ? capText : $"Lên {plan10.NewLevel - h.Level} cấp ({plan10.CostOf(ItemIds.HeroExpMaterial):N0} EXP)", !maxLv);
+            if (maxLv)
+            {
+                UIFactory.SetButton(_lv1, capText, false);
+                UIFactory.SetButton(_lv10, capText, false);
+            }
+            else
+            {
+                UIFactory.SetButton(_lv1, LevelUpCostText("Lên 1 cấp", cost1Exp, cost1Gold, heroExp, gold, out bool can1), can1);
+                UIFactory.SetButton(_lv10, LevelUpCostText($"Lên {plan10.NewLevel - h.Level} cấp", cost10Exp, cost10Gold, heroExp, gold, out bool can10), can10);
+            }
             UIFactory.SetButton(_star, shardCost < 0 ? "Sao tối đa" : $"Lên sao ({shardCost})", shardCost >= 0);
             var libRow = ProgressionRules.NextLiberation(p, h.LibStep);
             if (libRow == null) UIFactory.SetButton(_liberate, "Giải phóng tối đa", false);
@@ -476,14 +526,24 @@ namespace Game.Client.UI
                 var libCost = ProgressionRules.LiberationCost(p, libRow);
                 UIFactory.SetButton(_liberate, $"Giải phóng {libRow.StarLevel}-{libRow.StarStep} ({libCost.Gold:N0} · {libCost.Shards} mảnh)", true);
             }
-            UIFactory.SetButton(_break, breakCost == null ? "Đột phá tối đa" : $"Đột phá ({breakCost.Gold:N0})", breakCost != null && h.Level >= cap);
+            // Đột phá: Vàng is real (breakCost.Gold); Đá đột phá has no real backing field yet in BreakCost
+            // (Shards is a generic placeholder reused from the hero-shard model, numerically not the real
+            // Ascension Crystal amount) — shown as "(tạm)" and not gated, pending Kiến trúc sư's real field.
+            if (breakCost == null) UIFactory.SetButton(_break, "Đột phá tối đa", false);
+            else
+            {
+                bool canBreak = h.Level >= cap && gold >= breakCost.Gold;
+                string shortage = gold >= breakCost.Gold ? "" : " (thiếu Vàng)";
+                UIFactory.SetButton(_break, $"Đột phá ({breakCost.Shards} Đá đột phá (tạm) + {breakCost.Gold:N0} Vàng){shortage}", canBreak);
+            }
 
             foreach (var slot in GameProto.Core.Config.EquipSlots.All)
             {
                 var worn = WornIn(slot);
+                string label = GearSlotLabel.TryGetValue(slot, out var l) ? l : GameApp.SlotName(slot);
                 _slotLabels[slot].text = worn == null
-                    ? $"{GameApp.SlotName(slot)}: <color=#888888>trống</color>"
-                    : $"{GameApp.SlotName(slot)}: <color=#FFD95A>{App.EquipName(worn.EquipId)}</color> ({App.EquipStatsText(worn.EquipId)})";
+                    ? $"{label}: <color=#888888>trống</color>"
+                    : $"{label}: <color=#FFD95A>{App.EquipName(worn.EquipId)}</color> ({App.EquipStatsText(worn.EquipId)})";
                 _slotTakeOff[slot].interactable = worn != null;
             }
         }
@@ -546,6 +606,20 @@ namespace Game.Client.UI
         {
             _status.text = "";
             App.Api.LevelUp(_uid, times, r => { if (!r.Ok && Root != null) _status.text = r.Message; });
+        }
+
+        /// <summary>One cost row "tên: cần X / đang có Y" for the next single level-up, red when short (handoff mục 4).</summary>
+        private static string CostLine(string name, long need, long have) =>
+            have < need ? $"<color=#BF4D4D>{name}: cần {need:N0} / đang có {have:N0}</color>" : $"{name}: cần {need:N0} / đang có {have:N0}";
+
+        /// <summary>Button text + lock state for a 2-cost (EXP tướng + Vàng) level-up action, naming which currency is short.</summary>
+        private static string LevelUpCostText(string label, long expCost, long goldCost, long haveExp, long haveGold, out bool canAfford)
+        {
+            canAfford = haveExp >= expCost && haveGold >= goldCost;
+            string shortage = canAfford ? ""
+                : haveExp < expCost && haveGold < goldCost ? " (thiếu EXP+Vàng)"
+                : haveExp < expCost ? " (thiếu EXP)" : " (thiếu Vàng)";
+            return $"{label} ({expCost:N0} EXP + {goldCost:N0} Vàng){shortage}";
         }
 
         private EquipInfo WornIn(string slot) =>

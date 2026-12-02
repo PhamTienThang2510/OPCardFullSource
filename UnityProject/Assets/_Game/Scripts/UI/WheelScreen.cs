@@ -99,7 +99,7 @@ namespace Game.Client.UI
             if (itemId == ItemIds.Gem) return 5;
             if (itemId == 1005) return 4;
             if (itemId == 1004 || (itemId > ItemIds.ShardBase && itemId < ItemIds.EquipBase && itemId != ItemIds.HeroExpMaterial)) return 3;
-            if (itemId == ItemIds.Stamina) return 2;
+            if (itemId == ItemIds.HeroExpMaterial) return 2;
             return 1;
         }
 

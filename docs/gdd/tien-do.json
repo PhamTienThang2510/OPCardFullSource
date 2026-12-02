@@ -1,7 +1,12 @@
 {
-  "updatedAt": "2026-12-02T17:04:00+07:00",
+  "updatedAt": "2026-12-02T21:15:00+07:00",
   "updatedBy": "Quan ly du an OPCard",
-  "roles": ["Kien truc su", "Server", "UI Dung", "Kiem thu"],
+  "roles": [
+    "Kien truc su",
+    "Server",
+    "UI Dung",
+    "Kiem thu"
+  ],
   "statusLegend": {
     "done": "Xong",
     "doing": "Dang lam",
@@ -23,7 +28,7 @@
     {
       "id": 2,
       "name": "Kinh te",
-      "note": "Server dang code, chua bao xong",
+      "note": "Server dang lam tren feat/goi2-server (giao 21:07), chua bao xong.",
       "status": {
         "Kien truc su": "done",
         "Server": "doing",
@@ -34,18 +39,18 @@
     {
       "id": 3,
       "name": "Ai cot truyen + cap nguoi choi 200",
-      "note": "BLOCKED: cho chu du an quyet dinh cach scale quai theo cap nguoi choi",
+      "note": "XONG + DA MERGE main (e06c102, cung goi 9). Server xong (395 ai, 1719 quai), Review DUYET, test 305 pass/3 skip. Kiem thu server PASS; TC6 client Unity chua kiem. CON MO: Q31 ai 1 (chu du an chua chac); equipDrops + manh tuong 395 ai chua co du lieu (cho GD).",
       "status": {
         "Kien truc su": "done",
-        "Server": "blocked",
+        "Server": "done",
         "UI Dung": "done",
-        "Kiem thu": "todo"
+        "Kiem thu": "done"
       }
     },
     {
       "id": 4,
       "name": "Trang bi goc (4 o / 68 mon / ghep bo)",
-      "note": "Diem nghen: Server chua bat dau",
+      "note": "Server xep sau goi 2 (feat/goi4-server). equipDrops 395 ai chua co du lieu - cho GD.",
       "status": {
         "Kien truc su": "done",
         "Server": "todo",
@@ -89,12 +94,23 @@
     {
       "id": 8,
       "name": "Dot pha tuong theo goc",
-      "note": "UI Dung hoan dung UI, giu placeholder cho breakId; Server xep cuoi hang cho; Kiem thu da viet TC14 nhung chua chay",
+      "note": "UI Dung hoan dung UI, giu placeholder cho breakId; Server xep cuoi hang cho; Kiem thu da viet TC14 nhung chua chay. Tieu chi 7 (quai khong doi chi so) da duoc goi 9 thay the.",
       "status": {
         "Kien truc su": "done",
         "Server": "todo",
         "UI Dung": "doing",
         "Kiem thu": "doing"
+      }
+    },
+    {
+      "id": 9,
+      "name": "Chi so quai PvE lay tu du lieu goc (Q30 A)",
+      "note": "XONG CA 4 VAI + DA MERGE main (e06c102). Q31 A (ai 1 thua tuyet doi) chu du an dang chua chac, can chot lai.",
+      "status": {
+        "Kien truc su": "done",
+        "Server": "done",
+        "UI Dung": "done",
+        "Kiem thu": "done"
       }
     }
   ]

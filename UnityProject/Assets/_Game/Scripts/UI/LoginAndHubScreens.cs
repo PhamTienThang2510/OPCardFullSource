@@ -99,7 +99,7 @@ namespace Game.Client.UI
             "<b>Chào mừng thuyền trưởng!</b>\n\n" +
             "• Chiến dịch: vượt ải để nhận vàng, EXP và trang bị.\n" +
             "• Triệu hồi: dùng kim cương để chiêu mộ tướng mới.\n" +
-            "• Thể lực hồi dần theo thời gian.\n\n" +
+            "• Treo máy: tích luỹ Vàng và EXP theo thời gian, có thể Đánh nhanh để nhận ngay.\n\n" +
             "Chúc bạn chơi vui vẻ!";
 
         private const string MaintenanceNotice =
@@ -769,8 +769,8 @@ namespace Game.Client.UI
     public sealed class MainHubScreen : UIScreen
     {
         private static readonly Color Glass = new Color(0.07f, 0.10f, 0.19f, 0.63f);
-        private Text _playerLine, _level, _gold, _gem, _clock, _stamina, _stageSub, _teamPower;
-        private GameObject _signInDot, _mailDot;
+        private Text _playerLine, _level, _gold, _gem, _clock, _stageSub, _teamPower, _expLabel;
+        private GameObject _signInDot, _mailDot, _dailyMissionDot;
         private RectTransform _expFill;
         private RawImage _showcase;
         private HubWorldVisibility _worldVisibility;
@@ -806,6 +806,8 @@ namespace Game.Client.UI
             _playerLine = HubLabel(profile, defaultName, 20, TextAnchor.MiddleLeft).At(.18f, .54f, .98f, 1f);
             var track = UIFactory.Panel(profile, "Experience", Glass, new Vector2(.19f, .46f), new Vector2(.90f, .54f));
             _expFill = UIFactory.Panel(track, "Progress", UIFactory.Gold, Vector2.zero, new Vector2(.73f, 1f));
+            // Số EXP lên tới hàng chục triệu ở trần cấp 200 nên phải rút gọn (handoff ai-cot-truyen-cap-nguoi-choi.md mục 4).
+            _expLabel = HubLabel(track, "", 11, TextAnchor.MiddleCenter, Color.white);
             Art(profile, "power", new Vector2(.21f, .03f), new Vector2(.33f, .44f));
             _teamPower = HubLabel(profile, "39,306", 19, TextAnchor.MiddleLeft, new Color(1f, .74f, .45f))
                 .At(.34f, 0f, .98f, .45f);
@@ -815,8 +817,6 @@ namespace Game.Client.UI
             _gold = Currency(root, "Beli", "beli", "2497.4K", .716f, .847f);
             _gem = Currency(root, "Kim cương", "gem", "2903", .856f, .991f);
             _clock = HubLabel(root, "", 16, TextAnchor.MiddleRight).At(.79f, .899f, .982f, .935f);
-
-            _stamina = HubLabel(root, "", 14, TextAnchor.MiddleLeft).At(.72f, .899f, .84f, .935f);
 
             var quest = UIFactory.Panel(root, "QuestCard", Glass, new Vector2(0f, .745f), new Vector2(.26f, .852f));
             var expReward = UIFactory.Panel(quest, "ExperienceReward", new Color(.39f, .23f, .65f, .88f),
@@ -836,6 +836,8 @@ namespace Game.Client.UI
             Shortcut(root, "Sự Kiện", "events", .831f, .839f, () => App.UI.Push(new TopUpScreen()), true);
             Shortcut(root, "Thưởng", "rewards", .899f, .839f);
             Shortcut(root, "Cửa Hàng", "shop", .967f, .839f, () => App.UI.Push(new ShopScreen()));
+            Shortcut(root, "Nhiệm vụ ngày", "daily", .450f, .600f, () => App.UI.Push(new DailyMissionScreen()));
+            _dailyMissionDot = RedDot(root, .471f, .632f);
             Shortcut(root, "Ước mơ", "wish", .627f, .713f);
             Shortcut(root, "Nạp Tiền", "events", .695f, .713f, () => App.UI.Push(new TopUpScreen()));
             Shortcut(root, "Đăng nhập", "signin", .763f, .713f, () => App.UI.Push(new SignInScreen()));
@@ -997,9 +999,13 @@ namespace Game.Client.UI
             if (p == null) return;
             if (_signInDot != null) _signInDot.SetActive(App.State.SignIn != null && !App.State.SignIn.ClaimedToday);
             if (_mailDot != null) _mailDot.SetActive(App.State.UnclaimedMails > 0);
+            if (_dailyMissionDot != null) _dailyMissionDot.SetActive(DailyMissionData.HasPending(p.Level));
             _playerLine.text = p.Name;
             _level.text = p.Level.ToString();
             _expFill.anchorMax = new Vector2(p.ExpToNext > 0 ? Mathf.Clamp01((float)p.Exp / p.ExpToNext) : 1f, 1f);
+            _expLabel.text = p.ExpToNext > 0
+                ? $"{UIFactory.Abbreviate(p.Exp)}/{UIFactory.Abbreviate(p.ExpToNext)}"
+                : $"{UIFactory.Abbreviate(p.Exp)} (MAX)";
             long power = App.State.Formation.Slots.Sum(s => App.State.Heroes.Get(s.HeroUid)?.Power ?? 0);
             _teamPower.text = $"{power:N0}";
             ShowPickedHero();
@@ -1019,9 +1025,6 @@ namespace Game.Client.UI
             {
                 _gold.text = p.Gold >= 1000 ? $"{p.Gold / 1000.0:0.#}K" : p.Gold.ToString();
                 _gem.text = $"{p.Gem:N0}";
-                long wait = App.State.SecondsToNextStamina();
-                string regen = wait > 0 ? $" (+1 {UIFactory.Countdown(wait)})" : "";
-                _stamina.text = $"TL {p.Stamina}/{p.StaminaMax}{regen}";
             }
             _clock.text = System.DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
         }
@@ -1037,7 +1040,7 @@ namespace Game.Client.UI
         {
             var stage = App.Config.StageList.FirstOrDefault(s => App.State.Stages.IsUnlocked(App.Config, s.Id) && App.State.Stages.Stars(s.Id) == 0)
                         ?? App.Config.StageList.FirstOrDefault();
-            if (stage == null) return;
+            if (stage == null) { App.Toast("Đã qua hết ải hiện có."); return; }
             App.StartBattle(stage.Id, err => App.Toast(err));
         }
     }

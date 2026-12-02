@@ -205,7 +205,7 @@ Nối Turntable1/Turntable2 với Place. UILucky đọc cấu hình TAB_Turnbox 
 
 | Hạng mục | Nguồn gốc | OPCard hiện tại |
 | --- | --- | --- |
-| Ô thưởng | 8 ô mỗi vòng, tham chiếu nhóm rơi theo khoảng cấp | 8 ô tĩnh mỗi vòng, dùng trọng số trùng bộ LuckyTurntable. Phần thưởng gồm tiền, EXP, Thể lực, mồi, mảnh và tướng. Chưa có ô trang bị |
+| Ô thưởng | 8 ô mỗi vòng, tham chiếu nhóm rơi theo khoảng cấp | 8 ô tĩnh mỗi vòng, dùng trọng số trùng bộ LuckyTurntable. Phần thưởng gồm tiền, EXP, mồi, mảnh và tướng. Chưa có ô trang bị |
 | Làm mới | Refresh = 10.800 giây (3 giờ) cho cả hai vòng. UILucky đọc refreshtime, refreshcost và gửi TURNTABLE_RESET. Chưa xác nhận giờ neo, giá làm mới và cách thay ô phía server | Đã lưu Refresh, chưa áp dụng |
 | Mồi và lượt | TAB_Turnbox. Thường: 1 lượt/1 mồi 1004 hoặc 15 lượt/12 mồi. Đặc biệt: 1 lượt/1 mồi 1005 hoặc 10 lượt/10 mồi | Cùng gói quay. Lượt miễn phí mỗi ngày là 1 với Thường và 0 với Đặc biệt |
 | VIP | TAB_LuckyTurnTimes có 6 dòng. Quay 1 yêu cầu VIP 0 và 1 vé, quay 10 yêu cầu VIP 1 và 9 vé 1014 hoặc 1015. UILucky đọc vipLv khi quay nhiều. Điều kiện VIP cho gói 15/12 chưa xác nhận vì hai bảng dùng vé và gói khác nhau | Chưa áp điều kiện VIP |

@@ -157,10 +157,12 @@ namespace Game.Client.UI
             UIFactory.Label(panel, "<b>Khoang Tàu Chính</b>", 24, TextAnchor.UpperCenter, UIFactory.Gold).At(0.05f, 0.86f, 0.95f, 0.97f);
             _rate = UIFactory.Label(panel, "", 19, TextAnchor.UpperLeft, Color.white).At(0.06f, 0.62f, 0.94f, 0.84f);
             _pending = UIFactory.Label(panel, "", 22, TextAnchor.UpperLeft, Color.white).At(0.06f, 0.33f, 0.94f, 0.60f);
-            var track = UIFactory.Panel(panel, "Track", new Color(0f, 0f, 0f, 0.45f), new Vector2(0.06f, 0.24f), new Vector2(0.94f, 0.29f));
+            var track = UIFactory.Panel(panel, "Track", new Color(0f, 0f, 0f, 0.45f), new Vector2(0.06f, 0.24f), new Vector2(0.94f, 0.34f));
             _fill = UIFactory.Panel(track, "Fill", UIFactory.Gold, Vector2.zero, new Vector2(0f, 1f));
-            _claim = UIFactory.Button(panel, "Nhận thưởng treo máy", Claim, UIAssets.GoldBtn, 20).At(0.15f, 0.05f, 0.85f, 0.17f);
+            _claim = UIFactory.Button(panel, "Nhận thưởng treo máy", Claim, UIAssets.GoldBtn, 20).At(0.15f, 0.12f, 0.85f, 0.23f);
             _claim.GetComponentInChildren<Text>().color = UIAssets.InkDark;
+            var quick = UIFactory.Button(panel, "Đánh nhanh", () => App.UI.Push(new QuickBattleScreen()), UIAssets.BlueBtn, 20).At(0.15f, 0.01f, 0.85f, 0.11f);
+            quick.GetComponentInChildren<Text>().color = Color.white;
 
             var time = UIFactory.Panel(root, "IdleTime", UIAssets.NavyBar, new Vector2(0.47f, 0.06f), new Vector2(0.97f, 0.86f));
             UIAssets.PlaceSprite(time, "Compass", UIAssets.LoadSprite("Hook/compass"), new Vector2(0.02f, 0.85f), new Vector2(0.11f, 0.99f));
@@ -179,7 +181,10 @@ namespace Game.Client.UI
             {
                 if (!r.Ok) { App.Toast(r.Message); return; }
                 var resp = r.As<IdleClaimResp>();
-                App.Toast($"Nhận {resp.Gold:N0} Vàng, {resp.ExpGained:N0} EXP, {resp.HeroExp:N0} EXP tướng ({UIFactory.Countdown(resp.Seconds)} treo máy)");
+                string drops = resp.Items != null && resp.Items.Count > 0
+                    ? " + " + string.Join(", ", resp.Items.Select(x => $"{App.ItemName(x.ItemId)} x{x.Count:N0}"))
+                    : "";
+                App.Toast($"Nhận {resp.Gold:N0} Vàng, {resp.ExpGained:N0} EXP, {resp.HeroExp:N0} EXP tướng{drops} ({UIFactory.Countdown(resp.Seconds)} treo máy)");
             });
         }
 
@@ -243,11 +248,73 @@ namespace Game.Client.UI
             var rate = new IdleRate { GoldPerHour = idle.GoldPerHour, ExpPerHour = idle.ExpPerHour, HeroExpPerHour = idle.HeroExpPerHour };
             long now = App.State.ServerNow;
             var y = LiveOpsRules.IdleYield(p, rate, idle.Since, now);
-            _rate.text = $"Tốc độ theo ải cao nhất đã qua:\n• {idle.GoldPerHour:N0} Vàng / giờ\n• {idle.ExpPerHour:N0} EXP / giờ\n• {idle.HeroExpPerHour:N0} EXP tướng / giờ\nTích luỹ tối đa {idle.MaxSeconds / 3600} giờ";
+            _rate.text = $"Tốc độ theo ải cao nhất đã qua:\n• {idle.GoldPerHour:N0} Vàng / giờ\n• {idle.ExpPerHour:N0} EXP / giờ\n• {idle.HeroExpPerHour:N0} EXP tướng / giờ\nTối đa {idle.MaxSeconds / 3600} giờ (theo VIP)";
             _pending.text = $"Đang tích luỹ ({UIFactory.Countdown(y.Seconds)}):\n<b>{y.Gold:N0} Vàng   {y.Exp:N0} EXP   {y.HeroExp:N0} EXP tướng</b>";
             _fill.anchorMax = new Vector2(idle.MaxSeconds > 0 ? Mathf.Clamp01((float)y.Seconds / idle.MaxSeconds) : 0f, 1f);
             bool can = LiveOpsRules.CanClaimIdle(p, idle.Since, now);
             if (_claim.interactable != can) _claim.interactable = can;
+        }
+    }
+
+    /// <summary>
+    /// Đánh nhanh popup: instantly grants 120 minutes of idle income (Vàng + EXP tướng) without spending
+    /// accumulated idle time. Free/paid uses per day come from VIPType 10011/10012, price from TAB_PurchaseTimes
+    /// row 2 (50/50/50/100/100/100/200/200/200/200/200 KC); server tracks the daily counters and resets at
+    /// 00:00 UTC+7. Shown VIP0 defaults until the live counters arrive from the server (CONTRACT pending).
+    /// </summary>
+    public sealed class QuickBattleScreen : UIScreen
+    {
+        private static readonly int[] PurchasePrices = { 50, 50, 50, 100, 100, 100, 200, 200, 200, 200, 200 };
+        private const int FreeTotalVip0 = 1;
+        private const int PaidTotalVip0 = 3;
+
+        private Text _reward, _free, _paid, _price;
+        private Button _confirm;
+        private int _freeUsed, _paidUsed;
+
+        protected override Color Background => new Color(0.02f, 0.04f, 0.10f, 0.88f);
+
+        protected override void Build(RectTransform root)
+        {
+            var panel = UIFactory.Panel(root, "QuickBattlePanel", UIAssets.Parchment, new Vector2(0.28f, 0.28f), new Vector2(0.72f, 0.72f));
+            UIFactory.Button(panel, "X", () => App.UI.Pop(), UIFactory.DangerColor, 18).At(0.90f, 0.90f, 0.99f, 0.99f);
+
+            UIFactory.Label(panel, "<b>Đánh nhanh</b>", 26, TextAnchor.MiddleCenter, UIAssets.InkDark).At(0.05f, 0.84f, 0.95f, 0.98f);
+            _reward = UIFactory.Label(panel, "", 20, TextAnchor.MiddleCenter, UIAssets.InkDark).At(0.08f, 0.64f, 0.92f, 0.84f);
+            _free = UIFactory.Label(panel, "", 18, TextAnchor.MiddleLeft, UIAssets.InkDark).At(0.10f, 0.48f, 0.90f, 0.60f);
+            _paid = UIFactory.Label(panel, "", 18, TextAnchor.MiddleLeft, UIAssets.InkDark).At(0.10f, 0.36f, 0.90f, 0.48f);
+            _price = UIFactory.Label(panel, "", 18, TextAnchor.MiddleLeft, UIAssets.InkDark).At(0.10f, 0.24f, 0.90f, 0.36f);
+
+            _confirm = UIFactory.Button(panel, "Xác nhận", Confirm, UIAssets.GoldBtn, 20).At(0.22f, 0.06f, 0.78f, 0.18f);
+            _confirm.GetComponentInChildren<Text>().color = UIAssets.InkDark;
+        }
+
+        public override void Refresh()
+        {
+            var idle = App.State.Idle;
+            long goldPreview = idle != null ? idle.GoldPerHour * 2 : 0;
+            long heroExpPreview = idle != null ? idle.HeroExpPerHour * 2 : 0;
+            // "4 lần quay" is static: 120 phút / 30 phút mỗi lần quay (dropRollSeconds), theo handoff kinh tế —
+            // chưa có cấu hình/rơi đồ HangUpReward2 thật trong Shared/Config nên không tính được số liệu rơi.
+            _reward.text = $"Nhận ngay 120 phút thu nhập + 4 lần quay\n<b>{goldPreview:N0} Vàng   {heroExpPreview:N0} EXP tướng</b>";
+
+            int freeLeft = System.Math.Max(0, FreeTotalVip0 - _freeUsed);
+            int paidLeft = System.Math.Max(0, PaidTotalVip0 - _paidUsed);
+            _free.text = $"Lượt miễn phí còn lại: {freeLeft}/{FreeTotalVip0}";
+            _paid.text = $"Lượt mua còn lại: {paidLeft}/{PaidTotalVip0}";
+            _price.text = _paidUsed < PurchasePrices.Length
+                ? $"Giá lượt mua kế tiếp: {PurchasePrices[_paidUsed]:N0} Kim cương"
+                : "Đã hết lượt mua hôm nay";
+
+            bool canUse = freeLeft > 0 || paidLeft > 0;
+            _confirm.interactable = canUse;
+            _confirm.GetComponentInChildren<Text>().text = canUse ? "Xác nhận" : "Hết lượt";
+        }
+
+        private void Confirm()
+        {
+            if (!_confirm.interactable) return;
+            App.Toast("Đánh nhanh đang chờ gói tin server (CONTRACT chưa chốt) — chưa cộng thưởng thật.");
         }
     }
 
@@ -258,7 +325,7 @@ namespace Game.Client.UI
     {
         private readonly GameObject _voyageWorld;
         private readonly IdleClaimResp _reward;
-        private Text _awayTime, _level, _expAmount, _expGain;
+        private Text _awayTime, _level, _expAmount, _expGain, _drops;
         private readonly Text[] _rates = new Text[3];
         private readonly Text[] _amounts = new Text[3];
         private readonly RectTransform[] _rewardCards = new RectTransform[3];
@@ -319,6 +386,10 @@ namespace Game.Client.UI
             BuildReward(root, 0, "Vàng", "gold");
             BuildReward(root, 1, "EXP", "exp");
             BuildReward(root, 2, "EXP tướng", "hero_exp");
+
+            // Rơi ngẫu nhiên khi treo máy (HangUpReward2 group) — new per the economy handoff; shown as a
+            // plain text line under the 3 reward cards since there is no dedicated art slot for it yet.
+            _drops = UIFactory.Label(root, "", 17, TextAnchor.MiddleCenter, new Color(.95f, .88f, .55f)).At(.19f, .255f, .875f, .36f);
         }
 
         public override void Tick()
@@ -383,14 +454,17 @@ namespace Game.Client.UI
                 _rates[1].text = $"{idle.ExpPerHour / 60d:0.##}/m";
                 _rates[2].text = $"{idle.HeroExpPerHour / 60d:0.##}/m";
             }
-            _amounts[0].text = _reward.Gold.ToString("N0");
-            _amounts[1].text = _reward.ExpGained.ToString("N0");
-            _amounts[2].text = _reward.HeroExp.ToString("N0");
-            _expGain.text = $"EXP +{_reward.ExpGained:N0}";
+            _amounts[0].text = UIFactory.Abbreviate(_reward.Gold);
+            _amounts[1].text = UIFactory.Abbreviate(_reward.ExpGained);
+            _amounts[2].text = UIFactory.Abbreviate(_reward.HeroExp);
+            _expGain.text = $"EXP +{UIFactory.Abbreviate(_reward.ExpGained)}";
+            _drops.text = _reward.Items != null && _reward.Items.Count > 0
+                ? "Rơi thêm: " + string.Join(", ", _reward.Items.Select(x => $"{App.ItemName(x.ItemId)} x{x.Count:N0}"))
+                : "";
             var player = _reward.Player ?? App.State.Player.Info;
             if (player == null) return;
             _level.text = $"Cấp độ: {player.Level}";
-            _expAmount.text = player.ExpToNext > 0 ? $"{player.Exp:N0}/{player.ExpToNext:N0}" : "Max";
+            _expAmount.text = player.ExpToNext > 0 ? $"{UIFactory.Abbreviate(player.Exp)}/{UIFactory.Abbreviate(player.ExpToNext)}" : "Max";
             _expFill.fillAmount = player.ExpToNext > 0 ? Mathf.Clamp01((float)player.Exp / player.ExpToNext) : 1f;
         }
     }

@@ -21,12 +21,24 @@ namespace Game.Client.UI
         private sealed class Entry
         {
             public string Key, Name, Type, Section, Description, Badge;
-            public int Quality, Level, ItemId, HeroId;
+            public int Quality, Level, ItemId, HeroId, Count;
             public Sprite Icon;
             public bool Ready;
             public EquipInfo Equip;
             public List<KeyValuePair<string, string>> Stats;
         }
+
+        // Chờ Kiến trúc sư thêm ô "La bàn" thật vào GameProto.Core.Config.EquipSlots (hiện chỉ có 3 ô:
+        // Weapon/Armor/Accessory). "__pending_compass__" không khớp Slot thật nào nên chip này luôn rỗng —
+        // placeholder trung thực, không giả dữ liệu.
+        private static readonly (string Slot, string Label)[] SlotFilters =
+        {
+            (null, "Tất cả"),
+            (GameProto.Core.Config.EquipSlots.Weapon, "Mũ"),
+            (GameProto.Core.Config.EquipSlots.Armor, "Áo"),
+            (GameProto.Core.Config.EquipSlots.Accessory, "Giày"),
+            ("__pending_compass__", "La bàn"),
+        };
 
         private const int Columns = 5, MinRows = 4;
         private const float CellW = 113f, CellH = 114f, ColumnPitch = 125f, RowPitch = 140f;
@@ -38,14 +50,15 @@ namespace Game.Client.UI
         private static readonly Color BlueInk = new Color(.10f, .22f, .45f);
         private static Texture2D _backdrop;
 
-        private RectTransform _stage, _grid, _detail, _footer, _picker;
+        private RectTransform _stage, _grid, _detail, _footer, _picker, _gridView, _filterRow;
         private readonly Image[] _tabImages = new Image[4];
         private readonly Text[] _tabLabels = new Text[4];
+        private readonly Image[] _filterChips = new Image[5];
         private Image _shardNotice;
         private Text _gold, _gem;
         private ScrollRect _scroll;
         private Tab _tab = Tab.Items;
-        private string _selected;
+        private string _selected, _slotFilter;
 
         protected override Color Background => new Color(.36f, .45f, .70f, 1f);
 
@@ -71,7 +84,19 @@ namespace Game.Client.UI
             for (int i = 0; i < TabNames.Length; i++) BuildTab(i);
             _shardNotice = Picture(_stage, "ShardNotice", "Home/notice", 138, 257, 22, 22);
 
+            _filterRow = Place(UIFactory.Rect(_stage, "SlotFilters", Vector2.zero, Vector2.zero), 166, 66, 654, 34);
+            for (int i = 0; i < SlotFilters.Length; i++)
+            {
+                int index = i;
+                string slot = SlotFilters[i].Slot;
+                var chip = UIFactory.Button(_filterRow, SlotFilters[i].Label, () => { _slotFilter = slot; Refresh(); }, UIFactory.ButtonColor, 16);
+                Place((RectTransform)chip.transform, index * 131f, 0, 127, 34);
+                _filterChips[index] = chip.image;
+            }
+            _filterRow.gameObject.SetActive(false);
+
             var view = Place(UIFactory.Rect(_stage, "GridView", Vector2.zero, Vector2.zero), 166, 66, 654, 562);
+            _gridView = view;
             view.gameObject.AddComponent<RectMask2D>();
             var drag = view.gameObject.AddComponent<Image>();
             drag.color = Color.clear;
@@ -133,6 +158,7 @@ namespace Game.Client.UI
         {
             _tab = tab;
             _selected = null;
+            if (tab != Tab.Equips) _slotFilter = null;
             ClosePicker();
             _scroll.StopMovement();
             _grid.anchoredPosition = Vector2.zero;
@@ -154,6 +180,12 @@ namespace Game.Client.UI
             }
             var shards = ShardEntries();
             _shardNotice.enabled = shards.Any(e => e.Ready);
+
+            bool showFilters = _tab == Tab.Equips;
+            _filterRow.gameObject.SetActive(showFilters);
+            Place(_gridView, 166, showFilters ? 102 : 66, 654, showFilters ? 526 : 562);
+            for (int i = 0; i < SlotFilters.Length; i++)
+                _filterChips[i].color = SlotFilters[i].Slot == _slotFilter ? UIFactory.Gold : UIFactory.ButtonColor;
 
             var entries = _tab == Tab.Items ? ItemEntries()
                 : _tab == Tab.Equips ? EquipEntries()
@@ -222,16 +254,20 @@ namespace Game.Client.UI
             return entry;
         }
 
-        /// <summary>Worn pieces first (one slot each), then identical pieces in the bag stacked.</summary>
+        /// <summary>Worn pieces first (one slot each), then identical pieces in the bag stacked. Lọc theo ô (_slotFilter),
+        /// sắp theo bậc (Level) giảm dần như yêu cầu "sắp theo bậc" ở handoff trang-bi-goc-ghep-bo.md mục 4.</summary>
         private List<Entry> EquipEntries()
         {
-            var all = App.State.Equips.All.ToList();
-            var worn = all.Where(e => e.HeroUid != 0).Select(e => EquipEntry(e, 1));
-            var bag = all.Where(e => e.HeroUid == 0)
+            var all = App.State.Equips.All.AsEnumerable();
+            if (_slotFilter != null)
+                all = all.Where(e => App.Config.Equips.TryGetValue(e.EquipId, out var c) && c.Slot == _slotFilter);
+            var list = all.ToList();
+            var worn = list.Where(e => e.HeroUid != 0).Select(e => EquipEntry(e, 1));
+            var bag = list.Where(e => e.HeroUid == 0)
                 .GroupBy(e => new { e.EquipId, e.Level })
                 .Select(g => EquipEntry(g.OrderBy(e => e.Uid).First(), g.Count()));
-            return worn.OrderByDescending(e => e.Quality).ThenBy(e => e.Equip.EquipId)
-                .Concat(bag.OrderByDescending(e => e.Quality).ThenBy(e => e.Equip.EquipId))
+            return worn.OrderByDescending(e => e.Level).ThenByDescending(e => e.Quality)
+                .Concat(bag.OrderByDescending(e => e.Level).ThenByDescending(e => e.Quality).ThenBy(e => e.Equip.EquipId))
                 .ToList();
         }
 
@@ -260,6 +296,7 @@ namespace Game.Client.UI
                 Badge = Short(count),
                 Quality = QualityOf(config?.Rarity ?? 1),
                 Level = Math.Max(1, equip.Level),
+                Count = count,
                 Icon = UIAssets.LoadSprite("Bag/equip_" + equip.EquipId),
                 Equip = equip,
                 Stats = stats
@@ -416,16 +453,31 @@ namespace Game.Client.UI
                     y += 30;
                 }
                 Box(_detail, "Divider", new Color(.55f, .50f, .42f, .45f), 870, y + 8, 366, 2);
-                Write(_detail, entry.Description, 19, BodyInk, 868, y + 18, 372, 60, TextAnchor.UpperLeft, false);
+                Write(_detail, entry.Description, 19, BodyInk, 868, y + 18, 372, 44, TextAnchor.UpperLeft, false);
+                if (_tab == Tab.Equips)
+                {
+                    // phẩm ≥4 đủ điều kiện bộ theo handoff trang-bi-goc-ghep-bo.md mục "Bộ". Nhánh phẩm 3 + sao ≥3
+                    // không kiểm được: EquipConfig/EquipInfo chưa có trường Sao, và chưa có bảng TAB_EquipSuite.
+                    string setLine = entry.Quality >= 3
+                        ? "Bộ: đủ điều kiện (phẩm cao) — chờ bảng TAB_EquipSuite để hiện chỉ số bộ thật."
+                        : null;
+                    if (setLine != null)
+                        Write(_detail, setLine, 16, new Color(.35f, .45f, .22f), 868, y + 64, 372, 36, TextAnchor.UpperLeft, false);
+                }
             }
             else
                 Write(_detail, entry.Description, 19, BodyInk, 864, 283, 376, 200, TextAnchor.UpperLeft, false);
 
             if (_tab == Tab.Equips)
             {
-                Action(_detail, "Bán", false, 866, 626, 180, 56, 22, () => App.Toast("Chưa hỗ trợ bán trang bị."));
+                Action(_detail, "Bán", false, 846, 626, 128, 56, 18, () => App.Toast("Chưa hỗ trợ bán trang bị."));
                 bool worn = entry.Equip.HeroUid != 0;
-                Action(_detail, worn ? "Tháo" : "Trang bị", true, 1064, 626, 180, 56, 22, () =>
+                Action(_detail, "Ghép", true, 982, 626, 128, 56, 18, () =>
+                {
+                    if (worn) App.Toast("Món đang mặc không dùng để ghép, tháo ra trước.");
+                    else ShowMerge(entry);
+                });
+                Action(_detail, worn ? "Tháo" : "Trang bị", true, 1118, 626, 128, 56, 18, () =>
                 {
                     if (worn) App.Api.EquipTakeOff(entry.Equip.Uid, Report);
                     else ShowPicker(entry);
@@ -552,6 +604,31 @@ namespace Game.Client.UI
             if (_picker == null) return;
             UnityEngine.Object.Destroy(_picker.gameObject);
             _picker = null;
+        }
+
+        /// <summary>Popup "Ghép": 3 món cùng mã + Vàng → 1 món bậc kế (handoff trang-bi-goc-ghep-bo.md mục "Ghép").
+        /// Giá Vàng thật (TAB_EquipComp, 64 công thức) và lệnh ghép CONTRACT đều chưa có → tạm hiện placeholder,
+        /// chỉ gate nút Ghép theo số lượng đang có (dữ liệu thật, từ entry.Count).</summary>
+        private void ShowMerge(Entry entry)
+        {
+            ClosePicker();
+            _picker = Box(_stage, "MergePopup", new Color(.02f, .04f, .10f, .80f), 0, 0, 1280, 720).rectTransform;
+            _picker.GetComponent<Image>().raycastTarget = true;
+
+            var panel = Box(_picker, "MergeCard", new Color(.10f, .09f, .06f, .96f), 390, 220, 500, 280).rectTransform;
+            Write(panel, "Ghép " + entry.Name, 24, Color.white, 20, 16, 460, 36, TextAnchor.MiddleCenter);
+
+            bool can = entry.Count >= 3;
+            Write(panel, $"Cần 3 / đang có {entry.Count}", 20, can ? new Color(.55f, .85f, .45f) : new Color(.85f, .45f, .40f),
+                20, 72, 460, 32, TextAnchor.MiddleCenter, false);
+            Write(panel, "Giá Vàng: chưa có bảng TAB_EquipComp (tạm)", 16, BodyInk, 20, 112, 460, 28, TextAnchor.MiddleCenter, false);
+
+            var confirm = UIFactory.Button(panel, "Ghép", () => App.Toast("Chưa nối gói ghép trang bị (chờ lệnh ghép CONTRACT)."),
+                can ? UIFactory.ButtonColor : UIFactory.DisabledColor, 20);
+            Place((RectTransform)confirm.transform, 70, 164, 170, 54);
+            confirm.interactable = can;
+
+            Action(panel, "Đóng", false, 260, 164, 170, 54, 20, ClosePicker);
         }
 
         // ------------------------------------------------------------------ layout helpers

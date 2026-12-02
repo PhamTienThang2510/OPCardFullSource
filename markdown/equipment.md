@@ -406,7 +406,28 @@ Công thức điểm theo [cơ chế OPCard](mechanics.md) là floor(Σ(giá tr�
 
 ## Chưa xác nhận
 
-Chưa xác nhận ánh xạ slot vũ khí/giáp/phụ kiện hiện tại sang 4 ItemType gốc, ý nghĩa Type trong EquipComp và cách diễn giải bộ ba u_Suite. Chính sách thu hồi, quy đổi hoặc giữ trang bị của người chơi cần chủ dự án duyệt.
+Chính sách thu hồi, quy đổi hoặc giữ trang bị cũ (3001–3203) của người chơi cần chủ dự án duyệt khi triển khai.
+
+## Đã chốt — 4 ô gốc, ghép, bộ (2026-12-02, Q20 B / Q21 có / Q22 có)
+
+Theo `docs/gdd/handoff/2026-12-02-trang-bi-goc-ghep-bo.md`, chủ dự án duyệt 2026-12-02. Thay cho 3 ô vũ khí/giáp/phụ kiện (và 8 món dev 3001–3203, bị bỏ vì trùng mã vật phẩm gốc khác):
+
+| Ô mới | ItemType | Chỉ số chính |
+| --- | --- | --- |
+| Mũ | 4001 | ATK |
+| La bàn | 4002 | HP |
+| Áo | 4003 | HP |
+| Giày | 4004 | ATK |
+
+- Mã món `14001xx`/`14002xx`/`14003xx`/`14004xx` (Mũ/Áo/Giày/La bàn), bậc `xx = 01–17`, tổng 68 món (không gồm 1401101–1401106, 1402101–1402401, 1499999).
+- **Ghép:** `Type` trong `TAB_EquipComp` không phân biệt cách xử lý — `Type 1` và `Type 2` (công thức lên bậc 17) đều xử lý giống nhau: 3 món cùng mã (`NeeditemId`) + Vàng (`u_Consume`) → 1 món bậc kế (`ID`). Món đang mặc không được dùng làm nguyên liệu (phải tháo ra trước). Thiếu món hoặc thiếu Vàng → server từ chối, không trừ gì. Không làm ghép hàng loạt ở bản đầu.
+- **Bộ** (diễn giải `u_Suite` trong `TAB_EquipSuite`, theo code client gốc `UITipsEquip`):
+  1. Lấy các món tướng đang mặc đủ điều kiện: phẩm ≥ 4, hoặc phẩm 3 và sao 3.
+  2. Xếp các món đủ điều kiện theo (phẩm, sao) giảm dần.
+  3. Từ 2 món đủ điều kiện trở lên thì xét 3 mốc: mốc 2 món dùng dòng `TAB_EquipSuite` theo (phẩm, sao) của món thứ 2, áp phần tử 1 của `u_Suite`; mốc 3 món dùng món thứ 3, áp phần tử 2; mốc 4 món dùng món thứ 4, áp phần tử 3.
+  4. `u_Suite` = `[số món, mã thuộc tính, giá trị]`; thuộc tính 10/11 là % HP/% ATK, giá trị chia 100 (1000 = 10%).
+  5. Món có (phẩm, sao) không có dòng trong `TAB_EquipSuite` thì mốc đó không cộng chỉ số.
+  6. Cách tính này lấy từ code giao diện gốc (chưa thấy code server gốc) — nếu sau phát hiện khác thì báo GD.
 
 ## So với bản hiện tại
 
