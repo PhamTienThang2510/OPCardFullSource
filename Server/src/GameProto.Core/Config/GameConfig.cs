@@ -207,8 +207,6 @@ namespace GameProto.Core.Config
             if (p.PlayerMaxLevel < 1) e.Add("progression: playerMaxLevel must be >= 1");
             if (p.PlayerExpToNext == null || p.PlayerExpToNext.Count != p.PlayerMaxLevel - 1 || p.PlayerExpToNext.Any(x => x <= 0))
                 e.Add("progression: playerExpToNext must have playerMaxLevel - 1 positive entries");
-            if (p.StaminaMax < 1) e.Add("progression: staminaMax must be >= 1");
-            if (p.StaminaRegenSeconds < 1) e.Add("progression: staminaRegenSeconds must be >= 1");
             if (p.Battle == null) e.Add("progression: battle rules missing");
             else
             {
@@ -260,7 +258,6 @@ namespace GameProto.Core.Config
             }
         }
 
-        /// <summary>Item ids spent by hero level-up (progression.heroExp u_Consume), e.g. 8001.</summary>
         /// <summary>Items spent by a lucky wheel (wheel.wheels[].u_ItemNum), e.g. bait 1004/1005.</summary>
         public bool IsWheelTicket(int itemId)
         {
@@ -272,6 +269,7 @@ namespace GameProto.Core.Config
 
         public bool IsMaterial(int itemId)
         {
+            if (itemId == Rules.ItemIds.HeroExpMaterial || itemId == Rules.ItemIds.AscensionCrystal) return true;
             foreach (var r in Progression?.HeroExp ?? new List<HeroExpRow>())
                 foreach (var c in r.U_Consume ?? new List<List<long>>())
                     if (c != null && c.Count == 2 && c[0] == itemId) return true;
@@ -313,8 +311,8 @@ namespace GameProto.Core.Config
                 if (last && cost.Count > 0) e.Add("progression.liberation: the last step is the end and must not cost anything");
                 if (!last && cost.Count == 0) e.Add($"progression.liberation step {i + 1}: u_Consume2 missing");
                 foreach (var c in cost)
-                    if (c.Count != 2 || c[1] < 1 || (c[0] != l.GoldItemId && c[0] != l.ShardItemId))
-                        e.Add($"progression.liberation step {i + 1}: u_Consume2 entries must be [goldItemId|shardItemId, count >= 1]");
+                    if (c.Count != 2 || c[1] < 1 || (c[0] != l.CrystalItemId && c[0] != l.ShardItemId))
+                        e.Add($"progression.liberation step {i + 1}: u_Consume2 entries must be [crystalItemId|shardItemId, count >= 1]");
                 foreach (var a in row.U_Attribute ?? new List<List<int>>())
                     if (a == null || a.Count != 2 || a[0] < 2 || a[0] > 5) e.Add($"progression.liberation step {i + 1}: u_Attribute ids must be 2..5 (attributes.md HP/ATK/DEF/SPD)");
             }
@@ -328,12 +326,7 @@ namespace GameProto.Core.Config
                 if (!levels.Add(r.Level)) e.Add($"progression.heroExp: duplicate Level {r.Level}");
                 if (r.U_Consume == null || r.U_Consume.Count == 0) { e.Add($"progression.heroExp level {r.Level}: u_Consume missing"); continue; }
                 foreach (var c in r.U_Consume)
-                {
-                    if (c == null || c.Count != 2 || c[1] < 1) { e.Add($"progression.heroExp level {r.Level}: u_Consume entries must be [itemId, count >= 1]"); continue; }
-                    int id = (int)c[0];
-                    if (Rules.ItemIds.IsCurrency(id) || Rules.ItemIds.IsEquipItem(id) || Heroes.ContainsKey(id - Rules.ItemIds.ShardBase))
-                        e.Add($"progression.heroExp level {r.Level}: material {id} clashes with a currency, shard or equipment id");
-                }
+                    if (c == null || c.Count != 2 || c[1] < 1) e.Add($"progression.heroExp level {r.Level}: u_Consume entries must be [itemId, count >= 1]");
             }
             for (int l = 1; l < p.MaxLevel; l++)
                 if (!levels.Contains(l)) { e.Add($"progression.heroExp: no row for Level {l} (needed up to maxLevel - 1)"); break; }
@@ -414,8 +407,14 @@ namespace GameProto.Core.Config
             if (idle == null) e.Add("progression.idle: missing");
             else
             {
-                if (idle.MaxSeconds < 1) e.Add("progression.idle: maxSeconds must be >= 1");
+                if (idle.VipMaxHours == null || idle.VipMaxHours.Count != 23 || idle.VipMaxHours.Any(h => h < 1))
+                    e.Add("progression.idle: vipMaxHours must have 23 positive entries (VIP0..22)");
                 if (idle.MinClaimSeconds < 0) e.Add("progression.idle: minClaimSeconds must be >= 0");
+                if (idle.QuickFreePerDay < 0) e.Add("progression.idle: quickFreePerDay must be >= 0");
+                if (idle.QuickBuyPerDay < 0) e.Add("progression.idle: quickBuyPerDay must be >= 0");
+                if (idle.QuickBuyPrices == null || idle.QuickBuyPrices.Count == 0 || idle.QuickBuyPrices.Any(x => x < 0))
+                    e.Add("progression.idle: quickBuyPrices must have at least one non-negative entry");
+                if (idle.QuickMinutes < 1) e.Add("progression.idle: quickMinutes must be >= 1");
                 var stageIds = new HashSet<int>();
                 foreach (var r in idle.Rates ?? new List<IdleRate>())
                 {

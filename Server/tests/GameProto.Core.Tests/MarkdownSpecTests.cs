@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using GameProto.Core.Config;
+using GameProto.Core.Rules;
 
 namespace GameProto.Core.Tests;
 
@@ -134,8 +135,10 @@ public class MarkdownSpecTests
         {
             Assert.Equal(spec[i].GetProperty("Level").GetInt32(), rows[i].Level);
             Assert.Equal(spec[i].GetProperty("Exp").GetInt64(), rows[i].Exp);
+            // u_Consume is paid in Gold (ItemIds.Gold): the markdown's raw itemId 8001 is remapped, counts kept verbatim.
             var consume = spec[i].GetProperty("u_Consume").EnumerateArray()
-                .Select(c => c.EnumerateArray().Select(x => x.GetInt64()).ToList()).ToList();
+                .Select(c => c.EnumerateArray().Select(x => x.GetInt64()).ToList())
+                .Select(c => new List<long> { ItemIds.Gold, c[1] }).ToList();
             Assert.Equal(consume, rows[i].U_Consume);
         }
     }

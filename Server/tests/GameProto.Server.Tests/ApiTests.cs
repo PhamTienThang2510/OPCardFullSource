@@ -138,7 +138,7 @@ public class LoginTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         Assert.Equal(1, p.I("level"));
         Assert.Equal(10000, p.L("gold"));
         Assert.Equal(1000, p.L("gem"));
-        Assert.Equal(60, p.L("stamina"));
+        Assert.Equal(0, p.I("vip"));
 
         var heroes = r.A("heroes");
         Assert.Equal([1001, 1002, 1003], heroes.Select(h => h.I("heroId")));
@@ -216,8 +216,8 @@ public class PersistenceTests
             using var _c2 = c2;
             var hero = r2.A("heroes").Single(h => h.L("uid") == uid);
             Assert.Equal(5, hero.I("level"));
-            Assert.Equal(10000, r2.GetProperty("player").L("gold")); // level-up spends hero EXP material, not gold
-            Assert.Equal(5000 - (53 + 60 + 74 + 96), r2.A("items").Single(x => x.I("itemId") == 8001).L("count"));
+            Assert.Equal(10000 - (53 + 60 + 74 + 96), r2.GetProperty("player").L("gold")); // levels 1..4 u_Consume (gold)
+            Assert.Equal(5000 - (12 + 15 + 19 + 25), r2.A("items").Single(x => x.I("itemId") == 8001).L("count")); // levels 1..4 Exp (hero EXP material)
         }
         finally
         {
@@ -261,9 +261,9 @@ public class HeroTests(GameServerFactory f) : IClassFixture<GameServerFactory>
 
         var hero = r.GetProperty("hero");
         Assert.Equal(4, hero.I("level"));
-        Assert.Equal(10000, r.L("gold"));
-        // markdown/hero_exp.md Level 1..3: 53 + 60 + 74 of item 8001.
-        Assert.Equal([(8001, 5000L - 187)], r.A("items").Select(x => (x.I("itemId"), x.L("count"))));
+        // markdown/hero_exp.md Level 1..3: Exp 12+15+19 of item 8001, u_Consume (gold) 53+60+74.
+        Assert.Equal(10000 - (53 + 60 + 74), r.L("gold"));
+        Assert.Equal([(1, 10000L - (53 + 60 + 74)), (8001, 5000L - (12 + 15 + 19))], r.A("items").Select(x => (x.I("itemId"), x.L("count"))));
         Assert.True(hero.L("power") > before.L("power"));
         Assert.Equal(2200 + 120 * 3, hero.GetProperty("stats").L("hp"));
     }
@@ -288,6 +288,34 @@ public class HeroTests(GameServerFactory f) : IClassFixture<GameServerFactory>
     }
 
     [Fact]
+    public async Task LevelUp_ShortByEitherResourceAlone_ChargesNothing()
+    {
+        // Level 1 -> 2 costs 12 hero EXP material (item 8001) and 53 gold (markdown/hero_exp.md Level 1).
+        var device = "levelup-atomic-" + Guid.NewGuid().ToString("N");
+        var (c, login) = await f.LoginAsync(device);
+        using var _c = c;
+        long uid = login.A("heroes")[0].L("uid");
+        long pid = login.GetProperty("player").L("id");
+
+        f.Sql("UPDATE players SET gold = 52 WHERE id = @p", ("@p", pid)); // one short of 53
+        Assert.Equal(ErrorCodes.InsufficientCurrency, await c.CallErrAsync(MsgIds.HeroLevelUp, new { heroUid = uid, times = 1 }));
+        var (c2, relogin) = await f.LoginAsync(device);
+        using var _c2 = c2;
+        Assert.Equal(1, relogin.A("heroes").Single(h => h.L("uid") == uid).I("level"));
+        Assert.Equal(52, relogin.GetProperty("player").L("gold"));
+        Assert.Equal(5000, relogin.A("items").Single(x => x.I("itemId") == 8001).L("count"));
+
+        f.Sql("UPDATE players SET gold = 10000 WHERE id = @p", ("@p", pid));
+        f.Sql("UPDATE player_items SET count = 11 WHERE player_id = @p AND item_id = 8001", ("@p", pid)); // one short of 12
+        Assert.Equal(ErrorCodes.InsufficientCurrency, await c.CallErrAsync(MsgIds.HeroLevelUp, new { heroUid = uid, times = 1 }));
+        var (c3, relogin2) = await f.LoginAsync(device);
+        using var _c3 = c3;
+        Assert.Equal(1, relogin2.A("heroes").Single(h => h.L("uid") == uid).I("level"));
+        Assert.Equal(10000, relogin2.GetProperty("player").L("gold"));
+        Assert.Equal(11, relogin2.A("items").Single(x => x.I("itemId") == 8001).L("count"));
+    }
+
+    [Fact]
     public async Task LevelUp_CannotTouchAnotherPlayersHero()
     {
         var (other, otherLogin) = await f.LoginAsync();
@@ -304,11 +332,15 @@ public class HeroTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         var (c, login) = await f.LoginAsync();
         using var _c = c;
         long uid = login.A("heroes")[0].L("uid");
+        long pid = login.GetProperty("player").L("id");
         f.Sql("UPDATE player_heroes SET level = 99, break_lv = 3 WHERE uid = @u", ("@u", uid)); // last break: cap = maxLevel
-        f.Sql("UPDATE player_items SET count = 120000 WHERE player_id = @p AND item_id = 8001", ("@p", login.GetProperty("player").L("id")));
+        f.Sql("UPDATE player_items SET count = 120000 WHERE player_id = @p AND item_id = 8001", ("@p", pid));
+        f.Sql("UPDATE players SET gold = 200000 WHERE id = @p", ("@p", pid));
         var r = await c.CallOkAsync(MsgIds.HeroLevelUp, new { heroUid = uid, times = 5 });
         Assert.Equal(100, r.GetProperty("hero").I("level"));
-        Assert.Equal(120000 - 117269, r.A("items").Single().L("count")); // only the Level 99 row is charged
+        // only the Level 99 row is charged: Exp 73263 (item 8001), u_Consume 117269 (gold)
+        Assert.Equal(120000 - 73263, r.A("items").Single(x => x.I("itemId") == 8001).L("count"));
+        Assert.Equal(200000 - 117269, r.L("gold"));
     }
 
     [Fact]
@@ -493,13 +525,12 @@ public class BattleTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         var report = r.GetProperty("report");
         Assert.True(report.GetProperty("win").GetBoolean());
         Assert.Equal(60, r.L("expGained"));
-        Assert.Equal(54, r.GetProperty("player").L("stamina"));
         // Same simulation as the golden vector, end to end through the wire format.
         Assert.Equal(VectorDigest("starter_team_stage101"), BattleDigest.Sha256(report.As<BattleReport>()));
     }
 
     [Fact]
-    public async Task Loss_PaysStamina_GivesNoRewardsNoExp_RecordsNoStage()
+    public async Task Loss_GivesNoRewardsNoExp_RecordsNoStage()
     {
         f.Random.Seed = 1;
         var (c, login) = await f.LoginAsync();
@@ -513,7 +544,6 @@ public class BattleTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         Assert.Equal(0, report.I("stars"));
         Assert.Empty(report.A("rewards"));
         Assert.Equal(0, r.L("expGained"));
-        Assert.Equal(54, r.GetProperty("player").L("stamina"));
         Assert.Equal(0, r.GetProperty("player").L("exp"));
         Assert.Empty(r.A("stages"));
     }
@@ -537,7 +567,6 @@ public class BattleTests(GameServerFactory f) : IClassFixture<GameServerFactory>
         var p = first.GetProperty("player");
         Assert.Equal(10500, p.L("gold"));
         Assert.Equal(1300, p.L("gem"));
-        Assert.Equal(54, p.L("stamina"));
         var stage = Assert.Single(first.A("stages"));
         Assert.Equal((101, 3), (stage.I("stageId"), stage.I("stars")));
 
@@ -566,7 +595,7 @@ public class BattleTests(GameServerFactory f) : IClassFixture<GameServerFactory>
     }
 
     [Fact]
-    public async Task Errors_UnknownStage_NoStamina_EmptyFormation()
+    public async Task Errors_UnknownStage_EmptyFormation()
     {
         var (c, login) = await f.LoginAsync();
         using var _c = c;
@@ -574,10 +603,6 @@ public class BattleTests(GameServerFactory f) : IClassFixture<GameServerFactory>
 
         Assert.Equal(ErrorCodes.InvalidParams, await c.CallErrAsync(MsgIds.BattleStart, new { stageId = 999 }));
 
-        f.Sql("UPDATE players SET stamina = 5 WHERE id = @p", ("@p", pid));
-        Assert.Equal(ErrorCodes.InsufficientCurrency, await c.CallErrAsync(MsgIds.BattleStart, new { stageId = 101 }));
-
-        f.Sql("UPDATE players SET stamina = 60 WHERE id = @p", ("@p", pid));
         f.Sql("DELETE FROM player_formations WHERE player_id = @p", ("@p", pid));
         Assert.Equal(ErrorCodes.InvalidParams, await c.CallErrAsync(MsgIds.BattleStart, new { stageId = 101 }));
     }

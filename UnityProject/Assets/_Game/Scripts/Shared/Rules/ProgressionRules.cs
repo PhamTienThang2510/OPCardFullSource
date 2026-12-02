@@ -22,8 +22,11 @@ namespace GameProto.Core.Rules
         public static int HeroItem(int heroId) => HeroBase + heroId;
         public static bool IsHeroItem(int itemId) => itemId > HeroBase;
 
-        /// <summary>Hero EXP material (markdown/hero_exp.md u_Consume).</summary>
+        /// <summary>Hero EXP material (markdown/hero_exp.md Exp column, after the original Hero EXP id 8005 -&gt; 8001 remap).</summary>
         public const int HeroExpMaterial = 8001;
+
+        /// <summary>Ascension Crystal (markdown/breakthrough.md, hero_liberation.md: original id 1001, used as-is).</summary>
+        public const int AscensionCrystal = 1001;
 
         public static int ShardOf(int heroId) => ShardBase + heroId;
         public static bool IsCurrency(int itemId) => itemId == Gold || itemId == Gem || itemId == Stamina;
@@ -71,11 +74,16 @@ namespace GameProto.Core.Rules
             int target = Math.Max(level, Math.Min(LevelCap(p, breakLv), level + Math.Max(0, times)));
             var sum = new SortedDictionary<int, long>();
             for (int l = level; l < target; l++)
-                foreach (var c in ExpRow(p, l).U_Consume)
+            {
+                var row = ExpRow(p, l);
+                sum.TryGetValue(ItemIds.HeroExpMaterial, out var exp);
+                sum[ItemIds.HeroExpMaterial] = exp + row.Exp;
+                foreach (var c in row.U_Consume)
                 {
                     sum.TryGetValue((int)c[0], out var n);
                     sum[(int)c[0]] = n + c[1];
                 }
+            }
             var costs = new List<ItemStack>();
             foreach (var kv in sum) costs.Add(new ItemStack(kv.Key, kv.Value));
             return new LevelUpPlan { NewLevel = target, Costs = costs };
@@ -114,17 +122,17 @@ namespace GameProto.Core.Rules
             return b;
         }
 
-        /// <summary>Gold and own-shard cost of the step done from <paramref name="row"/> (u_Consume2 mapped by goldItemId / shardItemId).</summary>
-        public static (long Gold, long Shards) LiberationCost(ProgressionConfig p, LiberationStep row)
+        /// <summary>Ascension Crystal and liberation-material cost of the step done from <paramref name="row"/> (u_Consume2 mapped by crystalItemId / shardItemId).</summary>
+        public static (long Crystal, long Shards) LiberationCost(ProgressionConfig p, LiberationStep row)
         {
-            long gold = 0, shards = 0;
+            long crystal = 0, shards = 0;
             foreach (var c in row.U_Consume2)
             {
                 if (c == null || c.Count != 2) continue;
-                if (c[0] == p.Liberation.GoldItemId) gold += c[1];
+                if (c[0] == p.Liberation.CrystalItemId) crystal += c[1];
                 else if (c[0] == p.Liberation.ShardItemId) shards += c[1];
             }
-            return (gold, shards);
+            return (crystal, shards);
         }
 
         /// <summary>The hero_exp row for <paramref name="level"/> (cost of level → level + 1).</summary>

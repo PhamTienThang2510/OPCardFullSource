@@ -31,13 +31,24 @@ namespace GameProto.Core.Config
 
     public class IdleConfig
     {
-        public int MaxSeconds { get; set; }
+        /// <summary>Idle cap in hours per VIP level (index 0 = VIP0 .. 22 = VIP22; TAB_Vip VIPType 30000).</summary>
+        public List<int> VipMaxHours { get; set; } = new List<int>();
         public int MinClaimSeconds { get; set; }
         /// <summary>Client only: show the offline-rewards popup after login once this many seconds have accumulated.</summary>
         public int OfflinePopupSeconds { get; set; }
         public List<IdleRate> Rates { get; set; } = new List<IdleRate>();
         /// <summary>TAB_HangupTime milestones, ascending Time.</summary>
         public List<IdleTimeReward> TimeRewards { get; set; } = new List<IdleTimeReward>();
+        /// <summary>Quick Battle (IDLE_QUICK, CONTRACT §4): free uses/day, VIPType 10011 (flat 1, no per-VIP table in the raw data).</summary>
+        public int QuickFreePerDay { get; set; }
+        /// <summary>Purchasable uses/day, VIPType 10012 (flat 3 for every VIP level in the raw data).</summary>
+        public int QuickBuyPerDay { get; set; }
+        /// <summary>Gem price of the n-th purchased use today (TAB_PurchaseTimes row 2); the last value repeats past the end.</summary>
+        public List<long> QuickBuyPrices { get; set; } = new List<long>();
+        /// <summary>Idle minutes granted instantly per Quick Battle use.</summary>
+        public int QuickMinutes { get; set; }
+        /// <summary>HangUpReward2/TAB_Drop rolls granted per Quick Battle use.</summary>
+        public int QuickDropRolls { get; set; }
     }
 
     // ---- lucky wheel (TAB_Turnbox) ----

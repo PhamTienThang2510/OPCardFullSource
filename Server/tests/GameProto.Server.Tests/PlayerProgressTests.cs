@@ -4,7 +4,7 @@ using Microsoft.Data.Sqlite;
 
 namespace GameProto.Server.Tests;
 
-/// <summary>CONTRACT §2.3: lazy stamina regen and player EXP, with a fake clock.</summary>
+/// <summary>CONTRACT §2.3: player EXP and VIP, with a fake clock.</summary>
 public class PlayerProgressTests(GameServerFactory f) : IClassFixture<GameServerFactory>
 {
     private async Task<System.Text.Json.JsonElement> Relogin(string device)
@@ -20,50 +20,28 @@ public class PlayerProgressTests(GameServerFactory f) : IClassFixture<GameServer
         var (c, r) = await f.LoginAsync();
         using var _c = c;
         var p = r.GetProperty("player");
-        Assert.Equal(60, p.L("staminaMax"));
-        Assert.Equal(0, p.L("nextStaminaAt"));
+        Assert.Equal(0, p.I("vip"));
         Assert.Equal(100, p.L("expToNext"));
         Assert.Equal(f.Time.Unix, p.L("serverTime"));
     }
 
     [Fact]
-    public async Task Stamina_RegeneratesOnePer5Minutes_UpToMax()
+    public async Task AdminSetVip_RaisesIdleCap_AndIsRejectedOutOfRange()
     {
-        var device = "regen-" + Guid.NewGuid();
-        var (c, _) = await f.LoginAsync(device);
-        using var _c = c;
-        long start = f.Time.Unix;
-
-        var battle = await c.CallOkAsync(MsgIds.BattleStart, new { stageId = 101 });
-        var p = battle.GetProperty("player");
-        Assert.Equal(54, p.L("stamina"));
-        Assert.Equal(start + 300, p.L("nextStaminaAt"));
-
-        f.Time.Advance(TimeSpan.FromSeconds(299));
-        Assert.Equal(54, (await Relogin(device)).L("stamina"));
-
-        f.Time.Advance(TimeSpan.FromSeconds(1 + 2 * 300 + 30)); // 3 ticks total, 30 s into the 4th
-        p = await Relogin(device);
-        Assert.Equal(57, p.L("stamina"));
-        Assert.Equal(start + 4 * 300, p.L("nextStaminaAt"));
-
-        f.Time.Advance(TimeSpan.FromHours(5));
-        p = await Relogin(device);
-        Assert.Equal(60, p.L("stamina"));
-        Assert.Equal(0, p.L("nextStaminaAt"));
-    }
-
-    [Fact]
-    public async Task StaminaAboveMax_IsKept()
-    {
-        var device = "overcap-" + Guid.NewGuid();
+        var device = "vip-" + Guid.NewGuid();
         var (c, r) = await f.LoginAsync(device);
-        c.Dispose();
-        f.Sql("UPDATE players SET stamina = 75 WHERE id = @p", ("@p", r.GetProperty("player").L("id")));
-        f.Time.Advance(TimeSpan.FromHours(2));
-        var p = await Relogin(device);
-        Assert.Equal(75, p.L("stamina"));
-        Assert.Equal(0, p.L("nextStaminaAt"));
+        using var _c = c;
+        Assert.Equal(12 * 3600, r.GetProperty("idle").L("maxSeconds")); // VIP0
+
+        Assert.Equal(ErrorCodes.InvalidParams, await c.CallErrAsync(MsgIds.AdminSetVip, new { vip = 23 }));
+
+        var set = await c.CallOkAsync(MsgIds.AdminSetVip, new { vip = 5 });
+        Assert.Equal(5, set.GetProperty("player").I("vip"));
+
+        var (c2, login2) = await f.LoginAsync(device);
+        c2.Dispose();
+        Assert.Equal(5, login2.GetProperty("player").I("vip"));
+        Assert.Equal(18 * 3600, login2.GetProperty("idle").L("maxSeconds")); // VIP5
     }
 
     [Fact]

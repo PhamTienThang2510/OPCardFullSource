@@ -128,17 +128,19 @@ public class EquipAndBreakTests(GameServerFactory f) : IClassFixture<GameServerF
 
         f.Sql("UPDATE player_heroes SET level = 20 WHERE uid = @u", ("@u", uid));
         Assert.Equal(ErrorCodes.MaxLevelReached, await c.CallErrAsync(MsgIds.HeroLevelUp, new { heroUid = uid, times = 1 })); // capped at 20
-        Assert.Equal(ErrorCodes.InsufficientCurrency, await c.CallErrAsync(MsgIds.HeroBreak, new { heroUid = uid }));   // no shards
+        Assert.Equal(ErrorCodes.InsufficientCurrency, await c.CallErrAsync(MsgIds.HeroBreak, new { heroUid = uid }));   // no crystal
 
-        f.Sql("INSERT INTO player_items (player_id, item_id, count) VALUES (@p, 2001, 12)", ("@p", pid));
+        f.Sql("INSERT INTO player_items (player_id, item_id, count) VALUES (@p, 1001, 60)", ("@p", pid)); // Ascension Crystal
         var r = await c.CallOkAsync(MsgIds.HeroBreak, new { heroUid = uid });
         Assert.Equal(1, r.GetProperty("hero").I("breakLv"));
-        Assert.Equal(10000 - 5000, r.L("gold"));
-        Assert.Equal(2, Assert.Single(r.A("items")).L("count"));
+        Assert.Equal(10000 - 10000, r.L("gold"));
+        Assert.Equal(10, Assert.Single(r.A("items")).L("count"));
         Assert.Equal((3200 + 180 * 19) * 11500L / 10000, r.GetProperty("hero").GetProperty("stats").L("hp"));
 
+        f.Sql("UPDATE players SET gold = 2236 WHERE id = @p", ("@p", pid)); // break drained all starting gold; level 20->21 needs 2236
         var lv = await c.CallOkAsync(MsgIds.HeroLevelUp, new { heroUid = uid, times = 1 }); // cap is now 40
         Assert.Equal(21, lv.GetProperty("hero").I("level"));
+        Assert.Equal(0, lv.L("gold"));
 
         f.Sql("UPDATE player_heroes SET break_lv = 3, level = 100 WHERE uid = @u", ("@u", uid));
         Assert.Equal(ErrorCodes.MaxLevelReached, await c.CallErrAsync(MsgIds.HeroBreak, new { heroUid = uid }));

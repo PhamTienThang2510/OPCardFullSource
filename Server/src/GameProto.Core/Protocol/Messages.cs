@@ -22,6 +22,8 @@ namespace GameProto.Core.Protocol
         public const int SignInClaim = 1601;
         public const int IdleClaim = 1602;
         public const int IdleTimeClaim = 1603;
+        public const int IdleQuickInfo = 1604;
+        public const int IdleQuick = 1605;
         public const int MailList = 1701;
         public const int MailClaim = 1702;
         public const int ShopList = 1801;
@@ -41,6 +43,8 @@ namespace GameProto.Core.Protocol
         public const int TowerFight = 2402;
         public const int TowerRaid = 2403;
         public const int TowerRank = 2404;
+        /// <summary>QA/testing only: trial build has no top-up yet (docs/gdd/quyet-dinh.md).</summary>
+        public const int AdminSetVip = 9001;
     }
 
     /// <summary>docs/CONTRACT.md §1.</summary>
@@ -84,10 +88,8 @@ namespace GameProto.Core.Protocol
         public long ExpToNext { get; set; }
         public long Gold { get; set; }
         public long Gem { get; set; }
-        public long Stamina { get; set; }
-        public long StaminaMax { get; set; }
-        /// <summary>Unix seconds of the next +1 stamina; 0 when full.</summary>
-        public long NextStaminaAt { get; set; }
+        /// <summary>0..22 (TAB_Vip VIPType 30000); the trial build has no top-up, set via ADMIN_SET_VIP for testing.</summary>
+        public int Vip { get; set; }
         /// <summary>Server clock (unix seconds) when this was sent, so clients can correct for clock skew.</summary>
         public long ServerTime { get; set; }
     }
@@ -298,5 +300,39 @@ namespace GameProto.Core.Protocol
     {
         public List<EquipInfo> Equips { get; set; } = new List<EquipInfo>();
         public List<HeroInfo> Heroes { get; set; } = new List<HeroInfo>();
+    }
+
+    // ---- 1604 IDLE_QUICK_INFO / 1605 IDLE_QUICK ----
+    public class IdleQuickInfoReq { }
+
+    public class IdleQuickInfoResp
+    {
+        public int FreeLeft { get; set; }
+        public int BuysLeft { get; set; }
+        /// <summary>Gem price of the next purchased use; 0 when no purchase is left.</summary>
+        public long NextPrice { get; set; }
+    }
+
+    public class IdleQuickReq { }
+
+    public class IdleQuickResp
+    {
+        public IdleQuickInfoResp Attempts { get; set; }
+        public long GemSpent { get; set; }
+        public long Gold { get; set; }
+        public long HeroExp { get; set; }
+        public List<ItemStack> Items { get; set; } = new List<ItemStack>();
+        public PlayerInfo Player { get; set; }
+    }
+
+    // ---- 9001 ADMIN_SET_VIP ----
+    public class AdminSetVipReq
+    {
+        public int Vip { get; set; }
+    }
+
+    public class AdminSetVipResp
+    {
+        public PlayerInfo Player { get; set; }
     }
 }

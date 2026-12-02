@@ -63,9 +63,17 @@ namespace GameProto.Core.Rules
             return best;
         }
 
-        public static IdleYield IdleYield(ProgressionConfig p, IdleRate rate, long since, long now)
+        /// <summary>Idle cap in seconds for <paramref name="vip"/> (TAB_Vip VIPType 30000; index clamped to the table).</summary>
+        public static long IdleMaxSeconds(ProgressionConfig p, int vip)
         {
-            long seconds = Math.Max(0, Math.Min(now - since, p.Idle.MaxSeconds));
+            var hours = p.Idle.VipMaxHours;
+            int i = Math.Max(0, Math.Min(vip, hours.Count - 1));
+            return (long)hours[i] * 3600;
+        }
+
+        public static IdleYield IdleYield(ProgressionConfig p, IdleRate rate, long since, long now, int vip)
+        {
+            long seconds = Math.Max(0, Math.Min(now - since, IdleMaxSeconds(p, vip)));
             return new IdleYield
             {
                 Seconds = seconds,
@@ -77,6 +85,20 @@ namespace GameProto.Core.Rules
         }
 
         public static bool CanClaimIdle(ProgressionConfig p, long since, long now) => now - since >= p.Idle.MinClaimSeconds;
+
+        /// <summary>Idle income of one Quick Battle use (idle.quickMinutes at <paramref name="rate"/>), uncapped and not touching the accruing pool.</summary>
+        public static IdleYield QuickYield(ProgressionConfig p, IdleRate rate)
+        {
+            long seconds = (long)p.Idle.QuickMinutes * 60;
+            return new IdleYield
+            {
+                Seconds = seconds,
+                Gold = rate == null ? 0 : (long)rate.GoldPerHour * seconds / 3600,
+                Exp = rate == null ? 0 : (long)rate.ExpPerHour * seconds / 3600,
+                HeroExp = rate == null ? 0 : (long)rate.HeroExpPerHour * seconds / 3600,
+                Rate = rate,
+            };
+        }
 
         /// <summary>Number of idle.timeRewards rows reached by <paramref name="totalSeconds"/> (rows are claimed in order).</summary>
         public static int IdleTimeReached(ProgressionConfig p, long totalSeconds)

@@ -14,7 +14,7 @@ namespace GameProto.Server.Infrastructure;
 public abstract class Database
 {
     /// <summary>Current schema version (SQLite: PRAGMA user_version, PostgreSQL: schema_info.version).</summary>
-    public const int SchemaVersion = 9;
+    public const int SchemaVersion = 10;
 
     public const string SqliteProvider = "sqlite";
     public const string PostgresProvider = "postgres";
@@ -224,6 +224,14 @@ public sealed class SqliteDatabase : Database
                     at         INTEGER NOT NULL,
                     PRIMARY KEY (floor, kind)
                 );
+                """);
+        // Version 10: VIP (Bỏ Thể lực + VIP + Đánh nhanh) and Quick Battle daily counters.
+        if (version < 10 && !HasColumn(conn, "players", "vip"))
+            Exec(conn, """
+                ALTER TABLE players ADD COLUMN vip INTEGER NOT NULL DEFAULT 0;
+                ALTER TABLE player_activity ADD COLUMN quick_day INTEGER NOT NULL DEFAULT -1;
+                ALTER TABLE player_activity ADD COLUMN quick_free_used INTEGER NOT NULL DEFAULT 0;
+                ALTER TABLE player_activity ADD COLUMN quick_bought INTEGER NOT NULL DEFAULT 0;
                 """);
         // Version 7: heroes start at InitialStar; the star raise and the version bump commit together.
         using var tx = conn.BeginTransaction();
@@ -444,6 +452,13 @@ public sealed class PostgresDatabase : Database
                         at         BIGINT  NOT NULL,
                         PRIMARY KEY (floor, kind)
                     );
+                    """, tx);
+            if (version < 10)
+                Exec(conn, """
+                    ALTER TABLE players ADD COLUMN IF NOT EXISTS vip INTEGER NOT NULL DEFAULT 0;
+                    ALTER TABLE player_activity ADD COLUMN IF NOT EXISTS quick_day BIGINT NOT NULL DEFAULT -1;
+                    ALTER TABLE player_activity ADD COLUMN IF NOT EXISTS quick_free_used INTEGER NOT NULL DEFAULT 0;
+                    ALTER TABLE player_activity ADD COLUMN IF NOT EXISTS quick_bought INTEGER NOT NULL DEFAULT 0;
                     """, tx);
             if (version < 7) RaiseHeroesToInitialStar(conn, tx, cfg);
             Exec(conn, "DELETE FROM schema_info", tx);

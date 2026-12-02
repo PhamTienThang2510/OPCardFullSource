@@ -57,15 +57,16 @@ public class EquipAndBreakRulesTests
     {
         var plan = ProgressionRules.PlanLevelUp(_cfg.Progression, 15, 10, breakLv: 0);
         Assert.Equal(20, plan.NewLevel);
-        Assert.Equal(1125 + 1310 + 1513 + 1735 + 1976, plan.CostOf(ItemIds.HeroExpMaterial)); // hero_exp Level 15..19
+        Assert.Equal(377 + 447 + 525 + 613 + 709, plan.CostOf(ItemIds.HeroExpMaterial)); // hero_exp Level 15..19, Exp column
+        Assert.Equal(1125 + 1310 + 1513 + 1735 + 1976, plan.CostOf(ItemIds.Gold)); // hero_exp Level 15..19, u_Consume column
         Assert.Equal(20, ProgressionRules.PlanLevelUp(_cfg.Progression, 20, 5, breakLv: 0).NewLevel); // already capped: no-op
     }
 
     [Fact]
     public void BreakCost_ByLevel_NullAtMax()
     {
-        Assert.Equal(5000, ProgressionRules.NextBreakCost(_cfg.Progression, 0)!.Gold);
-        Assert.Equal(60, ProgressionRules.NextBreakCost(_cfg.Progression, 2)!.Shards);
+        Assert.Equal(10000, ProgressionRules.NextBreakCost(_cfg.Progression, 0)!.Gold);
+        Assert.Equal(200, ProgressionRules.NextBreakCost(_cfg.Progression, 2)!.Crystal);
         Assert.Null(ProgressionRules.NextBreakCost(_cfg.Progression, 3));
     }
 
