@@ -381,10 +381,12 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
         if (prev != null && repo.GetStageStars(pid, prev.Id) <= 0)
             throw new GameException(ErrorCodes.StageLocked, $"Clear stage {prev.Id} first");
 
+        var player = LoadPlayer(repo, pid);
+        if (player.Level < stage.OpenLevel)
+            throw new GameException(ErrorCodes.StageLocked, $"Need player level {stage.OpenLevel}");
+
         var formation = repo.GetFormation(pid);
         if (formation.Count == 0) throw new GameException(ErrorCodes.InvalidParams, "Formation is empty");
-
-        var player = LoadPlayer(repo, pid);
 
         var heroes = repo.GetHeroes(pid).ToDictionary(h => h.Uid);
         var allies = formation.Select(f =>
@@ -429,7 +431,7 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
                 newEquips.Add(new EquipInfo { Uid = uid, EquipId = drop.EquipId, Level = 1, HeroUid = 0 });
             }
 
-            expGained = stage.PlayerExp;
+            expGained = stage.PlayerExp + (firstClear ? stage.FirstClearPlayerExp : 0);
             var lv = PlayerRules.AddExp(cfg.Progression, player.Level, player.Exp, expGained);
             (player.Level, player.Exp) = (lv.Level, lv.Exp);
         }

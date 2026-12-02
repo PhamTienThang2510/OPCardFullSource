@@ -175,6 +175,10 @@ namespace GameProto.Core.Config
                 }
                 if (st.Enemies.Select(x => x.Slot).Distinct().Count() != st.Enemies.Count) e.Add($"stages {st.Id}: duplicate slot");
                 if (st.PlayerExp < 0) e.Add($"stages {st.Id}: playerExp must be >= 0");
+                if (st.FirstClearPlayerExp < 0) e.Add($"stages {st.Id}: firstClearPlayerExp must be >= 0");
+                if (st.OpenLevel < 1) e.Add($"stages {st.Id}: openLevel must be >= 1");
+                ValidateRewards(st.FirstRewards, $"stages {st.Id} firstRewards", e, allowEmpty: true);
+                ValidateRewards(st.DropRewards, $"stages {st.Id} dropRewards", e, allowEmpty: true);
                 foreach (var d in st.EquipDrops ?? new List<EquipDrop>())
                 {
                     if (!Equips.ContainsKey(d.EquipId)) e.Add($"stages {st.Id}: unknown equip {d.EquipId}");

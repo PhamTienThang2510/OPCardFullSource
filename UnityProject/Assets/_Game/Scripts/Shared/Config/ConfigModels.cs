@@ -246,7 +246,10 @@ namespace GameProto.Core.Config
         public int Id { get; set; }
         public string Name { get; set; }
         public int Chapter { get; set; }
+        public int OpenLevel { get; set; } = 1;
         public int PlayerExp { get; set; }
+        /// <summary>Player EXP granted only the first time this stage is won (markdown/campaign.md: TAB_Drop DropItemID 8004 of the firstClear group), on top of PlayerExp.</summary>
+        public int FirstClearPlayerExp { get; set; }
         public List<StageEnemy> Enemies { get; set; } = new List<StageEnemy>();
         public List<ItemStack> FirstRewards { get; set; } = new List<ItemStack>();
         public List<ItemStack> DropRewards { get; set; } = new List<ItemStack>();

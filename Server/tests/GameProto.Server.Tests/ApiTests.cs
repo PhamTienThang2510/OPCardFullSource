@@ -579,6 +579,22 @@ public class BattleTests(GameServerFactory f) : IClassFixture<GameServerFactory>
     }
 
     [Fact]
+    public async Task BattleStart_RejectsStageBelowOpenLevel_UntilPlayerLevelsUp()
+    {
+        var (c, login) = await f.LoginAsync();
+        using var _c = c;
+        var pid = Pid(login);
+        f.Sql("INSERT INTO player_stages (player_id, stage_id, stars, cleared_at) VALUES (@p, 205, 3, 0)", ("@p", pid));
+
+        // stage 206 requires player level 5; a fresh account starts at level 1.
+        Assert.Equal(ErrorCodes.StageLocked, await c.CallErrAsync(MsgIds.BattleStart, new { stageId = 206 }));
+
+        f.Sql("UPDATE players SET level = 5 WHERE id = @p", ("@p", pid));
+        var r = await c.CallAsync(MsgIds.BattleStart, new { stageId = 206 });
+        Assert.NotEqual(ErrorCodes.StageLocked, r.Code);
+    }
+
+    [Fact]
     public async Task Stage102FirstClear_GrantsHeroShards()
     {
         f.Random.Seed = 5;

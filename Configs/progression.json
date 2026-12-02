@@ -4306,37 +4306,207 @@
       }
     ]
   },
-  "playerMaxLevel": 30,
+  "playerMaxLevel": 200,
   "playerExpToNext": [
-    100,
-    150,
-    200,
-    250,
-    300,
-    350,
-    400,
-    450,
-    500,
-    550,
-    600,
-    650,
-    700,
-    750,
-    800,
-    850,
-    900,
-    950,
-    1000,
-    1050,
-    1100,
-    1150,
+    120,
+    360,
+    740,
     1200,
-    1250,
-    1300,
-    1350,
-    1400,
-    1450,
-    1500
+    1800,
+    3000,
+    3260,
+    4320,
+    5400,
+    7100,
+    9240,
+    11520,
+    14040,
+    16800,
+    19800,
+    23040,
+    26520,
+    30240,
+    34200,
+    39600,
+    45360,
+    51480,
+    57960,
+    64800,
+    72000,
+    79560,
+    87480,
+    95760,
+    104400,
+    115200,
+    126480,
+    138240,
+    150480,
+    163200,
+    176400,
+    190080,
+    204240,
+    218880,
+    234000,
+    252000,
+    270600,
+    289800,
+    309600,
+    330000,
+    351000,
+    372600,
+    394800,
+    417600,
+    441000,
+    468000,
+    495720,
+    524160,
+    553320,
+    583200,
+    613800,
+    645120,
+    677160,
+    709920,
+    743400,
+    781200,
+    819840,
+    859320,
+    899640,
+    940800,
+    982800,
+    1025640,
+    1069320,
+    1113840,
+    1159200,
+    1209600,
+    1260960,
+    1313280,
+    1366560,
+    1420800,
+    1476000,
+    1532160,
+    1589280,
+    1647360,
+    1706400,
+    1771200,
+    1837080,
+    1904040,
+    1972080,
+    2041200,
+    2111400,
+    2182680,
+    2255040,
+    2328480,
+    2403000,
+    2484000,
+    2566200,
+    2649600,
+    2734200,
+    2820000,
+    2907000,
+    2995200,
+    3084600,
+    3175200,
+    3267000,
+    3366000,
+    3466320,
+    3567960,
+    3670920,
+    3775200,
+    3880800,
+    3987720,
+    4095960,
+    4205520,
+    4316400,
+    4435200,
+    4555440,
+    4677120,
+    4800240,
+    4924800,
+    5050800,
+    5178240,
+    5307120,
+    5437440,
+    5569200,
+    5709600,
+    5851560,
+    5995080,
+    6140160,
+    6286800,
+    6435000,
+    6584760,
+    6736080,
+    6888960,
+    7043400,
+    7207200,
+    7372680,
+    7539840,
+    7708680,
+    7879200,
+    8051400,
+    8225280,
+    8400840,
+    8578080,
+    8757000,
+    8946000,
+    9136800,
+    9329400,
+    9523800,
+    9720000,
+    9918000,
+    10117800,
+    10319400,
+    10522800,
+    10728000,
+    10944000,
+    11161920,
+    11381760,
+    11603520,
+    11827200,
+    12052800,
+    12280320,
+    12509760,
+    12741120,
+    12974400,
+    13219200,
+    13466040,
+    13714920,
+    13965840,
+    14218800,
+    14473800,
+    14730840,
+    14989920,
+    15251040,
+    15514200,
+    15789600,
+    16067160,
+    16346880,
+    16628760,
+    16912800,
+    17199000,
+    17487360,
+    17777880,
+    18070560,
+    18365400,
+    18673200,
+    18983280,
+    19295640,
+    19610280,
+    19927200,
+    20246400,
+    20567880,
+    20891640,
+    21217680,
+    21546000,
+    21888000,
+    22232400,
+    22579200,
+    22928400,
+    23280000,
+    23634000,
+    23990400,
+    24349200,
+    24710400,
+    25074000
   ],
   "newAccount": {
     "name": "Player",
@@ -4587,34 +4757,2374 @@
         "heroExpPerHour": 300
       },
       {
+        "stageId": 1,
+        "goldPerHour": 12000,
+        "expPerHour": 600,
+        "heroExpPerHour": 1620
+      },
+      {
+        "stageId": 2,
+        "goldPerHour": 12000,
+        "expPerHour": 600,
+        "heroExpPerHour": 1620
+      },
+      {
+        "stageId": 3,
+        "goldPerHour": 12600,
+        "expPerHour": 600,
+        "heroExpPerHour": 2280
+      },
+      {
+        "stageId": 4,
+        "goldPerHour": 12600,
+        "expPerHour": 1200,
+        "heroExpPerHour": 2280
+      },
+      {
+        "stageId": 5,
+        "goldPerHour": 12600,
+        "expPerHour": 1200,
+        "heroExpPerHour": 2280
+      },
+      {
+        "stageId": 6,
+        "goldPerHour": 13200,
+        "expPerHour": 1200,
+        "heroExpPerHour": 2940
+      },
+      {
+        "stageId": 7,
+        "goldPerHour": 13200,
+        "expPerHour": 1800,
+        "heroExpPerHour": 2940
+      },
+      {
+        "stageId": 8,
+        "goldPerHour": 13200,
+        "expPerHour": 1800,
+        "heroExpPerHour": 2940
+      },
+      {
+        "stageId": 9,
+        "goldPerHour": 13800,
+        "expPerHour": 1800,
+        "heroExpPerHour": 3600
+      },
+      {
+        "stageId": 10,
+        "goldPerHour": 13800,
+        "expPerHour": 2400,
+        "heroExpPerHour": 3600
+      },
+      {
+        "stageId": 11,
+        "goldPerHour": 13800,
+        "expPerHour": 2400,
+        "heroExpPerHour": 3600
+      },
+      {
+        "stageId": 12,
+        "goldPerHour": 14400,
+        "expPerHour": 2400,
+        "heroExpPerHour": 4260
+      },
+      {
+        "stageId": 13,
+        "goldPerHour": 14400,
+        "expPerHour": 3000,
+        "heroExpPerHour": 4260
+      },
+      {
+        "stageId": 14,
+        "goldPerHour": 14400,
+        "expPerHour": 3000,
+        "heroExpPerHour": 4260
+      },
+      {
+        "stageId": 15,
+        "goldPerHour": 15000,
+        "expPerHour": 3000,
+        "heroExpPerHour": 4920
+      },
+      {
+        "stageId": 16,
+        "goldPerHour": 15000,
+        "expPerHour": 3600,
+        "heroExpPerHour": 4920
+      },
+      {
+        "stageId": 17,
+        "goldPerHour": 15000,
+        "expPerHour": 3600,
+        "heroExpPerHour": 4920
+      },
+      {
+        "stageId": 18,
+        "goldPerHour": 15600,
+        "expPerHour": 3600,
+        "heroExpPerHour": 5580
+      },
+      {
+        "stageId": 19,
+        "goldPerHour": 15600,
+        "expPerHour": 4200,
+        "heroExpPerHour": 5580
+      },
+      {
+        "stageId": 20,
+        "goldPerHour": 15600,
+        "expPerHour": 4200,
+        "heroExpPerHour": 5580
+      },
+      {
+        "stageId": 21,
+        "goldPerHour": 16200,
+        "expPerHour": 4200,
+        "heroExpPerHour": 6240
+      },
+      {
+        "stageId": 22,
+        "goldPerHour": 16200,
+        "expPerHour": 4800,
+        "heroExpPerHour": 6240
+      },
+      {
+        "stageId": 23,
+        "goldPerHour": 16200,
+        "expPerHour": 4800,
+        "heroExpPerHour": 6240
+      },
+      {
+        "stageId": 24,
+        "goldPerHour": 16800,
+        "expPerHour": 4800,
+        "heroExpPerHour": 6900
+      },
+      {
+        "stageId": 25,
+        "goldPerHour": 16800,
+        "expPerHour": 5400,
+        "heroExpPerHour": 6900
+      },
+      {
+        "stageId": 26,
+        "goldPerHour": 16800,
+        "expPerHour": 5400,
+        "heroExpPerHour": 6900
+      },
+      {
+        "stageId": 27,
+        "goldPerHour": 17400,
+        "expPerHour": 5400,
+        "heroExpPerHour": 7560
+      },
+      {
+        "stageId": 28,
+        "goldPerHour": 17400,
+        "expPerHour": 6000,
+        "heroExpPerHour": 7560
+      },
+      {
+        "stageId": 29,
+        "goldPerHour": 17400,
+        "expPerHour": 6000,
+        "heroExpPerHour": 7560
+      },
+      {
+        "stageId": 30,
+        "goldPerHour": 18000,
+        "expPerHour": 6000,
+        "heroExpPerHour": 8220
+      },
+      {
+        "stageId": 31,
+        "goldPerHour": 18000,
+        "expPerHour": 6600,
+        "heroExpPerHour": 8220
+      },
+      {
+        "stageId": 32,
+        "goldPerHour": 18000,
+        "expPerHour": 6600,
+        "heroExpPerHour": 8220
+      },
+      {
+        "stageId": 33,
+        "goldPerHour": 18600,
+        "expPerHour": 6600,
+        "heroExpPerHour": 8880
+      },
+      {
+        "stageId": 34,
+        "goldPerHour": 18600,
+        "expPerHour": 7200,
+        "heroExpPerHour": 8880
+      },
+      {
+        "stageId": 35,
+        "goldPerHour": 18600,
+        "expPerHour": 7200,
+        "heroExpPerHour": 8880
+      },
+      {
+        "stageId": 36,
+        "goldPerHour": 19200,
+        "expPerHour": 7200,
+        "heroExpPerHour": 9540
+      },
+      {
+        "stageId": 37,
+        "goldPerHour": 19200,
+        "expPerHour": 7800,
+        "heroExpPerHour": 9540
+      },
+      {
+        "stageId": 38,
+        "goldPerHour": 19200,
+        "expPerHour": 7800,
+        "heroExpPerHour": 9540
+      },
+      {
+        "stageId": 39,
+        "goldPerHour": 19800,
+        "expPerHour": 7800,
+        "heroExpPerHour": 10200
+      },
+      {
+        "stageId": 40,
+        "goldPerHour": 19800,
+        "expPerHour": 8400,
+        "heroExpPerHour": 10200
+      },
+      {
+        "stageId": 41,
+        "goldPerHour": 19800,
+        "expPerHour": 8400,
+        "heroExpPerHour": 10200
+      },
+      {
+        "stageId": 42,
+        "goldPerHour": 20400,
+        "expPerHour": 8400,
+        "heroExpPerHour": 10860
+      },
+      {
+        "stageId": 43,
+        "goldPerHour": 20400,
+        "expPerHour": 9000,
+        "heroExpPerHour": 10860
+      },
+      {
+        "stageId": 44,
+        "goldPerHour": 20400,
+        "expPerHour": 9000,
+        "heroExpPerHour": 10860
+      },
+      {
+        "stageId": 45,
+        "goldPerHour": 21000,
+        "expPerHour": 9000,
+        "heroExpPerHour": 11520
+      },
+      {
+        "stageId": 46,
+        "goldPerHour": 21000,
+        "expPerHour": 9600,
+        "heroExpPerHour": 11520
+      },
+      {
+        "stageId": 47,
+        "goldPerHour": 21000,
+        "expPerHour": 9600,
+        "heroExpPerHour": 11520
+      },
+      {
+        "stageId": 48,
+        "goldPerHour": 21600,
+        "expPerHour": 9600,
+        "heroExpPerHour": 12180
+      },
+      {
+        "stageId": 49,
+        "goldPerHour": 21600,
+        "expPerHour": 10200,
+        "heroExpPerHour": 12180
+      },
+      {
+        "stageId": 50,
+        "goldPerHour": 21600,
+        "expPerHour": 10200,
+        "heroExpPerHour": 12180
+      },
+      {
+        "stageId": 51,
+        "goldPerHour": 22200,
+        "expPerHour": 10200,
+        "heroExpPerHour": 12840
+      },
+      {
+        "stageId": 52,
+        "goldPerHour": 22200,
+        "expPerHour": 10800,
+        "heroExpPerHour": 12840
+      },
+      {
+        "stageId": 53,
+        "goldPerHour": 22200,
+        "expPerHour": 10800,
+        "heroExpPerHour": 12840
+      },
+      {
+        "stageId": 54,
+        "goldPerHour": 22800,
+        "expPerHour": 10800,
+        "heroExpPerHour": 13500
+      },
+      {
+        "stageId": 55,
+        "goldPerHour": 22800,
+        "expPerHour": 11400,
+        "heroExpPerHour": 13500
+      },
+      {
+        "stageId": 56,
+        "goldPerHour": 22800,
+        "expPerHour": 11400,
+        "heroExpPerHour": 13500
+      },
+      {
+        "stageId": 57,
+        "goldPerHour": 23400,
+        "expPerHour": 11400,
+        "heroExpPerHour": 14160
+      },
+      {
+        "stageId": 58,
+        "goldPerHour": 23400,
+        "expPerHour": 12000,
+        "heroExpPerHour": 14160
+      },
+      {
+        "stageId": 59,
+        "goldPerHour": 23400,
+        "expPerHour": 12000,
+        "heroExpPerHour": 14160
+      },
+      {
+        "stageId": 60,
+        "goldPerHour": 24000,
+        "expPerHour": 12000,
+        "heroExpPerHour": 14820
+      },
+      {
+        "stageId": 61,
+        "goldPerHour": 24000,
+        "expPerHour": 12600,
+        "heroExpPerHour": 14820
+      },
+      {
+        "stageId": 62,
+        "goldPerHour": 24000,
+        "expPerHour": 12600,
+        "heroExpPerHour": 14820
+      },
+      {
+        "stageId": 63,
+        "goldPerHour": 24600,
+        "expPerHour": 12600,
+        "heroExpPerHour": 15480
+      },
+      {
+        "stageId": 64,
+        "goldPerHour": 24600,
+        "expPerHour": 13200,
+        "heroExpPerHour": 15480
+      },
+      {
+        "stageId": 65,
+        "goldPerHour": 24600,
+        "expPerHour": 13200,
+        "heroExpPerHour": 15480
+      },
+      {
+        "stageId": 66,
+        "goldPerHour": 25200,
+        "expPerHour": 13200,
+        "heroExpPerHour": 16140
+      },
+      {
+        "stageId": 67,
+        "goldPerHour": 25200,
+        "expPerHour": 13800,
+        "heroExpPerHour": 16140
+      },
+      {
+        "stageId": 68,
+        "goldPerHour": 25200,
+        "expPerHour": 13800,
+        "heroExpPerHour": 16140
+      },
+      {
+        "stageId": 69,
+        "goldPerHour": 25800,
+        "expPerHour": 13800,
+        "heroExpPerHour": 16800
+      },
+      {
+        "stageId": 70,
+        "goldPerHour": 25800,
+        "expPerHour": 14400,
+        "heroExpPerHour": 16800
+      },
+      {
+        "stageId": 71,
+        "goldPerHour": 25800,
+        "expPerHour": 14400,
+        "heroExpPerHour": 16800
+      },
+      {
+        "stageId": 72,
+        "goldPerHour": 26400,
+        "expPerHour": 14400,
+        "heroExpPerHour": 17460
+      },
+      {
+        "stageId": 73,
+        "goldPerHour": 26400,
+        "expPerHour": 15000,
+        "heroExpPerHour": 17460
+      },
+      {
+        "stageId": 74,
+        "goldPerHour": 26400,
+        "expPerHour": 15000,
+        "heroExpPerHour": 17460
+      },
+      {
+        "stageId": 75,
+        "goldPerHour": 27000,
+        "expPerHour": 15000,
+        "heroExpPerHour": 18120
+      },
+      {
+        "stageId": 76,
+        "goldPerHour": 27000,
+        "expPerHour": 15600,
+        "heroExpPerHour": 18120
+      },
+      {
+        "stageId": 77,
+        "goldPerHour": 27000,
+        "expPerHour": 15600,
+        "heroExpPerHour": 18120
+      },
+      {
+        "stageId": 78,
+        "goldPerHour": 27600,
+        "expPerHour": 15600,
+        "heroExpPerHour": 18780
+      },
+      {
+        "stageId": 79,
+        "goldPerHour": 27600,
+        "expPerHour": 16200,
+        "heroExpPerHour": 18780
+      },
+      {
+        "stageId": 80,
+        "goldPerHour": 27600,
+        "expPerHour": 16200,
+        "heroExpPerHour": 18780
+      },
+      {
+        "stageId": 81,
+        "goldPerHour": 28200,
+        "expPerHour": 16200,
+        "heroExpPerHour": 19440
+      },
+      {
+        "stageId": 82,
+        "goldPerHour": 28200,
+        "expPerHour": 16800,
+        "heroExpPerHour": 19440
+      },
+      {
+        "stageId": 83,
+        "goldPerHour": 28200,
+        "expPerHour": 16800,
+        "heroExpPerHour": 19440
+      },
+      {
+        "stageId": 84,
+        "goldPerHour": 28800,
+        "expPerHour": 16800,
+        "heroExpPerHour": 20100
+      },
+      {
+        "stageId": 85,
+        "goldPerHour": 28800,
+        "expPerHour": 17400,
+        "heroExpPerHour": 20100
+      },
+      {
+        "stageId": 86,
+        "goldPerHour": 28800,
+        "expPerHour": 17400,
+        "heroExpPerHour": 20100
+      },
+      {
+        "stageId": 87,
+        "goldPerHour": 29400,
+        "expPerHour": 17400,
+        "heroExpPerHour": 20760
+      },
+      {
+        "stageId": 88,
+        "goldPerHour": 29400,
+        "expPerHour": 18000,
+        "heroExpPerHour": 20760
+      },
+      {
+        "stageId": 89,
+        "goldPerHour": 29400,
+        "expPerHour": 18000,
+        "heroExpPerHour": 20760
+      },
+      {
+        "stageId": 90,
+        "goldPerHour": 30000,
+        "expPerHour": 18000,
+        "heroExpPerHour": 21420
+      },
+      {
+        "stageId": 91,
+        "goldPerHour": 30000,
+        "expPerHour": 18600,
+        "heroExpPerHour": 21420
+      },
+      {
+        "stageId": 92,
+        "goldPerHour": 30000,
+        "expPerHour": 18600,
+        "heroExpPerHour": 21420
+      },
+      {
+        "stageId": 93,
+        "goldPerHour": 30600,
+        "expPerHour": 18600,
+        "heroExpPerHour": 22080
+      },
+      {
+        "stageId": 94,
+        "goldPerHour": 30600,
+        "expPerHour": 19200,
+        "heroExpPerHour": 22080
+      },
+      {
+        "stageId": 95,
+        "goldPerHour": 30600,
+        "expPerHour": 19200,
+        "heroExpPerHour": 22080
+      },
+      {
+        "stageId": 96,
+        "goldPerHour": 31200,
+        "expPerHour": 19200,
+        "heroExpPerHour": 22740
+      },
+      {
+        "stageId": 97,
+        "goldPerHour": 31200,
+        "expPerHour": 19800,
+        "heroExpPerHour": 22740
+      },
+      {
+        "stageId": 98,
+        "goldPerHour": 31200,
+        "expPerHour": 19800,
+        "heroExpPerHour": 22740
+      },
+      {
+        "stageId": 99,
+        "goldPerHour": 31800,
+        "expPerHour": 19800,
+        "heroExpPerHour": 23400
+      },
+      {
+        "stageId": 100,
+        "goldPerHour": 31800,
+        "expPerHour": 20400,
+        "heroExpPerHour": 23400
+      },
+      {
         "stageId": 101,
-        "goldPerHour": 600,
-        "expPerHour": 30,
-        "heroExpPerHour": 600
+        "goldPerHour": 31800,
+        "expPerHour": 20400,
+        "heroExpPerHour": 23400
       },
       {
         "stageId": 102,
-        "goldPerHour": 900,
-        "expPerHour": 40,
-        "heroExpPerHour": 900
+        "goldPerHour": 32400,
+        "expPerHour": 20400,
+        "heroExpPerHour": 24060
       },
       {
         "stageId": 103,
-        "goldPerHour": 1200,
-        "expPerHour": 50,
-        "heroExpPerHour": 1200
+        "goldPerHour": 32400,
+        "expPerHour": 21000,
+        "heroExpPerHour": 24060
       },
       {
         "stageId": 104,
-        "goldPerHour": 1500,
-        "expPerHour": 60,
-        "heroExpPerHour": 1500
+        "goldPerHour": 32400,
+        "expPerHour": 21000,
+        "heroExpPerHour": 24060
       },
       {
         "stageId": 105,
-        "goldPerHour": 1800,
-        "expPerHour": 80,
-        "heroExpPerHour": 1800
+        "goldPerHour": 33000,
+        "expPerHour": 21000,
+        "heroExpPerHour": 24720
+      },
+      {
+        "stageId": 106,
+        "goldPerHour": 33000,
+        "expPerHour": 21600,
+        "heroExpPerHour": 24720
+      },
+      {
+        "stageId": 107,
+        "goldPerHour": 33000,
+        "expPerHour": 21600,
+        "heroExpPerHour": 24720
+      },
+      {
+        "stageId": 108,
+        "goldPerHour": 33600,
+        "expPerHour": 21600,
+        "heroExpPerHour": 25380
+      },
+      {
+        "stageId": 109,
+        "goldPerHour": 33600,
+        "expPerHour": 22200,
+        "heroExpPerHour": 25380
+      },
+      {
+        "stageId": 110,
+        "goldPerHour": 33600,
+        "expPerHour": 22200,
+        "heroExpPerHour": 25380
+      },
+      {
+        "stageId": 111,
+        "goldPerHour": 34200,
+        "expPerHour": 22200,
+        "heroExpPerHour": 26040
+      },
+      {
+        "stageId": 112,
+        "goldPerHour": 34200,
+        "expPerHour": 22800,
+        "heroExpPerHour": 26040
+      },
+      {
+        "stageId": 113,
+        "goldPerHour": 34200,
+        "expPerHour": 22800,
+        "heroExpPerHour": 26040
+      },
+      {
+        "stageId": 114,
+        "goldPerHour": 34800,
+        "expPerHour": 22800,
+        "heroExpPerHour": 26700
+      },
+      {
+        "stageId": 115,
+        "goldPerHour": 34800,
+        "expPerHour": 23400,
+        "heroExpPerHour": 26700
+      },
+      {
+        "stageId": 116,
+        "goldPerHour": 34800,
+        "expPerHour": 23400,
+        "heroExpPerHour": 26700
+      },
+      {
+        "stageId": 117,
+        "goldPerHour": 35400,
+        "expPerHour": 23400,
+        "heroExpPerHour": 27360
+      },
+      {
+        "stageId": 118,
+        "goldPerHour": 35400,
+        "expPerHour": 24000,
+        "heroExpPerHour": 27360
+      },
+      {
+        "stageId": 119,
+        "goldPerHour": 35400,
+        "expPerHour": 24000,
+        "heroExpPerHour": 27360
+      },
+      {
+        "stageId": 120,
+        "goldPerHour": 36000,
+        "expPerHour": 24000,
+        "heroExpPerHour": 28020
+      },
+      {
+        "stageId": 121,
+        "goldPerHour": 36000,
+        "expPerHour": 24600,
+        "heroExpPerHour": 28020
+      },
+      {
+        "stageId": 122,
+        "goldPerHour": 36000,
+        "expPerHour": 24600,
+        "heroExpPerHour": 28020
+      },
+      {
+        "stageId": 123,
+        "goldPerHour": 36600,
+        "expPerHour": 24600,
+        "heroExpPerHour": 28680
+      },
+      {
+        "stageId": 124,
+        "goldPerHour": 36600,
+        "expPerHour": 25200,
+        "heroExpPerHour": 28680
+      },
+      {
+        "stageId": 125,
+        "goldPerHour": 36600,
+        "expPerHour": 25200,
+        "heroExpPerHour": 28680
+      },
+      {
+        "stageId": 126,
+        "goldPerHour": 37200,
+        "expPerHour": 25200,
+        "heroExpPerHour": 29340
+      },
+      {
+        "stageId": 127,
+        "goldPerHour": 37200,
+        "expPerHour": 25800,
+        "heroExpPerHour": 29340
+      },
+      {
+        "stageId": 128,
+        "goldPerHour": 37200,
+        "expPerHour": 25800,
+        "heroExpPerHour": 29340
+      },
+      {
+        "stageId": 129,
+        "goldPerHour": 37800,
+        "expPerHour": 25800,
+        "heroExpPerHour": 30000
+      },
+      {
+        "stageId": 130,
+        "goldPerHour": 37800,
+        "expPerHour": 26400,
+        "heroExpPerHour": 30000
+      },
+      {
+        "stageId": 131,
+        "goldPerHour": 37800,
+        "expPerHour": 26400,
+        "heroExpPerHour": 30000
+      },
+      {
+        "stageId": 132,
+        "goldPerHour": 38400,
+        "expPerHour": 26400,
+        "heroExpPerHour": 30660
+      },
+      {
+        "stageId": 133,
+        "goldPerHour": 38400,
+        "expPerHour": 27000,
+        "heroExpPerHour": 30660
+      },
+      {
+        "stageId": 134,
+        "goldPerHour": 38400,
+        "expPerHour": 27000,
+        "heroExpPerHour": 30660
+      },
+      {
+        "stageId": 135,
+        "goldPerHour": 39000,
+        "expPerHour": 27000,
+        "heroExpPerHour": 31320
+      },
+      {
+        "stageId": 136,
+        "goldPerHour": 39000,
+        "expPerHour": 27600,
+        "heroExpPerHour": 31320
+      },
+      {
+        "stageId": 137,
+        "goldPerHour": 39000,
+        "expPerHour": 27600,
+        "heroExpPerHour": 31320
+      },
+      {
+        "stageId": 138,
+        "goldPerHour": 39600,
+        "expPerHour": 27600,
+        "heroExpPerHour": 31980
+      },
+      {
+        "stageId": 139,
+        "goldPerHour": 39600,
+        "expPerHour": 28200,
+        "heroExpPerHour": 31980
+      },
+      {
+        "stageId": 140,
+        "goldPerHour": 39600,
+        "expPerHour": 28200,
+        "heroExpPerHour": 31980
+      },
+      {
+        "stageId": 141,
+        "goldPerHour": 40200,
+        "expPerHour": 28200,
+        "heroExpPerHour": 32640
+      },
+      {
+        "stageId": 142,
+        "goldPerHour": 40200,
+        "expPerHour": 28800,
+        "heroExpPerHour": 32640
+      },
+      {
+        "stageId": 143,
+        "goldPerHour": 40200,
+        "expPerHour": 28800,
+        "heroExpPerHour": 32640
+      },
+      {
+        "stageId": 144,
+        "goldPerHour": 40800,
+        "expPerHour": 28800,
+        "heroExpPerHour": 33300
+      },
+      {
+        "stageId": 145,
+        "goldPerHour": 40800,
+        "expPerHour": 29400,
+        "heroExpPerHour": 33300
+      },
+      {
+        "stageId": 146,
+        "goldPerHour": 40800,
+        "expPerHour": 29400,
+        "heroExpPerHour": 33300
+      },
+      {
+        "stageId": 147,
+        "goldPerHour": 41400,
+        "expPerHour": 29400,
+        "heroExpPerHour": 33960
+      },
+      {
+        "stageId": 148,
+        "goldPerHour": 41400,
+        "expPerHour": 30000,
+        "heroExpPerHour": 33960
+      },
+      {
+        "stageId": 149,
+        "goldPerHour": 41400,
+        "expPerHour": 30000,
+        "heroExpPerHour": 33960
+      },
+      {
+        "stageId": 150,
+        "goldPerHour": 42000,
+        "expPerHour": 30000,
+        "heroExpPerHour": 34620
+      },
+      {
+        "stageId": 151,
+        "goldPerHour": 42000,
+        "expPerHour": 30600,
+        "heroExpPerHour": 34620
+      },
+      {
+        "stageId": 152,
+        "goldPerHour": 42000,
+        "expPerHour": 30600,
+        "heroExpPerHour": 34620
+      },
+      {
+        "stageId": 153,
+        "goldPerHour": 42600,
+        "expPerHour": 30600,
+        "heroExpPerHour": 35280
+      },
+      {
+        "stageId": 154,
+        "goldPerHour": 42600,
+        "expPerHour": 31200,
+        "heroExpPerHour": 35280
+      },
+      {
+        "stageId": 155,
+        "goldPerHour": 42600,
+        "expPerHour": 31200,
+        "heroExpPerHour": 35280
+      },
+      {
+        "stageId": 156,
+        "goldPerHour": 43200,
+        "expPerHour": 31200,
+        "heroExpPerHour": 35940
+      },
+      {
+        "stageId": 157,
+        "goldPerHour": 43200,
+        "expPerHour": 31800,
+        "heroExpPerHour": 35940
+      },
+      {
+        "stageId": 158,
+        "goldPerHour": 43200,
+        "expPerHour": 31800,
+        "heroExpPerHour": 35940
+      },
+      {
+        "stageId": 159,
+        "goldPerHour": 43800,
+        "expPerHour": 31800,
+        "heroExpPerHour": 36600
+      },
+      {
+        "stageId": 160,
+        "goldPerHour": 43800,
+        "expPerHour": 32400,
+        "heroExpPerHour": 36600
+      },
+      {
+        "stageId": 161,
+        "goldPerHour": 43800,
+        "expPerHour": 32400,
+        "heroExpPerHour": 36600
+      },
+      {
+        "stageId": 162,
+        "goldPerHour": 44400,
+        "expPerHour": 32400,
+        "heroExpPerHour": 37260
+      },
+      {
+        "stageId": 163,
+        "goldPerHour": 44400,
+        "expPerHour": 33000,
+        "heroExpPerHour": 37260
+      },
+      {
+        "stageId": 164,
+        "goldPerHour": 44400,
+        "expPerHour": 33000,
+        "heroExpPerHour": 37260
+      },
+      {
+        "stageId": 165,
+        "goldPerHour": 45000,
+        "expPerHour": 33000,
+        "heroExpPerHour": 37920
+      },
+      {
+        "stageId": 166,
+        "goldPerHour": 45000,
+        "expPerHour": 33600,
+        "heroExpPerHour": 37920
+      },
+      {
+        "stageId": 167,
+        "goldPerHour": 45000,
+        "expPerHour": 33600,
+        "heroExpPerHour": 37920
+      },
+      {
+        "stageId": 168,
+        "goldPerHour": 45600,
+        "expPerHour": 33600,
+        "heroExpPerHour": 38580
+      },
+      {
+        "stageId": 169,
+        "goldPerHour": 45600,
+        "expPerHour": 34200,
+        "heroExpPerHour": 38580
+      },
+      {
+        "stageId": 170,
+        "goldPerHour": 45600,
+        "expPerHour": 34200,
+        "heroExpPerHour": 38580
+      },
+      {
+        "stageId": 171,
+        "goldPerHour": 46200,
+        "expPerHour": 34200,
+        "heroExpPerHour": 39240
+      },
+      {
+        "stageId": 172,
+        "goldPerHour": 46200,
+        "expPerHour": 34800,
+        "heroExpPerHour": 39240
+      },
+      {
+        "stageId": 173,
+        "goldPerHour": 46200,
+        "expPerHour": 34800,
+        "heroExpPerHour": 39240
+      },
+      {
+        "stageId": 174,
+        "goldPerHour": 46800,
+        "expPerHour": 34800,
+        "heroExpPerHour": 39900
+      },
+      {
+        "stageId": 175,
+        "goldPerHour": 46800,
+        "expPerHour": 35400,
+        "heroExpPerHour": 39900
+      },
+      {
+        "stageId": 176,
+        "goldPerHour": 46800,
+        "expPerHour": 35400,
+        "heroExpPerHour": 39900
+      },
+      {
+        "stageId": 177,
+        "goldPerHour": 47400,
+        "expPerHour": 35400,
+        "heroExpPerHour": 40560
+      },
+      {
+        "stageId": 178,
+        "goldPerHour": 47400,
+        "expPerHour": 36000,
+        "heroExpPerHour": 40560
+      },
+      {
+        "stageId": 179,
+        "goldPerHour": 47400,
+        "expPerHour": 36000,
+        "heroExpPerHour": 40560
+      },
+      {
+        "stageId": 180,
+        "goldPerHour": 48000,
+        "expPerHour": 36000,
+        "heroExpPerHour": 41220
+      },
+      {
+        "stageId": 181,
+        "goldPerHour": 48000,
+        "expPerHour": 36600,
+        "heroExpPerHour": 41220
+      },
+      {
+        "stageId": 182,
+        "goldPerHour": 48000,
+        "expPerHour": 36600,
+        "heroExpPerHour": 41220
+      },
+      {
+        "stageId": 183,
+        "goldPerHour": 48600,
+        "expPerHour": 36600,
+        "heroExpPerHour": 41880
+      },
+      {
+        "stageId": 184,
+        "goldPerHour": 48600,
+        "expPerHour": 37200,
+        "heroExpPerHour": 41880
+      },
+      {
+        "stageId": 185,
+        "goldPerHour": 48600,
+        "expPerHour": 37200,
+        "heroExpPerHour": 41880
+      },
+      {
+        "stageId": 186,
+        "goldPerHour": 49200,
+        "expPerHour": 37200,
+        "heroExpPerHour": 42540
+      },
+      {
+        "stageId": 187,
+        "goldPerHour": 49200,
+        "expPerHour": 37800,
+        "heroExpPerHour": 42540
+      },
+      {
+        "stageId": 188,
+        "goldPerHour": 49200,
+        "expPerHour": 37800,
+        "heroExpPerHour": 42540
+      },
+      {
+        "stageId": 189,
+        "goldPerHour": 49800,
+        "expPerHour": 37800,
+        "heroExpPerHour": 43200
+      },
+      {
+        "stageId": 190,
+        "goldPerHour": 49800,
+        "expPerHour": 38400,
+        "heroExpPerHour": 43200
+      },
+      {
+        "stageId": 191,
+        "goldPerHour": 49800,
+        "expPerHour": 38400,
+        "heroExpPerHour": 43200
+      },
+      {
+        "stageId": 192,
+        "goldPerHour": 50400,
+        "expPerHour": 38400,
+        "heroExpPerHour": 43860
+      },
+      {
+        "stageId": 193,
+        "goldPerHour": 50400,
+        "expPerHour": 39000,
+        "heroExpPerHour": 43860
+      },
+      {
+        "stageId": 194,
+        "goldPerHour": 50400,
+        "expPerHour": 39000,
+        "heroExpPerHour": 43860
+      },
+      {
+        "stageId": 195,
+        "goldPerHour": 51000,
+        "expPerHour": 39000,
+        "heroExpPerHour": 44520
+      },
+      {
+        "stageId": 196,
+        "goldPerHour": 51000,
+        "expPerHour": 39600,
+        "heroExpPerHour": 44520
+      },
+      {
+        "stageId": 197,
+        "goldPerHour": 51000,
+        "expPerHour": 39600,
+        "heroExpPerHour": 44520
+      },
+      {
+        "stageId": 198,
+        "goldPerHour": 51600,
+        "expPerHour": 39600,
+        "heroExpPerHour": 45180
+      },
+      {
+        "stageId": 199,
+        "goldPerHour": 51600,
+        "expPerHour": 40200,
+        "heroExpPerHour": 45180
+      },
+      {
+        "stageId": 200,
+        "goldPerHour": 51600,
+        "expPerHour": 40200,
+        "heroExpPerHour": 45180
+      },
+      {
+        "stageId": 201,
+        "goldPerHour": 52200,
+        "expPerHour": 40200,
+        "heroExpPerHour": 45840
+      },
+      {
+        "stageId": 202,
+        "goldPerHour": 52200,
+        "expPerHour": 40800,
+        "heroExpPerHour": 45840
+      },
+      {
+        "stageId": 203,
+        "goldPerHour": 52200,
+        "expPerHour": 40800,
+        "heroExpPerHour": 45840
+      },
+      {
+        "stageId": 204,
+        "goldPerHour": 52800,
+        "expPerHour": 40800,
+        "heroExpPerHour": 46500
+      },
+      {
+        "stageId": 205,
+        "goldPerHour": 52800,
+        "expPerHour": 41400,
+        "heroExpPerHour": 46500
+      },
+      {
+        "stageId": 206,
+        "goldPerHour": 52800,
+        "expPerHour": 41400,
+        "heroExpPerHour": 46500
+      },
+      {
+        "stageId": 207,
+        "goldPerHour": 53400,
+        "expPerHour": 41400,
+        "heroExpPerHour": 47160
+      },
+      {
+        "stageId": 208,
+        "goldPerHour": 53400,
+        "expPerHour": 42000,
+        "heroExpPerHour": 47160
+      },
+      {
+        "stageId": 209,
+        "goldPerHour": 53400,
+        "expPerHour": 42000,
+        "heroExpPerHour": 47160
+      },
+      {
+        "stageId": 210,
+        "goldPerHour": 54000,
+        "expPerHour": 42000,
+        "heroExpPerHour": 47820
+      },
+      {
+        "stageId": 211,
+        "goldPerHour": 54000,
+        "expPerHour": 42600,
+        "heroExpPerHour": 47820
+      },
+      {
+        "stageId": 212,
+        "goldPerHour": 54000,
+        "expPerHour": 42600,
+        "heroExpPerHour": 47820
+      },
+      {
+        "stageId": 213,
+        "goldPerHour": 54600,
+        "expPerHour": 42600,
+        "heroExpPerHour": 48480
+      },
+      {
+        "stageId": 214,
+        "goldPerHour": 54600,
+        "expPerHour": 43200,
+        "heroExpPerHour": 48480
+      },
+      {
+        "stageId": 215,
+        "goldPerHour": 54600,
+        "expPerHour": 43200,
+        "heroExpPerHour": 48480
+      },
+      {
+        "stageId": 216,
+        "goldPerHour": 55200,
+        "expPerHour": 43200,
+        "heroExpPerHour": 49140
+      },
+      {
+        "stageId": 217,
+        "goldPerHour": 55200,
+        "expPerHour": 43800,
+        "heroExpPerHour": 49140
+      },
+      {
+        "stageId": 218,
+        "goldPerHour": 55200,
+        "expPerHour": 43800,
+        "heroExpPerHour": 49140
+      },
+      {
+        "stageId": 219,
+        "goldPerHour": 55800,
+        "expPerHour": 43800,
+        "heroExpPerHour": 49800
+      },
+      {
+        "stageId": 220,
+        "goldPerHour": 55800,
+        "expPerHour": 44400,
+        "heroExpPerHour": 49800
+      },
+      {
+        "stageId": 221,
+        "goldPerHour": 55800,
+        "expPerHour": 44400,
+        "heroExpPerHour": 49800
+      },
+      {
+        "stageId": 222,
+        "goldPerHour": 56400,
+        "expPerHour": 44400,
+        "heroExpPerHour": 50460
+      },
+      {
+        "stageId": 223,
+        "goldPerHour": 56400,
+        "expPerHour": 45000,
+        "heroExpPerHour": 50460
+      },
+      {
+        "stageId": 224,
+        "goldPerHour": 56400,
+        "expPerHour": 45000,
+        "heroExpPerHour": 50460
+      },
+      {
+        "stageId": 225,
+        "goldPerHour": 57000,
+        "expPerHour": 45000,
+        "heroExpPerHour": 51120
+      },
+      {
+        "stageId": 226,
+        "goldPerHour": 57000,
+        "expPerHour": 45600,
+        "heroExpPerHour": 51120
+      },
+      {
+        "stageId": 227,
+        "goldPerHour": 57000,
+        "expPerHour": 45600,
+        "heroExpPerHour": 51120
+      },
+      {
+        "stageId": 228,
+        "goldPerHour": 57600,
+        "expPerHour": 45600,
+        "heroExpPerHour": 51780
+      },
+      {
+        "stageId": 229,
+        "goldPerHour": 57600,
+        "expPerHour": 46200,
+        "heroExpPerHour": 51780
+      },
+      {
+        "stageId": 230,
+        "goldPerHour": 57600,
+        "expPerHour": 46200,
+        "heroExpPerHour": 51780
+      },
+      {
+        "stageId": 231,
+        "goldPerHour": 58200,
+        "expPerHour": 46200,
+        "heroExpPerHour": 52440
+      },
+      {
+        "stageId": 232,
+        "goldPerHour": 58200,
+        "expPerHour": 46800,
+        "heroExpPerHour": 52440
+      },
+      {
+        "stageId": 233,
+        "goldPerHour": 58200,
+        "expPerHour": 46800,
+        "heroExpPerHour": 52440
+      },
+      {
+        "stageId": 234,
+        "goldPerHour": 58800,
+        "expPerHour": 46800,
+        "heroExpPerHour": 53100
+      },
+      {
+        "stageId": 235,
+        "goldPerHour": 58800,
+        "expPerHour": 47400,
+        "heroExpPerHour": 53100
+      },
+      {
+        "stageId": 236,
+        "goldPerHour": 58800,
+        "expPerHour": 47400,
+        "heroExpPerHour": 53100
+      },
+      {
+        "stageId": 237,
+        "goldPerHour": 59400,
+        "expPerHour": 47400,
+        "heroExpPerHour": 53760
+      },
+      {
+        "stageId": 238,
+        "goldPerHour": 59400,
+        "expPerHour": 48000,
+        "heroExpPerHour": 53760
+      },
+      {
+        "stageId": 239,
+        "goldPerHour": 59400,
+        "expPerHour": 48000,
+        "heroExpPerHour": 53760
+      },
+      {
+        "stageId": 240,
+        "goldPerHour": 60000,
+        "expPerHour": 48000,
+        "heroExpPerHour": 54420
+      },
+      {
+        "stageId": 241,
+        "goldPerHour": 60000,
+        "expPerHour": 48600,
+        "heroExpPerHour": 54420
+      },
+      {
+        "stageId": 242,
+        "goldPerHour": 60000,
+        "expPerHour": 48600,
+        "heroExpPerHour": 54420
+      },
+      {
+        "stageId": 243,
+        "goldPerHour": 60600,
+        "expPerHour": 48600,
+        "heroExpPerHour": 55080
+      },
+      {
+        "stageId": 244,
+        "goldPerHour": 60600,
+        "expPerHour": 49200,
+        "heroExpPerHour": 55080
+      },
+      {
+        "stageId": 245,
+        "goldPerHour": 60600,
+        "expPerHour": 49200,
+        "heroExpPerHour": 55080
+      },
+      {
+        "stageId": 246,
+        "goldPerHour": 61200,
+        "expPerHour": 49200,
+        "heroExpPerHour": 55740
+      },
+      {
+        "stageId": 247,
+        "goldPerHour": 61200,
+        "expPerHour": 49800,
+        "heroExpPerHour": 55740
+      },
+      {
+        "stageId": 248,
+        "goldPerHour": 61200,
+        "expPerHour": 49800,
+        "heroExpPerHour": 55740
+      },
+      {
+        "stageId": 249,
+        "goldPerHour": 61800,
+        "expPerHour": 49800,
+        "heroExpPerHour": 56400
+      },
+      {
+        "stageId": 250,
+        "goldPerHour": 61800,
+        "expPerHour": 50400,
+        "heroExpPerHour": 56400
+      },
+      {
+        "stageId": 251,
+        "goldPerHour": 61800,
+        "expPerHour": 50400,
+        "heroExpPerHour": 56400
+      },
+      {
+        "stageId": 252,
+        "goldPerHour": 62400,
+        "expPerHour": 50400,
+        "heroExpPerHour": 57060
+      },
+      {
+        "stageId": 253,
+        "goldPerHour": 62400,
+        "expPerHour": 51000,
+        "heroExpPerHour": 57060
+      },
+      {
+        "stageId": 254,
+        "goldPerHour": 62400,
+        "expPerHour": 51000,
+        "heroExpPerHour": 57060
+      },
+      {
+        "stageId": 255,
+        "goldPerHour": 63000,
+        "expPerHour": 51000,
+        "heroExpPerHour": 57720
+      },
+      {
+        "stageId": 256,
+        "goldPerHour": 63000,
+        "expPerHour": 51600,
+        "heroExpPerHour": 57720
+      },
+      {
+        "stageId": 257,
+        "goldPerHour": 63000,
+        "expPerHour": 51600,
+        "heroExpPerHour": 57720
+      },
+      {
+        "stageId": 258,
+        "goldPerHour": 63600,
+        "expPerHour": 51600,
+        "heroExpPerHour": 58380
+      },
+      {
+        "stageId": 259,
+        "goldPerHour": 63600,
+        "expPerHour": 52200,
+        "heroExpPerHour": 58380
+      },
+      {
+        "stageId": 260,
+        "goldPerHour": 63600,
+        "expPerHour": 52200,
+        "heroExpPerHour": 58380
+      },
+      {
+        "stageId": 261,
+        "goldPerHour": 64200,
+        "expPerHour": 52200,
+        "heroExpPerHour": 59040
+      },
+      {
+        "stageId": 262,
+        "goldPerHour": 64200,
+        "expPerHour": 52800,
+        "heroExpPerHour": 59040
+      },
+      {
+        "stageId": 263,
+        "goldPerHour": 64200,
+        "expPerHour": 52800,
+        "heroExpPerHour": 59040
+      },
+      {
+        "stageId": 264,
+        "goldPerHour": 64800,
+        "expPerHour": 52800,
+        "heroExpPerHour": 59700
+      },
+      {
+        "stageId": 265,
+        "goldPerHour": 64800,
+        "expPerHour": 53400,
+        "heroExpPerHour": 59700
+      },
+      {
+        "stageId": 266,
+        "goldPerHour": 64800,
+        "expPerHour": 53400,
+        "heroExpPerHour": 59700
+      },
+      {
+        "stageId": 267,
+        "goldPerHour": 65400,
+        "expPerHour": 53400,
+        "heroExpPerHour": 60360
+      },
+      {
+        "stageId": 268,
+        "goldPerHour": 65400,
+        "expPerHour": 54000,
+        "heroExpPerHour": 60360
+      },
+      {
+        "stageId": 269,
+        "goldPerHour": 65400,
+        "expPerHour": 54000,
+        "heroExpPerHour": 60360
+      },
+      {
+        "stageId": 270,
+        "goldPerHour": 66000,
+        "expPerHour": 54000,
+        "heroExpPerHour": 61020
+      },
+      {
+        "stageId": 271,
+        "goldPerHour": 66000,
+        "expPerHour": 54600,
+        "heroExpPerHour": 61020
+      },
+      {
+        "stageId": 272,
+        "goldPerHour": 66000,
+        "expPerHour": 54600,
+        "heroExpPerHour": 61020
+      },
+      {
+        "stageId": 273,
+        "goldPerHour": 66600,
+        "expPerHour": 54600,
+        "heroExpPerHour": 61680
+      },
+      {
+        "stageId": 274,
+        "goldPerHour": 66600,
+        "expPerHour": 55200,
+        "heroExpPerHour": 61680
+      },
+      {
+        "stageId": 275,
+        "goldPerHour": 66600,
+        "expPerHour": 55200,
+        "heroExpPerHour": 61680
+      },
+      {
+        "stageId": 276,
+        "goldPerHour": 67200,
+        "expPerHour": 55200,
+        "heroExpPerHour": 62340
+      },
+      {
+        "stageId": 277,
+        "goldPerHour": 67200,
+        "expPerHour": 55800,
+        "heroExpPerHour": 62340
+      },
+      {
+        "stageId": 278,
+        "goldPerHour": 67200,
+        "expPerHour": 55800,
+        "heroExpPerHour": 62340
+      },
+      {
+        "stageId": 279,
+        "goldPerHour": 67800,
+        "expPerHour": 55800,
+        "heroExpPerHour": 63000
+      },
+      {
+        "stageId": 280,
+        "goldPerHour": 67800,
+        "expPerHour": 56400,
+        "heroExpPerHour": 63000
+      },
+      {
+        "stageId": 281,
+        "goldPerHour": 67800,
+        "expPerHour": 56400,
+        "heroExpPerHour": 63000
+      },
+      {
+        "stageId": 282,
+        "goldPerHour": 68400,
+        "expPerHour": 56400,
+        "heroExpPerHour": 63660
+      },
+      {
+        "stageId": 283,
+        "goldPerHour": 68400,
+        "expPerHour": 57000,
+        "heroExpPerHour": 63660
+      },
+      {
+        "stageId": 284,
+        "goldPerHour": 68400,
+        "expPerHour": 57000,
+        "heroExpPerHour": 63660
+      },
+      {
+        "stageId": 285,
+        "goldPerHour": 69000,
+        "expPerHour": 57000,
+        "heroExpPerHour": 64320
+      },
+      {
+        "stageId": 286,
+        "goldPerHour": 69000,
+        "expPerHour": 57600,
+        "heroExpPerHour": 64320
+      },
+      {
+        "stageId": 287,
+        "goldPerHour": 69000,
+        "expPerHour": 57600,
+        "heroExpPerHour": 64320
+      },
+      {
+        "stageId": 288,
+        "goldPerHour": 69600,
+        "expPerHour": 57600,
+        "heroExpPerHour": 64980
+      },
+      {
+        "stageId": 289,
+        "goldPerHour": 69600,
+        "expPerHour": 58200,
+        "heroExpPerHour": 64980
+      },
+      {
+        "stageId": 290,
+        "goldPerHour": 69600,
+        "expPerHour": 58200,
+        "heroExpPerHour": 64980
+      },
+      {
+        "stageId": 291,
+        "goldPerHour": 70200,
+        "expPerHour": 58200,
+        "heroExpPerHour": 65640
+      },
+      {
+        "stageId": 292,
+        "goldPerHour": 70200,
+        "expPerHour": 58800,
+        "heroExpPerHour": 65640
+      },
+      {
+        "stageId": 293,
+        "goldPerHour": 70200,
+        "expPerHour": 58800,
+        "heroExpPerHour": 65640
+      },
+      {
+        "stageId": 294,
+        "goldPerHour": 70800,
+        "expPerHour": 58800,
+        "heroExpPerHour": 66300
+      },
+      {
+        "stageId": 295,
+        "goldPerHour": 70800,
+        "expPerHour": 59400,
+        "heroExpPerHour": 66300
+      },
+      {
+        "stageId": 296,
+        "goldPerHour": 70800,
+        "expPerHour": 59400,
+        "heroExpPerHour": 66300
+      },
+      {
+        "stageId": 297,
+        "goldPerHour": 71400,
+        "expPerHour": 59400,
+        "heroExpPerHour": 66900
+      },
+      {
+        "stageId": 298,
+        "goldPerHour": 71400,
+        "expPerHour": 60000,
+        "heroExpPerHour": 66900
+      },
+      {
+        "stageId": 299,
+        "goldPerHour": 71400,
+        "expPerHour": 60000,
+        "heroExpPerHour": 66900
+      },
+      {
+        "stageId": 300,
+        "goldPerHour": 72000,
+        "expPerHour": 60000,
+        "heroExpPerHour": 67500
+      },
+      {
+        "stageId": 301,
+        "goldPerHour": 72000,
+        "expPerHour": 60600,
+        "heroExpPerHour": 67500
+      },
+      {
+        "stageId": 302,
+        "goldPerHour": 72000,
+        "expPerHour": 60600,
+        "heroExpPerHour": 67500
+      },
+      {
+        "stageId": 303,
+        "goldPerHour": 72600,
+        "expPerHour": 60600,
+        "heroExpPerHour": 68100
+      },
+      {
+        "stageId": 304,
+        "goldPerHour": 72600,
+        "expPerHour": 61200,
+        "heroExpPerHour": 68100
+      },
+      {
+        "stageId": 305,
+        "goldPerHour": 72600,
+        "expPerHour": 61200,
+        "heroExpPerHour": 68100
+      },
+      {
+        "stageId": 306,
+        "goldPerHour": 73200,
+        "expPerHour": 61200,
+        "heroExpPerHour": 68700
+      },
+      {
+        "stageId": 307,
+        "goldPerHour": 73200,
+        "expPerHour": 61800,
+        "heroExpPerHour": 68700
+      },
+      {
+        "stageId": 308,
+        "goldPerHour": 73200,
+        "expPerHour": 61800,
+        "heroExpPerHour": 68700
+      },
+      {
+        "stageId": 309,
+        "goldPerHour": 73800,
+        "expPerHour": 61800,
+        "heroExpPerHour": 69300
+      },
+      {
+        "stageId": 310,
+        "goldPerHour": 73800,
+        "expPerHour": 62400,
+        "heroExpPerHour": 69300
+      },
+      {
+        "stageId": 311,
+        "goldPerHour": 73800,
+        "expPerHour": 62400,
+        "heroExpPerHour": 69300
+      },
+      {
+        "stageId": 312,
+        "goldPerHour": 74400,
+        "expPerHour": 62400,
+        "heroExpPerHour": 69900
+      },
+      {
+        "stageId": 313,
+        "goldPerHour": 74400,
+        "expPerHour": 63000,
+        "heroExpPerHour": 69900
+      },
+      {
+        "stageId": 314,
+        "goldPerHour": 74400,
+        "expPerHour": 63000,
+        "heroExpPerHour": 69900
+      },
+      {
+        "stageId": 315,
+        "goldPerHour": 75000,
+        "expPerHour": 63000,
+        "heroExpPerHour": 70500
+      },
+      {
+        "stageId": 316,
+        "goldPerHour": 75000,
+        "expPerHour": 63600,
+        "heroExpPerHour": 70500
+      },
+      {
+        "stageId": 317,
+        "goldPerHour": 75000,
+        "expPerHour": 63600,
+        "heroExpPerHour": 70500
+      },
+      {
+        "stageId": 318,
+        "goldPerHour": 75600,
+        "expPerHour": 63600,
+        "heroExpPerHour": 71100
+      },
+      {
+        "stageId": 319,
+        "goldPerHour": 75600,
+        "expPerHour": 64200,
+        "heroExpPerHour": 71100
+      },
+      {
+        "stageId": 320,
+        "goldPerHour": 75600,
+        "expPerHour": 64200,
+        "heroExpPerHour": 71100
+      },
+      {
+        "stageId": 321,
+        "goldPerHour": 76200,
+        "expPerHour": 64200,
+        "heroExpPerHour": 71700
+      },
+      {
+        "stageId": 322,
+        "goldPerHour": 76200,
+        "expPerHour": 64800,
+        "heroExpPerHour": 71700
+      },
+      {
+        "stageId": 323,
+        "goldPerHour": 76200,
+        "expPerHour": 64800,
+        "heroExpPerHour": 71700
+      },
+      {
+        "stageId": 324,
+        "goldPerHour": 76800,
+        "expPerHour": 64800,
+        "heroExpPerHour": 72300
+      },
+      {
+        "stageId": 325,
+        "goldPerHour": 76800,
+        "expPerHour": 65400,
+        "heroExpPerHour": 72300
+      },
+      {
+        "stageId": 326,
+        "goldPerHour": 76800,
+        "expPerHour": 65400,
+        "heroExpPerHour": 72300
+      },
+      {
+        "stageId": 327,
+        "goldPerHour": 77400,
+        "expPerHour": 65400,
+        "heroExpPerHour": 72900
+      },
+      {
+        "stageId": 328,
+        "goldPerHour": 77400,
+        "expPerHour": 66000,
+        "heroExpPerHour": 72900
+      },
+      {
+        "stageId": 329,
+        "goldPerHour": 77400,
+        "expPerHour": 66000,
+        "heroExpPerHour": 72900
+      },
+      {
+        "stageId": 330,
+        "goldPerHour": 78000,
+        "expPerHour": 66000,
+        "heroExpPerHour": 73500
+      },
+      {
+        "stageId": 331,
+        "goldPerHour": 78000,
+        "expPerHour": 66600,
+        "heroExpPerHour": 73500
+      },
+      {
+        "stageId": 332,
+        "goldPerHour": 78000,
+        "expPerHour": 66600,
+        "heroExpPerHour": 73500
+      },
+      {
+        "stageId": 333,
+        "goldPerHour": 78600,
+        "expPerHour": 66600,
+        "heroExpPerHour": 74100
+      },
+      {
+        "stageId": 334,
+        "goldPerHour": 78600,
+        "expPerHour": 67200,
+        "heroExpPerHour": 74100
+      },
+      {
+        "stageId": 335,
+        "goldPerHour": 78600,
+        "expPerHour": 67200,
+        "heroExpPerHour": 74100
+      },
+      {
+        "stageId": 336,
+        "goldPerHour": 79200,
+        "expPerHour": 67200,
+        "heroExpPerHour": 74700
+      },
+      {
+        "stageId": 337,
+        "goldPerHour": 79200,
+        "expPerHour": 67800,
+        "heroExpPerHour": 74700
+      },
+      {
+        "stageId": 338,
+        "goldPerHour": 79200,
+        "expPerHour": 67800,
+        "heroExpPerHour": 74700
+      },
+      {
+        "stageId": 339,
+        "goldPerHour": 79800,
+        "expPerHour": 67800,
+        "heroExpPerHour": 75300
+      },
+      {
+        "stageId": 340,
+        "goldPerHour": 79800,
+        "expPerHour": 68400,
+        "heroExpPerHour": 75300
+      },
+      {
+        "stageId": 341,
+        "goldPerHour": 79800,
+        "expPerHour": 68400,
+        "heroExpPerHour": 75300
+      },
+      {
+        "stageId": 342,
+        "goldPerHour": 80400,
+        "expPerHour": 68400,
+        "heroExpPerHour": 75900
+      },
+      {
+        "stageId": 343,
+        "goldPerHour": 80400,
+        "expPerHour": 69000,
+        "heroExpPerHour": 75900
+      },
+      {
+        "stageId": 344,
+        "goldPerHour": 80400,
+        "expPerHour": 69000,
+        "heroExpPerHour": 75900
+      },
+      {
+        "stageId": 345,
+        "goldPerHour": 81000,
+        "expPerHour": 69000,
+        "heroExpPerHour": 76500
+      },
+      {
+        "stageId": 346,
+        "goldPerHour": 81000,
+        "expPerHour": 69600,
+        "heroExpPerHour": 76500
+      },
+      {
+        "stageId": 347,
+        "goldPerHour": 81000,
+        "expPerHour": 69600,
+        "heroExpPerHour": 76500
+      },
+      {
+        "stageId": 348,
+        "goldPerHour": 81600,
+        "expPerHour": 69600,
+        "heroExpPerHour": 77100
+      },
+      {
+        "stageId": 349,
+        "goldPerHour": 81600,
+        "expPerHour": 70200,
+        "heroExpPerHour": 77100
+      },
+      {
+        "stageId": 350,
+        "goldPerHour": 81600,
+        "expPerHour": 70200,
+        "heroExpPerHour": 77100
+      },
+      {
+        "stageId": 351,
+        "goldPerHour": 82200,
+        "expPerHour": 70200,
+        "heroExpPerHour": 77700
+      },
+      {
+        "stageId": 352,
+        "goldPerHour": 82200,
+        "expPerHour": 70800,
+        "heroExpPerHour": 77700
+      },
+      {
+        "stageId": 353,
+        "goldPerHour": 82200,
+        "expPerHour": 70800,
+        "heroExpPerHour": 77700
+      },
+      {
+        "stageId": 354,
+        "goldPerHour": 82800,
+        "expPerHour": 70800,
+        "heroExpPerHour": 78300
+      },
+      {
+        "stageId": 355,
+        "goldPerHour": 82800,
+        "expPerHour": 71400,
+        "heroExpPerHour": 78300
+      },
+      {
+        "stageId": 356,
+        "goldPerHour": 82800,
+        "expPerHour": 71400,
+        "heroExpPerHour": 78300
+      },
+      {
+        "stageId": 357,
+        "goldPerHour": 83400,
+        "expPerHour": 71400,
+        "heroExpPerHour": 78900
+      },
+      {
+        "stageId": 358,
+        "goldPerHour": 83400,
+        "expPerHour": 72000,
+        "heroExpPerHour": 78900
+      },
+      {
+        "stageId": 359,
+        "goldPerHour": 83400,
+        "expPerHour": 72000,
+        "heroExpPerHour": 78900
+      },
+      {
+        "stageId": 360,
+        "goldPerHour": 84000,
+        "expPerHour": 72000,
+        "heroExpPerHour": 79500
+      },
+      {
+        "stageId": 361,
+        "goldPerHour": 84000,
+        "expPerHour": 72600,
+        "heroExpPerHour": 79500
+      },
+      {
+        "stageId": 362,
+        "goldPerHour": 84000,
+        "expPerHour": 72600,
+        "heroExpPerHour": 79500
+      },
+      {
+        "stageId": 363,
+        "goldPerHour": 84600,
+        "expPerHour": 72600,
+        "heroExpPerHour": 80100
+      },
+      {
+        "stageId": 364,
+        "goldPerHour": 84600,
+        "expPerHour": 73200,
+        "heroExpPerHour": 80100
+      },
+      {
+        "stageId": 365,
+        "goldPerHour": 84600,
+        "expPerHour": 73200,
+        "heroExpPerHour": 80100
+      },
+      {
+        "stageId": 366,
+        "goldPerHour": 85200,
+        "expPerHour": 73200,
+        "heroExpPerHour": 80700
+      },
+      {
+        "stageId": 367,
+        "goldPerHour": 85200,
+        "expPerHour": 73800,
+        "heroExpPerHour": 80700
+      },
+      {
+        "stageId": 368,
+        "goldPerHour": 85200,
+        "expPerHour": 73800,
+        "heroExpPerHour": 80700
+      },
+      {
+        "stageId": 369,
+        "goldPerHour": 85800,
+        "expPerHour": 73800,
+        "heroExpPerHour": 81300
+      },
+      {
+        "stageId": 370,
+        "goldPerHour": 85800,
+        "expPerHour": 74400,
+        "heroExpPerHour": 81300
+      },
+      {
+        "stageId": 371,
+        "goldPerHour": 85800,
+        "expPerHour": 74400,
+        "heroExpPerHour": 81300
+      },
+      {
+        "stageId": 372,
+        "goldPerHour": 86400,
+        "expPerHour": 74400,
+        "heroExpPerHour": 81900
+      },
+      {
+        "stageId": 373,
+        "goldPerHour": 86400,
+        "expPerHour": 75000,
+        "heroExpPerHour": 81900
+      },
+      {
+        "stageId": 374,
+        "goldPerHour": 86400,
+        "expPerHour": 75000,
+        "heroExpPerHour": 81900
+      },
+      {
+        "stageId": 375,
+        "goldPerHour": 87000,
+        "expPerHour": 75000,
+        "heroExpPerHour": 82500
+      },
+      {
+        "stageId": 376,
+        "goldPerHour": 87000,
+        "expPerHour": 75600,
+        "heroExpPerHour": 82500
+      },
+      {
+        "stageId": 377,
+        "goldPerHour": 87000,
+        "expPerHour": 75600,
+        "heroExpPerHour": 82500
+      },
+      {
+        "stageId": 378,
+        "goldPerHour": 87600,
+        "expPerHour": 75600,
+        "heroExpPerHour": 83100
+      },
+      {
+        "stageId": 379,
+        "goldPerHour": 87600,
+        "expPerHour": 76200,
+        "heroExpPerHour": 83100
+      },
+      {
+        "stageId": 380,
+        "goldPerHour": 87600,
+        "expPerHour": 76200,
+        "heroExpPerHour": 83100
+      },
+      {
+        "stageId": 381,
+        "goldPerHour": 88200,
+        "expPerHour": 76200,
+        "heroExpPerHour": 83700
+      },
+      {
+        "stageId": 382,
+        "goldPerHour": 88200,
+        "expPerHour": 76800,
+        "heroExpPerHour": 83700
+      },
+      {
+        "stageId": 383,
+        "goldPerHour": 88200,
+        "expPerHour": 76800,
+        "heroExpPerHour": 83700
+      },
+      {
+        "stageId": 384,
+        "goldPerHour": 88800,
+        "expPerHour": 76800,
+        "heroExpPerHour": 84300
+      },
+      {
+        "stageId": 385,
+        "goldPerHour": 88800,
+        "expPerHour": 77400,
+        "heroExpPerHour": 84300
+      },
+      {
+        "stageId": 386,
+        "goldPerHour": 88800,
+        "expPerHour": 77400,
+        "heroExpPerHour": 84300
+      },
+      {
+        "stageId": 387,
+        "goldPerHour": 89400,
+        "expPerHour": 77400,
+        "heroExpPerHour": 84900
+      },
+      {
+        "stageId": 388,
+        "goldPerHour": 89400,
+        "expPerHour": 78000,
+        "heroExpPerHour": 84900
+      },
+      {
+        "stageId": 389,
+        "goldPerHour": 89400,
+        "expPerHour": 78000,
+        "heroExpPerHour": 84900
+      },
+      {
+        "stageId": 390,
+        "goldPerHour": 90000,
+        "expPerHour": 78000,
+        "heroExpPerHour": 85500
+      },
+      {
+        "stageId": 391,
+        "goldPerHour": 90000,
+        "expPerHour": 78600,
+        "heroExpPerHour": 85500
+      },
+      {
+        "stageId": 392,
+        "goldPerHour": 90000,
+        "expPerHour": 78600,
+        "heroExpPerHour": 85500
+      },
+      {
+        "stageId": 393,
+        "goldPerHour": 90600,
+        "expPerHour": 78600,
+        "heroExpPerHour": 86100
+      },
+      {
+        "stageId": 394,
+        "goldPerHour": 90600,
+        "expPerHour": 79200,
+        "heroExpPerHour": 86100
+      },
+      {
+        "stageId": 395,
+        "goldPerHour": 90600,
+        "expPerHour": 79200,
+        "heroExpPerHour": 86100
       }
     ],
     "timeRewards": [
