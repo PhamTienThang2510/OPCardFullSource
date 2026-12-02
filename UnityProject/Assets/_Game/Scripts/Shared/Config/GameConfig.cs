@@ -31,6 +31,8 @@ namespace GameProto.Core.Config
         public ProgressionConfig Progression { get; }
         /// <summary>Configs/adventure.json (Baratie, Impel Down). Empty tables when not given.</summary>
         public AdventureTables Adventure { get; }
+        /// <summary>Configs/monsters.json (TAB_Monster, markdown/monsters.md): fixed PvE stats by monster id.</summary>
+        public IReadOnlyList<MonsterConfig> MonsterList { get; }
 
         public IReadOnlyDictionary<int, AttributeConfig> AttributeById { get; }
         public IReadOnlyDictionary<int, HeroConfig> Heroes { get; }
@@ -39,6 +41,7 @@ namespace GameProto.Core.Config
         public IReadOnlyDictionary<int, StageConfig> Stages { get; }
         public IReadOnlyDictionary<int, GachaBannerConfig> Banners { get; }
         public IReadOnlyDictionary<int, EquipConfig> Equips { get; }
+        public IReadOnlyDictionary<int, MonsterConfig> Monsters { get; }
 
         public BattleRules Battle => Progression.Battle;
 
@@ -51,7 +54,8 @@ namespace GameProto.Core.Config
             IEnumerable<GachaBannerConfig> banners,
             ProgressionConfig progression,
             IEnumerable<EquipConfig> equips,
-            AdventureConfig adventure = null)
+            AdventureConfig adventure = null,
+            IEnumerable<MonsterConfig> monsters = null)
         {
             var errors = new List<string>();
             Attributes = Nn(attributes).ToList();
@@ -61,6 +65,7 @@ namespace GameProto.Core.Config
             StageList = Nn(stages).OrderBy(s => s.Id).ToList();
             BannerList = Nn(banners).ToList();
             EquipList = Nn(equips).ToList();
+            MonsterList = Nn(monsters).ToList();
             Progression = progression;
 
             AttributeById = Index(Attributes, a => a.Id, "attributes", errors);
@@ -70,6 +75,7 @@ namespace GameProto.Core.Config
             Stages = Index(StageList, s => s.Id, "stages", errors);
             Banners = Index(BannerList, b => b.Id, "gacha", errors);
             Equips = Index(EquipList, x => x.Id, "equips", errors);
+            Monsters = Index(MonsterList, m => m.Id, "monsters", errors);
             Adventure = new AdventureTables(adventure, Heroes, errors);
             _adventureItems = new HashSet<int>(Adventure.AllMappedRewards().Select(r => r.ItemId)
                 .Where(id => id > Rules.ItemIds.Stamina && id < Rules.ItemIds.EquipBase));
@@ -185,6 +191,15 @@ namespace GameProto.Core.Config
                     if (d.Chance < 0 || d.Chance > 10000) e.Add($"stages {st.Id}: equip drop chance must be 0..10000");
                 }
             }
+
+            foreach (var m in MonsterList)
+            {
+                if (!Heroes.ContainsKey(m.HeroId)) e.Add($"monsters {m.Id}: HeroId {m.HeroId} is not a hero");
+                if (m.Level < 1) e.Add($"monsters {m.Id}: level must be >= 1");
+                if (m.Hp < 1 || m.Atk < 0 || m.Def < 0 || m.Spd < 0) e.Add($"monsters {m.Id}: hp must be >= 1, atk/def/spd must be >= 0");
+            }
+            foreach (var id in Adventure.Monsters.Keys)
+                if (!Monsters.ContainsKey(id)) e.Add($"adventure.monsters {id}: no matching monsters.json entry (fixed PvE stats, goi 9)");
 
             var p = Progression;
             if (p == null) { e.Add("progression: missing"); return; }

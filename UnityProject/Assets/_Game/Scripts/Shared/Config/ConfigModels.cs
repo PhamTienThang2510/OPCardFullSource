@@ -256,6 +256,35 @@ namespace GameProto.Core.Config
         public List<EquipDrop> EquipDrops { get; set; } = new List<EquipDrop>();
     }
 
+    /// <summary>One TAB_Monster row (markdown/monsters.md), used by stages to build PvE enemies with fixed stats
+    /// (u_InitialAttribute) instead of the hero level-growth formula. HeroId only supplies skills/appearance.</summary>
+    public class MonsterConfig
+    {
+        public int Id { get; set; }
+        /// <summary>Display only; does not affect stats.</summary>
+        public int Level { get; set; }
+        public int HeroId { get; set; }
+        public long FightValue { get; set; }
+        public MonsterStats Stats { get; set; } = new MonsterStats();
+        public long Hp => Stats.Hp;
+        public int Atk => Stats.Atk;
+        public int Def => Stats.Def;
+        public int Spd => Stats.Spd;
+    }
+
+    /// <summary>u_InitialAttribute codes 2/3/4/5; CritRate/CritDmg/Dodge are not modeled separately by the battle
+    /// engine yet (BattleEngine.CreateMonsterUnit uses the engine's default baselines instead).</summary>
+    public class MonsterStats
+    {
+        public long Hp { get; set; }
+        public int Atk { get; set; }
+        public int Def { get; set; }
+        public int Spd { get; set; }
+        public int CritRate { get; set; }
+        public int CritDmg { get; set; }
+        public int Dodge { get; set; }
+    }
+
     public class NewAccountConfig
     {
         public string Name { get; set; }

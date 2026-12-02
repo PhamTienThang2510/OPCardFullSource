@@ -85,6 +85,10 @@ namespace GameProto.Core.Battle
         public int LibStep { get; set; }
         /// <summary>Config ids of worn equipment (flat stat bonuses).</summary>
         public List<int> EquipIds { get; set; } = new List<int>();
+        /// <summary>When set, this unit is a TAB_Monster enemy: stats come fixed from GameConfig.Monsters
+        /// (u_InitialAttribute), not the hero level-growth formula, via that monster's own HeroId
+        /// (skills/appearance only); HeroId/Level/Star/BreakLv/EquipIds/LibStep on this spec are ignored.</summary>
+        public int? MonsterId { get; set; }
     }
 
     public class BattleSetup
@@ -93,7 +97,10 @@ namespace GameProto.Core.Battle
         public List<BattleUnitSpec> Allies { get; set; } = new List<BattleUnitSpec>();
         public List<BattleUnitSpec> Enemies { get; set; } = new List<BattleUnitSpec>();
 
-        /// <summary>Enemies come from the stage: monsterId refers to heroes.json, star 1, break 0 (CONTRACT §3.1.12).</summary>
+        /// <summary>Enemies come from the stage: monsterId refers to heroes.json, star 1, break 0 (CONTRACT §3.1.12).
+        /// NOTE: stages.json's current 395 rows still store a HeroId here (pre-gói-9 scheme), not a TAB_Monster id
+        /// from Configs/monsters.json — switching this to BattleUnitSpec.MonsterId must wait for gói A to
+        /// regenerate stages.json with real monster ids; doing it now breaks every campaign stage's config load.</summary>
         public static BattleSetup ForStage(StageConfig stage, IEnumerable<BattleUnitSpec> allies)
         {
             var setup = new BattleSetup { StageId = stage.Id };
