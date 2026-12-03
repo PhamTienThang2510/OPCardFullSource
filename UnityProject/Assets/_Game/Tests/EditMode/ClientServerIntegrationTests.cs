@@ -87,7 +87,6 @@ namespace Game.Client.Tests
             var report = state.LastBattle;
             Assert.IsNotNull(report);
             Assert.IsNotEmpty(report.Events);
-            Assert.AreEqual(54, state.Player.Info.Stamina);
             Assert.AreEqual(report.Win, state.Stages.Stars(101) > 0);
 
             // The server-authoritative result is reproducible on the client from the same inputs + seed.

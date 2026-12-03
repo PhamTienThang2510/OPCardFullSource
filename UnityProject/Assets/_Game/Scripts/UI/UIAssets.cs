@@ -268,22 +268,22 @@ namespace Game.Client.UI
         private static string CurrencyText(GameApp app)
         {
             var p = app.State.Player.Info;
-            return p != null ? $"Beli: <color=#FFD95A>{p.Gold:N0}</color>    Kim cương: <color=#7FD4FF>{p.Gem:N0}</color>    TL: {p.Stamina}/{p.StaminaMax}" : "";
+            return p != null ? $"Beli: <color=#FFD95A>{p.Gold:N0}</color>    Kim cương: <color=#7FD4FF>{p.Gem:N0}</color>" : "";
         }
 
-        /// <summary>Keeps the top bar's Beli / Gem / Stamina line in sync with StateCache after every server response.</summary>
+        /// <summary>Keeps the top bar's Beli / Gem line in sync with StateCache after every server response.</summary>
         private sealed class CurrencyLine : MonoBehaviour
         {
             public GameApp App;
             public Text Label;
-            private long _gold = -1, _gem = -1, _stamina = -1, _staminaMax = -1;
+            private long _gold = -1, _gem = -1;
 
             private void Update()
             {
                 var p = App != null ? App.State.Player.Info : null;
                 if (p == null || Label == null) return;
-                if (p.Gold == _gold && p.Gem == _gem && p.Stamina == _stamina && p.StaminaMax == _staminaMax) return;
-                (_gold, _gem, _stamina, _staminaMax) = (p.Gold, p.Gem, p.Stamina, p.StaminaMax);
+                if (p.Gold == _gold && p.Gem == _gem) return;
+                (_gold, _gem) = (p.Gold, p.Gem);
                 Label.text = CurrencyText(App);
             }
         }

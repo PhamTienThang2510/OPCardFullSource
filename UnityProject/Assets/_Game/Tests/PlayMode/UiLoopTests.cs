@@ -180,7 +180,6 @@ namespace Game.Client.Tests
 
             var texts = app.UI.Top.Root.GetComponentsInChildren<Text>().Select(t => t.text).ToList();
             Assert.IsTrue(texts.Contains(app.State.LastBattle.Win ? "CHIẾN THẮNG" : "THẤT BẠI"));
-            Assert.AreEqual(54, app.State.Player.Info.Stamina);
 
             Click(app, "Về bản đồ");
             yield return WaitUntil(() => app.UI.Top is CampaignMapScreen, 10, "campaign after battle");

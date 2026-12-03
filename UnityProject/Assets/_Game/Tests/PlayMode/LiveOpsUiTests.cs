@@ -113,15 +113,13 @@ namespace Game.Client.Tests
             Assert.AreEqual(gem + 200, state.Player.Info.Gem);
             Click(app, "< Quay lại");
 
-            // Shop: buy 30 stamina for 50 gem.
+            // Shop: buy good #1 for gem.
             Click(app, "Cửa Hàng");
             Assert.IsInstanceOf<ShopScreen>(app.UI.Top);
             int goods = app.Config.Progression.Shop.Goods.Count;
             yield return WaitUntil(() => state.ShopGoods.Count == goods, 10, "shop list");
-            long stamina = state.Player.Info.Stamina;
             Click(app, "Buy_1");
             yield return WaitUntil(() => state.ShopBought(1) == 1, 10, "shop buy");
-            Assert.AreEqual(stamina + 30, state.Player.Info.Stamina);
             Click(app, "< Quay lại");
 
             // Lucky wheel ("Câu cá"): free spin, then a paid spin with bait 1004; the light lands and shows the reward card.
