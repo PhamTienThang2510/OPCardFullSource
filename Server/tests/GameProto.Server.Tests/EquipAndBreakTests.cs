@@ -135,7 +135,7 @@ public class EquipAndBreakTests(GameServerFactory f) : IClassFixture<GameServerF
         Assert.Equal(1, r.GetProperty("hero").I("breakLv"));
         Assert.Equal(10000 - 10000, r.L("gold"));
         Assert.Equal(10, Assert.Single(r.A("items")).L("count"));
-        Assert.Equal((3200 + 180 * 19) * 11500L / 10000, r.GetProperty("hero").GetProperty("stats").L("hp"));
+        Assert.Equal(3200 + 180 * 19 * 11500L / 10000, r.GetProperty("hero").GetProperty("stats").L("hp"));
 
         f.Sql("UPDATE players SET gold = 2236 WHERE id = @p", ("@p", pid)); // break drained all starting gold; level 20->21 needs 2236
         var lv = await c.CallOkAsync(MsgIds.HeroLevelUp, new { heroUid = uid, times = 1 }); // cap is now 40

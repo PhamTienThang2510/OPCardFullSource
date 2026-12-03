@@ -217,17 +217,23 @@ namespace GameProto.Core.Config
                 e.Add($"heroes {h.Id}: InitialStar must be 1..maxStar ({p.MaxStar})");
             foreach (var h in HeroList.Where(h => h.HeroRace < 0))
                 e.Add($"heroes {h.Id}: HeroRace must be >= 0");
-            if (p.BreakMultipliers == null || p.BreakMultipliers.Count == 0) e.Add("progression: breakMultipliers empty");
+            if (p.BreakTables == null || p.BreakTables.Count == 0) e.Add("progression: breakTables empty");
             else
-            {
-                if (p.BreakLevelCaps == null || p.BreakLevelCaps.Count != p.BreakMultipliers.Count)
-                    e.Add("progression: breakLevelCaps must have one entry per break level");
-                else if (p.BreakLevelCaps[p.BreakLevelCaps.Count - 1] != p.MaxLevel ||
-                         p.BreakLevelCaps.Zip(p.BreakLevelCaps.Skip(1), (a, b) => a < b).Any(ok => !ok))
-                    e.Add("progression: breakLevelCaps must increase and end at maxLevel");
-                if (p.BreakCosts == null || p.BreakCosts.Count != p.BreakMultipliers.Count - 1)
-                    e.Add("progression: breakCosts must have breakMultipliers - 1 entries");
-            }
+                foreach (var kv in p.BreakTables)
+                {
+                    var (breakId, rows) = (kv.Key, kv.Value);
+                    if (rows == null || rows.Count == 0) { e.Add($"progression.breakTables[{breakId}]: no rows"); continue; }
+                    for (int i = 0; i < rows.Count; i++)
+                    {
+                        bool last = i == rows.Count - 1;
+                        if (rows[i].BreakLv != i) e.Add($"progression.breakTables[{breakId}]: breakLv must increase continuously from 0");
+                        if (i > 0 && rows[i].LevelCap <= rows[i - 1].LevelCap) e.Add($"progression.breakTables[{breakId}]: levelCap must increase");
+                        if (last && rows[i].Cost != null) e.Add($"progression.breakTables[{breakId}]: the last row must not have a cost");
+                        if (!last && rows[i].Cost == null) e.Add($"progression.breakTables[{breakId}]: row {i} is missing a cost");
+                    }
+                }
+            foreach (var h in HeroList.Where(h => h.BreakId.HasValue && (p.BreakTables == null || !p.BreakTables.ContainsKey(h.BreakId.Value))))
+                e.Add($"heroes {h.Id}: unknown breakId {h.BreakId}");
             if (p.PlayerMaxLevel < 1) e.Add("progression: playerMaxLevel must be >= 1");
             if (p.PlayerExpToNext == null || p.PlayerExpToNext.Count != p.PlayerMaxLevel - 1 || p.PlayerExpToNext.Any(x => x <= 0))
                 e.Add("progression: playerExpToNext must have playerMaxLevel - 1 positive entries");

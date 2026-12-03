@@ -113,15 +113,20 @@ namespace Game.Client.Tests
             Assert.AreEqual(gem + 200, state.Player.Info.Gem);
             Click(app, "< Quay lại");
 
-            // Shop: buy 30 stamina for 50 gem.
+            // Shop: buy good #2 (20 000 Beli for 100 Gem) and check the currencies actually moved.
             Click(app, "Cửa Hàng");
             Assert.IsInstanceOf<ShopScreen>(app.UI.Top);
             int goods = app.Config.Progression.Shop.Goods.Count;
             yield return WaitUntil(() => state.ShopGoods.Count == goods, 10, "shop list");
-            long stamina = state.Player.Info.Stamina;
-            Click(app, "Buy_1");
-            yield return WaitUntil(() => state.ShopBought(1) == 1, 10, "shop buy");
-            Assert.AreEqual(stamina + 30, state.Player.Info.Stamina);
+            var good = app.Config.Progression.Shop.Goods.Single(g => g.Id == 2);
+            Assert.AreEqual(GameProto.Core.Rules.ItemIds.Gold, good.ItemId, "good #2 pays out Beli");
+            Assert.AreEqual(GameProto.Core.Rules.ItemIds.Gem, good.CostItemId, "good #2 costs Gem");
+            long goldBeforeBuy = state.Player.Info.Gold;
+            long gemBeforeBuy = state.Player.Info.Gem;
+            Click(app, "Buy_2");
+            yield return WaitUntil(() => state.ShopBought(2) == 1, 10, "shop buy");
+            Assert.AreEqual(goldBeforeBuy + good.Count, state.Player.Info.Gold, "Beli credited after buying good #2");
+            Assert.AreEqual(gemBeforeBuy - good.Cost, state.Player.Info.Gem, "Gem spent after buying good #2");
             Click(app, "< Quay lại");
 
             // Lucky wheel ("Câu cá"): free spin, then a paid spin with bait 1004; the light lands and shows the reward card.

@@ -64,9 +64,9 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 11 | 2 (ATK) | % chỉ số (bp) |
 | 12 | 3 (DEF) | % chỉ số (bp) |
 | 13 | 4 (SPD) | % chỉ số (bp) |
-| 102 | 101 (CritRate) | cộng phẳng (bp với Crit/CritDmg/Dodge) |
-| 104 | 103 (Dodge) | cộng phẳng (bp với Crit/CritDmg/Dodge) |
-| 106 | 102 (CritDmg) | cộng phẳng (bp với Crit/CritDmg/Dodge) |
+| 102 | 102 (CritRate) | cộng phẳng (bp với Crit/CritDmg/Dodge) |
+| 104 | 104 (Dodge) | cộng phẳng (bp với Crit/CritDmg/Dodge) |
+| 106 | 106 (CritDmg) | cộng phẳng (bp với Crit/CritDmg/Dodge) |
 
 ## Bảng
 
@@ -90,15 +90,15 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 10360 | Ruffy | 3 | 103603 | 1036031 | active | Gum Hook | front_single | 1.88 | 0 | 3 | 2 | 2 |  |  |  |
 | 10370 | Sanji | 0 | 103700 | 1037001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10370 | Sanji | 1 | 103701 | 1037011 | active | Fried Meat Slice | lowest_hp ×1 | 1.64 | 0 | 3 | 1 | 2 |  |  |  |
-| 10370 | Sanji | 2 | 103702 | 1037021 | passive | Steed | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr101 |  |  |
+| 10370 | Sanji | 2 | 103702 | 1037021 | passive | Steed | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr102 |  |  |
 | 10370 | Sanji | 3 | 103703 | 1037031 | active | Assault - Boar Stew Shoot | lowest_hp ×1 | 2.45 | 0 | 3 | 2 | 2 |  |  |  |
 | 10380 | Scharfschützenkönig | 0 | 103800 | 1038001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10380 | Scharfschützenkönig | 1 | 103801 | 1038011 | active | Midori Boshi: Atlas Comet | all_enemies | 1 | 0 | 3 | 1 | 1 |  |  |  |
-| 10380 | Scharfschützenkönig | 2 | 103802 | 1038021 | passive | Masked Courage | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr101 |  |  |
+| 10380 | Scharfschützenkönig | 2 | 103802 | 1038021 | passive | Masked Courage | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr102 |  |  |
 | 10380 | Scharfschützenkönig | 3 | 103803 | 1038031 | active | Midori Boshi: Thorn Whip | all_enemies | 1.15 | 0 | 3 | 2 | 2 |  |  |  |
 | 10410 | Brook | 0 | 104100 | 1041001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10410 | Brook | 1 | 104101 | 1041011 | active | Aubade: Coup Droit | front_single | 1.72 | 0 | 1 | 1 | 1 |  |  |  |
-| 10410 | Brook | 2 | 104102 | 1041021 | passive | Soul Solid | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +500 attr101 |  |  |
+| 10410 | Brook | 2 | 104102 | 1041021 | passive | Soul Solid | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +500 attr102 |  |  |
 | 10410 | Brook | 3 | 104103 | 1041031 | active | Kasuriuta: Fubuki Giri | random_enemies ×3 | 1.31 | 0 | 3 | 2 | 2 |  |  |  |
 | 10410 | Brook | 4 | 104104 | 1041041 | passive | Soul King | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10420 | Franky | 0 | 104200 | 1042001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
@@ -113,7 +113,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 10110 | Robin | 4 | 101104 | 1011041 | passive | Mil Fleur | self | 0 | 0 | 0 | 0 | 0 |  |  | thuộc tính 111 chưa có trong engine |
 | 10030 | Neue Welt – Sanji | 0 | 100300 | 1003001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10030 | Neue Welt – Sanji | 1 | 100301 | 1003011 | active | Flambage Shot | front_single | 1.71 | 0 | 3 | 1 | 1 |  |  |  |
-| 10030 | Neue Welt – Sanji | 2 | 100302 | 1003021 | passive | Diable Jambe | self | 0 | 0 | 0 | 0 | 0 | +500 attr101, +15.0% attr2 |  |  |
+| 10030 | Neue Welt – Sanji | 2 | 100302 | 1003021 | passive | Diable Jambe | self | 0 | 0 | 0 | 0 | 0 | +500 attr102, +15.0% attr2 |  |  |
 | 10030 | Neue Welt – Sanji | 3 | 100303 | 1003031 | active | Party Table Kick Course | all_enemies | 0.95 | 0 | 3 | 2 | 2 |  |  |  |
 | 10030 | Neue Welt – Sanji | 4 | 100304 | 1003041 | passive | Party Table Spin Kick | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10430 | Neue Welt – Chopper | 0 | 104300 | 1043001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
@@ -123,7 +123,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 10430 | Neue Welt – Chopper | 4 | 104304 | 1043041 | passive | Seal of Kokutei | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10290 | Hancock | 0 | 102900 | 1029001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10290 | Hancock | 1 | 102901 | 1029011 | active | Perfume Femur Magna | back_row | 1.46 | 0 | 3 | 1 | 1 |  |  |  |
-| 10290 | Hancock | 2 | 102902 | 1029021 | passive | Snake Princess | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +5.0% attr1, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10290 | Hancock | 2 | 102902 | 1029021 | passive | Snake Princess | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +5.0% attr1, +500 attr102 |  | kịch bản bị động chưa hỗ trợ |
 | 10290 | Hancock | 3 | 102903 | 1029031 | active | Slave Arrows | lowest_hp ×3 | 1.56 | 0 | 3 | 2 | 2 |  |  |  |
 | 10290 | Hancock | 4 | 102904 | 1029041 | passive | Heartthrob | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10010 | Neue Welt – Ruffy | 0 | 100100 | 1001001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
@@ -162,12 +162,12 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 10270 | Buggy | 4 | 102704 | 1027041 | passive | Surging Battle Fervor | self | 0 | 0 | 0 | 0 | 0 | +9 attr4 |  | kịch bản bị động chưa hỗ trợ |
 | 10280 | Hawkins | 0 | 102800 | 1028001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10280 | Hawkins | 1 | 102801 | 1028011 | active | Warabide Sword | lowest_def ×1 | 1.42 | 0 | 1 | 1 | 1 |  | Shield (self, 100%, 1L, 20% damage) |  |
-| 10280 | Hawkins | 2 | 102802 | 1028021 | passive | Magician | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +500 attr101 |  |  |
+| 10280 | Hawkins | 2 | 102802 | 1028021 | passive | Magician | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +500 attr102 |  |  |
 | 10280 | Hawkins | 3 | 102803 | 1028031 | active | Demon Face | random_enemies ×3 | 0.85 | 0 | 3 | 2 | 3 |  |  |  |
 | 10280 | Hawkins | 4 | 102804 | 1028041 | passive | Destiny Control | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10050 | Perona | 0 | 100500 | 1005001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10050 | Perona | 1 | 100501 | 1005011 | active | Passive Ghost | random_enemies ×3 | 0.6 | 0 | 1 | 1 | 1 |  |  |  |
-| 10050 | Perona | 2 | 100502 | 1005021 | passive | Soul Clone | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +500 attr102 |  | kịch bản bị động chưa hỗ trợ |
+| 10050 | Perona | 2 | 100502 | 1005021 | passive | Soul Clone | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +500 attr106 |  | kịch bản bị động chưa hỗ trợ |
 | 10050 | Perona | 3 | 100503 | 1005031 | active | Ghost Feast | all_enemies | 0.9 | 0 | 3 | 2 | 2 |  |  |  |
 | 10050 | Perona | 4 | 100504 | 1005041 | passive | Passive Intimidate | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10060 | Kid | 0 | 100600 | 1006001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
@@ -177,7 +177,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 10060 | Kid | 4 | 100604 | 1006041 | passive | Punk Assign | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10090 | Jinbe | 0 | 100900 | 1009001 | normal | Fish-Man Karate | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10090 | Jinbe | 1 | 100901 | 1009011 | active | Waterheart: Flow Shoulder Throw | front_single | 1.61 | 0 | 1 | 1 | 3 |  |  |  |
-| 10090 | Jinbe | 2 | 100902 | 1009021 | passive | Knight of the Sea | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +5.0% attr1, +500 attr101 |  |  |
+| 10090 | Jinbe | 2 | 100902 | 1009021 | passive | Knight of the Sea | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +5.0% attr1, +500 attr102 |  |  |
 | 10090 | Jinbe | 3 | 100903 | 1009031 | passive | Fish-Man Karate | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10090 | Jinbe | 4 | 100904 | 1009041 | passive | Fish-Man Jujitsu | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10630 | Whitebeard | 0 | 106300 | 1063001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
@@ -208,20 +208,20 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 10160 | Sentomaru | 3 | 101603 | 1016031 | active | Energy Barrier | front_single | 0 | 0 | 3 | 2 | 3 |  |  | không có sát thương/hồi máu theo ATK trong kịch bản |
 | 10470 | Kalifa | 0 | 104700 | 1047001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10470 | Kalifa | 1 | 104701 | 1047011 | active | Thorny Combo | front_single | 1.62 | 0 | 1 | 1 | 1 |  |  |  |
-| 10470 | Kalifa | 2 | 104702 | 1047021 | passive | Six Powers | self | 0 | 0 | 0 | 0 | 0 | +1000 attr102, +10.0% attr2 |  | kịch bản bị động chưa hỗ trợ |
+| 10470 | Kalifa | 2 | 104702 | 1047021 | passive | Six Powers | self | 0 | 0 | 0 | 0 | 0 | +1000 attr106, +10.0% attr2 |  | kịch bản bị động chưa hỗ trợ |
 | 10470 | Kalifa | 3 | 104703 | 1047031 | active | Path of Thorns | random_enemies ×3 | 1.25 | 0 | 3 | 2 | 2 |  |  |  |
 | 10520 | Kaku | 0 | 105200 | 1052001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10520 | Kaku | 1 | 105201 | 1052011 | active | Rankyaku 'Hakurai' | front_single | 1.54 | 0 | 1 | 1 | 1 |  |  |  |
-| 10520 | Kaku | 2 | 105202 | 1052021 | passive | Six Powers: Iron Body | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +1000 attr102 |  |  |
+| 10520 | Kaku | 2 | 105202 | 1052021 | passive | Six Powers: Iron Body | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +1000 attr106 |  |  |
 | 10520 | Kaku | 3 | 105203 | 1052031 | active | Two-Sword Style: Gekirin | front_single | 2.2 | 0 | 3 | 2 | 1 |  |  |  |
 | 10170 | Hina | 0 | 101700 | 1017001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10170 | Hina | 1 | 101701 | 1017011 | active | Kimono Sleeve Cage | all_enemies | 1.1 | 0 | 3 | 1 | 2 |  |  |  |
-| 10170 | Hina | 2 | 101702 | 1017021 | passive | Black Cage | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +1000 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10170 | Hina | 2 | 101702 | 1017021 | passive | Black Cage | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +1000 attr102 |  | kịch bản bị động chưa hỗ trợ |
 | 10170 | Hina | 3 | 101703 | 1017031 | active | Black Spear Array | front_single | 3 | 0 | 3 | 2 | 3 |  | Stun (self, 100%, 1L) |  |
 | 10170 | Hina | 4 | 101704 | 1017041 | passive | Marine Rear Admiral | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10530 | Tashigi | 0 | 105300 | 1053001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10530 | Tashigi | 1 | 105301 | 1053011 | active | Usugasumi Cliff | highest_atk ×1 | 1.71 | 0 | 1 | 1 | 1 |  |  |  |
-| 10530 | Tashigi | 2 | 105302 | 1053021 | passive | Usugasumi Water Cutting | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +1000 attr102 |  | kịch bản bị động chưa hỗ trợ |
+| 10530 | Tashigi | 2 | 105302 | 1053021 | passive | Usugasumi Water Cutting | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +1000 attr106 |  | kịch bản bị động chưa hỗ trợ |
 | 10530 | Tashigi | 3 | 105303 | 1053031 | active | Kiri Shigure | lowest_hp ×1 | 1.82 | 0 | 3 | 2 | 3 |  |  |  |
 | 10530 | Tashigi | 4 | 105304 | 1053041 | passive | Usugasumi Hide | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10080 | Lucci | 0 | 100800 | 1008001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
@@ -241,12 +241,12 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 10190 | Akainu | 4 | 101904 | 1019041 | passive | Thorough Justice | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10180 | Kizaru | 0 | 101800 | 1018001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10180 | Kizaru | 1 | 101801 | 1018011 | active | 八尺琼勾玉 | random_enemies ×3 | 1.1 | 0 | 1 | 1 | 3 |  |  |  |
-| 10180 | Kizaru | 2 | 101802 | 1018021 | passive | Speed of Light | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +5.0% attr1, +500 attr101 |  |  |
+| 10180 | Kizaru | 2 | 101802 | 1018021 | passive | Speed of Light | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +5.0% attr1, +500 attr102 |  |  |
 | 10180 | Kizaru | 3 | 101803 | 1018031 | active | Ame-no-Murakumo Sword | lowest_hp ×1 | 2.48 | 0 | 3 | 2 | 2 |  |  |  |
 | 10180 | Kizaru | 4 | 101804 | 1018041 | passive | Unclear Justice | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10550 | Aokiji | 0 | 105500 | 1055001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10550 | Aokiji | 1 | 105501 | 1055011 | active | Ice Block: Pheasant Beak | all_enemies | 0.9 | 0 | 3 | 1 | 3 |  |  |  |
-| 10550 | Aokiji | 2 | 105502 | 1055021 | passive | Lazy Justice | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +5.0% attr1, +500 attr101 |  |  |
+| 10550 | Aokiji | 2 | 105502 | 1055021 | passive | Lazy Justice | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +5.0% attr1, +500 attr102 |  |  |
 | 10550 | Aokiji | 3 | 105503 | 1055031 | active | Ice Age | random_enemies ×3 | 1.15 | 0 | 3 | 2 | 2 |  |  |  |
 | 10550 | Aokiji | 4 | 105504 | 1055041 | passive | Ice Gloves | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10560 | Blueno | 0 | 105600 | 1056001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
@@ -258,11 +258,11 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 10570 | Mr. 2 Bon Clay | 3 | 105703 | 1057031 | active | Okama Kenpo: Swan Dance | ally_lowest_hp ×3 | 0 | 1.06 | 3 | 2 | 2 |  |  |  |
 | 10580 | Nami | 0 | 105800 | 1058001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10580 | Nami | 1 | 105801 | 1058011 | active | Clima-Tact: Tornado Tempo | random_enemies ×3 | 1.25 | 0 | 1 | 1 | 2 |  |  |  |
-| 10580 | Nami | 2 | 105802 | 1058021 | passive | Clima-Tact | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10580 | Nami | 2 | 105802 | 1058021 | passive | Clima-Tact | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr102 |  | kịch bản bị động chưa hỗ trợ |
 | 10580 | Nami | 3 | 105803 | 1058031 | active | Thunderbolt | front_single | 2.36 | 0 | 3 | 2 | 3 |  | Shield (self, 100%, 1L, 30% damage) |  |
 | 10590 | Wyper | 0 | 105900 | 1059001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10590 | Wyper | 1 | 105901 | 1059011 | active | Burning Bazooka | random_enemies ×3 | 1.18 | 0 | 1 | 1 | 2 |  |  |  |
-| 10590 | Wyper | 2 | 105902 | 1059021 | passive | Shandia Warrior | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr101 |  |  |
+| 10590 | Wyper | 2 | 105902 | 1059021 | passive | Shandia Warrior | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr102 |  |  |
 | 10590 | Wyper | 3 | 105903 | 1059031 | active | Burning Bazooka | front_single | 3.2 | 0 | 3 | 2 | 3 |  |  |  |
 | 10600 | Kinemon | 0 | 106000 | 1060001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10600 | Kinemon | 1 | 106001 | 1060011 | active | Foxfire Style: Flaming Flash | random_enemies ×3 | 0.75 | 0 | 3 | 1 | 2 |  |  | Shield: mục tiêu/điều kiện kích hoạt riêng chưa hỗ trợ |
@@ -270,7 +270,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 10600 | Kinemon | 3 | 106003 | 1060031 | active | Foxfire Style: Flame Split | front_row | 1.84 | 0 | 3 | 2 | 3 |  |  |  |
 | 10610 | Rebecca | 0 | 106100 | 1061001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10610 | Rebecca | 1 | 106101 | 1061011 | active | Whirlwind | all_enemies | 1 | 0 | 3 | 1 | 1 |  |  |  |
-| 10610 | Rebecca | 2 | 106102 | 1061021 | passive | Former Princess of Dressrosa | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10610 | Rebecca | 2 | 106102 | 1061021 | passive | Former Princess of Dressrosa | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +500 attr102 |  | kịch bản bị động chưa hỗ trợ |
 | 10610 | Rebecca | 3 | 106103 | 1061031 | active | Kyros Strike | front_single | 3.64 | 0 | 3 | 2 | 3 |  | Stun (self, 100%, 1L) |  |
 | 10610 | Rebecca | 4 | 106104 | 1061041 | passive | Backwater Sword Dance | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10220 | Kuma | 0 | 102200 | 1022001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
@@ -310,17 +310,17 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 10390 | Nika Ruffy | 4 | 103904 | 1039041 | passive | Drum of Liberation | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10310 | Shanks | 0 | 103100 | 1031001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10310 | Shanks | 1 | 103101 | 1031011 | active | Inverted Teeth | all_enemies | 0.95 | 0 | 3 | 1 | 1 |  |  |  |
-| 10310 | Shanks | 2 | 103102 | 1031021 | passive | Regal Aura | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10310 | Shanks | 2 | 103102 | 1031021 | passive | Regal Aura | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr102 |  | kịch bản bị động chưa hỗ trợ |
 | 10310 | Shanks | 3 | 103103 | 1031031 | active | Divine Dodge | random_enemies ×2 | 2.2 | 0 | 3 | 2 | 2 |  |  |  |
 | 10310 | Shanks | 4 | 103104 | 1031041 | passive | Haki Unleashed | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10640 | Enel | 0 | 106400 | 1064001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10640 | Enel | 1 | 106401 | 1064011 | active | 60000000 V Jamboule | highest_atk ×2 | 1.38 | 0 | 1 | 1 | 1 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
-| 10640 | Enel | 2 | 106402 | 1064021 | passive | Mamaragan | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  |  |
+| 10640 | Enel | 2 | 106402 | 1064021 | passive | Mamaragan | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr102 |  |  |
 | 10640 | Enel | 3 | 106403 | 1064031 | active | Raigo | front_single | 5.22 | 0 | 3 | 2 | 3 |  |  |  |
 | 10640 | Enel | 4 | 106404 | 1064041 | passive | Amaru | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10760 | Sabo | 0 | 107600 | 1076001 | normal | 萨博普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10760 | Sabo | 1 | 107601 | 1076011 | active | Dragon's Breath | lowest_hp ×2 | 1.4 | 0 | 1 | 1 | 1 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
-| 10760 | Sabo | 2 | 107602 | 1076021 | passive | Flame Emperor | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  |  |
+| 10760 | Sabo | 2 | 107602 | 1076021 | passive | Flame Emperor | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr102 |  |  |
 | 10760 | Sabo | 3 | 107603 | 1076031 | active | Flame Dragon Fireworks | random_enemies ×3 | 1.52 | 0 | 3 | 2 | 2 |  |  |  |
 | 10760 | Sabo | 4 | 107604 | 1076041 | passive | Flame Body | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10770 | Garp | 0 | 107700 | 1077001 | normal | Garp | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
@@ -340,17 +340,17 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 10740 | Falkenauge Mihawk | 4 | 107404 | 1074041 | passive | Yoru | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10830 | Kozuki Oden | 0 | 108300 | 1083001 | normal | 光月御田普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10830 | Kozuki Oden | 1 | 108301 | 1083011 | active | Sun Wheel Slash | all_enemies | 0.92 | 0 | 1 | 1 | 1 |  |  |  |
-| 10830 | Kozuki Oden | 2 | 108302 | 1083021 | passive | Voice of All Things | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10830 | Kozuki Oden | 2 | 108302 | 1083021 | passive | Voice of All Things | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2, +500 attr102 |  | kịch bản bị động chưa hỗ trợ |
 | 10830 | Kozuki Oden | 3 | 108303 | 1083031 | active | Togen Shirataki | front_single | 3.3 | 0 | 3 | 2 | 2 |  |  |  |
 | 10830 | Kozuki Oden | 4 | 108304 | 1083041 | passive | The Valiant | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10850 | Kriegszeitalters | 0 | 108500 | 1085001 | normal | 战国-普攻 | all_enemies | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10850 | Kriegszeitalters | 1 | 108501 | 1085011 | passive | Daibutsu Assault | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
-| 10850 | Kriegszeitalters | 2 | 108502 | 1085021 | passive | Offense-Defense Unity | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10850 | Kriegszeitalters | 2 | 108502 | 1085021 | passive | Offense-Defense Unity | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr102 |  | kịch bản bị động chưa hỗ trợ |
 | 10850 | Kriegszeitalters | 3 | 108503 | 1085031 | passive | No Insolence! | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10850 | Kriegszeitalters | 4 | 108504 | 1085041 | passive | Two-Way Proficiency | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10870 | Vinsmoke - Sanji | 0 | 108700 | 1087001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10870 | Vinsmoke - Sanji | 1 | 108701 | 1087011 | active | Ifrit Jambe: Boeuf Burst | lowest_hp ×1 | 2.01 | 0 | 1 | 1 | 1 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
-| 10870 | Vinsmoke - Sanji | 2 | 108702 | 1087021 | passive | Emotion Sensing | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10870 | Vinsmoke - Sanji | 2 | 108702 | 1087021 | passive | Emotion Sensing | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr102 |  | kịch bản bị động chưa hỗ trợ |
 | 10870 | Vinsmoke - Sanji | 3 | 108703 | 1087031 | passive | Guardian of the Demon God | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10870 | Vinsmoke - Sanji | 4 | 108704 | 1087041 | passive | Ifrit Jambe: Grill Shot | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10650 | Shimotsuki Ryuma | 0 | 106500 | 1065001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
@@ -358,7 +358,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 10650 | Shimotsuki Ryuma | 2 | 106502 | 1065021 | passive | Sword King | self | 0 | 0 | 0 | 0 | 0 | +5.0% attr1, +10.0% attr2 |  |  |
 | 10660 | Bellamy | 0 | 106600 | 1066001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10660 | Bellamy | 1 | 106601 | 1066011 | active | Spring Snipe | highest_atk ×1 | 2.15 | 0 | 1 | 1 | 1 |  | Slow (hit, 100%, 2L, SPD -10%) |  |
-| 10660 | Bellamy | 2 | 106602 | 1066021 | passive | Spring Hopper | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +600 attr101 |  |  |
+| 10660 | Bellamy | 2 | 106602 | 1066021 | passive | Spring Hopper | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +600 attr102 |  |  |
 | 10660 | Bellamy | 3 | 106603 | 1066031 | passive | Real Man | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10680 | X Drake | 0 | 106800 | 1068001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10680 | X Drake | 1 | 106801 | 1068011 | active | X Calibur | front_single | 2.35 | 0 | 1 | 1 | 1 |  | Stun (hit, 25%, 2L) | Stun: nhiều mức tỉ lệ theo điều kiện → dùng mức thấp nhất |
@@ -366,20 +366,20 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 10680 | X Drake | 3 | 106803 | 1068031 | active | Dragonhide Armor | front_single | 0 | 0 | 3 | 2 | 2 |  |  | không có sát thương/hồi máu theo ATK trong kịch bản |
 | 10690 | Monet | 0 | 106900 | 1069001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10690 | Monet | 1 | 106901 | 1069011 | active | Tabira Yuki | random_enemies ×1 | 2.62 | 0 | 1 | 1 | 1 |  | Sleep (hit, 35%, 2L) |  |
-| 10690 | Monet | 2 | 106902 | 1069021 | passive | Perpetual Snow | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +1000 attr102 |  | kịch bản bị động chưa hỗ trợ |
+| 10690 | Monet | 2 | 106902 | 1069021 | passive | Perpetual Snow | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +1000 attr106 |  | kịch bản bị động chưa hỗ trợ |
 | 10690 | Monet | 3 | 106903 | 1069031 | active | Snow Storm | lowest_hp ×1 | 2.88 | 0 | 3 | 2 | 2 |  |  |  |
 | 10700 | Shiryu des Regens | 0 | 107000 | 1070001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10700 | Shiryu des Regens | 1 | 107001 | 1070011 | active | Sudden Rain Slash | front_row | 0.97 | 0 | 1 | 1 | 1 |  |  |  |
-| 10700 | Shiryu des Regens | 2 | 107002 | 1070021 | passive | Bloodthirsty Thunderstorm | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr101 |  |  |
+| 10700 | Shiryu des Regens | 2 | 107002 | 1070021 | passive | Bloodthirsty Thunderstorm | self | 0 | 0 | 0 | 0 | 0 | +10.0% attr2, +500 attr102 |  |  |
 | 10700 | Shiryu des Regens | 3 | 107003 | 1070031 | active | Time to Die | highest_atk ×1 | 2.48 | 0 | 1 | 2 | 2 |  |  |  |
 | 10710 | Moria | 0 | 107100 | 1071001 | normal | 普攻 | front_single | 1.1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10710 | Moria | 1 | 107101 | 1071011 | active | Brick Bat | all_enemies | 0.83 | 0 | 1 | 1 | 1 |  |  |  |
-| 10710 | Moria | 2 | 107102 | 1071021 | passive | Shadow Element | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +400 attr101 |  |  |
+| 10710 | Moria | 2 | 107102 | 1071021 | passive | Shadow Element | self | 0 | 0 | 0 | 0 | 0 | +15.0% attr2, +400 attr102 |  |  |
 | 10710 | Moria | 3 | 107103 | 1071031 | active | Kage Giri | lowest_hp ×1 | 2.38 | 0 | 3 | 2 | 3 |  |  |  |
 | 10710 | Moria | 4 | 107104 | 1071041 | passive | Shadow Warrior | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10040 | Neue Welt - Zoro | 0 | 100400 | 1004001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10040 | Neue Welt - Zoro | 1 | 100401 | 1004011 | active | Three-Sword Style: Ultra Tiger Trap | front_single | 1.8 | 0 | 1 | 1 | 1 |  |  |  |
-| 10040 | Neue Welt - Zoro | 2 | 100402 | 1004021 | passive | Shura Awakened | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  |  |
+| 10040 | Neue Welt - Zoro | 2 | 100402 | 1004021 | passive | Shura Awakened | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr102 |  |  |
 | 10040 | Neue Welt - Zoro | 3 | 100403 | 1004031 | active | Yama Three-Sword Style: Purgatory Oni Giri | front_row | 1.31 | 0 | 3 | 2 | 2 |  |  |  |
 | 10040 | Neue Welt - Zoro | 4 | 100404 | 1004041 | passive | Three-Sword Style Ogi: Daisen Sekai | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10100 | Crocodile | 0 | 101000 | 1010001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
@@ -389,17 +389,17 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 10100 | Crocodile | 4 | 101004 | 1010041 | passive | Desert King | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10720 | Doflamingo | 0 | 107200 | 1072001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10720 | Doflamingo | 1 | 107201 | 1072011 | active | Birdcage | highest_atk ×2 | 1.48 | 0 | 3 | 1 | 1 |  | Stun (hit, 15%, 2L) |  |
-| 10720 | Doflamingo | 2 | 107202 | 1072021 | passive | Wide Influence | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  |  |
+| 10720 | Doflamingo | 2 | 107202 | 1072021 | passive | Wide Influence | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr102 |  |  |
 | 10720 | Doflamingo | 3 | 107203 | 1072031 | active | Holy Bullet: Divine Execution | lowest_hp ×1 | 1.8 | 0 | 3 | 2 | 2 |  |  |  |
 | 10720 | Doflamingo | 4 | 107204 | 1072041 | passive | Break White | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10510 | Charlotte Linlin | 0 | 105100 | 1051001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10510 | Charlotte Linlin | 1 | 105101 | 1051011 | active | Heavenly Fire | lowest_hp ×3 | 1 | 0 | 1 | 1 | 1 |  |  |  |
-| 10510 | Charlotte Linlin | 2 | 105102 | 1051021 | passive | Soul Mantra | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10510 | Charlotte Linlin | 2 | 105102 | 1051021 | passive | Soul Mantra | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr102 |  | kịch bản bị động chưa hỗ trợ |
 | 10510 | Charlotte Linlin | 3 | 105103 | 1051031 | active | Gungnir | all_enemies | 0.95 | 0 | 3 | 2 | 2 |  |  |  |
 | 10510 | Charlotte Linlin | 4 | 105104 | 1051041 | passive | Soul Devour | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10500 | Yamato | 0 | 105000 | 1050001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10500 | Yamato | 1 | 105001 | 1050011 | active | Thunder Bagua | random_enemies ×3 | 0.9 | 0 | 1 | 1 | 1 |  |  |  |
-| 10500 | Yamato | 2 | 105002 | 1050021 | passive | Whistling Arrow | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +1000 attr102 |  | kịch bản bị động chưa hỗ trợ |
+| 10500 | Yamato | 2 | 105002 | 1050021 | passive | Whistling Arrow | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +1000 attr106 |  | kịch bản bị động chưa hỗ trợ |
 | 10500 | Yamato | 3 | 105003 | 1050031 | active | Namuji Hyoga | all_enemies | 5 | 0 | 3 | 2 | 3 |  |  |  |
 | 10500 | Yamato | 4 | 105004 | 1050041 | passive | Large-Mouthed True God | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10480 | Neue Welt – Perona | 0 | 104800 | 1048001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
@@ -409,7 +409,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 10480 | Neue Welt – Perona | 4 | 104804 | 1048041 | passive | Ghost Command | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10400 | Kaido | 0 | 104000 | 1040001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10400 | Kaido | 1 | 104001 | 1040011 | active | Kosanze Ragnaraku | all_enemies | 0.8 | 0 | 1 | 1 | 1 |  |  |  |
-| 10400 | Kaido | 2 | 104002 | 1040021 | passive | Drunken Dragon Bagua | self | 0 | 0 | 0 | 0 | 0 | +500 attr101, +20.0% attr2, +10.0% attr1 |  |  |
+| 10400 | Kaido | 2 | 104002 | 1040021 | passive | Drunken Dragon Bagua | self | 0 | 0 | 0 | 0 | 0 | +500 attr102, +20.0% attr2, +10.0% attr1 |  |  |
 | 10400 | Kaido | 3 | 104003 | 1040031 | active | Flame Dragon Torch | back_row | 1.2 | 0 | 3 | 2 | 2 |  |  | kịch bản nhiều đoạn: chỉ dùng đoạn đầu có sát thương/hồi máu |
 | 10400 | Kaido | 4 | 104004 | 1040041 | passive | Dragon's Gekirin | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10670 | Shirahoshi | 0 | 106700 | 1067001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
@@ -419,7 +419,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 10670 | Shirahoshi | 4 | 106704 | 1067041 | passive | Poseidon the Sea King | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10490 | Blackbeard | 0 | 104900 | 1049001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10490 | Blackbeard | 1 | 104901 | 1049011 | active | Devour | random_enemies ×4 | 0.73 | 0 | 1 | 1 | 1 |  |  |  |
-| 10490 | Blackbeard | 2 | 104902 | 1049021 | passive | Ambitious | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  |  |
+| 10490 | Blackbeard | 2 | 104902 | 1049021 | passive | Ambitious | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr102 |  |  |
 | 10490 | Blackbeard | 3 | 104903 | 1049031 | active | Supernova | all_enemies | 1.5 | 0 | 3 | 2 | 2 |  |  |  |
 | 10490 | Blackbeard | 4 | 104904 | 1049041 | passive | Greedy and Cruel | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10730 | Magellan | 0 | 107300 | 1073001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
@@ -429,17 +429,17 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 10730 | Magellan | 4 | 107304 | 1073041 | passive | Venom Splash | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10750 | Carrot | 0 | 107500 | 1075001 | normal | Carrot | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10750 | Carrot | 1 | 107501 | 1075011 | active | Comet Strike | lowest_hp ×1 | 1.5 | 0 | 0 | 1 | 1 |  |  |  |
-| 10750 | Carrot | 2 | 107502 | 1075021 | passive | A rabbit mink Enhancement | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  | thuộc tính 127 chưa có trong engine; kịch bản bị động chưa hỗ trợ |
+| 10750 | Carrot | 2 | 107502 | 1075021 | passive | A rabbit mink Enhancement | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr102 |  | thuộc tính 127 chưa có trong engine; kịch bản bị động chưa hỗ trợ |
 | 10750 | Carrot | 3 | 107503 | 1075031 | passive | Reward you with a big carrot | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10750 | Carrot | 4 | 107504 | 1075041 | passive | Sulong Form | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10790 | Katakuri | 0 | 107900 | 1079001 | normal | 卡塔库栗普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10790 | Katakuri | 1 | 107901 | 1079011 | active | Mochi Drizzle | lowest_hp ×1 | 2.1 | 0 | 1 | 1 | 1 |  |  |  |
-| 10790 | Katakuri | 2 | 107902 | 1079021 | passive | Mochi | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10790 | Katakuri | 2 | 107902 | 1079021 | passive | Mochi | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr1, +10.0% attr2, +500 attr102 |  | kịch bản bị động chưa hỗ trợ |
 | 10790 | Katakuri | 3 | 107903 | 1079031 | active | Mochi Chant | all_enemies | 1.35 | 0 | 3 | 2 | 2 |  |  |  |
 | 10790 | Katakuri | 4 | 107904 | 1079041 | passive | Family Bond Guardian | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10810 | Neue Welt – Kuzan | 0 | 108100 | 1081001 | normal | 库赞普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10810 | Neue Welt – Kuzan | 1 | 108101 | 1081011 | active | Ice Age | random_enemies ×3 | 1.52 | 0 | 1 | 1 | 1 |  |  | Freeze: cộng dồn theo điều kiện chưa hỗ trợ |
-| 10810 | Neue Welt – Kuzan | 2 | 108102 | 1081021 | passive | Ice Block | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10810 | Neue Welt – Kuzan | 2 | 108102 | 1081021 | passive | Ice Block | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr102 |  | kịch bản bị động chưa hỗ trợ |
 | 10810 | Neue Welt – Kuzan | 3 | 108103 | 1081031 | active | Absolute Zero | lowest_hp ×3 | 1.25 | 0 | 3 | 2 | 2 |  |  |  |
 | 10810 | Neue Welt – Kuzan | 4 | 108104 | 1081041 | passive | Frozen Time | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10840 | Charlotte Pudding | 0 | 108400 | 1084001 | normal | 夏洛特·布琳-普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
@@ -454,7 +454,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 10860 | Issho | 4 | 108604 | 1086041 | passive | Gravity Protection | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10880 | Onigashima - Law | 0 | 108800 | 1088001 | normal | 鬼岛·罗-普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10880 | Onigashima - Law | 1 | 108801 | 1088011 | active | ROOM! Slaughterhouse! | random_enemies ×3 | 1.11 | 0 | 1 | 1 | 1 |  |  |  |
-| 10880 | Onigashima - Law | 2 | 108802 | 1088021 | passive | Surgical Assistant | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr101 |  | kịch bản bị động chưa hỗ trợ |
+| 10880 | Onigashima - Law | 2 | 108802 | 1088021 | passive | Surgical Assistant | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +500 attr102 |  | kịch bản bị động chưa hỗ trợ |
 | 10880 | Onigashima - Law | 3 | 108803 | 1088031 | active | Gamma Knife | random_enemies ×1 | 5.28 | 0 | 3 | 2 | 2 |  |  |  |
 | 10880 | Onigashima - Law | 4 | 108804 | 1088041 | passive | Lifelong Friend | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 108801 | Bepo | 0 | 1088010 | 10880101 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
@@ -463,7 +463,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 108801 | Bepo | 3 | 1088013 | 10880131 | active | Electric Attack | lowest_hp ×3 | 1.41 | 0 | 3 | 2 | 2 |  |  |  |
 | 10900 | Onigashima-Nami | 0 | 109000 | 1090001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10900 | Onigashima-Nami | 1 | 109001 | 1090011 | active | Go, Zeus! | all_enemies | 1.05 | 0 | 1 | 1 | 1 |  |  | Slow: cộng dồn theo điều kiện chưa hỗ trợ |
-| 10900 | Onigashima-Nami | 2 | 109002 | 1090021 | passive | Clear Skies | self | 0 | 0 | 0 | 0 | 0 | +500 attr101, +20.0% attr2, +10.0% attr1 |  | kịch bản bị động chưa hỗ trợ |
+| 10900 | Onigashima-Nami | 2 | 109002 | 1090021 | passive | Clear Skies | self | 0 | 0 | 0 | 0 | 0 | +500 attr102, +20.0% attr2, +10.0% attr1 |  | kịch bản bị động chưa hỗ trợ |
 | 10900 | Onigashima-Nami | 3 | 109003 | 1090031 | active | Sword Storm | all_enemies | 1.27 | 0 | 3 | 2 | 2 |  |  |  |
 | 10900 | Onigashima-Nami | 4 | 109004 | 1090041 | passive | Spider Lily Blade | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10780 | Roger | 0 | 107800 | 1078001 | normal | Roger | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
@@ -473,7 +473,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
 | 10780 | Roger | 4 | 107804 | 1078041 | passive | Gods' Shelter | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10820 | Goldener Löwe - Shiki | 0 | 108200 | 1082001 | normal | 普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
 | 10820 | Goldener Löwe - Shiki | 1 | 108201 | 1082011 | active | Lion: Thousand Slice Valley | all_enemies | 1.09 | 0 | 1 | 1 | 1 |  |  |  |
-| 10820 | Goldener Löwe - Shiki | 2 | 108202 | 1082021 | passive | Lion Menace: Pursuit | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +1000 attr101 |  |  |
+| 10820 | Goldener Löwe - Shiki | 2 | 108202 | 1082021 | passive | Lion Menace: Pursuit | self | 0 | 0 | 0 | 0 | 0 | +20.0% attr2, +10.0% attr1, +1000 attr102 |  |  |
 | 10820 | Goldener Löwe - Shiki | 3 | 108203 | 1082031 | active | Lion Menace: Meteor Crash | random_enemies ×3 | 1.51 | 0 | 3 | 2 | 2 |  |  |  |
 | 10820 | Goldener Löwe - Shiki | 4 | 108204 | 1082041 | passive | Flying Legend | self | 0 | 0 | 0 | 0 | 0 |  |  | kịch bản bị động chưa hỗ trợ |
 | 10890 | Rayleigh | 0 | 108900 | 1089001 | normal | 雷利-普攻 | front_single | 1 | 0 | 0 | 0 | 0 |  |  |  |
@@ -2389,7 +2389,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -2922,7 +2922,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -3386,7 +3386,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -4905,7 +4905,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "priority": 0,
         "statBonuses": [
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           },
@@ -5872,7 +5872,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -9931,7 +9931,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -10316,7 +10316,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 102,
+            "attrId": 106,
             "value": 500,
             "percent": false
           }
@@ -11234,7 +11234,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -14434,7 +14434,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "priority": 0,
         "statBonuses": [
           {
-            "attrId": 102,
+            "attrId": 106,
             "value": 1000,
             "percent": false
           },
@@ -14912,7 +14912,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 102,
+            "attrId": 106,
             "value": 1000,
             "percent": false
           }
@@ -15449,7 +15449,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 1000,
             "percent": false
           }
@@ -16050,7 +16050,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 102,
+            "attrId": 106,
             "value": 1000,
             "percent": false
           }
@@ -18096,7 +18096,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -18705,7 +18705,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -19957,7 +19957,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -20438,7 +20438,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -21418,7 +21418,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -25770,7 +25770,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -26307,7 +26307,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -26963,7 +26963,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -29237,7 +29237,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -29901,7 +29901,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -30388,7 +30388,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -31103,7 +31103,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 600,
             "percent": false
           }
@@ -31888,7 +31888,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 102,
+            "attrId": 106,
             "value": 1000,
             "percent": false
           }
@@ -32429,7 +32429,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -32958,7 +32958,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 400,
             "percent": false
           }
@@ -33566,7 +33566,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -34645,7 +34645,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -35216,7 +35216,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -35871,7 +35871,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 102,
+            "attrId": 106,
             "value": 1000,
             "percent": false
           }
@@ -36943,7 +36943,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "priority": 0,
         "statBonuses": [
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           },
@@ -37915,7 +37915,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -38874,7 +38874,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -39437,7 +39437,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -40112,7 +40112,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -41531,7 +41531,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           }
@@ -42816,7 +42816,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
         "priority": 0,
         "statBonuses": [
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 500,
             "percent": false
           },
@@ -44325,7 +44325,7 @@ Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackControll
             "percent": true
           },
           {
-            "attrId": 101,
+            "attrId": 102,
             "value": 1000,
             "percent": false
           }

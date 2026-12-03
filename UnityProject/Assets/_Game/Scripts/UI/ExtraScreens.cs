@@ -247,7 +247,8 @@ namespace Game.Client.UI
             var p = App.Config.Progression;
             var rate = new IdleRate { GoldPerHour = idle.GoldPerHour, ExpPerHour = idle.ExpPerHour, HeroExpPerHour = idle.HeroExpPerHour };
             long now = App.State.ServerNow;
-            var y = LiveOpsRules.IdleYield(p, rate, idle.Since, now);
+            int vip = App.State.Player.Info?.Vip ?? 0;
+            var y = LiveOpsRules.IdleYield(p, rate, idle.Since, now, vip);
             _rate.text = $"Tốc độ theo ải cao nhất đã qua:\n• {idle.GoldPerHour:N0} Vàng / giờ\n• {idle.ExpPerHour:N0} EXP / giờ\n• {idle.HeroExpPerHour:N0} EXP tướng / giờ\nTối đa {idle.MaxSeconds / 3600} giờ (theo VIP)";
             _pending.text = $"Đang tích luỹ ({UIFactory.Countdown(y.Seconds)}):\n<b>{y.Gold:N0} Vàng   {y.Exp:N0} EXP   {y.HeroExp:N0} EXP tướng</b>";
             _fill.anchorMax = new Vector2(idle.MaxSeconds > 0 ? Mathf.Clamp01((float)y.Seconds / idle.MaxSeconds) : 0f, 1f);

@@ -13,9 +13,9 @@ public class MarkdownSpecTests
 {
     private readonly GameConfig _cfg = TestConfigs.Real();
 
-    /// <summary>Attribute ids the battle engine owns (HP/ATK/DEF/SPD = 1..4, CritRate/CritDmg/Dodge = 101..103).
+    /// <summary>Attribute ids the battle engine owns (HP/ATK/DEF/SPD = 1..4, CritRate/CritDmg/Dodge = 102/106/104).
     /// They predate markdown/ and keep the engine meaning; see docs/MILESTONES.md.</summary>
-    private static readonly HashSet<int> EngineAttrIds = new() { 1, 2, 3, 4, 101, 102, 103 };
+    private static readonly HashSet<int> EngineAttrIds = new() { 1, 2, 3, 4, 102, 104, 106 };
 
     internal static JsonElement SpecJson(string file)
     {
@@ -168,12 +168,28 @@ public class MarkdownSpecTests
     {
         var readme = File.ReadAllText(Path.Combine(TestConfigs.RepoRoot, "markdown", "README.md"));
         var rows = Regex.Matches(readme, @"\]\((\w+\.md)\) \| (\d+) \|");
-        Assert.Equal(8, rows.Count);
+        Assert.Equal(9, rows.Count);
         foreach (Match m in rows)
         {
             var file = m.Groups[1].Value;
             int expected = int.Parse(m.Groups[2].Value);
-            Assert.Equal(expected, SpecJson(file).EnumerateObject().Count());
+            Assert.Equal(expected, SpecRowCount(file));
         }
+    }
+
+    // campaign.md: 395 ải sinh thẳng vào Configs/stages.json (tools/gen-campaign-stages.py), không lặp lại
+    // thành khối ~~~json riêng trong markdown - đối chiếu với config đã nạp thay vì SpecJson.
+    // monsters.md: khối ~~~json chỉ có 2001 quái "gốc"; 5 boss New World + quái Baratie/Impel Down (3355 dòng,
+    // theo đúng chú thích đầu file) nối tiếp bằng một bảng markdown thường sau khối json, không phải JSON.
+    private int SpecRowCount(string file)
+    {
+        if (file == "campaign.md") return _cfg.Stages.Count;
+        var text = File.ReadAllText(Path.Combine(TestConfigs.RepoRoot, "markdown", file));
+        var fence = Regex.Match(text, @"~~~json\r?\n(.*?)\r?\n~~~", RegexOptions.Singleline);
+        Assert.True(fence.Success, $"markdown/{file} has no ~~~json block");
+        int count = JsonDocument.Parse(fence.Groups[1].Value).RootElement.EnumerateObject().Count();
+        var afterFence = text[(fence.Index + fence.Length)..];
+        count += Regex.Matches(afterFence, @"^\| \d+ \|", RegexOptions.Multiline).Count;
+        return count;
     }
 }

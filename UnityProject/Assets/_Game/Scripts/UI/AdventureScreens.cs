@@ -411,7 +411,7 @@ namespace Game.Client.UI
             if (!open) Write(layer, value, cx, cy, 240, 24, 14, new Color(1f, .93f, .70f), TextAnchor.MiddleCenter, false, true);
         }
 
-        private static void ComingSoon() => App.Toast("Sắp ra mắt");
+        private void ComingSoon() => App.Toast("Sắp ra mắt");
 
         private void OpenBaratie()
         {

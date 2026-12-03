@@ -459,22 +459,23 @@ namespace Game.Client.UI
             App.Config.Heroes.TryGetValue(h.HeroId, out var cfg);
             var p = App.Config.Progression;
             var s = h.Stats;
+            int breakId = cfg?.BreakId ?? 0;
 
             _splash.texture = UIAssets.HeroArt(cfg, h.HeroId);
             _splash.color = _splash.texture != null ? Color.white : Color.clear;
             _powerText.text = $"LC {h.Power:N0}";
 
-            int cap = ProgressionRules.LevelCap(p, h.BreakLv);
-            var plan1 = ProgressionRules.PlanLevelUp(p, h.Level, 1, h.BreakLv);
+            int cap = ProgressionRules.LevelCap(p, breakId, h.BreakLv);
+            var plan1 = ProgressionRules.PlanLevelUp(p, h.Level, 1, breakId, h.BreakLv);
             long cost1Exp = plan1.CostOf(ItemIds.HeroExpMaterial);
             // Gold cost is itemId-generic (CostOf is not tied to one bucket) so this is real wiring, not a
             // placeholder — it reads 0 today only because Shared/Config's u_Consume table has no Gold rows
             // yet (pending Kiến trúc sư's Exp→EXP tướng / u_Consume→Vàng remap in the economy handoff).
             long cost1Gold = plan1.CostOf(ItemIds.Gold);
-            var plan10 = ProgressionRules.PlanLevelUp(p, h.Level, 10, h.BreakLv);
+            var plan10 = ProgressionRules.PlanLevelUp(p, h.Level, 10, breakId, h.BreakLv);
             long cost10Exp = plan10.CostOf(ItemIds.HeroExpMaterial);
             long cost10Gold = plan10.CostOf(ItemIds.Gold);
-            var breakCost = ProgressionRules.NextBreakCost(p, h.BreakLv);
+            var breakCost = ProgressionRules.NextBreakCost(p, breakId, h.BreakLv);
             int shardCost = ProgressionRules.StarUpShardCost(p, h.Star);
             int shardId = ItemIds.ShardOf(h.HeroId);
             long shards = App.State.Items.Count(shardId);
@@ -485,7 +486,7 @@ namespace Game.Client.UI
             string raceLabel = race == 0 ? cfg?.Element : HeroRaceFilters.Label(race);
             string raceText = string.IsNullOrEmpty(raceLabel) ? "" : $" · {raceLabel}";
             _headerText.text = $"<size=28><color=#FFD95A>{cfg?.Name}</color></size>   {UIAssets.RarityTag(cfg?.Rarity ?? 4)}{raceText} · {cfg?.Role}\n" +
-                               $"Lv.{h.Level}/{cap}   Sao {UIFactory.Stars(h.Star)} ({h.Star}/{p.MaxStar})   Đột phá {h.BreakLv}/{ProgressionRules.MaxBreak(p)}" +
+                               $"Lv.{h.Level}/{cap}   Sao {UIFactory.Stars(h.Star)} ({h.Star}/{p.MaxStar})   Đột phá {h.BreakLv}/{ProgressionRules.MaxBreak(p, breakId)}" +
                                $"   Giải phóng {h.LibStep}/{ProgressionRules.MaxLibStep(p)}";
 
             _statsText.text =
@@ -524,7 +525,7 @@ namespace Game.Client.UI
             else
             {
                 var libCost = ProgressionRules.LiberationCost(p, libRow);
-                UIFactory.SetButton(_liberate, $"Giải phóng {libRow.StarLevel}-{libRow.StarStep} ({libCost.Gold:N0} · {libCost.Shards} mảnh)", true);
+                UIFactory.SetButton(_liberate, $"Giải phóng {libRow.StarLevel}-{libRow.StarStep} ({libCost.Crystal:N0} · {libCost.Shards} mảnh)", true);
             }
             // Đột phá: Vàng is real (breakCost.Gold); Đá đột phá has no real backing field yet in BreakCost
             // (Shards is a generic placeholder reused from the hero-shard model, numerically not the real
@@ -534,7 +535,7 @@ namespace Game.Client.UI
             {
                 bool canBreak = h.Level >= cap && gold >= breakCost.Gold;
                 string shortage = gold >= breakCost.Gold ? "" : " (thiếu Vàng)";
-                UIFactory.SetButton(_break, $"Đột phá ({breakCost.Shards} Đá đột phá (tạm) + {breakCost.Gold:N0} Vàng){shortage}", canBreak);
+                UIFactory.SetButton(_break, $"Đột phá ({breakCost.Crystal} Đá đột phá (tạm) + {breakCost.Gold:N0} Vàng){shortage}", canBreak);
             }
 
             foreach (var slot in GameProto.Core.Config.EquipSlots.All)

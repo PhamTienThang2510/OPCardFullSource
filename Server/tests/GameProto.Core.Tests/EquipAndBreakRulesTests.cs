@@ -39,10 +39,23 @@ public class EquipAndBreakRulesTests
     public void BreakMultiplier_ScalesGrowthStats()
     {
         var b0 = StatCalculator.Compute(_cfg, _cfg.Heroes[1001], 20, 1, 0);
-        var b1 = StatCalculator.Compute(_cfg, _cfg.Heroes[1001], 20, 1, 1); // x1.15
-        Assert.Equal((3200 + 180 * 19) * 11500L / 10000, b1.Hp);
+        var b1 = StatCalculator.Compute(_cfg, _cfg.Heroes[1001], 20, 1, 1); // x1.15 on the growth portion only (CONTRACT.md §4.1)
+        Assert.Equal(3200 + 180 * 19 * 11500L / 10000, b1.Hp);
         Assert.True(b1.Hp > b0.Hp);
     }
+
+    [Fact]
+    public void BreakMultiplier_DoesNotScaleDefOrSpd()
+    {
+        var hero = _cfg.Heroes[10320]; // breakId 1001: atkMultiple 4761 (breakLv 0) -> 5523 (breakLv 1)
+        var b0 = StatCalculator.Compute(_cfg, hero, 20, 1, 0);
+        var b1 = StatCalculator.Compute(_cfg, hero, 20, 1, 1);
+        // CONTRACT.md §4.1: DEF/SPD have no break multiplier; only breakTables[1001][1].addAbility moves them.
+        Assert.Equal(16, b1.Def - b0.Def); // addAbility [3, 16]
+        Assert.Equal(10, b1.Spd - b0.Spd); // addAbility [4, 10]
+    }
+
+    private const int DevBreakId = 9001;
 
     [Theory]
     [InlineData(0, 20)]
@@ -50,24 +63,24 @@ public class EquipAndBreakRulesTests
     [InlineData(2, 60)]
     [InlineData(3, 100)]
     public void LevelCap_FollowsBreakLevel(int breakLv, int cap) =>
-        Assert.Equal(cap, ProgressionRules.LevelCap(_cfg.Progression, breakLv));
+        Assert.Equal(cap, ProgressionRules.LevelCap(_cfg.Progression, DevBreakId, breakLv));
 
     [Fact]
     public void LevelUp_StopsAtTheBreakCap()
     {
-        var plan = ProgressionRules.PlanLevelUp(_cfg.Progression, 15, 10, breakLv: 0);
+        var plan = ProgressionRules.PlanLevelUp(_cfg.Progression, 15, 10, DevBreakId, breakLv: 0);
         Assert.Equal(20, plan.NewLevel);
         Assert.Equal(377 + 447 + 525 + 613 + 709, plan.CostOf(ItemIds.HeroExpMaterial)); // hero_exp Level 15..19, Exp column
         Assert.Equal(1125 + 1310 + 1513 + 1735 + 1976, plan.CostOf(ItemIds.Gold)); // hero_exp Level 15..19, u_Consume column
-        Assert.Equal(20, ProgressionRules.PlanLevelUp(_cfg.Progression, 20, 5, breakLv: 0).NewLevel); // already capped: no-op
+        Assert.Equal(20, ProgressionRules.PlanLevelUp(_cfg.Progression, 20, 5, DevBreakId, breakLv: 0).NewLevel); // already capped: no-op
     }
 
     [Fact]
     public void BreakCost_ByLevel_NullAtMax()
     {
-        Assert.Equal(10000, ProgressionRules.NextBreakCost(_cfg.Progression, 0)!.Gold);
-        Assert.Equal(200, ProgressionRules.NextBreakCost(_cfg.Progression, 2)!.Crystal);
-        Assert.Null(ProgressionRules.NextBreakCost(_cfg.Progression, 3));
+        Assert.Equal(10000, ProgressionRules.NextBreakCost(_cfg.Progression, DevBreakId, 0)!.Gold);
+        Assert.Equal(200, ProgressionRules.NextBreakCost(_cfg.Progression, DevBreakId, 2)!.Crystal);
+        Assert.Null(ProgressionRules.NextBreakCost(_cfg.Progression, DevBreakId, 3));
     }
 
     [Fact]
@@ -95,6 +108,14 @@ public class EquipAndBreakRulesTests
         Assert.Contains(Invalid(t => t.Stages[0].EquipDrops.Add(new EquipDrop { EquipId = 4242, Chance = 100 })).Errors, e => e.Contains("unknown equip 4242"));
 
     [Fact]
-    public void BreakCaps_MustEndAtMaxLevel() =>
-        Assert.Contains(Invalid(t => t.Progression.BreakLevelCaps[^1] = 90).Errors, e => e.Contains("breakLevelCaps"));
+    public void BreakTable_LevelCapsMustIncrease() =>
+        Assert.Contains(Invalid(t => t.Progression.BreakTables[DevBreakId][1].LevelCap = 10).Errors, e => e.Contains("levelCap must increase"));
+
+    [Fact]
+    public void BreakTable_OnlyTheLastRowMayHaveNoCost() =>
+        Assert.Contains(Invalid(t => t.Progression.BreakTables[DevBreakId][0].Cost = null).Errors, e => e.Contains("missing a cost"));
+
+    [Fact]
+    public void Hero_UnknownBreakId_IsRejected() =>
+        Assert.Contains(Invalid(t => t.Heroes[0].BreakId = 424242).Errors, e => e.Contains("unknown breakId"));
 }

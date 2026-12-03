@@ -151,14 +151,6 @@ namespace Game.Client.Data
 
         public long ServerNow => LocalNow() + ServerClockOffset;
 
-        /// <summary>Seconds until the next +1 stamina, or -1 when not regenerating.</summary>
-        public long SecondsToNextStamina()
-        {
-            var p = Player.Info;
-            if (p == null || p.NextStaminaAt <= 0) return -1;
-            return Math.Max(0, p.NextStaminaAt - ServerNow);
-        }
-
         private void SetPlayer(PlayerInfo info)
         {
             if (info == null) return;

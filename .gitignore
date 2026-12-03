@@ -35,6 +35,10 @@ obj/
 *.suo
 TestResults/
 
+# ---------- Python (tools/) ----------
+__pycache__/
+*.pyc
+
 # ---------- IDE / OS ----------
 .vs/
 .idea/

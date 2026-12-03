@@ -4886,6 +4886,49 @@
         ],
         "cost": null
       }
+    ],
+    "9001": [
+      {
+        "breakLv": 0,
+        "levelCap": 20,
+        "lifeMultiple": 10000,
+        "atkMultiple": 10000,
+        "addAbility": [],
+        "cost": {
+          "crystal": 50,
+          "gold": 10000
+        }
+      },
+      {
+        "breakLv": 1,
+        "levelCap": 40,
+        "lifeMultiple": 11500,
+        "atkMultiple": 11500,
+        "addAbility": [],
+        "cost": {
+          "crystal": 100,
+          "gold": 20000
+        }
+      },
+      {
+        "breakLv": 2,
+        "levelCap": 60,
+        "lifeMultiple": 13000,
+        "atkMultiple": 13000,
+        "addAbility": [],
+        "cost": {
+          "crystal": 200,
+          "gold": 40000
+        }
+      },
+      {
+        "breakLv": 3,
+        "levelCap": 100,
+        "lifeMultiple": 15000,
+        "atkMultiple": 15000,
+        "addAbility": [],
+        "cost": null
+      }
     ]
   },
   "starUpShards": [10, 20, 40, 80, 120],

@@ -56,12 +56,13 @@ public class LiberationRulesTests
         var plain = StatCalculator.Compute(_cfg, hero, 100, 6, 3);
         var zero = StatCalculator.Compute(_cfg, hero, 100, 6, 3, null, 0);
         Assert.Equal((plain.Hp, plain.Atk, plain.Def, plain.Spd), (zero.Hp, zero.Atk, zero.Def, zero.Spd));
-        Assert.Equal((3200 + 180 * 99) * 2 * 15 / 10, plain.Hp); // star 6 ×2.0, break 3 ×1.5
+        // star 6 ×2.0 on base+growth, break 3 ×1.5 on the growth portion only (CONTRACT.md §4.1)
+        Assert.Equal((3200L * 10000 * 10000 + 180L * 10000 * 15000 * 99) * 20000 / 1_000_000_000_000L, plain.Hp);
 
         var lib = StatCalculator.Compute(_cfg, hero, 100, 6, 3, null, 8);
-        // (3200×10000 + 180×16000×99) × 20000 × 15000 / 10000³ + 200
-        Assert.Equal((3200L * 10000 + 180L * 16000 * 99) * 20000 * 15000 / 1_000_000_000_000L + 200, lib.Hp);
-        Assert.Equal((280L * 10000 + 16L * 14000 * 99) * 20000 * 15000 / 1_000_000_000_000L + 80, lib.Atk);
+        // (3200×10000² + 180×16000×15000×99) × 20000 / 10000³ + 200
+        Assert.Equal((3200L * 10000 * 10000 + 180L * 16000 * 15000 * 99) * 20000 / 1_000_000_000_000L + 200, lib.Hp);
+        Assert.Equal((280L * 10000 * 10000 + 16L * 14000 * 15000 * 99) * 20000 / 1_000_000_000_000L + 80, lib.Atk);
         Assert.Equal(plain.Def, lib.Def);
         Assert.Equal(plain.Spd, lib.Spd);
         Assert.True(StatCalculator.Power(_cfg, lib) > StatCalculator.Power(_cfg, plain));

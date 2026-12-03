@@ -55,23 +55,34 @@ namespace GameProto.Core.Rules
 
     public static class ProgressionRules
     {
-        /// <summary>Max hero level allowed at <paramref name="breakLv"/> (CONTRACT §2.3).</summary>
-        public static int LevelCap(ProgressionConfig p, int breakLv)
+        /// <summary>The breakId's ladder (markdown/breakthrough.md), or null when breakId has no table.</summary>
+        public static List<BreakTableRow> BreakTable(ProgressionConfig p, int breakId) =>
+            p.BreakTables != null && p.BreakTables.TryGetValue(breakId, out var rows) ? rows : null;
+
+        /// <summary>The row <paramref name="breakLv"/> stands on in <paramref name="breakId"/>'s ladder, clamped to the last row.</summary>
+        public static BreakTableRow BreakRow(ProgressionConfig p, int breakId, int breakLv)
         {
-            if (p.BreakLevelCaps == null || p.BreakLevelCaps.Count == 0) return p.MaxLevel;
-            return p.BreakLevelCaps[Math.Max(0, Math.Min(breakLv, p.BreakLevelCaps.Count - 1))];
+            var table = BreakTable(p, breakId);
+            return table == null || table.Count == 0 ? null : table[Math.Max(0, Math.Min(breakLv, table.Count - 1))];
         }
 
-        public static int MaxBreak(ProgressionConfig p) => Math.Max(0, p.BreakMultipliers.Count - 1);
+        /// <summary>Max hero level allowed at <paramref name="breakLv"/> of <paramref name="breakId"/> (CONTRACT §2.3).</summary>
+        public static int LevelCap(ProgressionConfig p, int breakId, int breakLv) =>
+            BreakRow(p, breakId, breakLv)?.LevelCap ?? p.MaxLevel;
+
+        public static int MaxBreak(ProgressionConfig p, int breakId) => Math.Max(0, (BreakTable(p, breakId)?.Count ?? 1) - 1);
 
         /// <summary>Cost of the next break, or null at the last break level.</summary>
-        public static BreakCost NextBreakCost(ProgressionConfig p, int breakLv) =>
-            breakLv < 0 || breakLv >= MaxBreak(p) || p.BreakCosts == null || breakLv >= p.BreakCosts.Count ? null : p.BreakCosts[breakLv];
+        public static BreakCost NextBreakCost(ProgressionConfig p, int breakId, int breakLv)
+        {
+            var table = BreakTable(p, breakId);
+            return table == null || breakLv < 0 || breakLv >= table.Count ? null : table[breakLv].Cost;
+        }
 
         /// <summary>Cost to go from <paramref name="level"/> up by <paramref name="times"/> levels, capped by the break level's cap.</summary>
-        public static LevelUpPlan PlanLevelUp(ProgressionConfig p, int level, int times, int breakLv)
+        public static LevelUpPlan PlanLevelUp(ProgressionConfig p, int level, int times, int breakId, int breakLv)
         {
-            int target = Math.Max(level, Math.Min(LevelCap(p, breakLv), level + Math.Max(0, times)));
+            int target = Math.Max(level, Math.Min(LevelCap(p, breakId, breakLv), level + Math.Max(0, times)));
             var sum = new SortedDictionary<int, long>();
             for (int l = level; l < target; l++)
             {

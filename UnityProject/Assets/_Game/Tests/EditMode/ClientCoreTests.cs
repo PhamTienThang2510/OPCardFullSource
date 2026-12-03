@@ -179,7 +179,7 @@ namespace Game.Client.Tests
             s.ApplyLogin(new LoginResp
             {
                 Token = "tok",
-                Player = new PlayerInfo { Id = 1, Name = "A", Gold = 1000, Gem = 500, Stamina = 60 },
+                Player = new PlayerInfo { Id = 1, Name = "A", Gold = 1000, Gem = 500 },
                 Heroes = { Hero(1, 1001), Hero(2, 1002) },
                 Items = { new ItemStack(2001, 4) },
                 Formation = { new FormationSlot { Slot = 2, HeroUid = 2 }, new FormationSlot { Slot = 1, HeroUid = 1 } },
@@ -248,36 +248,35 @@ namespace Game.Client.Tests
         public void Battle_UpdatesPlayerStagesAndUnlocks()
         {
             var cfg = TestUtil.Config();
+            Assert.GreaterOrEqual(cfg.StageList.Count, 2, "config must have at least two stages for this test");
+            var firstStage = cfg.StageList[0];
+            var secondStage = cfg.StageList[1];
             var s = LoggedIn();
-            Assert.IsTrue(s.Stages.IsUnlocked(cfg, 101));
-            Assert.IsFalse(s.Stages.IsUnlocked(cfg, 102));
+            Assert.IsTrue(s.Stages.IsUnlocked(cfg, firstStage.Id));
+            Assert.IsFalse(s.Stages.IsUnlocked(cfg, secondStage.Id));
 
             var report = new BattleReport { Win = true, Stars = 3 };
             s.ApplyBattle(new BattleStartResp
             {
                 Report = report,
-                Player = new PlayerInfo { Name = "A", Gold = 1500, Gem = 800, Stamina = 54 },
-                Stages = { new StageProgress { StageId = 101, Stars = 3 } },
+                Player = new PlayerInfo { Name = "A", Gold = 1500, Gem = 800 },
+                Stages = { new StageProgress { StageId = firstStage.Id, Stars = 3 } },
             });
             Assert.AreSame(report, s.LastBattle);
-            Assert.AreEqual(54, s.Player.Info.Stamina);
-            Assert.AreEqual(3, s.Stages.Stars(101));
-            Assert.IsTrue(s.Stages.IsUnlocked(cfg, 102));
+            Assert.AreEqual(1500, s.Player.Info.Gold);
+            Assert.AreEqual(3, s.Stages.Stars(firstStage.Id));
+            Assert.IsTrue(s.Stages.IsUnlocked(cfg, secondStage.Id));
         }
 
         [Test]
-        public void StaminaCountdown_UsesServerClock_NotLocalClock()
+        public void ServerClockOffset_UsesServerTime_NotLocalClock()
         {
             var s = new StateCache { LocalNow = () => 1000 };              // local clock 500 s behind the server
-            s.ApplyLogin(new LoginResp { Player = new PlayerInfo { Stamina = 54, StaminaMax = 60, NextStaminaAt = 1700, ServerTime = 1500 } });
+            s.ApplyLogin(new LoginResp { Player = new PlayerInfo { ServerTime = 1500 } });
             Assert.AreEqual(500, s.ServerClockOffset);
-            Assert.AreEqual(200, s.SecondsToNextStamina());
 
-            s.LocalNow = () => 1250;                                       // 250 s later locally
-            Assert.AreEqual(0, s.SecondsToNextStamina());                  // clamps, never negative
-
-            s.ApplyLogin(new LoginResp { Player = new PlayerInfo { Stamina = 60, StaminaMax = 60, NextStaminaAt = 0, ServerTime = 1750 } });
-            Assert.AreEqual(-1, s.SecondsToNextStamina());                 // full: no countdown
+            s.ApplyLogin(new LoginResp { Player = new PlayerInfo { ServerTime = 1750 } });
+            Assert.AreEqual(750, s.ServerClockOffset);
         }
 
         [Test]

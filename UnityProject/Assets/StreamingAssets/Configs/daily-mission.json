@@ -1,0 +1,25 @@
+{
+  "_source": {"DailyMission": {"hash": "avq6eqylqw2il44f6bor4g4eh72r1qb4", "files": 1}, "DailyActive": {"hash": "avq6eqylqw2il44f6bor4g4eh72r1qb4", "files": 1}, "Drop": {"hash": "flki7cjpxceyx5fgof86qqw404956qm9", "files": 23}},
+  "missions": [
+    {"id": 1, "openLevel": 6, "event": "login", "need": 1, "points": 5, "rewards": [[2, 20]]},
+    {"id": 2, "openLevel": 6, "event": "gacha_pull", "need": 3, "points": 10, "rewards": [[2, 20]]},
+    {"id": 3, "openLevel": 8, "event": "arena_fight", "need": 3, "points": 15, "rewards": [[1007, 2]]},
+    {"id": 4, "openLevel": 6, "event": "quick_farm", "need": 1, "points": 15, "rewards": [[2, 30]]},
+    {"id": 5, "openLevel": 16, "event": "fishing", "need": 3, "points": 15, "rewards": [[1001, 30]]},
+    {"id": 6, "openLevel": 18, "event": ["tower_fight_win", "tower_raid"], "need": 3, "points": 15, "rewards": [[1, 30000]]},
+    {"id": 7, "openLevel": 18, "event": "gold_buy", "need": 1, "points": 10, "rewards": [[1002, 1]]},
+    {"id": 8, "openLevel": 25, "event": "hero_levelup", "need": 1, "points": 10, "rewards": [[1004, 1]]},
+    {"id": 9, "openLevel": 12, "event": "stage_fight", "need": 1, "points": 10, "rewards": [[1, 30000]]},
+    {"id": 10, "openLevel": 15, "event": "baratie", "need": 2, "points": 10, "rewards": [[1004, 1]]},
+    {"id": 11, "openLevel": 6, "event": "equip_merge", "need": 1, "points": 10, "rewards": [[1, 30000]]},
+    {"id": 12, "openLevel": 6, "event": "idle_claim", "need": 2, "points": 5, "rewards": [[1, 30000]]},
+    {"id": 13, "openLevel": 6, "event": "shop_buy", "need": 1, "points": 5, "rewards": [[1, 30000]]}
+  ],
+  "chests": [
+    {"index": 1, "points": 20, "rewards": [[2, 20], [1, 10000]]},
+    {"index": 2, "points": 40, "rewards": [[2, 30], [1002, 2]]},
+    {"index": 3, "points": 60, "rewards": [[2, 50], [1004, 1]]},
+    {"index": 4, "points": 80, "rewards": [[2, 100], [1, 30000]]},
+    {"index": 5, "points": 100, "rewards": [[2, 100], [1, 30000]]}
+  ]
+}

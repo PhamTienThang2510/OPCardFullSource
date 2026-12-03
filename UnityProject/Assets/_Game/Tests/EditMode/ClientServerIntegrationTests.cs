@@ -73,8 +73,8 @@ namespace Game.Client.Tests
 
             yield return Await(cb => api.LevelUp(striker.Uid, 10, cb));
             Assert.AreEqual(11, state.Heroes.Get(striker.Uid).Level);
-            Assert.AreEqual(10000, state.Player.Info.Gold); // level-up spends hero EXP material 8001, not gold
-            Assert.AreEqual(5000 - 1887, state.Items.Count(GameProto.Core.Rules.ItemIds.HeroExpMaterial)); // hero_exp.md Level 1..10
+            Assert.AreEqual(8113, state.Player.Info.Gold); // CONTRACT.md HERO_LEVEL_UP: spends both gold (u_Consume) and hero EXP material 8001 (Exp); progression.json heroExp Level 1..10 gold sum 1887
+            Assert.AreEqual(5000 - 537, state.Items.Count(GameProto.Core.Rules.ItemIds.HeroExpMaterial)); // progression.json heroExp Level 1..10 Exp sum 537
 
             var slots = state.Heroes.All.Select((h, i) => new FormationSlot { Slot = i + 1, HeroUid = h.Uid }).ToList();
             yield return Await(cb => api.SetFormation(slots, cb));
@@ -83,21 +83,21 @@ namespace Game.Client.Tests
             yield return Await(cb => api.GachaPull(1, 1, cb));
             Assert.AreEqual(900, state.Player.Info.Gem);
 
-            yield return Await(cb => api.StartBattle(101, cb));
+            var cfg = TestUtil.Config();
+            var firstStageId = cfg.StageList[0].Id; // a fresh account only has the first stage unlocked
+            yield return Await(cb => api.StartBattle(firstStageId, cb));
             var report = state.LastBattle;
             Assert.IsNotNull(report);
             Assert.IsNotEmpty(report.Events);
-            Assert.AreEqual(54, state.Player.Info.Stamina);
-            Assert.AreEqual(report.Win, state.Stages.Stars(101) > 0);
+            Assert.AreEqual(report.Win, state.Stages.Stars(firstStageId) > 0);
 
             // The server-authoritative result is reproducible on the client from the same inputs + seed.
-            var cfg = TestUtil.Config();
             var allies = state.Formation.Slots.Select(s =>
             {
                 var h = state.Heroes.Get(s.HeroUid);
                 return new BattleUnitSpec { Slot = s.Slot, HeroId = h.HeroId, Level = h.Level, Star = h.Star, BreakLv = h.BreakLv };
             });
-            var local = new BattleEngine(cfg).Run(BattleSetup.ForStage(cfg.Stages[101], allies), report.Seed, report.BattleId);
+            var local = new BattleEngine(cfg).Run(BattleSetup.ForStage(cfg.Stages[firstStageId], allies), report.Seed, report.BattleId);
             Assert.AreEqual(BattleDigest.Sha256(local), BattleDigest.Sha256(report));
 
             net.Close();

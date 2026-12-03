@@ -176,12 +176,13 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
         var p = cfg.Progression;
         if (req.Times < 1 || req.Times > p.MaxLevel) throw new GameException(ErrorCodes.InvalidParams, $"times must be 1..{p.MaxLevel}");
         var hero = repo.GetHero(pid, req.HeroUid) ?? throw new GameException(ErrorCodes.HeroNotFound, $"Hero {req.HeroUid} not found");
-        int cap = ProgressionRules.LevelCap(p, hero.BreakLv);
+        int breakId = cfg.Heroes[hero.HeroId].BreakId ?? 0;
+        int cap = ProgressionRules.LevelCap(p, breakId, hero.BreakLv);
         if (hero.Level >= cap)
             throw new GameException(ErrorCodes.MaxLevelReached, cap < p.MaxLevel ? $"Level cap {cap} reached: break the hero first" : "Hero is at max level");
 
         // Cost: progression.heroExp u_Consume per level (CONTRACT §2.3), all or nothing.
-        var plan = ProgressionRules.PlanLevelUp(p, hero.Level, req.Times, hero.BreakLv);
+        var plan = ProgressionRules.PlanLevelUp(p, hero.Level, req.Times, breakId, hero.BreakLv);
         var player = LoadPlayer(repo, pid);
         foreach (var c in plan.Costs)
         {
@@ -222,9 +223,10 @@ public sealed partial class GameService(GameConfig cfg, Database db, IGameRandom
     {
         var p = cfg.Progression;
         var hero = repo.GetHero(pid, req.HeroUid) ?? throw new GameException(ErrorCodes.HeroNotFound, $"Hero {req.HeroUid} not found");
-        var cost = ProgressionRules.NextBreakCost(p, hero.BreakLv)
+        int breakId = cfg.Heroes[hero.HeroId].BreakId ?? 0;
+        var cost = ProgressionRules.NextBreakCost(p, breakId, hero.BreakLv)
                    ?? throw new GameException(ErrorCodes.MaxLevelReached, "Hero is at max break");
-        int cap = ProgressionRules.LevelCap(p, hero.BreakLv);
+        int cap = ProgressionRules.LevelCap(p, breakId, hero.BreakLv);
         if (hero.Level < cap) throw new GameException(ErrorCodes.BreakLevelRequired, $"Reach level {cap} first");
 
         var player = LoadPlayer(repo, pid);

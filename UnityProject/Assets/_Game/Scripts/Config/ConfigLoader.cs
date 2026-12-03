@@ -17,7 +17,7 @@ namespace Game.Client.Config
     {
         public static readonly string[] Files =
         {
-            "attributes.json", "heroes.json", "skills.json", "buffs.json", "stages.json", "gacha.json", "progression.json", "equips.json", "adventure.json",
+            "attributes.json", "heroes.json", "skills.json", "buffs.json", "stages.json", "gacha.json", "progression.json", "equips.json", "adventure.json", "monsters.json",
         };
 
         public static string StreamingDirectory => Path.Combine(Application.streamingAssetsPath, "Configs");
@@ -34,7 +34,8 @@ namespace Game.Client.Config
                 Json.Deserialize<List<GachaBannerConfig>>(read("gacha.json")),
                 Json.Deserialize<ProgressionConfig>(read("progression.json")),
                 Json.Deserialize<List<EquipConfig>>(read("equips.json")),
-                Json.Deserialize<AdventureConfig>(read("adventure.json")));
+                Json.Deserialize<AdventureConfig>(read("adventure.json")),
+                Json.Deserialize<List<MonsterConfig>>(read("monsters.json")));
         }
 
         /// <summary>Synchronous load from a folder on disk (Editor tools and tests).</summary>
