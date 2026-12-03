@@ -298,8 +298,9 @@ public class BattleEngineTests
             return new BattleEngine(cfg).Run(BattleSetup.ForStage(cfg.Stages[101], allies), seed, "b_test");
         }
 
-        var digests = Enumerable.Range(1, 20).Select(s => BattleDigest.Sha256(RealStageWithCritAndDodge((ulong)s))).Distinct().Count();
-        Assert.True(digests > 1);
+        var reports = Enumerable.Range(1, 20).Select(s => RealStageWithCritAndDodge((ulong)s)).ToList();
+        Assert.True(reports.Select(r => BattleDigest.Sha256(r)).Distinct().Count() > 1);
+        Assert.Contains(reports, r => r.Events.Any(e => e.Targets != null && e.Targets.Any(t => t.IsCrit)));
     }
 
     [Theory]

@@ -55,8 +55,8 @@ namespace GameProto.Core.Rules
             {
                 Hp = Final(hero.BaseStats.Hp, hero.GrowthStats.Hp, lib.HpGrowthBp, lifeBp, AttrIds.Hp, lib.Hp),
                 Atk = (int)Final(hero.BaseStats.Atk, hero.GrowthStats.Atk, lib.AtkGrowthBp, atkBp, AttrIds.Atk, lib.Atk),
-                Def = (int)Final(hero.BaseStats.Def, hero.GrowthStats.Def, 10000, atkBp, AttrIds.Def, lib.Def),
-                Spd = (int)Final(hero.BaseStats.Spd, hero.GrowthStats.Spd, 10000, atkBp, AttrIds.Spd, lib.Spd),
+                Def = (int)Final(hero.BaseStats.Def, hero.GrowthStats.Def, 10000, 10000, AttrIds.Def, lib.Def),
+                Spd = (int)Final(hero.BaseStats.Spd, hero.GrowthStats.Spd, 10000, 10000, AttrIds.Spd, lib.Spd),
                 CritRate = cfg.StartValue(AttrIds.CritRate),
                 CritDmg = cfg.StartValue(AttrIds.CritDmg),
                 Dodge = cfg.StartValue(AttrIds.Dodge),
@@ -66,7 +66,7 @@ namespace GameProto.Core.Rules
             return s;
         }
 
-        /// <summary>Def/Spd use atkBp: breakTables has no separate multiplier for them, and lifeMultiple == atkMultiple on every current row.</summary>
+        /// <summary>CONTRACT §4.1: addAbility of every break row up to breakLv, cumulative across all breakthroughs done.</summary>
         private static Dictionary<int, int> CumulativeAddAbility(ProgressionConfig p, int? breakId, int breakLv)
         {
             var sum = new Dictionary<int, int>();

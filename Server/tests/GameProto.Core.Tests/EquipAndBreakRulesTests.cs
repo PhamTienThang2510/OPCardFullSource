@@ -44,6 +44,17 @@ public class EquipAndBreakRulesTests
         Assert.True(b1.Hp > b0.Hp);
     }
 
+    [Fact]
+    public void BreakMultiplier_DoesNotScaleDefOrSpd()
+    {
+        var hero = _cfg.Heroes[10320]; // breakId 1001: atkMultiple 4761 (breakLv 0) -> 5523 (breakLv 1)
+        var b0 = StatCalculator.Compute(_cfg, hero, 20, 1, 0);
+        var b1 = StatCalculator.Compute(_cfg, hero, 20, 1, 1);
+        // CONTRACT.md §4.1: DEF/SPD have no break multiplier; only breakTables[1001][1].addAbility moves them.
+        Assert.Equal(16, b1.Def - b0.Def); // addAbility [3, 16]
+        Assert.Equal(10, b1.Spd - b0.Spd); // addAbility [4, 10]
+    }
+
     private const int DevBreakId = 9001;
 
     [Theory]
