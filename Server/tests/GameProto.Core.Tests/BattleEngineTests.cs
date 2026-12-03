@@ -285,7 +285,20 @@ public class BattleEngineTests
     [Fact]
     public void DifferentSeeds_CanChangeTheOutcome()
     {
-        var digests = Enumerable.Range(1, 20).Select(s => BattleDigest.Sha256(RealStage(101, 5, (ulong)s))).Distinct().Count();
+        // attributes.json startValue of Crit/Dodge (102/104) is 0 (markdown chuẩn), nên tướng trần không mặc
+        // đồ không còn nguồn ngẫu nhiên nào ở ải 101/lv5 -> gắn 2 món dev mang Crit (3003) và Dodge (3203) để
+        // có nhánh né/chí mạng thật, đúng tinh thần test này (kết quả trận đổi theo seed).
+        BattleReport RealStageWithCritAndDodge(ulong seed)
+        {
+            var cfg = TestConfigs.Real();
+            var allies = new[] { 1001, 1002, 1003 }.Select((h, i) => new BattleUnitSpec
+            {
+                Slot = i + 1, HeroId = h, Level = 5, Star = 1, EquipIds = new List<int> { 3003, 3203 }
+            });
+            return new BattleEngine(cfg).Run(BattleSetup.ForStage(cfg.Stages[101], allies), seed, "b_test");
+        }
+
+        var digests = Enumerable.Range(1, 20).Select(s => BattleDigest.Sha256(RealStageWithCritAndDodge((ulong)s))).Distinct().Count();
         Assert.True(digests > 1);
     }
 
