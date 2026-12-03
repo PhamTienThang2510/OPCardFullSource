@@ -52,11 +52,11 @@ TARGET_TEXT = {
     37: "all allies", 39: "2 allies with the highest ATK", 41: "4 allies with the highest ATK",
     42: "the ally with the lowest HP", 44: "3 allies with the lowest HP", 207: "3 teammates with the lowest HP",
 }
-# attributes.md id -> (engine attrId, percent). Engine ids: 1 HP, 2 ATK, 3 DEF, 4 SPD, 101 Crit, 102 Crit DMG, 103 Dodge.
+# attributes.md id -> (engine attrId, percent). Engine ids: 1 HP, 2 ATK, 3 DEF, 4 SPD, 102 Crit, 106 Crit DMG, 104 Dodge.
 STATS = {
     6: (1, False), 7: (2, False), 8: (3, False), 5: (4, False), 9: (4, False),
     10: (1, True), 11: (2, True), 12: (3, True), 13: (4, True),
-    102: (101, False), 106: (102, False), 104: (103, False),
+    102: (102, False), 106: (106, False), 104: (104, False),
 }
 DAMAGE_TYPES = (0, 1)   # TAB_Effect Type 0 = P.DMG, 1 = M.DMG; u_ParamVal1 = [1, 1, 19 (ATK), bp]
 HEAL_TYPE = 2           # heal: u_ParamVal1 = [1, 1, 19 (ATK), bp]
@@ -274,7 +274,7 @@ def generate_markdown():
     lines += ["", "Hàng trước = ô 1–2, hàng sau = ô 3–5 (giống `BattlePlaybackController`). Hàng trống thì đánh hàng còn lại.", "",
               "### Thuộc tính bị động `u_Attribute` → chỉ số engine", "",
               "| Mã (attributes.md) | Engine | Kiểu |", "| --- | --- | --- |"]
-    names = {1: "HP", 2: "ATK", 3: "DEF", 4: "SPD", 101: "CritRate", 102: "CritDmg", 103: "Dodge"}
+    names = {1: "HP", 2: "ATK", 3: "DEF", 4: "SPD", 102: "CritRate", 106: "CritDmg", 104: "Dodge"}
     for a in sorted(STATS):
         eng, pct = STATS[a]
         lines.append(f"| {a} | {eng} ({names[eng]}) | {'% chỉ số (bp)' if pct else 'cộng phẳng (bp với Crit/CritDmg/Dodge)'} |")

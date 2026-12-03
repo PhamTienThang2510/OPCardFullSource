@@ -12,9 +12,9 @@ namespace GameProto.Core.Config
         public const int Atk = 2;
         public const int Def = 3;
         public const int Spd = 4;
-        public const int CritRate = 101;
-        public const int CritDmg = 102;
-        public const int Dodge = 103;
+        public const int CritRate = 102;
+        public const int CritDmg = 106;
+        public const int Dodge = 104;
     }
 
     public class AttributeConfig
@@ -55,6 +55,8 @@ namespace GameProto.Core.Config
         public List<int> SkillIds { get; set; } = new List<int>();
         /// <summary>Client-only: folder name of the battle model under AssetResources/Heros/ (CONTRACT §4). Ignored by the server.</summary>
         public string ModelKey { get; set; }
+        /// <summary>markdown/breakthrough.md TAB_BreakThrough id; looks up progression.breakTables. Null = no break ladder (e.g. a hero not yet assigned one).</summary>
+        public int? BreakId { get; set; }
     }
 
     public static class SkillTypes
@@ -342,6 +344,19 @@ namespace GameProto.Core.Config
         public int Crystal { get; set; }
     }
 
+    /// <summary>One markdown/breakthrough.md TAB_BreakThrough row for a given breakId.</summary>
+    public class BreakTableRow
+    {
+        public int BreakLv { get; set; }
+        public int LevelCap { get; set; }
+        public long LifeMultiple { get; set; }
+        public long AtkMultiple { get; set; }
+        /// <summary>[[attrId, value], ...] flat bonus gained on reaching this break level (attributes.md ids 1..4); empty at breakLv 0.</summary>
+        public List<List<int>> AddAbility { get; set; } = new List<List<int>>();
+        /// <summary>Cost to reach this break level from the previous one; null on the last row (nothing further to break into).</summary>
+        public BreakCost Cost { get; set; }
+    }
+
     /// <summary>One TAB_RaceRestraint row (markdown/race-restraint.md), original field names.</summary>
     public class RaceRestraint
     {
@@ -374,11 +389,8 @@ namespace GameProto.Core.Config
         /// <summary>Hero liberation ladder (markdown/hero_liberation.md, CONTRACT §2.3 HERO_LIBERATE).</summary>
         public LiberationConfig Liberation { get; set; }
         public List<int> StarMultipliers { get; set; } = new List<int>();
-        public List<int> BreakMultipliers { get; set; } = new List<int>();
-        /// <summary>Max hero level per break level (last entry = maxLevel).</summary>
-        public List<int> BreakLevelCaps { get; set; } = new List<int>();
-        /// <summary>Cost to go from break level i to i + 1.</summary>
-        public List<BreakCost> BreakCosts { get; set; } = new List<BreakCost>();
+        /// <summary>markdown/breakthrough.md ladders, one per breakId (CONTRACT §4 breakTables).</summary>
+        public Dictionary<int, List<BreakTableRow>> BreakTables { get; set; } = new Dictionary<int, List<BreakTableRow>>();
         public List<int> StarUpShards { get; set; } = new List<int>();
         public int PlayerMaxLevel { get; set; } = 1;
         public List<int> PlayerExpToNext { get; set; } = new List<int>();

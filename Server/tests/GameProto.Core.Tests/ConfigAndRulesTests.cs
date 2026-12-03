@@ -85,7 +85,7 @@ public class StatCalculatorTests
         Assert.Equal(280, s.Atk);
         Assert.Equal(160, s.Def);
         Assert.Equal(95, s.Spd);
-        Assert.Equal(500, s.CritRate);
+        Assert.Equal(0, s.CritRate); // markdown/attributes.md 102 "Crit": StartValue 0 (reset from the old custom 500 when gói 8 remapped attrIds)
         Assert.Equal(15000, s.CritDmg);
     }
 
@@ -112,9 +112,9 @@ public class StatCalculatorTests
     [Fact]
     public void Power_IsWeightedSum_WithPercentStatsInPercentUnits()
     {
-        // 3200*0.4 + 280*2 + 160*2.66 + 95*6.4 + 5*2.1 + 150*2.0 = 3184.1
+        // 3200*0.4 + 280*2 + 160*2.66 + 95*6.4 + 0*2.1 + 150*2.0 = 3173.6 (CritRate StartValue is 0, markdown/attributes.md 102)
         var s = StatCalculator.Compute(_cfg, _cfg.Heroes[1001], 1, 1, 0);
-        Assert.Equal(3184, StatCalculator.Power(_cfg, s));
+        Assert.Equal(3173, StatCalculator.Power(_cfg, s));
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public class ProgressionRulesTests
     public void LevelUpCost_IsSumOfHeroExpRows()
     {
         // markdown/hero_exp.md Level 1, 2, 3: Exp [12,15,19] (hero EXP material), u_Consume [53,60,74] (gold).
-        var plan = ProgressionRules.PlanLevelUp(_p, 1, 3, breakLv: 0);
+        var plan = ProgressionRules.PlanLevelUp(_p, 1, 3, breakId: 9001, breakLv: 0);
         Assert.Equal(4, plan.NewLevel);
         Assert.Equal(12 + 15 + 19, plan.CostOf(ItemIds.HeroExpMaterial));
         Assert.Equal(53 + 60 + 74, plan.CostOf(ItemIds.Gold));
@@ -144,7 +144,7 @@ public class ProgressionRulesTests
     [Fact]
     public void LevelUp_CapsAtMaxLevel()
     {
-        var plan = ProgressionRules.PlanLevelUp(_p, 99, 5, breakLv: 3);
+        var plan = ProgressionRules.PlanLevelUp(_p, 99, 5, breakId: 9001, breakLv: 3);
         Assert.Equal(100, plan.NewLevel);
         Assert.Equal(73263, plan.CostOf(ItemIds.HeroExpMaterial)); // Level 99 row only, Exp column
         Assert.Equal(117269, plan.CostOf(ItemIds.Gold)); // Level 99 row only, u_Consume column
@@ -157,7 +157,7 @@ public class ProgressionRulesTests
     [InlineData(10, 1, 136, 449)]   // 10 -> 11
     public void LevelUpCost_MatchesHeroExpRows(int fromLevel, int times, long expCost, long goldCost)
     {
-        var plan = ProgressionRules.PlanLevelUp(_p, fromLevel, times, breakLv: 0);
+        var plan = ProgressionRules.PlanLevelUp(_p, fromLevel, times, breakId: 9001, breakLv: 0);
         Assert.Equal(fromLevel + times, plan.NewLevel);
         Assert.Equal(expCost, plan.CostOf(ItemIds.HeroExpMaterial));
         Assert.Equal(goldCost, plan.CostOf(ItemIds.Gold));

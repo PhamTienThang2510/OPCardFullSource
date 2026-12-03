@@ -39,20 +39,24 @@ namespace GameProto.Core.Rules
         {
             var p = cfg.Progression;
             long starBp = p.StarMultipliers[Clamp(star - 1, p.StarMultipliers.Count)];
-            long breakBp = p.BreakMultipliers[Clamp(breakLv, p.BreakMultipliers.Count)];
+            var breakRow = hero.BreakId.HasValue ? ProgressionRules.BreakRow(p, hero.BreakId.Value, breakLv) : null;
+            long lifeBp = breakRow?.LifeMultiple ?? 10000;
+            long atkBp = breakRow?.AtkMultiple ?? 10000;
             int lv = Math.Max(1, level);
             var lib = ProgressionRules.LiberationBonus(p, libStep);
+            var addAbility = CumulativeAddAbility(p, hero.BreakId, breakLv);
 
-            // (Base x 10000 + Growth x GrowthBp x (Level - 1)) x Star x Break / 10000^3: equals the old formula when GrowthBp = 10000.
-            long Final(int baseStat, int growth, long growthBp, int attrId, int libFlat) =>
-                ((long)baseStat * 10000 + growth * growthBp * (lv - 1)) * starBp * breakBp / 1_000_000_000_000L + cfg.StartValue(attrId) + libFlat;
+            // CONTRACT.md §4.1: (Base x 10000^2 + Growth x GrowthBp x BreakBp x (Level - 1)) x Star / 10000^3.
+            // BreakBp scales only the per-level growth portion of HP/ATK, never the base stat.
+            long Final(int baseStat, int growth, long growthBp, long breakBp, int attrId, int libFlat) =>
+                ((long)baseStat * 10000 * 10000 + growth * growthBp * breakBp * (lv - 1)) * starBp / 1_000_000_000_000L + cfg.StartValue(attrId) + libFlat + addAbility.GetValueOrDefault(attrId);
 
             var s = new HeroStats
             {
-                Hp = Final(hero.BaseStats.Hp, hero.GrowthStats.Hp, lib.HpGrowthBp, AttrIds.Hp, lib.Hp),
-                Atk = (int)Final(hero.BaseStats.Atk, hero.GrowthStats.Atk, lib.AtkGrowthBp, AttrIds.Atk, lib.Atk),
-                Def = (int)Final(hero.BaseStats.Def, hero.GrowthStats.Def, 10000, AttrIds.Def, lib.Def),
-                Spd = (int)Final(hero.BaseStats.Spd, hero.GrowthStats.Spd, 10000, AttrIds.Spd, lib.Spd),
+                Hp = Final(hero.BaseStats.Hp, hero.GrowthStats.Hp, lib.HpGrowthBp, lifeBp, AttrIds.Hp, lib.Hp),
+                Atk = (int)Final(hero.BaseStats.Atk, hero.GrowthStats.Atk, lib.AtkGrowthBp, atkBp, AttrIds.Atk, lib.Atk),
+                Def = (int)Final(hero.BaseStats.Def, hero.GrowthStats.Def, 10000, atkBp, AttrIds.Def, lib.Def),
+                Spd = (int)Final(hero.BaseStats.Spd, hero.GrowthStats.Spd, 10000, atkBp, AttrIds.Spd, lib.Spd),
                 CritRate = cfg.StartValue(AttrIds.CritRate),
                 CritDmg = cfg.StartValue(AttrIds.CritDmg),
                 Dodge = cfg.StartValue(AttrIds.Dodge),
@@ -60,6 +64,23 @@ namespace GameProto.Core.Rules
             if (equipIds != null) AddEquipment(cfg, s, equipIds);
             ApplyAlwaysPassives(cfg, hero, s);
             return s;
+        }
+
+        /// <summary>Def/Spd use atkBp: breakTables has no separate multiplier for them, and lifeMultiple == atkMultiple on every current row.</summary>
+        private static Dictionary<int, int> CumulativeAddAbility(ProgressionConfig p, int? breakId, int breakLv)
+        {
+            var sum = new Dictionary<int, int>();
+            var table = breakId.HasValue ? ProgressionRules.BreakTable(p, breakId.Value) : null;
+            if (table == null) return sum;
+            int upTo = Math.Max(0, Math.Min(breakLv, table.Count - 1));
+            for (int i = 0; i <= upTo; i++)
+                foreach (var a in table[i].AddAbility)
+                {
+                    if (a == null || a.Count != 2) continue;
+                    sum.TryGetValue(a[0], out var v);
+                    sum[a[0]] = v + a[1];
+                }
+            return sum;
         }
 
         private static void AddEquipment(GameConfig cfg, HeroStats s, IEnumerable<int> equipIds)

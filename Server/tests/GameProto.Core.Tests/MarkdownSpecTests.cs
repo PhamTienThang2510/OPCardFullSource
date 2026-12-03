@@ -13,9 +13,9 @@ public class MarkdownSpecTests
 {
     private readonly GameConfig _cfg = TestConfigs.Real();
 
-    /// <summary>Attribute ids the battle engine owns (HP/ATK/DEF/SPD = 1..4, CritRate/CritDmg/Dodge = 101..103).
+    /// <summary>Attribute ids the battle engine owns (HP/ATK/DEF/SPD = 1..4, CritRate/CritDmg/Dodge = 102/106/104).
     /// They predate markdown/ and keep the engine meaning; see docs/MILESTONES.md.</summary>
-    private static readonly HashSet<int> EngineAttrIds = new() { 1, 2, 3, 4, 101, 102, 103 };
+    private static readonly HashSet<int> EngineAttrIds = new() { 1, 2, 3, 4, 102, 104, 106 };
 
     internal static JsonElement SpecJson(string file)
     {
