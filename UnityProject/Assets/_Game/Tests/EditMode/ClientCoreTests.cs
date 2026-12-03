@@ -248,21 +248,24 @@ namespace Game.Client.Tests
         public void Battle_UpdatesPlayerStagesAndUnlocks()
         {
             var cfg = TestUtil.Config();
+            Assert.GreaterOrEqual(cfg.StageList.Count, 2, "config must have at least two stages for this test");
+            var firstStage = cfg.StageList[0];
+            var secondStage = cfg.StageList[1];
             var s = LoggedIn();
-            Assert.IsTrue(s.Stages.IsUnlocked(cfg, 101));
-            Assert.IsFalse(s.Stages.IsUnlocked(cfg, 102));
+            Assert.IsTrue(s.Stages.IsUnlocked(cfg, firstStage.Id));
+            Assert.IsFalse(s.Stages.IsUnlocked(cfg, secondStage.Id));
 
             var report = new BattleReport { Win = true, Stars = 3 };
             s.ApplyBattle(new BattleStartResp
             {
                 Report = report,
                 Player = new PlayerInfo { Name = "A", Gold = 1500, Gem = 800 },
-                Stages = { new StageProgress { StageId = 101, Stars = 3 } },
+                Stages = { new StageProgress { StageId = firstStage.Id, Stars = 3 } },
             });
             Assert.AreSame(report, s.LastBattle);
             Assert.AreEqual(1500, s.Player.Info.Gold);
-            Assert.AreEqual(3, s.Stages.Stars(101));
-            Assert.IsTrue(s.Stages.IsUnlocked(cfg, 102));
+            Assert.AreEqual(3, s.Stages.Stars(firstStage.Id));
+            Assert.IsTrue(s.Stages.IsUnlocked(cfg, secondStage.Id));
         }
 
         [Test]
